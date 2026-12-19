@@ -2769,15 +2769,131 @@ function ta(e) {
   return ea[e]?.name ?? e;
 }
 const HORDE_SKINS = [
-  { id: `slime`, file: `assets/monsters/slime-walk.png`, fw: 156, fh: 156, frames: 6 },
-  { id: `mimic`, file: `assets/monsters/mimic-walk.png`, fw: 146, fh: 146, frames: 6 },
-  { id: `rat`, file: `assets/monsters/rat-run.png`, fw: 70, fh: 70, frames: 8 },
-  { id: `bat`, file: `assets/monsters/bat-fly.png`, fw: 87, fh: 87, frames: 11 },
-  { id: `goblin`, file: `assets/monsters/goblin-attack.png`, fw: 150, fh: 150, frames: 12 },
-  { id: `mushroom`, file: `assets/monsters/mushroom-attack.png`, fw: 150, fh: 150, frames: 11 },
-  { id: `flyingeye`, file: `assets/monsters/flyingeye-attack.png`, fw: 150, fh: 150, frames: 6 },
-  { id: `skeleton`, file: `assets/monsters/skeleton-attack.png`, fw: 150, fh: 150, frames: 6 },
+  { id: `slime`, ch: 18, file: `assets/monsters/slime-walk.png`, fw: 156, fh: 156, frames: 6 },
+  { id: `mimic`, ch: 28, file: `assets/monsters/mimic-walk.png`, fw: 146, fh: 146, frames: 6 },
+  { id: `rat`, ch: 19, file: `assets/monsters/rat-run.png`, fw: 70, fh: 70, frames: 8 },
+  { id: `bat`, ch: 24, file: `assets/monsters/bat-fly.png`, fw: 87, fh: 87, frames: 11 },
+  { id: `goblin`, ch: 37, file: `assets/monsters/goblin-attack.png`, fw: 150, fh: 150, frames: 12 },
+  { id: `mushroom`, ch: 37, file: `assets/monsters/mushroom-attack.png`, fw: 150, fh: 150, frames: 11 },
+  { id: `flyingeye`, ch: 24, file: `assets/monsters/flyingeye-attack.png`, fw: 150, fh: 150, frames: 6 },
+  { id: `skeleton`, ch: 50, file: `assets/monsters/skeleton-attack.png`, fw: 150, fh: 150, frames: 6 },
+  { id: `soldier`, ch: 21, file: `assets/monsters/soldier-walk.png`, fw: 100, fh: 100, frames: 8 },
 ];
+// Tamanho padrão: a altura do conteúdo visível de cada sprite (mediana dos frames) é normalizada
+// para MON_REF. Os valores de MON_CH são medidos nos PNGs (orc, blood monster e demon).
+const MON_REF = 18;
+const BOSS_SKIN = `mimicboss`;
+const TYPE_OF = {
+  brute: `orc`,
+  swarmer: `blood`,
+  shooter: `demon`,
+  slime: `slime`,
+  mimic: `mimic`,
+  rat: `rat`,
+  bat: `bat`,
+  goblin: `goblin`,
+  soldier: `soldier`,
+  skeleton: `skeleton`,
+  mushroom: `mushroom`,
+  flyingeye: `flyingeye`,
+};
+const MON_ANIMS = {
+  mimicboss: {
+    size: 30,
+    anims: {
+      idle: { file: `assets/monsters/mimicboss-idle.png`, fw: 146, fh: 146, start: 0, end: 8, fps: 6, loop: true },
+      walk: { file: `assets/monsters/mimicboss-idle.png`, fw: 146, fh: 146, start: 0, end: 8, fps: 6, loop: true },
+      attack: { file: `assets/monsters/mimicboss-attack.png`, fw: 146, fh: 146, start: 0, end: 12, fps: 12, loop: false },
+      hurt: { file: `assets/monsters/mimicboss-transform.png`, fw: 146, fh: 146, start: 0, end: 3, fps: 16, loop: false },
+      death: { file: `assets/monsters/mimicboss-transform.png`, fw: 146, fh: 146, start: 0, end: 6, fps: 9, loop: false },
+    },
+  },
+  orc: { size: 18, anims: {
+    idle: { file: `assets/monsters/orc-idle.png`, fw: 100, fh: 100, start: 0, end: 5, fps: 6, loop: true },
+    walk: { file: `assets/monsters/orc-walk.png`, fw: 100, fh: 100, start: 0, end: 7, fps: 9, loop: true },
+    attack: { file: `assets/monsters/orc-attack.png`, fw: 100, fh: 100, start: 0, end: 5, fps: 14, loop: false },
+    hurt: { file: `assets/monsters/orc-hurt.png`, fw: 100, fh: 100, start: 0, end: 3, fps: 12, loop: false },
+    death: { file: `assets/monsters/orc-death.png`, fw: 100, fh: 100, start: 0, end: 3, fps: 10, loop: false },
+  }},
+  blood: { size: 15, anims: {
+    idle: { file: `assets/monsters/blood-idle.png`, fw: 100, fh: 100, start: 0, end: 5, fps: 6, loop: true },
+    walk: { file: `assets/monsters/blood-walk.png`, fw: 100, fh: 100, start: 0, end: 7, fps: 9, loop: true },
+    attack: { file: `assets/monsters/blood-attack.png`, fw: 100, fh: 100, start: 0, end: 7, fps: 14, loop: false },
+    hurt: { file: `assets/monsters/blood-hurt.png`, fw: 100, fh: 100, start: 0, end: 3, fps: 12, loop: false },
+    death: { file: `assets/monsters/blood-death.png`, fw: 100, fh: 100, start: 0, end: 3, fps: 10, loop: false },
+  }},
+  demon: { size: 20, anims: {
+    idle: { file: `assets/monsters/demon-idle.png`, fw: 100, fh: 100, start: 0, end: 5, fps: 6, loop: true },
+    walk: { file: `assets/monsters/demon-walk.png`, fw: 100, fh: 100, start: 0, end: 7, fps: 9, loop: true },
+    attack: { file: `assets/monsters/demon-attack.png`, fw: 100, fh: 100, start: 0, end: 6, fps: 14, loop: false },
+    hurt: { file: `assets/monsters/demon-hurt.png`, fw: 100, fh: 100, start: 0, end: 3, fps: 12, loop: false },
+    death: { file: `assets/monsters/demon-death.png`, fw: 100, fh: 100, start: 0, end: 3, fps: 10, loop: false },
+  }},
+  soldier: { size: 21, anims: {
+    idle: { file: `assets/monsters/soldier-idle.png`, fw: 100, fh: 100, start: 0, end: 5, fps: 6, loop: true },
+    walk: { file: `assets/monsters/soldier-walk.png`, fw: 100, fh: 100, start: 0, end: 7, fps: 9, loop: true },
+    attack: { file: `assets/monsters/soldier-attack.png`, fw: 100, fh: 100, start: 0, end: 5, fps: 14, loop: false },
+    hurt: { file: `assets/monsters/soldier-hurt.png`, fw: 100, fh: 100, start: 0, end: 3, fps: 12, loop: false },
+    death: { file: `assets/monsters/soldier-death.png`, fw: 100, fh: 100, start: 0, end: 3, fps: 10, loop: false },
+  }},
+  slime: { size: 18, anims: {
+    idle: { file: `assets/monsters/slime-idle.png`, fw: 156, fh: 156, start: 0, end: 13, fps: 6, loop: true },
+    walk: { file: `assets/monsters/slime-walk.png`, fw: 156, fh: 156, start: 0, end: 5, fps: 9, loop: true },
+    attack: { file: `assets/monsters/slime-attack.png`, fw: 156, fh: 156, start: 0, end: 18, fps: 14, loop: false },
+    hurt: { file: `assets/monsters/slime-hurt.png`, fw: 156, fh: 156, start: 0, end: 2, fps: 12, loop: false },
+    death: { file: `assets/monsters/slime-death.png`, fw: 156, fh: 156, start: 0, end: 10, fps: 10, loop: false },
+  }},
+  mimic: { size: 28, anims: {
+    idle: { file: `assets/monsters/mimic-walk.png`, fw: 146, fh: 146, start: 0, end: 2, fps: 4, loop: true },
+    walk: { file: `assets/monsters/mimic-walk.png`, fw: 146, fh: 146, start: 0, end: 5, fps: 9, loop: true },
+    attack: { file: `assets/monsters/mimic-attack.png`, fw: 146, fh: 146, start: 0, end: 13, fps: 14, loop: false },
+    hurt: { file: `assets/monsters/mimic-hurt.png`, fw: 146, fh: 146, start: 0, end: 2, fps: 12, loop: false },
+    death: { file: `assets/monsters/mimic-death.png`, fw: 146, fh: 146, start: 0, end: 5, fps: 10, loop: false },
+  }},
+  rat: { size: 19, anims: {
+    idle: { file: `assets/monsters/rat-idle.png`, fw: 70, fh: 70, start: 0, end: 9, fps: 6, loop: true },
+    walk: { file: `assets/monsters/rat-walk.png`, fw: 70, fh: 70, start: 0, end: 7, fps: 9, loop: true },
+    attack: { file: `assets/monsters/rat-attack.png`, fw: 70, fh: 70, start: 0, end: 11, fps: 14, loop: false },
+    hurt: { file: `assets/monsters/rat-hurt.png`, fw: 70, fh: 70, start: 0, end: 2, fps: 12, loop: false },
+    death: { file: `assets/monsters/rat-death.png`, fw: 70, fh: 70, start: 0, end: 5, fps: 10, loop: false },
+  }},
+  bat: { size: 24, anims: {
+    idle: { file: `assets/monsters/bat-idle.png`, fw: 87, fh: 87, start: 0, end: 10, fps: 6, loop: true },
+    walk: { file: `assets/monsters/bat-walk.png`, fw: 87, fh: 87, start: 0, end: 10, fps: 9, loop: true },
+    attack: { file: `assets/monsters/bat-attack.png`, fw: 87, fh: 87, start: 0, end: 10, fps: 14, loop: false },
+    hurt: { file: `assets/monsters/bat-hurt.png`, fw: 87, fh: 87, start: 0, end: 2, fps: 12, loop: false },
+    death: { file: `assets/monsters/bat-death.png`, fw: 87, fh: 87, start: 0, end: 3, fps: 10, loop: false },
+  }},
+  goblin: { size: 37, anims: {
+    idle: { file: `assets/monsters/goblin-attack.png`, fw: 150, fh: 150, start: 0, end: 3, fps: 5, loop: true },
+    walk: { file: `assets/monsters/goblin-attack.png`, fw: 150, fh: 150, start: 0, end: 11, fps: 10, loop: true },
+    attack: { file: `assets/monsters/goblin-attack.png`, fw: 150, fh: 150, start: 0, end: 11, fps: 16, loop: false },
+    hurt: { file: `assets/monsters/goblin-attack.png`, fw: 150, fh: 150, start: 0, end: 1, fps: 14, loop: false },
+    death: { file: `assets/monsters/goblin-attack.png`, fw: 150, fh: 150, start: 0, end: 11, fps: 8, loop: false },
+  }},
+  mushroom: { size: 37, anims: {
+    idle: { file: `assets/monsters/mushroom-attack.png`, fw: 150, fh: 150, start: 0, end: 3, fps: 5, loop: true },
+    walk: { file: `assets/monsters/mushroom-attack.png`, fw: 150, fh: 150, start: 0, end: 10, fps: 10, loop: true },
+    attack: { file: `assets/monsters/mushroom-attack.png`, fw: 150, fh: 150, start: 0, end: 10, fps: 16, loop: false },
+    hurt: { file: `assets/monsters/mushroom-attack.png`, fw: 150, fh: 150, start: 0, end: 1, fps: 14, loop: false },
+    death: { file: `assets/monsters/mushroom-attack.png`, fw: 150, fh: 150, start: 0, end: 10, fps: 8, loop: false },
+  }},
+  flyingeye: { size: 24, anims: {
+    idle: { file: `assets/monsters/flyingeye-attack.png`, fw: 150, fh: 150, start: 0, end: 3, fps: 5, loop: true },
+    walk: { file: `assets/monsters/flyingeye-attack.png`, fw: 150, fh: 150, start: 0, end: 5, fps: 10, loop: true },
+    attack: { file: `assets/monsters/flyingeye-attack.png`, fw: 150, fh: 150, start: 0, end: 5, fps: 16, loop: false },
+    hurt: { file: `assets/monsters/flyingeye-attack.png`, fw: 150, fh: 150, start: 0, end: 1, fps: 14, loop: false },
+    death: { file: `assets/monsters/flyingeye-attack.png`, fw: 150, fh: 150, start: 0, end: 5, fps: 8, loop: false },
+  }},
+  skeleton: { size: 50, anims: {
+    idle: { file: `assets/monsters/skeleton-attack.png`, fw: 150, fh: 150, start: 0, end: 3, fps: 5, loop: true },
+    walk: { file: `assets/monsters/skeleton-attack.png`, fw: 150, fh: 150, start: 0, end: 5, fps: 10, loop: true },
+    attack: { file: `assets/monsters/skeleton-attack.png`, fw: 150, fh: 150, start: 0, end: 5, fps: 16, loop: false },
+    hurt: { file: `assets/monsters/skeleton-attack.png`, fw: 150, fh: 150, start: 0, end: 1, fps: 14, loop: false },
+    death: { file: `assets/monsters/skeleton-attack.png`, fw: 150, fh: 150, start: 0, end: 5, fps: 8, loop: false },
+  }},
+};
+
 const HORDE = {
   minionsMax: 5,
   minionRespawnSeconds: 2.5,
@@ -5394,8 +5510,9 @@ var uf = class extends l.default.Scene {
       super({ key: `BootScene` });
     }
     preload() {
-      for (let sk of HORDE_SKINS)
-        this.load.spritesheet(`hs-${sk.id}`, sk.file, { frameWidth: sk.fw, frameHeight: sk.fh });
+      for (let [tid, mt] of Object.entries(MON_ANIMS))
+        for (let [an, v] of Object.entries(mt.anims))
+          this.load.spritesheet(`mon-${tid}-${an}`, v.file, { frameWidth: v.fw, frameHeight: v.fh });
       for (let h of HERO.sheets)
         this.load.spritesheet(`hero-${h.anim}-${h.dir}`, h.file, { frameWidth: HERO.fw, frameHeight: HERO.fh });
       (this.load.image(`portalRing`, `assets/sprites/portalRing.png`),
@@ -5445,13 +5562,14 @@ var uf = class extends l.default.Scene {
           frameRate: HERO.fps[h.anim],
           repeat: h.anim === `atk1` || h.anim === `atk2` ? 0 : -1,
         });
-      for (let sk of HORDE_SKINS)
-        this.anims.create({
-          key: `ha-${sk.id}`,
-          frames: this.anims.generateFrameNumbers(`hs-${sk.id}`, { start: 0, end: sk.frames - 1 }),
-          frameRate: 10,
-          repeat: -1,
-        });
+      for (let [tid, mt] of Object.entries(MON_ANIMS))
+        for (let [an, v] of Object.entries(mt.anims))
+          this.anims.create({
+            key: `mon-${tid}-${an}`,
+            frames: this.anims.generateFrameNumbers(`mon-${tid}-${an}`, { start: v.start, end: v.end }),
+            frameRate: v.fps,
+            repeat: v.loop ? -1 : 0,
+          });
       (this.anims.create({
         key: `van-idle`,
         frames: this.anims.generateFrameNumbers(`vanIdle`, { start: 0, end: 5 }),
@@ -5792,7 +5910,7 @@ var uf = class extends l.default.Scene {
         this.input.keyboard?.removeCapture(`UP,DOWN,LEFT,RIGHT,SPACE`));
     }
   },
-  rp = [`brute`, `swarmer`, `shooter`],
+  rp = [`brute`, `swarmer`, `shooter`, `slime`, `mimic`, `rat`, `bat`, `goblin`, `soldier`, `skeleton`, `mushroom`, `flyingeye`],
   ip = {
     brute: {
       id: `brute`,
@@ -5851,6 +5969,15 @@ var uf = class extends l.default.Scene {
       color: 2964331,
       accent: 0x9d7bff,
     },
+    slime: { id: `slime`, name: `Limo Vivo`, kind: `melee`, hp: 30, speed: 40, damage: 9, radius: 14, xp: 2, coinMultiplier: 1, contactRange: 16, windup: 0.5, attackCooldown: 1.4, preferredRange: 0, projectileSpeed: 0, projectileRadius: 0, color: 0x3aa653, accent: 0x9ff5b0, skin: `slime` },
+    mimic: { id: `mimic`, name: `Mímico Faminto`, kind: `melee`, hp: 60, speed: 36, damage: 16, radius: 16, xp: 3, coinMultiplier: 1.3, contactRange: 20, windup: 0.9, attackCooldown: 1.8, preferredRange: 0, projectileSpeed: 0, projectileRadius: 0, color: 0x8a5a2b, accent: 0xf2c46b, skin: `mimic` },
+    rat: { id: `rat`, name: `Ratazana Veloz`, kind: `melee`, hp: 12, speed: 110, damage: 5, radius: 9, xp: 1, coinMultiplier: 0.6, contactRange: 12, windup: 0.15, attackCooldown: 0.7, preferredRange: 0, projectileSpeed: 0, projectileRadius: 0, color: 0x6b5b4d, accent: 0xd9c2a0, skin: `rat` },
+    bat: { id: `bat`, name: `Morcego Sombrio`, kind: `melee`, hp: 16, speed: 95, damage: 7, radius: 10, xp: 1, coinMultiplier: 0.8, contactRange: 14, windup: 0.2, attackCooldown: 0.9, preferredRange: 0, projectileSpeed: 0, projectileRadius: 0, color: 0x3b2a4f, accent: 0xb48cff, skin: `bat` },
+    goblin: { id: `goblin`, name: `Goblin Saqueador`, kind: `melee`, hp: 24, speed: 80, damage: 8, radius: 12, xp: 2, coinMultiplier: 1, contactRange: 14, windup: 0.3, attackCooldown: 1, preferredRange: 0, projectileSpeed: 0, projectileRadius: 0, color: 0x5a8f2a, accent: 0xc8f07a, skin: `goblin` },
+    soldier: { id: `soldier`, name: `Soldado Caído`, kind: `melee`, hp: 50, speed: 55, damage: 14, radius: 15, xp: 3, coinMultiplier: 1.4, contactRange: 18, windup: 0.6, attackCooldown: 1.6, preferredRange: 0, projectileSpeed: 0, projectileRadius: 0, color: 0x7d8796, accent: 0xd0d8e6, skin: `soldier` },
+    skeleton: { id: `skeleton`, name: `Esqueleto Errante`, kind: `melee`, hp: 34, speed: 62, damage: 11, radius: 13, xp: 2, coinMultiplier: 1.1, contactRange: 16, windup: 0.5, attackCooldown: 1.3, preferredRange: 0, projectileSpeed: 0, projectileRadius: 0, color: 0xc9c2b0, accent: 0xffffff, skin: `skeleton` },
+    mushroom: { id: `mushroom`, name: `Cogumelo Venenoso`, kind: `ranged`, hp: 28, speed: 30, damage: 8, radius: 13, xp: 3, coinMultiplier: 1.2, contactRange: 0, windup: 0.6, attackCooldown: 2, preferredRange: 190, projectileSpeed: 170, projectileRadius: 6, color: 0xb0365c, accent: 0xff8fb0, skin: `mushroom` },
+    flyingeye: { id: `flyingeye`, name: `Olho Voador`, kind: `ranged`, hp: 22, speed: 70, damage: 6, radius: 11, xp: 3, coinMultiplier: 1.2, contactRange: 0, windup: 0.5, attackCooldown: 1.8, preferredRange: 220, projectileSpeed: 200, projectileRadius: 5, color: 0x5b3f8c, accent: 0xff5a5a, skin: `flyingeye` },
   },
   ap = { halfWidth: 760, halfHeight: 520 },
   op = {
@@ -5885,15 +6012,31 @@ function cp(e) {
 function lp(e) {
   return 1 + Math.floor(e / 2);
 }
+const WAVE_COMBOS = [
+  [`brute`],
+  [`brute`, `rat`],
+  [`swarmer`, `slime`],
+  [`brute`, `goblin`, `shooter`],
+  [`rat`, `bat`, `swarmer`],
+  [`mimic`, `skeleton`, `shooter`],
+  [`soldier`, `mushroom`, `brute`],
+  [`flyingeye`, `goblin`, `bat`],
+  [`slime`, `mimic`, `swarmer`, `rat`],
+  [`soldier`, `skeleton`, `mushroom`, `flyingeye`],
+];
+function waveCombo(w) {
+  return WAVE_COMBOS[(w - 1) % WAVE_COMBOS.length];
+}
 function up(e) {
   let t = Math.max(1, Math.floor(e)),
     n = t - 1,
-    r = { brute: 1, swarmer: 0, shooter: 0 };
-  (t >= 2 && (r.swarmer = 1.2), t >= 3 && (r.shooter = 0.8), t >= 6 && (r.shooter = 1.1));
+    r = Object.fromEntries(rp.map((k) => [k, 0]));
+  for (let k of waveCombo(t)) r[k] = 1;
   for (let e of rp) r[e] = Math.max(0, r[e]);
   return {
     wave: t,
-    durationSeconds: 30,
+    durationSeconds: 40,
+    budget: Math.min(80, 8 + 3 * n),
     spawnInterval: Math.max(0.22, 1 * 0.91 ** n),
     spawnCount: Math.min(14, 1 + Math.floor(n / 3)),
     maxAlive: Math.min(sp.maxEnemies, 5 + 2 * n),
@@ -6339,6 +6482,8 @@ var dm = class {
     beginWave(e) {
       ((this.wave = e),
         (this.waveElapsed = 0),
+        (this.waveSpawned = 0),
+        this.enemies.forEach((m) => (m.waveTag = !1)),
         (this.spawnTimer = 0.5),
         this.push({ type: `wave-start`, wave: e }),
         e % 7 === 0 && e > 0 && this.spawnHordeBoss(e));
@@ -6356,7 +6501,7 @@ var dm = class {
         });
       if (b) {
         ((b.isBoss = !0),
-          (b.skin = pickSkin(this.rng)),
+          (b.skin = BOSS_SKIN),
           (b.radius *= HORDE.bossRadiusMult),
           (b.maxHp = b.hp),
           (this.hordeActive = !1),
@@ -6419,9 +6564,11 @@ var dm = class {
       let t = up(this.wave);
       if (((this.spawnTimer -= e), this.spawnTimer <= 0)) {
         this.spawnTimer = t.spawnInterval;
-        for (let e = 0; e < t.spawnCount && !(this.aliveEnemies >= t.maxAlive); e++) this.spawnWaveEnemy(t);
+        for (let i = 0; i < t.spawnCount && this.waveSpawned < t.budget && this.aliveEnemies < t.maxAlive; i++)
+          this.spawnWaveEnemy(t) && this.waveSpawned++;
       }
-      this.waveElapsed >= t.durationSeconds && this.completeWave();
+      let alive = this.enemies.reduce((n, m) => n + (m.active && m.waveTag ? 1 : 0), 0);
+      (this.waveElapsed >= t.durationSeconds || (this.waveSpawned >= t.budget && alive === 0)) && this.completeWave();
     }
     spawnWaveEnemy(e) {
       let t = this.pickArchetype(e.weights),
@@ -6429,7 +6576,8 @@ var dm = class {
         r = sp.spawnRingMin + this.rng.next() * (sp.spawnRingMax - sp.spawnRingMin),
         i = om(this.player.x + Math.cos(n) * r, -ap.halfWidth, ap.halfWidth),
         a = om(this.player.y + Math.sin(n) * r, -ap.halfHeight, ap.halfHeight);
-      this.placeEnemy(t, i, a, e);
+      let m = this.placeEnemy(t, i, a, e);
+      return m && ((m.waveTag = !0), m);
     }
     pickArchetype(e) {
       let t = 0;
@@ -6446,6 +6594,7 @@ var dm = class {
       return (
         (i.active = !0),
         (i.isBoss = !1),
+        (i.waveTag = !1),
         (i.horde = !1),
         (i.skin = null),
         (i.archetype = e),
@@ -6699,7 +6848,14 @@ var dm = class {
         ((e.active = !1),
         this.aliveEnemies--,
         this.runKills++,
-        this.push({ type: `enemy-killed`, enemyId: e.archetype }),
+        this.push({
+          type: `enemy-killed`,
+          enemyId: e.archetype,
+          typeId: e.isBoss || e.horde ? e.skin : TYPE_OF[e.archetype],
+          x: e.x,
+          y: e.y,
+          big: !!e.isBoss,
+        }),
         this.spawnCrystal(e.x, e.y, `xp`, t.xp * 3),
         this.rng.next() < sp.coinChance * t.coinMultiplier)
       ) {
@@ -6755,7 +6911,11 @@ var dm = class {
     openLevelChoice() {
       this.pendingLevelUps--;
       let ok = (u) =>
-          !((u.minRunLevel ?? 1) > this.runLevel || (u.classes && !u.classes.includes(this.classId))),
+          !(
+            (u.minRunLevel ?? 1) > this.runLevel ||
+            (u.classes && !u.classes.includes(this.classId)) ||
+            (u.id === `reach` && this.classId === `arcanist`)
+          ),
         all = tm.filter(ok),
         picks = [];
       for (let cat of [`ataque`, `utilidade`, `sobrevivencia`]) {
@@ -6769,12 +6929,19 @@ var dm = class {
       }
       ((this.recentOffers = [...this.recentOffers, ...picks].slice(-9)),
         (this.levelChoice = (() => {
-          let d = all.filter((u) => u.id === `might` || u.id === `fury2`),
-            r = all.filter((u) => u.id === `reach`),
-            out = [];
-          if (d.length) out.push(d[Math.floor(this.rng.next() * d.length)].id);
-          if (r.length) out.push(r[0].id);
-          for (let p of picks) out.length < 3 && !out.includes(p) && out.push(p);
+          let fam = (id) => (id === `might` || id === `fury2` ? `dano` : id === `haste` || id === `cool2` ? `cadencia` : id),
+            out = [],
+            add = (id) => {
+              if (id && out.length < 3 && !out.some((o) => fam(o) === fam(id))) out.push(id);
+            };
+          let d = all.filter((u) => u.id === `might` || u.id === `fury2`);
+          if (d.length) add(d[Math.floor(this.rng.next() * d.length)].id);
+          for (let p of picks) add(p);
+          let rest = all.filter((u) => !out.some((o) => fam(o) === fam(u.id)));
+          while (out.length < 3 && rest.length) {
+            add(rest[Math.floor(this.rng.next() * rest.length)].id);
+            rest = all.filter((u) => !out.some((o) => fam(o) === fam(u.id)));
+          }
           return out;
         })()),
         this.push({ type: `level-choice`, options: picks }));
@@ -7008,7 +7175,7 @@ var dm = class {
           this.bus.emit(`run:checkpoint`, { wave: e.wave });
           break;
         case `enemy-killed`:
-          this.bus.emit(`combat:enemy-killed`, { enemyId: e.enemyId });
+          this.bus.emit(`combat:enemy-killed`, { enemyId: e.enemyId, typeId: e.typeId, x: e.x, y: e.y, big: e.big });
           break;
         case `level-choice`:
           this.bus.emit(`combat:level-choice`, { options: [...e.options] });
@@ -7037,6 +7204,12 @@ var dm = class {
   },
   oh = { vanguard: 5214166, reaper: 0x9c5cc9, arcanist: 4179637 },
   sh = { vanguard: `Vanguarda`, reaper: `Ceifador`, arcanist: `Arcanista` };
+// Tom vermelho progressivo: quanto maior a wave, mais o monstro puxa para o vermelho.
+function heatTint(w) {
+  let f = Math.min(0.6, Math.max(0, (w - 1) * 0.02)),
+    g = Math.round(255 - (255 - 59) * f);
+  return (255 << 16) | (g << 8) | g;
+}
 function ch(e, t) {
   return { sx: e, sy: t * th, s: 1 + (t / ap.halfHeight) * 0.08 };
 }
@@ -7090,6 +7263,15 @@ var dh = class extends l.default.Scene {
     }
     create() {
       ((this.director = new eh(this.sceneData.bus)),
+        (this.corpseOff = this.sceneData.bus.on(`combat:enemy-killed`, (d) => this.spawnCorpse(d))),
+        (this.onLevelKey = (ev) => {
+          let i = [`1`, `2`, `3`].indexOf(ev.key),
+            opts = this.sim?.levelChoice;
+          i >= 0 && opts && opts[i] && this.director.chooseUpgrade(opts[i]);
+        }),
+        this.input.keyboard?.on(`keydown`, this.onLevelKey),
+        this.events.once(`shutdown`, () => this.input.keyboard?.off(`keydown`, this.onLevelKey)),
+        this.events.once(`shutdown`, () => this.corpseOff?.()),
         (this.sim = this.director.start({
           classId: this.sceneData.classId,
           maxHp: this.sceneData.maxHp,
@@ -7109,9 +7291,16 @@ var dh = class extends l.default.Scene {
       ((this.playerSprite = this.add.sprite(0, 0, t.key, 0).setOrigin(t.originX, t.originY).setVisible(!1)),
         this.worldLayer.add(this.playerSprite));
       this.enemyImgs = [];
+      this.bossOutline = this.add
+        .sprite(0, 0, `mon-mimicboss-idle`, 0)
+        .setVisible(!1)
+        .setOrigin(0.5, 0.5)
+        .setTint(0xb48cff)
+        .setAlpha(0.85);
+      this.worldLayer.add(this.bossOutline);
       this.allyImgs = [];
       for (let i = 0; i < sp.maxEnemies; i++) {
-        let im = this.add.sprite(0, 0, `orcWalk`, 0).setVisible(!1).setOrigin(0.5, 0.8);
+        let im = this.add.sprite(0, 0, `orcWalk`, 0).setVisible(!1).setOrigin(0.5, 0.5);
         (this.worldLayer.add(im), this.enemyImgs.push(im));
       }
       for (let i = 0; i < 200; i++) {
@@ -7358,11 +7547,7 @@ var dh = class extends l.default.Scene {
                 ? this.buildCheckpointOverlay()
                 : t === `pause`
                   ? this.buildPauseOverlay()
-                  : e.levelChoice &&
-                    this.sceneData.bus.emit(`ui:levelup`, {
-                      options: e.levelChoice,
-                      pick: (i) => this.director.chooseUpgrade(i),
-                    }))));
+                  : e.levelChoice && this.buildLevelOverlay(e.levelChoice))));
     }
     clearOverlay() {
       ((this.overlayLayer &&= (this.overlayLayer.destroy(!0), null)), (this.overlayKey = null));
@@ -7381,50 +7566,25 @@ var dh = class extends l.default.Scene {
     buildLevelOverlay(e) {
       let t = this.scale.width,
         n = this.scale.height,
-        r = this.newOverlayLayer();
-      (r.add(
-        this.add
-          .text(t / 2, n * 0.26, `Subiu de nível! Escolha uma melhoria temporária`, {
-            ...ah,
-            fontSize: `22px`,
-            fontStyle: `bold`,
-          })
-          .setOrigin(0.5),
-      ),
-        r.add(
+        r = this.add.container(0, 0);
+      (this.uiLayer.add(r), (this.overlayLayer = r));
+      let w = 230,
+        h = 150,
+        gap = 18,
+        total = w * e.length + gap * (e.length - 1),
+        x0 = t / 2 - total / 2 + w / 2;
+      e.forEach((id, i) => {
+        let u = tm.find((x) => x.id === id),
+          btn = this.makeButton(x0 + i * (w + gap), n * 0.62, w, h, ``, () => this.director.chooseUpgrade(id));
+        btn.add([
           this.add
-            .text(t / 2, n * 0.31, `Válida só nesta expedição`, { ...ah, fontSize: `13px`, color: `#9a93b5` })
+            .text(0, -52, `${i + 1} · ${u?.name ?? id}`, { ...ah, fontSize: `17px`, fontStyle: `bold`, color: `#f2c46d`, wordWrap: { width: w - 20 }, align: `center` })
             .setOrigin(0.5),
-        ));
-      let i = Math.min(260, (t - 60 - 32) / 3),
-        a = i * e.length + 16 * (e.length - 1),
-        o = t / 2 - a / 2 + i / 2;
-      e.forEach((e, t) => {
-        let a = tm.find((t) => t.id === e),
-          s = this.makeButton(o + t * (i + 16), n * 0.55, i, 180, ``, () => {
-            this.director.chooseUpgrade(e);
-          });
-        (r.add(s),
-          r.add(
-            this.add
-              .text(o + t * (i + 16), n * 0.55 - 52, a?.name ?? e, {
-                ...ah,
-                fontSize: `18px`,
-                fontStyle: `bold`,
-                color: `#f2c46d`,
-              })
-              .setOrigin(0.5),
-          ),
-          r.add(
-            this.add
-              .text(o + t * (i + 16), n * 0.55 + 6, a?.description ?? ``, {
-                ...ah,
-                fontSize: `14px`,
-                wordWrap: { width: i - 28 },
-                align: `center`,
-              })
-              .setOrigin(0.5),
-          ));
+          this.add
+            .text(0, 8, u?.description ?? ``, { ...ah, fontSize: `13px`, color: `#e8e0f5`, wordWrap: { width: w - 28 }, align: `center` })
+            .setOrigin(0.5),
+        ]);
+        r.add(btn);
       });
     }
     buildCheckpointOverlay() {
@@ -7633,20 +7793,46 @@ O progresso desta expedição será salvo no perfil.`,
         if (!im) return;
         if (!m.active) {
           im.visible && im.setVisible(!1);
+          im.lastSx = void 0;
           return;
         }
         let q = ch(m.x, m.y),
-          sk = m.skin && (m.isBoss || m.horde) ? HORDE_SKINS.find((x) => x.id === m.skin) : null,
-          norm = sk ? 100 / sk.fw : 1,
-          big = m.isBoss ? 4 : 2.5,
-          dist = m.isBoss ? 1.3 : 1,
-          tint = m.flash > 0 ? 0xff8a8a : m.horde && !m.isBoss ? 0xff3b3b : TC[m.archetype];
+          tid = m.isBoss || m.horde ? m.skin : TYPE_OF[m.archetype],
+          ma = MON_ANIMS[tid],
+          dxs = im.lastSx === void 0 ? 0 : q.sx - im.lastSx,
+          moved = im.lastSx !== void 0 && Math.abs(dxs) + Math.abs(q.sy - im.lastSy) > 0.4,
+          big = m.isBoss ? 5.2 : 2.5,
+          dist = m.isBoss ? 1.1 : 1,
+          norm = MON_REF / ma.size,
+          atkNow = m.windup > 0 || m.cooldown > ip0[m.archetype].attackCooldown - 0.3,
+          tint = m.flash > 0 ? 0xff8a8a : m.horde && !m.isBoss ? 0xff3b3b : m.isBoss ? 0xffffff : heatTint(e.wave);
+        if (m.flash > 0) im.hurtUntil = this.time.now + 260;
+        let st = this.time.now < (im.hurtUntil || 0) ? `hurt` : atkNow ? `attack` : moved ? `walk` : `idle`,
+          key = `mon-${tid}-${st}`;
+        if (im.curKey !== key) {
+          im.curKey = key;
+          im.play(key, !0);
+        }
+        Math.abs(dxs) > 0.4 && im.setFlipX(dxs < 0);
+        im.lastSx = q.sx;
+        im.lastSy = q.sy;
+        let fy = 0;
+        if (m.isBoss) {
+          fy = (30 + 7 * Math.sin(this.time.now / 380)) * q.s;
+          t.fillStyle(0, 0.35).fillEllipse(q.sx, q.sy, 110 * q.s, 34 * q.s);
+          let ol = this.bossOutline;
+          ol &&
+            (ol
+              .setVisible(!0)
+              .setPosition(q.sx, q.sy - fy)
+              .setScale(q.s * big * norm * 1.12, q.s * big * norm * dist * 1.12)
+              .setDepth(q.sy - 1),
+            ol.curKey !== key && (ol.curKey = key, ol.play(key, !0)));
+        }
         im.setVisible(!0)
-          .setTexture(sk ? `hs-${sk.id}` : MK[m.archetype])
-          .play(sk ? `ha-${sk.id}` : MA[m.archetype], !0)
-          .setPosition(q.sx, q.sy)
+          .setPosition(q.sx, q.sy - fy)
           .setScale(q.s * big * norm, q.s * big * norm * dist)
-          .setTint(tint)
+          .setTint(m.isBoss ? 0xe6d4ff : tint)
           .setDepth(q.sy);
         if (m.windup > 0) {
           let k = 1 - m.windup / m.windupMax,
@@ -7668,6 +7854,7 @@ O progresso desta expedição será salvo no perfil.`,
             t.fillRect(q.sx - w / 2, top, w * Math.max(0, m.hp / m.maxHp), 4));
         }
       });
+      this.bossOutline && !e.enemies.some((m) => m.active && m.isBoss) && this.bossOutline.setVisible(!1);
       for (let i = e.enemies.length; i < this.enemyImgs.length; i++)
         this.enemyImgs[i].visible && this.enemyImgs[i].setVisible(!1);
       e.allies.forEach((g, i) => {
@@ -7675,11 +7862,16 @@ O progresso desta expedição será salvo no perfil.`,
         if (!im) return;
         let q = ch(g.x, g.y);
         let atk = g.atkT > 0;
+        let tid = TYPE_OF[g.arch] || g.arch,
+          ma = MON_ANIMS[tid];
+        if (!ma) {
+          im.setVisible(!1);
+          return;
+        }
         im.setVisible(!0)
-          .setTexture(atk ? MKA[g.arch] : MK[g.arch])
-          .play(atk ? MAA[g.arch] : MA[g.arch], !0)
+          .play(`mon-${tid}-${atk ? `attack` : `walk`}`, !0)
           .setPosition(q.sx, q.sy)
-          .setScale(q.s * 2.5)
+          .setScale(q.s * 2.5 * (MON_REF / ma.size))
           .setTint(0xbfe9ff)
           .setAlpha(0.75)
           .setDepth(q.sy - 1);
@@ -7846,6 +8038,20 @@ O progresso desta expedição será salvo no perfil.`,
         e.setPosition(i.sx, i.sy - 30 - r * 26).setAlpha(1 - r * 0.9);
       }
       for (let [e, n] of this.textViews) t.has(e) || (n.setVisible(!1), this.textViews.delete(e));
+    }
+    spawnCorpse(d) {
+      let ma = MON_ANIMS[d.typeId];
+      if (!ma || !ma.anims.death) return;
+      let q = ch(d.x, d.y),
+        key = `mon-${d.typeId}-death`,
+        big = d.big ? 4 : 2.5,
+        norm = MON_REF / ma.size,
+        c = this.add
+          .sprite(q.sx, q.sy, key, 0)
+          .setOrigin(0.5, 0.5)
+          .setScale(q.s * big * norm, q.s * big * norm * (d.big ? 1.1 : 1))
+          .setDepth(q.sy - 2);
+      (this.worldLayer.add(c), c.play(key), c.once(`animationcomplete`, () => c.destroy()));
     }
     finish() {
       if (this.finished) return;

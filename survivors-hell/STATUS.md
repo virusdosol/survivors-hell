@@ -1,6 +1,6 @@
 # Situação atual do projeto
 
-Última atualização: versão v0.6 (herói Adventurer com todas as animações).
+Última atualização: versão v0.10 (bosses flutuantes, hitbox, escolha de melhorias com teclas 1/2/3).
 
 ## Resumo
 
