@@ -1,0 +1,465 @@
+# Inventário do jogo (gerado automaticamente)
+
+Gerado por `tools/inventario.py` a partir de `src/game/game.js`.
+Não edite à mão: rode o script de novo depois de mudar o código.
+
+## Cenas
+- `BootScene`
+- `BossScene`
+- `CityScene`
+- `expedition`
+
+## Texturas e spritesheets (18)
+- `arcIdle`
+- `arcRun`
+- `bloodAtk`
+- `bloodWalk`
+- `demonAtk`
+- `demonWalk`
+- `merchantImg`
+- `orcAtk`
+- `orcWalk`
+- `portalRing`
+- `portalSwirl`
+- `reaIdle`
+- `reaRun`
+- `statueImg`
+- `tsGrass`
+- `tsStone`
+- `vanIdle`
+- `vanRun`
+
+## Animações (13)
+- `a-blood`
+- `a-demon`
+- `a-orc`
+- `arc-idle`
+- `arc-run`
+- `m-blood`
+- `m-brute`
+- `m-demon`
+- `portal-spin`
+- `rea-idle`
+- `rea-run`
+- `van-idle`
+- `van-run`
+
+## Controles
+- `UP,DOWN,LEFT,RIGHT,SPACE`
+- `W,A,S,D,SPACE,Q,ESC`
+
+## Nomes de itens, melhorias e entidades (97)
+- Afinidade Elemental
+- Alcance Ampliado
+- Alcance Largo
+- Alma Faminta
+- Ampulheta Partida
+- Arauto das Brasas Eternas
+- Arcanista
+- Arma ${tn}
+- Armadura ${tn}
+- Armadura de Couro
+- Barreira
+- Bastião
+- Brado de Guerra
+- Brutamontes
+- Cajado
+- Cajado de Carvalho
+- Canalização
+- Carne Sombria
+- Ceifa Total
+- Ceifador
+- Ceifeiro das Estações Perdidas
+- Chuva de Meteoros de Cobre
+- Ciclo Reverso
+- Colheita Noturna
+- Colosso de Sal e Ossos
+- Conjurador Sombrio
+- Coração Coroado de Estrelas Mortas
+- Coração de Gravidade Invertida
+- Coroa de Relâmpagos Cegos
+- Cota de Malha
+- Couraça
+- Couro Reforçado
+- Dreno Vital
+- Eco Sem Rosto
+- Elementos Vivos
+- Elmo ${tn}
+- Elmo de Couro
+- Elmo de Ferro
+- Esmagador
+- Espada
+- Espada de Ferro
+- Espelho de Mil Ecos
+- Esquiva Rápida
+- Explosão Arcana
+- Fio Afiado
+- Fluxo Constante
+- Foco Arcano
+- Foice
+- Foice Ampla
+- Foice de Ferro
+- Fragmento de Chefe
+- Fênix de Brasa Antiga
+- Fúria
+- Fúria Intensa
+- Giro Rápido
+- Golpe Pesado
+- Golpe Titânico
+- Guarda Firme
+- Investida
+- Longo Alcance
+- Lâmina Espectral
+- Manto de Ninguém
+- Marca da Ceifa
+- Minério de Ferro
+- Muralha Viva
+- Mãe das Marés Cinzentas
+- Olho Certeiro
+- Passo Leve
+- Passo Sombrio
+- Passos Firmes
+- Poder Ancestral
+- Pressa Ancestral
+- Projétil Extra
+- Pulso Arcano
+- Punho do Colapso Estelar
+- Pés Ligeiros
+- Recuperação
+- Redemoinho Espectral
+- Rei-Corvo das Tempestades
+- Retalho de Couro
+- Ritmo Frenético
+- Sede de Sangue
+- Sede Espectral
+- Senhor do Vazio Dourado
+- Sentinela de Ferro Oxidado
+- Sifão de Mana
+- Singularidade Negra
+- Sombra Veloz
+- Tempestade Arcana
+- Ticket de Troca de Classe
+- Titã de Vidro Quebrado
+- Vanguarda
+- Veterano
+- Vigor
+- Vitalidade Arcana
+- Véu Frio
+- Ímpeto
+
+## Raridades
+- `common`
+- `legendary`
+- `mythic`
+- `rare`
+- `uncommon`
+
+## Textos da interface (308)
+- +1 projétil
+- +10% de vida máxima.
+- +12% de chance de crítico
+- +25% de dano e +10% de cadência
+- +30 de vida máxima
+- +4% de vida máxima por rank
+- +5% de chance de crítico por rank
+- +5% de vida máxima por rank
+- +6% de chance de crítico por rank
+- +8% de chance de crítico
+- Afinidade Elemental
+- Alcance Ampliado
+- Alcance Largo
+- Alcançar a horda 10
+- Alcançar a horda 12
+- Alma Faminta
+- Ampulheta Partida
+- Ao cair, renasce uma vez por expedição com metade da vida.
+- Arauto das Brasas Eternas
+- Armadura de Couro
+- Armadura de Ossos Cristalizados
+- Armadura do Coração Fóssil
+- Armazenamento indisponível.
+- Armazenamento indisponível: progresso será mantido só nesta sessão.
+- Arraste à esquerda para mover · toque à direita para esquivar
+- Arrasto de cristal
+- Avança numa linha reta e atinge tudo no caminho.
+- Ação disponível só na cidade.
+- Bando de sombras
+- bankItems inválido
+- Bastião
+- Brado de Guerra
+- Buraco de estrela
+- Buraco dourado
+- Cada disparo vira três projéteis durante alguns segundos.
+- Cajado de Brotos Eternos
+- Cajado de Carvalho
+- Cajado de Engrenagens
+- Cajado de Facetas
+- Cajado de Sal Vivo
+- Cajado do Coração Apagado
+- Cajado do Fogo Eterno
+- Cajado do Murmúrio
+- Canalização
+- Capuz das Estações
+- Carapaça de Névoa Salgada
+- Cardume de névoa
+- Carne Sombria
+- Carregando cidade…
+- Carteira excederia o limite.
+- Ceifa Total
+- Ceifeiro das Estações Perdidas
+- Cetro de Tempestade
+- Cetro do Ouro Negro
+- Chefe derrotado!
+- Chuva de faíscas
+- Chuva de Meteoros de Cobre
+- Ciclo Reverso
+- Cinzas rastejantes
+- Cinzel, Georgia, serif
+- Classe inválida
+- Colheita circular
+- Colheita Noturna
+- Colosso de estilhaços
+- Colosso de Sal e Ossos
+- Combatente de linha de frente. Arcos curtos e fortes, muita resistência.
+- Cometa de brasa
+- Conjurador Sombrio
+- Coração Coroado de Estrelas Mortas
+- Coração de Gravidade Invertida
+- Coroa de Estilhaços
+- Coroa de Estrelas Mortas
+- Coroa de Penas Elétricas
+- Coroa de Relâmpagos Cegos
+- Coroa do Vazio
+- Coroa que devora a luz
+- Corte do vazio
+- Cota de Malha
+- Couraça
+- Couraça de Ferro Oxidado
+- Couraça Incandescente
+- Couro Reforçado
+- Crânio Coroado de Sal
+- Custo: 1 ponto
+- Derrotar o chefe 1
+- Derrotar o chefe 2
+- Derrotar o chefe 3
+- Derrotar o chefe 4
+- Derrotar o chefe 5
+- Diadema das Marés
+- Dreno Vital
+- Duplo mergulho
+- Eco de ruído
+- Eco Sem Rosto
+- Elementos Vivos
+- Elmo da Sentinela Oxidada
+- Elmo de Brasa Viva
+- Elmo de Couro
+- Elmo de Ferro
+- equipamento inválido
+- Espada de Cristal Fraturado
+- Espada de Ferro
+- Espada de Outono
+- Espada do Último Sol
+- Espada Flamejante Antiga
+- Espelho de Mil Ecos
+- Espiral de espuma
+- Esquiva pronta
+- Esquiva Rápida
+- Esta ação só pode ser feita na cidade
+- Este item não está à venda.
+- Este item não pode ser vendido.
+- Estilhaçamento
+- Estilhaço de sal
+- Estrelas órfãs
+- EXPEDIÇÃO
+- expedição já bancada
+- expedição não está ativa
+- Explosão Arcana
+- Explosão cósmica que destrói projéteis e empurra o chefe.
+- Fantasma aliado invocado!
+- Ferrugem viva
+- Fio Afiado
+- Fluxo Constante
+- Foco Arcano
+- Fogo que nunca apaga
+- Foice Ampla
+- Foice das Quatro Estações
+- Foice de arcos largos e área. Alcance intermediário, controle da multidão.
+- Foice de Asas Partidas
+- Foice de Cinzas
+- Foice de Costela
+- Foice de Eclipse
+- Foice de Ferro
+- Foice de Rebite
+- Foice de Silêncio
+- Foice do Pulso Final
+- Foicinhada veloz
+- Força
+- Fragmento de Chefe
+- Fragmentos vivos
+- Fênix de Brasa Antiga
+- Fênix de Brasa Antiga: você renasceu!
+- Fúria
+- Fúria Intensa
+- Gancho de Corrente Úmida
+- Gira a foice por três segundos, atingindo tudo ao redor.
+- Giro Rápido
+- Golpe Pesado
+- Golpe Titânico
+- Guarda Firme
+- Guardiã da primeira ponte
+- Identificador de run inválido.
+- Inventário
+- inventário com tamanho inválido
+- Investida de vigia
+- Invoca meteoros sobre o campo de batalha, atingindo o chefe.
+- Item único só pode ser adicionado em quantidade 1
+- Itens excedentes foram enviados ao banco.
+- JSON inválido
+- Já existe uma atividade em andamento.
+- já existe uma expedição ativa
+- Lança o chefe para cima e o paralisa ao redor de você.
+- Lendária
+- Libera uma explosão de área onde há mais inimigos.
+- Longo Alcance
+- Lâmina da Sentinela
+- Lâmina de Relâmpago Caído
+- Lâmina do Ocaso
+- Lâmina Espectral
+- Lâmina Ressonante
+- Lâmina Rotativa de Prisma
+- Mantel de Trovão Negro
+- Manto de Ecos Partidos
+- Manto de Luz Consumida
+- Manto de Ninguém
+- Marca da Ceifa
+- Maça de Pedra Branca
+- melhoria não oferecida nesta escolha
+- Mergulho de tempestade
+- Minério de Ferro
+- Mochila cheia.
+- Mochila cheia: libere um slot antes de adicionar
+- Mochila cheia: nada foi movido
+- Mochila e banco cheios.
+- Moedas da run inválidas.
+- Moedas insuficientes na carteira.
+- Montanha de tudo que foi
+- Mortalha de Folhas Secas
+- Muralha Viva
+- Máscara Sem Feições
+- Mãe das Marés Cinzentas
+- Navegação indisponível.
+- Nenhum bônus equipado.
+- nenhuma expedição ativa
+- Não foi possível adquirir.
+- Não foi possível comprar.
+- Não foi possível salvar o progresso.
+- Não foi possível trocar a classe.
+- Não foi possível vender.
+- Não é possível equipar.
+- O chefe venceu desta vez.
+- O chefe venceu desta vez. Seu progresso permanente foi preservado.
+- O fim que pulsa
+- O que repete tua voz
+- Olho Certeiro
+- Onda rasteira
+- Operação recusada.
+- Orbe das Profundezas
+- Ossos que se erguem
+- Para o tempo dos inimigos e projéteis hostis.
+- Passo de colosso
+- Passo Leve
+- Passo Sombrio
+- Passos Firmes
+- PatternScheduler precisa de ao menos uma fase
+- PAUSADO — ESC para continuar
+- Pertence a outra classe
+- Pisão de bigorna
+- Placas de Vidro Temperado
+- Poder Ancestral
+- Pontos redistribuídos.
+- Portal de expedição
+- Portal inválido.
+- Poça de magma
+- Poça de maré
+- Pressa Ancestral
+- profileLevel inválido
+- Projéteis mágicos de longo alcance com efeitos elementais.
+- Projétil Extra
+- Pulso Arcano
+- Punho do Colapso Estelar
+- Puxa projéteis e minions para você e os absorve.
+- Pés Ligeiros
+- quantidade de XP inválida
+- Quantidade deve ser inteiro positivo
+- Quantidade insuficiente na mochila
+- Quantidade insuficiente no banco
+- Quantidade inválida.
+- Queda de cacos
+- Queda de cometa
+- Quem colhe o tempo
+- Raio no chão
+- Raiz que prende
+- Rajada de rebites
+- Recompensa não concedida
+- Recuperação
+- Redemoinho Espectral
+- Redistribuir todos os pontos de skill?
+- Rei-Corvo das Tempestades
+- Relâmpago salta de alvo em alvo, causando dano em cadeia.
+- Relíquia
+- Ressonância
+- Restaura parte da vida e limpa todos os ataques em curso.
+- Retalho de Couro
+- Revoada de penas
+- Ritmo Frenético
+- runId obrigatório
+- Safra sombria
+- Saldo bancário insuficiente.
+- Saldo excederia o limite.
+- save não é objeto
+- Sede de Sangue
+- Sede Espectral
+- Sem pontos.
+- Sem relíquia
+- Senhor das asas de raio
+- Senhor do Vazio Dourado
+- Sentinela de Ferro Oxidado
+- Serviços da aplicação não foram registrados.
+- Sifão de Mana
+- Singularidade Negra
+- Slot vazio
+- Sobrevivência
+- Sombra Veloz
+- Subiu de nível!
+- Subiu de nível! Escolha uma melhoria temporária
+- Supernova anelar
+- Teclado indisponível no Phaser.
+- Teclado indisponível para a luta de chefe
+- Tempestade Arcana
+- Ticket de Troca de Classe
+- Titã de Vidro Quebrado
+- Torna-se invisível: o chefe não consegue atingir você e seu dano dobra.
+- Treinador de classes
+- Tridente Afogado
+- unlockedBossPortals inválido
+- Valor da compra excede o limite.
+- Valor de depósito inválido.
+- Valor de saque inválido.
+- Vassalos de ouro
+- Vitalidade Arcana
+- VITÓRIA
+- Você caiu
+- Você caiu. Seu progresso permanente foi preservado.
+- Você já coletou todas as recompensas únicas deste chefe.
+- Você precisa de um Ticket de Troca de Classe.
+- Você voltou à cidade.
+- Voltar à cidade
+- Voz que afoga
+- Válida só nesta expedição
+- Véu Frio
+- WASD/setas: mover · Espaço: esquiva · Q: relíquia · ESC: pausa
+- WASD: mover · Espaço: esquiva · Q: habilidade · E: pegar · H: mochila · Esc: pausar
+- Épica
+- Ímpeto
+- índice de portal fora de 1..10
+- Órbita de ouro
