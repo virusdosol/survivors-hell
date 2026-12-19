@@ -1,6 +1,6 @@
 # Situação atual do projeto
 
-Última atualização: versão v0.5 (bosses com minions a cada 7 waves).
+Última atualização: versão v0.6 (herói Adventurer com todas as animações).
 
 ## Resumo
 

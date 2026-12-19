@@ -3,6 +3,15 @@
 ## [Não lançado]
 - Lote 1 (itens e interface), em andamento.
 
+## v0.6.1 — Ajustes do herói
+- Herói reduzido (escala 2.0).
+- Direção vem do movimento visto na tela: andando para cima mostra as costas.
+
+## v0.6 — Personagem Adventurer
+- Todas as classes usam o mesmo herói: sprite do pacote FREE Adventurer 2D Pixel Art.
+- Animações completas em 4 direções: idle, run, ataque 1 e ataque 2 (alternados a cada golpe).
+- Aplicado na expedição, no avatar da cidade e no chefe (antes era um círculo no chefe).
+
 ## v0.5 — Bosses com minions
 - Boss a cada 7 waves: 2x maior (raio), 100x vida e 10x dano dos monstros normais. Sprite aleatória do pool.
 - Minions vermelhos: 10x velocidade, 20x vida, 3x dano. Renascem até o máximo de 5 enquanto o boss estiver vivo; somem quando ele morre.

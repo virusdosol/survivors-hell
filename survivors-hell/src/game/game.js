@@ -1234,11 +1234,7 @@ var nn = { vanguard: U.classVanguard, reaper: U.classReaper, arcanist: U.classAr
         ne(e),
         (this.shadow = e.add.image(0, 0, `fx-shadow`).setScale(0.55, 0.2).setAlpha(0)));
       let r = an(e, t);
-      ((this.sprite = e.add
-        .sprite(0, 0, r.key, 0)
-        .setOrigin(r.originX, r.originY)
-        .setScale(3.4)
-        .play(r.key.slice(0, 3) + `-idle`)),
+      ((this.sprite = e.add.sprite(0, 0, r.key, 0).setOrigin(r.originX, r.originY).setScale(HERO.scale)),
         this.applyPosition(n, 0));
     }
     setClass(e, t) {
@@ -1250,8 +1246,12 @@ var nn = { vanguard: U.classVanguard, reaper: U.classReaper, arcanist: U.classAr
     update(e) {
       let t =
         e.moving && !e.dashing ? Math.abs(Math.sin((e.timeMs / 1e3) * T.bobFrequency)) * T.bobAmplitude : 0;
+      let p = ie(e.pos.x, e.pos.y),
+        dx = p.x - (this.lastIx ?? p.x),
+        dy = p.y - (this.lastIy ?? p.y);
+      ((this.lastIx = p.x), (this.lastIy = p.y));
       (this.applyPosition(e.pos, t),
-        this.sprite.setFlipX(e.facingX < 0),
+        heroUpdate(this.sprite, dx, dy, !!e.moving && !e.dashing, undefined, e.timeMs),
         this.sprite.setAlpha(e.dashing ? 0.6 : 1));
     }
     destroy() {
@@ -1266,11 +1266,11 @@ var nn = { vanguard: U.classVanguard, reaper: U.classReaper, arcanist: U.classAr
   };
 function an(e, t) {
   return {
-    key: { vanguard: `vanIdle`, reaper: `reaIdle`, arcanist: `arcIdle` }[t] || `vanIdle`,
+    key: `hero-idle-down`,
     originX: 0.5,
     originY: 0.5,
-    width: 100,
-    height: 100,
+    width: HERO.fw,
+    height: HERO.fh,
   };
 }
 function on(e, t) {
@@ -2790,6 +2790,52 @@ const HORDE = {
 };
 function pickSkin(rng) {
   return HORDE_SKINS[Math.floor(rng.next() * HORDE_SKINS.length)].id;
+}
+const HERO = {
+  fw: 96,
+  fh: 80,
+  frames: 8,
+  scale: 2.0,
+  // Sprite do Adventurer (mesma aparência para todas as classes).
+  sheets: [
+  { anim: `idle`, dir: `down`, file: `assets/hero/idle-down.png` },
+  { anim: `idle`, dir: `left`, file: `assets/hero/idle-left.png` },
+  { anim: `idle`, dir: `right`, file: `assets/hero/idle-right.png` },
+  { anim: `idle`, dir: `up`, file: `assets/hero/idle-up.png` },
+  { anim: `run`, dir: `down`, file: `assets/hero/run-down.png` },
+  { anim: `run`, dir: `left`, file: `assets/hero/run-left.png` },
+  { anim: `run`, dir: `right`, file: `assets/hero/run-right.png` },
+  { anim: `run`, dir: `up`, file: `assets/hero/run-up.png` },
+  { anim: `atk1`, dir: `down`, file: `assets/hero/atk1-down.png` },
+  { anim: `atk1`, dir: `left`, file: `assets/hero/atk1-left.png` },
+  { anim: `atk1`, dir: `right`, file: `assets/hero/atk1-right.png` },
+  { anim: `atk1`, dir: `up`, file: `assets/hero/atk1-up.png` },
+  { anim: `atk2`, dir: `down`, file: `assets/hero/atk2-down.png` },
+  { anim: `atk2`, dir: `left`, file: `assets/hero/atk2-left.png` },
+  { anim: `atk2`, dir: `right`, file: `assets/hero/atk2-right.png` },
+  { anim: `atk2`, dir: `up`, file: `assets/hero/atk2-up.png` },
+  ],
+  fps: { idle: 8, run: 12, atk1: 16, atk2: 16 },
+  attackMs: 480,
+};
+// Direção pelo movimento NA TELA (o que a câmera vê): para cima mostra as costas.
+function heroDirFromDelta(dx, dy) {
+  if (Math.abs(dy) >= Math.abs(dx) * 0.6) return dy < 0 ? `up` : `down`;
+  return dx < 0 ? `left` : `right`;
+}
+// Escolhe e toca a animação do herói (idle, run ou ataque) conforme estado do jogador.
+function heroUpdate(sp, dx, dy, moving, attackId, now) {
+  if (moving && (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05)) sp.heroDir = heroDirFromDelta(dx, dy);
+  let dir = sp.heroDir || `down`;
+  if (attackId !== undefined && attackId !== sp.heroAtkSeen) {
+    sp.heroAtkSeen = attackId;
+    sp.heroAtkUntil = now + HERO.attackMs;
+    sp.play(`ad-${attackId % 2 ? `atk1` : `atk2`}-${dir}`, false);
+    return;
+  }
+  if (now < (sp.heroAtkUntil || 0)) return;
+  let key = `ad-${moving ? `run` : `idle`}-${dir}`;
+  if (sp.anims && sp.anims.currentAnim?.key !== key) sp.play(key, true);
 }
 const ICON_ATLAS_SRC = `assets/sprites/item-icons.png`;
 const ICON_IDX = { iron: 3, leather: 4, shard: 5 },
@@ -5350,6 +5396,8 @@ var uf = class extends l.default.Scene {
     preload() {
       for (let sk of HORDE_SKINS)
         this.load.spritesheet(`hs-${sk.id}`, sk.file, { frameWidth: sk.fw, frameHeight: sk.fh });
+      for (let h of HERO.sheets)
+        this.load.spritesheet(`hero-${h.anim}-${h.dir}`, h.file, { frameWidth: HERO.fw, frameHeight: HERO.fh });
       (this.load.image(`portalRing`, `assets/sprites/portalRing.png`),
         this.load.spritesheet(`portalSwirl`, `assets/sprites/portalSwirl.png`, {
           frameWidth: 32,
@@ -5390,6 +5438,13 @@ var uf = class extends l.default.Scene {
     create() {
       (te(this), ne(this), re(this));
       let { width: e, height: t } = this.scale;
+      for (let h of HERO.sheets)
+        this.anims.create({
+          key: `ad-${h.anim}-${h.dir}`,
+          frames: this.anims.generateFrameNumbers(`hero-${h.anim}-${h.dir}`, { start: 0, end: HERO.frames - 1 }),
+          frameRate: HERO.fps[h.anim],
+          repeat: h.anim === `atk1` || h.anim === `atk2` ? 0 : -1,
+        });
       for (let sk of HORDE_SKINS)
         this.anims.create({
           key: `ha-${sk.id}`,
@@ -6538,7 +6593,8 @@ var dm = class {
       let t = this.player;
       ((t.attackCooldown = Math.max(0, t.attackCooldown - e)),
         t.attackCooldown > 0 ||
-          (this.fireWeapon() && (t.attackCooldown = this.weapon.cooldown * this.mods.cooldownMult)));
+          (this.fireWeapon() &&
+            ((t.attackCooldown = this.weapon.cooldown * this.mods.cooldownMult), (t.attackId = (t.attackId || 0) + 1))));
     }
     fireWeapon() {
       let e = this.player,
@@ -7641,13 +7697,21 @@ O progresso desta expedição será salvo no perfil.`,
         n = e.invuln > 0 && e.dashTimer <= 0 && Math.floor(this.time.now / 70) % 2 == 0 ? 0.7 : 1,
         r = this.playerSprite;
       r &&
-        (_mvK(r, t),
+        (heroUpdate(
+          r,
+          t.sx - (r.heroX ?? t.sx),
+          t.sy - (r.heroY ?? t.sy),
+          r.x !== t.sx || r.y !== t.sy,
+          e.attackId,
+          this.time.now,
+        ),
+        (r.heroX = t.sx),
+        (r.heroY = t.sy),
         r
           .setVisible(!0)
           .setDepth(t.sy)
           .setPosition(t.sx, t.sy)
-          .setScale(t.s * 3.4 * (1 + 0.025 * Math.sin(this.time.now / 260)))
-          .setFlipX(e.facingX < 0)
+          .setScale(t.s * HERO.scale * (1 + 0.025 * Math.sin(this.time.now / 260)))
           .setAlpha(n));
     }
     weapon() {
@@ -7902,6 +7966,7 @@ O progresso desta expedição será salvo no perfil.`,
         (this.entityGfx = this.add.graphics()),
         (this.bossGfx = this.add.graphics()),
         (this.playerGfx = this.add.graphics()),
+        (this.playerSpr = this.add.sprite(0, 0, `hero-idle-down`, 0).setOrigin(0.5, 0.5).setScale(0.5).setDepth(5)),
         (this.hudGfx = this.add.graphics()),
         this.buildHud());
       let n = this.input.keyboard;
@@ -8342,12 +8407,23 @@ O progresso desta expedição será salvo no perfil.`,
     drawPlayer() {
       let e = this.playerGfx,
         t = e_[this.cfg.classId],
-        n = this.timers.isActive(`cloak`);
-      (e.clear(),
+        n = this.timers.isActive(`cloak`),
+        sp = this.playerSpr,
+        dx = this.px - (this.heroLastPx ?? this.px),
+        dy = this.py - (this.heroLastPy ?? this.py),
+        moving = Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01;
+      (this.heroLastPx = this.px),
+        (this.heroLastPy = this.py),
+        0,
+        e.clear(),
         e.fillStyle(0, 0.4).fillEllipse(this.px, this.py + rg, 28, rg * 0.8),
-        e.fillStyle(this.pFlash > 0 ? 0xff5555 : t, n ? 0.3 : 1).fillCircle(this.px, this.py, rg),
-        e.lineStyle(2, 0xffffff, n ? 0.2 : 0.8).strokeCircle(this.px, this.py, rg),
-        this.timers.isActive(`echo`) && e.lineStyle(2, t, 0.6).strokeCircle(this.px, this.py, 24));
+        this.timers.isActive(`echo`) && e.lineStyle(2, t, 0.6).strokeCircle(this.px, this.py, 24);
+      if (sp) {
+        heroUpdate(sp, dx, dy, moving, undefined, this.time.now);
+        sp.setPosition(this.px, this.py)
+          .setAlpha(n ? 0.3 : 1)
+          .setTint(this.pFlash > 0 ? 0xff5555 : 0xffffff);
+      }
     }
     drawTelegraph() {
       let e = this.telegraphGfx;
