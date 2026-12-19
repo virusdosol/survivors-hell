@@ -1196,13 +1196,13 @@ function tn(e, t, n, r, i) {
           .sprite(
             a.x,
             a.y,
-            { "npc-trainer": `vanIdle`, "npc-merchant": `reaIdle`, "npc-banker": `arcIdle` }[t.kind],
+            { "npc-trainer": `knightIdle`, "npc-merchant": `vikingIdle`, "npc-banker": `koboldIdle` }[t.kind],
             0,
           )
           .setOrigin(0.5, 0.6)
-          .setScale(3.4)
+          .setScale({ "npc-trainer": 2, "npc-merchant": 1.9, "npc-banker": 1.15 }[t.kind])
           .setDepth(m)
-          .play({ "npc-trainer": `van-idle`, "npc-merchant": `rea-idle`, "npc-banker": `arc-idle` }[t.kind]),
+          .play({ "npc-trainer": `trainer-idle`, "npc-merchant": `merchant-idle`, "npc-banker": `banker-idle` }[t.kind]),
       ),
     t.kind.startsWith(`npc-`) || t.kind === `stall`)
   ) {
@@ -5529,6 +5529,9 @@ var uf = class extends l.default.Scene {
         this.load.spritesheet(`reaIdle`, `assets/sprites/reaIdle.png`, { frameWidth: 100, frameHeight: 100 }),
         this.load.spritesheet(`reaRun`, `assets/sprites/reaRun.png`, { frameWidth: 100, frameHeight: 100 }),
         this.load.spritesheet(`arcIdle`, `assets/sprites/arcIdle.png`, { frameWidth: 100, frameHeight: 100 }),
+        this.load.spritesheet(`knightIdle`, `assets/sprites/knightIdle.png`, { frameWidth: 120, frameHeight: 120 }),
+        this.load.spritesheet(`koboldIdle`, `assets/sprites/koboldIdle.png`, { frameWidth: 120, frameHeight: 120 }),
+        this.load.spritesheet(`vikingIdle`, `assets/sprites/vikingIdle.png`, { frameWidth: 120, frameHeight: 120 }),
         this.load.spritesheet(`arcRun`, `assets/sprites/arcRun.png`, { frameWidth: 100, frameHeight: 100 }),
         this.load.spritesheet(`bloodWalk`, `assets/sprites/bloodWalk.png`, {
           frameWidth: 100,
@@ -5570,7 +5573,7 @@ var uf = class extends l.default.Scene {
             frameRate: v.fps,
             repeat: v.loop ? -1 : 0,
           });
-      (this.anims.create({
+      this.anims.create({ key: `trainer-idle`, frames: this.anims.generateFrameNumbers(`knightIdle`, { start: 0, end: 13 }), frameRate: 8, repeat: -1 }), this.anims.create({ key: `merchant-idle`, frames: this.anims.generateFrameNumbers(`vikingIdle`, { start: 0, end: 12 }), frameRate: 8, repeat: -1 }), this.anims.create({ key: `banker-idle`, frames: this.anims.generateFrameNumbers(`koboldIdle`, { start: 0, end: 5 }), frameRate: 8, repeat: -1 }), (this.anims.create({
         key: `van-idle`,
         frames: this.anims.generateFrameNumbers(`vanIdle`, { start: 0, end: 5 }),
         frameRate: 8,
