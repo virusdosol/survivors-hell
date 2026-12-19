@@ -2768,8 +2768,32 @@ var dr = `material-boss-shard`,
 function ta(e) {
   return ea[e]?.name ?? e;
 }
+const HORDE_SKINS = [
+  { id: `slime`, file: `assets/monsters/slime-walk.png`, fw: 156, fh: 156, frames: 6 },
+  { id: `mimic`, file: `assets/monsters/mimic-walk.png`, fw: 146, fh: 146, frames: 6 },
+  { id: `rat`, file: `assets/monsters/rat-run.png`, fw: 70, fh: 70, frames: 8 },
+  { id: `bat`, file: `assets/monsters/bat-fly.png`, fw: 87, fh: 87, frames: 11 },
+  { id: `goblin`, file: `assets/monsters/goblin-attack.png`, fw: 150, fh: 150, frames: 12 },
+  { id: `mushroom`, file: `assets/monsters/mushroom-attack.png`, fw: 150, fh: 150, frames: 11 },
+  { id: `flyingeye`, file: `assets/monsters/flyingeye-attack.png`, fw: 150, fh: 150, frames: 6 },
+  { id: `skeleton`, file: `assets/monsters/skeleton-attack.png`, fw: 150, fh: 150, frames: 6 },
+];
+const HORDE = {
+  minionsMax: 5,
+  minionRespawnSeconds: 2.5,
+  bossHpMult: 100,
+  bossDamageMult: 10,
+  bossRadiusMult: 2,
+  minionHpMult: 20,
+  minionSpeedMult: 10,
+  minionDamageMult: 3,
+};
+function pickSkin(rng) {
+  return HORDE_SKINS[Math.floor(rng.next() * HORDE_SKINS.length)].id;
+}
 const ICON_ATLAS_SRC = `assets/sprites/item-icons.png`;
-const ICON_IDX = { helmet: 0, armor: 1, weapon: 2, iron: 3, leather: 4, shard: 5 },
+const ICON_IDX = { iron: 3, leather: 4, shard: 5 },
+  ICON_VARIANTS = { helmet: [0], armor: [1, 14, 15, 16, 17, 18, 19, 20], weapon: [2, 6, 7, 8, 9, 10, 11, 12, 13] },
   ICON_TINT = {
     uncommon: `rgba(85,221,85,.45)`,
     rare: `rgba(77,166,255,.45)`,
@@ -2779,11 +2803,24 @@ const ICON_IDX = { helmet: 0, armor: 1, weapon: 2, iron: 3, leather: 4, shard: 5
   ICON_CACHE = {},
   ICON_IMG = new Image();
 ICON_IMG.src = ICON_ATLAS_SRC;
+function icHash(s) {
+  let h = 0;
+  for (let ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  return Math.abs(h);
+}
+function icIndex(itemId, k) {
+  if (ICON_VARIANTS[k]) {
+    let v = ICON_VARIANTS[k];
+    return v[icHash(itemId) % v.length];
+  }
+  return ICON_IDX[k];
+}
 function icKey(e) {
   let m = e.match(/^boss-\d+-(helmet|armor|weapon)/);
   if (m) return m[1];
-  if (/^helmet_/.test(e)) return `helmet`;
-  if (/^armor_/.test(e)) return `armor`;
+  if (/^helmet_|^drop_helmet_/.test(e)) return `helmet`;
+  if (/^armor_|^drop_armor_/.test(e)) return `armor`;
+  if (/^weapon_|^drop_weapon_/.test(e)) return `weapon`;
   return (
     { material_iron_ore: `iron`, material_leather_scrap: `leather`, material_boss_shard: `shard` }[e] || null
   );
@@ -2792,20 +2829,69 @@ function icUrl(e) {
   let k = icKey(e);
   if (!k || !ICON_IMG.complete || !ICON_IMG.naturalWidth) return null;
   let rar = ea[e]?.rarity || `common`,
-    key = k + `|` + rar;
+    key = e + `|` + rar;
   if (ICON_CACHE[key]) return ICON_CACHE[key];
   let c = document.createElement(`canvas`);
   c.width = 32;
   c.height = 32;
   let x = c.getContext(`2d`);
   x.imageSmoothingEnabled = !1;
-  x.drawImage(ICON_IMG, ICON_IDX[k] * 32, 0, 32, 32, 0, 0, 32, 32);
+  x.drawImage(ICON_IMG, icIndex(e, k) * 32, 0, 32, 32, 0, 0, 32, 32);
   if (ICON_TINT[rar]) {
     x.globalCompositeOperation = `source-atop`;
     x.fillStyle = ICON_TINT[rar];
     x.fillRect(0, 0, 32, 32);
   }
   return (ICON_CACHE[key] = c.toDataURL());
+}
+const RARITY_LABEL = { common: `Comum`, uncommon: `Incomum`, rare: `Raro`, legendary: `Lendário`, mythic: `Mítico` },
+  RARITY_COLOR = { common: `#d8d8d8`, uncommon: `#55dd55`, rare: `#4da6ff`, legendary: `#ffa23a`, mythic: `#c070ff` };
+function itemTipEl() {
+  let t = document.getElementById(`item-tip`);
+  if (!t) {
+    t = document.createElement(`div`);
+    t.id = `item-tip`;
+    t.style.cssText = `position:fixed;z-index:100000;pointer-events:none;display:none;background:#14141c;border:1px solid #555;border-radius:6px;padding:8px 10px;min-width:160px;max-width:260px;font-family:Georgia,serif;font-size:13px;color:#f2e6ff;box-shadow:0 4px 16px #000`;
+    document.body.append(t);
+  }
+  return t;
+}
+function attachItemTip(el, itemId) {
+  let d = ea[itemId];
+  if (!d) return el;
+  el.addEventListener(`mouseenter`, () => {
+    let t = itemTipEl(),
+      rar = d.rarity || `common`;
+    t.innerHTML = ``;
+    let name = document.createElement(`strong`);
+    name.textContent = d.name;
+    name.style.color = RARITY_COLOR[rar] || `#fff`;
+    let rl = document.createElement(`div`);
+    rl.textContent = RARITY_LABEL[rar] || rar;
+    rl.style.cssText = `font-size:11px;color:${RARITY_COLOR[rar] || `#aaa`};opacity:.8`;
+    t.append(name, rl);
+    let entries = Object.entries(d.stats || {});
+    if (entries.length) {
+      let ul = document.createElement(`div`);
+      ul.style.cssText = `margin-top:6px;border-top:1px solid #333;padding-top:4px`;
+      for (let [k, v] of entries) {
+        let line = document.createElement(`div`);
+        line.textContent = `${k} +${v}`;
+        ul.append(line);
+      }
+      t.append(ul);
+    }
+    t.style.display = `block`;
+  });
+  el.addEventListener(`mousemove`, (ev) => {
+    let t = itemTipEl();
+    t.style.left = ev.clientX + 14 + `px`;
+    t.style.top = ev.clientY + 14 + `px`;
+  });
+  el.addEventListener(`mouseleave`, () => {
+    itemTipEl().style.display = `none`;
+  });
+  return el;
 }
 function icEl(e) {
   let u = icUrl(e);
@@ -3223,7 +3309,7 @@ var ca = [
               box.style.gridArea = sl;
               box.append(Z(`small`, {}, la[sl]));
               if (i) {
-                box.title = ta(i.itemId);
+                attachItemTip(box, i.itemId);
                 box.append(
                   Z(`span`, { class: `item-icon` }, icEl(i.itemId)),
                   ia(
@@ -3283,15 +3369,12 @@ var ca = [
             let a = Z(`div`, { class: `bag-grid` });
             p.inventory.forEach((it) => {
               if (!it) {
-                a.append(Z(`div`, { class: `slot slot-empty` }, `Vazio`));
+                a.append(Z(`div`, { class: `slot slot-empty` }));
                 return;
               }
               let box = Z(`div`, { class: `slot` }, Z(`span`, { class: `item-icon` }, icEl(it.itemId)));
               if (it.quantity > 1) box.append(Z(`small`, {}, `×${it.quantity}`));
-              let st = Object.entries(ea[it.itemId]?.stats || {})
-                .map(([k, v]) => k.toUpperCase() + ` +` + v)
-                .join(`, `);
-              box.title = ta(it.itemId) + (st ? ` — ` + st : ``);
+              attachItemTip(box, it.itemId);
               box.addEventListener(`contextmenu`, (ev) => {
                 ev.preventDefault();
                 document.getElementById(`ctx-menu`)?.remove();
@@ -5265,6 +5348,8 @@ var uf = class extends l.default.Scene {
       super({ key: `BootScene` });
     }
     preload() {
+      for (let sk of HORDE_SKINS)
+        this.load.spritesheet(`hs-${sk.id}`, sk.file, { frameWidth: sk.fw, frameHeight: sk.fh });
       (this.load.image(`portalRing`, `assets/sprites/portalRing.png`),
         this.load.spritesheet(`portalSwirl`, `assets/sprites/portalSwirl.png`, {
           frameWidth: 32,
@@ -5305,6 +5390,13 @@ var uf = class extends l.default.Scene {
     create() {
       (te(this), ne(this), re(this));
       let { width: e, height: t } = this.scale;
+      for (let sk of HORDE_SKINS)
+        this.anims.create({
+          key: `ha-${sk.id}`,
+          frames: this.anims.generateFrameNumbers(`hs-${sk.id}`, { start: 0, end: sk.frames - 1 }),
+          frameRate: 10,
+          repeat: -1,
+        });
       (this.anims.create({
         key: `van-idle`,
         frames: this.anims.generateFrameNumbers(`vanIdle`, { start: 0, end: 5 }),
@@ -6085,6 +6177,7 @@ var dm = class {
           this.updateWave(n),
           this.updateAttack(n),
           this.updateEnemies(n),
+          this.updateHorde(n),
           this.updateProjectiles(n),
           this.updateCrystals());
       }
@@ -6203,11 +6296,17 @@ var dm = class {
         y = om(this.player.y + Math.sin(ang) * sp.spawnRingMax, -ap.halfHeight, ap.halfHeight),
         b = this.placeEnemy(`brute`, x, y, {
           ...cfg,
-          hpMultiplier: cfg.hpMultiplier * 30 * k,
-          damageMultiplier: cfg.damageMultiplier * (2 + k),
+          hpMultiplier: cfg.hpMultiplier * HORDE.bossHpMult,
+          damageMultiplier: cfg.damageMultiplier * HORDE.bossDamageMult,
         });
       if (b) {
-        ((b.isBoss = !0), (b.radius *= 2.2), (b.maxHp = b.hp), this.push({ type: `boss-spawn`, wave: w }));
+        ((b.isBoss = !0),
+          (b.skin = pickSkin(this.rng)),
+          (b.radius *= HORDE.bossRadiusMult),
+          (b.maxHp = b.hp),
+          (this.hordeActive = !1),
+          (this.hordeRespawn = 0),
+          this.push({ type: `boss-spawn`, wave: w }));
       }
     }
     completeWave() {
@@ -6291,6 +6390,9 @@ var dm = class {
       let a = ip[e];
       return (
         (i.active = !0),
+        (i.isBoss = !1),
+        (i.horde = !1),
+        (i.skin = null),
         (i.archetype = e),
         (i.x = t),
         (i.y = n),
@@ -6309,6 +6411,44 @@ var dm = class {
         this.aliveEnemies++,
         i
       );
+    }
+    updateHorde(e) {
+      let boss = this.enemies.find((m) => m.active && m.isBoss);
+      if (!boss) {
+        if (this.hordeActive) {
+          for (let m of this.enemies)
+            if (m.active && m.horde) {
+              m.active = !1;
+              this.aliveEnemies--;
+            }
+          this.hordeActive = !1;
+        }
+        return;
+      }
+      this.hordeActive = !0;
+      let count = this.enemies.reduce((n, m) => n + (m.active && m.horde ? 1 : 0), 0);
+      if (count >= HORDE.minionsMax) return;
+      this.hordeRespawn = (this.hordeRespawn ?? 0) - e;
+      if (this.hordeRespawn > 0) return;
+      this.hordeRespawn = HORDE.minionRespawnSeconds;
+      this.spawnMinion(boss);
+    }
+    spawnMinion(boss) {
+      let cfg = up(this.wave),
+        ang = this.rng.next() * Math.PI * 2,
+        d = 90 + this.rng.next() * 40,
+        x = om(boss.x + Math.cos(ang) * d, -ap.halfWidth, ap.halfWidth),
+        y = om(boss.y + Math.sin(ang) * d, -ap.halfHeight, ap.halfHeight),
+        m = this.placeEnemy(`brute`, x, y, {
+          ...cfg,
+          hpMultiplier: cfg.hpMultiplier * HORDE.minionHpMult,
+          speedMultiplier: cfg.speedMultiplier * HORDE.minionSpeedMult,
+          damageMultiplier: cfg.damageMultiplier * HORDE.minionDamageMult,
+        });
+      if (m) {
+        m.horde = !0;
+        m.skin = pickSkin(this.rng);
+      }
     }
     updateEnemies(e) {
       let t = this.player;
@@ -7439,13 +7579,18 @@ O progresso desta expedição será salvo no perfil.`,
           im.visible && im.setVisible(!1);
           return;
         }
-        let q = ch(m.x, m.y);
+        let q = ch(m.x, m.y),
+          sk = m.skin && (m.isBoss || m.horde) ? HORDE_SKINS.find((x) => x.id === m.skin) : null,
+          norm = sk ? 100 / sk.fw : 1,
+          big = m.isBoss ? 4 : 2.5,
+          dist = m.isBoss ? 1.3 : 1,
+          tint = m.flash > 0 ? 0xff8a8a : m.horde && !m.isBoss ? 0xff3b3b : TC[m.archetype];
         im.setVisible(!0)
-          .setTexture(MK[m.archetype])
-          .play(MA[m.archetype], !0)
+          .setTexture(sk ? `hs-${sk.id}` : MK[m.archetype])
+          .play(sk ? `ha-${sk.id}` : MA[m.archetype], !0)
           .setPosition(q.sx, q.sy)
-          .setScale(q.s * 2.5)
-          .setTint(m.flash > 0 ? 0xff8a8a : TC[m.archetype])
+          .setScale(q.s * big * norm, q.s * big * norm * dist)
+          .setTint(tint)
           .setDepth(q.sy);
         if (m.windup > 0) {
           let k = 1 - m.windup / m.windupMax,

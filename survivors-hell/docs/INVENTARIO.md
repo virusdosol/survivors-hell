@@ -154,7 +154,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `rare`
 - `uncommon`
 
-## Textos da interface (308)
+## Textos da interface (310)
 - +1 projétil
 - +10% de vida máxima.
 - +12% de chance de crítico
@@ -319,6 +319,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - já existe uma expedição ativa
 - Lança o chefe para cima e o paralisa ao redor de você.
 - Lendária
+- Lendário
 - Libera uma explosão de área onde há mais inimigos.
 - Longo Alcance
 - Lâmina da Sentinela
@@ -347,6 +348,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Muralha Viva
 - Máscara Sem Feições
 - Mãe das Marés Cinzentas
+- Mítico
 - Navegação indisponível.
 - Nenhum bônus equipado.
 - nenhuma expedição ativa

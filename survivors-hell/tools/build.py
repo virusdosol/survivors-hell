@@ -6,22 +6,17 @@ assets/sprites/*.png pelos data URIs correspondentes.
 
 Uso: python tools/build.py
 """
-import base64, json, pathlib
+import base64, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-asset_map = json.loads((ROOT / "tools/asset-map.json").read_text(encoding="utf-8"))
-# asset_map: {data_uri_original: "assets/sprites/x.png"} -> inverso para voltar
-reverse = {}
-for data_uri, rel in asset_map.items():
-    png = (ROOT / rel).read_bytes()
-    reverse[rel] = "data:image/png;base64," + base64.b64encode(png).decode("ascii")
-
 html = (ROOT / "dev.html").read_text(encoding="utf-8")
 css = (ROOT / "src/styles/style.css").read_text(encoding="utf-8")
 js = (ROOT / "src/game/game.js").read_text(encoding="utf-8")
 
-for rel, uri in reverse.items():
-    js = js.replace(rel, uri)
+# Embute todo PNG de assets/ que o código referencia (sprites e monstros).
+for rel in sorted(set(re.findall(r"assets/[\w/.-]+\.png", js))):
+    png = (ROOT / rel).read_bytes()
+    js = js.replace(rel, "data:image/png;base64," + base64.b64encode(png).decode("ascii"))
 
 html = html.replace(
     '<link rel="stylesheet" href="src/styles/style.css">',

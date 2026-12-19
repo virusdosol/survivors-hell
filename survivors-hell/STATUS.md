@@ -1,6 +1,6 @@
 # Situação atual do projeto
 
-Última atualização: versão v0.3 (Phaser separado, código formatado).
+Última atualização: versão v0.5 (bosses com minions a cada 7 waves).
 
 ## Resumo
 
@@ -18,6 +18,21 @@ por pastas. O código foi recuperado do HTML compilado e não tem a estrutura or
 - `docs/INVENTARIO.md`: lista gerada automaticamente de cenas, texturas, animações, controles e textos.
 - `tools/build.py`: gera `jogar.html` a partir de `dev.html`, `src/`, `vendor/` e `assets/`.
 - `tools/inventario.py`: regenera `docs/INVENTARIO.md`.
+
+## Lote 1 (v0.4) — feito, não testado no navegador
+- Ícones de armas e armaduras do pacote Raven, com variação por item.
+- Tooltip com nome colorido e status ao passar o mouse.
+- Slots vazios sem texto.
+- Menu de clique direito (equipar, guardar, vender, dropar) já existia no código, não foi alterado.
+
+## Lotes pendentes
+2. Inventário em abas (5 slots equipáveis + silhueta; mochila em grade) e banco.
+3. Drops mais raros no início.
+4. Waves mais rápidas, mais fortes e com crescimento gradual.
+5. Boss a cada 7 waves com minions: FEITO em v0.5 (não testado no navegador).
+6. HUD (barras no meio, contador de dano e fantasmas, círculo de sprint, barra da skill Q).
+7. Fantasmas com aparência e ataque do monstro de origem.
+8. Pontos de skill e atributos, salvamento a cada 10 waves.
 
 ## O que ainda não está feito
 
