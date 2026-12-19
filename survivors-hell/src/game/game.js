@@ -5524,6 +5524,7 @@ var uf = class extends l.default.Scene {
         this.load.image(`merchantImg`, `assets/sprites/merchantImg.png`),
         this.load.image(`tsStone`, `assets/sprites/tsStone.png`),
         this.load.image(`tsGrass`, `assets/sprites/tsGrass.png`),
+        this.load.image(`hud-slot`, `assets/hud/hud_slot.png`),
         this.load.spritesheet(`vanIdle`, `assets/sprites/vanIdle.png`, { frameWidth: 100, frameHeight: 100 }),
         this.load.spritesheet(`vanRun`, `assets/sprites/vanRun.png`, { frameWidth: 100, frameHeight: 100 }),
         this.load.spritesheet(`reaIdle`, `assets/sprites/reaIdle.png`, { frameWidth: 100, frameHeight: 100 }),
@@ -6312,6 +6313,7 @@ var dm = class {
     runLevel = 1;
     runCoins = 0;
     runKills = 0;
+    bossSouls = [];
     temporaryUpgrades = [];
     drops = [];
     loot = [];
@@ -7453,6 +7455,7 @@ var dh = class extends l.default.Scene {
           fontStyle: `bold`,
         })),
         (this.hudGhost = this.add.text(0, 0, ``, { ...ah, fontSize: `12px`, color: `#bfe9ff` })),
+        this.buildHudExtras(),
         this.uiLayer.add([
           this.hudClass,
           this.hudHp,
@@ -7501,7 +7504,7 @@ var dh = class extends l.default.Scene {
         this.hudClass.setText(`${sh[e.classId].toUpperCase()}  ·  NÍVEL ${e.runLevel}`).setColor(uh(ac)),
         this.hudHp.setText(`VIDA  ${Math.ceil(e.player.hp)} / ${e.maxHp}`),
         this.hudXp.setText(
-          `XP ${e.runXp}/${cp(e.runLevel)}   ·   ◆ ${e.runCoins} ouro   ·   ✕ ${e.runKills} abates`,
+          `XP ${e.runXp}/${cp(e.runLevel)}   ·   ◆ ${e.runCoins} ouro`,
         ),
         this.hudDash.setText(
           (a >= 1 ? `Esquiva pronta` : `Esquiva ${Math.max(0, e.player.dashCooldown).toFixed(1)}s`) +
@@ -7521,6 +7524,7 @@ var dh = class extends l.default.Scene {
           .setText(`FANTASMAS ${e.allies.length}/200`)
           .setPosition(W / 2, HH - 30)
           .setOrigin(0.5));
+      this.updateHudExtras(e, W, HH, ac, a);
       let c = this.sys.game.device.input.touch;
       this.hudHint
         .setPosition(16, this.scale.height - 12)
@@ -7529,6 +7533,65 @@ var dh = class extends l.default.Scene {
             ? `Arraste à esquerda para mover · toque à direita para esquivar`
             : `WASD: mover · Espaço: esquiva · Q: habilidade · E: pegar · H: mochila · Esc: pausar`,
         );
+    }
+    buildHudExtras() {
+      this.hudKillLbl = this.add.text(0, 0, ``, { ...ah, fontSize: `10px`, color: `#9a93b5` });
+      this.hudKillNum = this.add.text(0, 0, ``, { ...ah, fontSize: `22px`, fontStyle: `bold` });
+      this.dashGfx = this.add.graphics().setDepth(1e5);
+      this.worldLayer.add(this.dashGfx);
+      this.soulViews = [];
+      this.soulTip = this.add
+        .text(0, 0, ``, { ...ah, fontSize: `12px`, color: `#f2e6ff`, backgroundColor: `#0d0f1ad9`, padding: { x: 4, y: 2 } })
+        .setVisible(!1);
+      this.uiLayer.add([this.hudKillLbl, this.hudKillNum, this.soulTip]);
+      return 0;
+    }
+    updateHudExtras(e, W, HH, ac, a) {
+      let kx = W - 166,
+        ky = 16;
+      this.hudGfx.fillStyle(0x0b0a18, 0.88).fillRoundedRect(kx, ky, 150, 50, 6);
+      this.hudGfx.lineStyle(2, ac, 1).strokeRoundedRect(kx, ky, 150, 50, 6);
+      this.hudKillLbl.setPosition(kx + 12, ky + 7).setText(`ABATES`);
+      this.hudKillNum.setPosition(kx + 12, ky + 20).setText(`${e.runKills}`);
+      let q = ch(e.player.x, e.player.y),
+        rx = 26 * q.s,
+        ry = rx * 0.5,
+        cx = q.sx,
+        cy = q.sy + 4 * q.s,
+        g = this.dashGfx;
+      g.clear();
+      if (a > 0) {
+        g.fillStyle(ac, a >= 1 ? 0.85 : 0.5).beginPath().moveTo(cx, cy);
+        let steps = Math.max(8, Math.ceil(48 * a));
+        for (let k = 0; k <= steps; k++) {
+          let th = -Math.PI / 2 + ((Math.PI * 2 * a) * k) / steps;
+          g.lineTo(cx + rx * Math.cos(th), cy + ry * Math.sin(th));
+        }
+        g.closePath().fillPath();
+      }
+      g.lineStyle(2 * q.s, ac, 1).strokeEllipse(cx, cy, rx * 2, ry * 2);
+      let souls = e.bossSouls || [];
+      while (this.soulViews.length < souls.length) {
+        let i = this.soulViews.length,
+          x = 16 + i * 32,
+          y = 16,
+          frame = this.add.image(x, y, `hud-slot`).setOrigin(0, 0),
+          orb = this.add.graphics(),
+          zone = this.add.zone(x + 13, y + 13, 26, 26).setOrigin(0.5).setInteractive();
+        zone.on(`pointerover`, () => {
+          let s = this.sim.bossSouls[i];
+          s && this.soulTip.setText(s.name).setPosition(zone.x + 18, zone.y - 6).setVisible(!0);
+        });
+        zone.on(`pointerout`, () => this.soulTip.setVisible(!1));
+        this.uiLayer.add([frame, orb, zone]);
+        this.soulViews.push({ frame, orb, zone, x, y });
+      }
+      this.soulViews.forEach((v, i) => {
+        let s = souls[i];
+        v.frame.setVisible(!!s);
+        v.orb.clear();
+        if (s) v.orb.fillStyle(s.color, 1).fillCircle(v.x + 13, v.y + 13, 8).lineStyle(1, 0xffffff, 0.8).strokeCircle(v.x + 13, v.y + 13, 8);
+      });
     }
     syncOverlay() {
       let e = this.sim,
