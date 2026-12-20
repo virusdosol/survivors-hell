@@ -1377,11 +1377,12 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
       activeAbility: {
         id: `reaper_spectral_whirl`,
         name: `Redemoinho Espectral`,
-        description: `Gira a foice por três segundos, atingindo tudo ao redor.`,
+        description: `Gira a foice por três segundos, atingindo tudo ao redor e coleta as almas do chão para o seu exército.`,
         cooldownSeconds: 9,
         durationSeconds: 3,
         damageMultiplier: 1.5,
         effect: `spectral-whirl`,
+        soulHarvest: true,
       },
       passive: {
         name: `Sede Espectral`,
@@ -6174,6 +6175,7 @@ var uf = class extends l.default.Scene {
         this.load.image(`merchantImg`, `assets/sprites/merchantImg.png`),
         this.load.image(`tsStone`, `assets/sprites/tsStone.png`),
         this.load.image(`tsGrass`, `assets/sprites/tsGrass.png`),
+        this.load.image(`monSoul`, `assets/sprites/alma-monstro.png`),
         this.load.image(`soulOrb`, `assets/sprites/alma-boss.png`),
         this.load.image(`hud-slot`, `assets/hud/hud_slot.png`),
         this.load.spritesheet(`vanIdle`, `assets/sprites/vanIdle.png`, { frameWidth: 100, frameHeight: 100 }),
@@ -7031,6 +7033,7 @@ var dm = class {
           this.tickAbility(n),
           this.tickAllies(n),
           this.tickSouls(n),
+          this.consumeGhosts(n, !!t.consume),
           t.ability && this.useAbility(),
           t.pick && this.pickup(),
           this.updatePlayer(n, t),
@@ -7542,7 +7545,7 @@ var dm = class {
         this.spawnCrystal(e.x + t, e.y + t, `coin`, lp(this.wave) * 5);
       }
       (this.classId === `reaper` &&
-        this.corpses.length < 12 &&
+        this.corpses.length < 200 &&
         this.corpses.push({ x: e.x, y: e.y, arch: e.archetype }),
         this.rng.next() < 0.03 * this.dropFactor() && this.grantDrop(this.dropTier(), e.x, e.y),
         this.addEffect({
@@ -7667,9 +7670,50 @@ var dm = class {
       }
       cb &&
         ((this.corpses = this.corpses.filter((c) => c !== cb)),
-        this.allies.length < 200 && this.allies.push({ x: cb.x, y: cb.y, arch: cb.arch, cd: 0 }),
+        (this.allies.length < 200
+          ? this.allies.push({ x: cb.x, y: cb.y, arch: cb.arch, cd: 0 })
+          : this.armyFull()),
         this.push({ type: `ghost` }),
         this.addEffect({ kind: `burst`, x: cb.x, y: cb.y, radius: 40, life: 0.3, color: 0xbfe9ff }));
+    }
+    armyFull() {
+      if (this.elapsed - (this.armyWarnAt ?? -9) < 1.5) return;
+      this.armyWarnAt = this.elapsed;
+      this.addEffect({ kind: `damage`, x: this.player.x, y: this.player.y - 40, life: 1.4, color: 0xff9a9a, text: `Seu exército de almas está cheio.` });
+    }
+    harvestSouls() {
+      let left = [],
+        taken = 0;
+      for (let c of this.corpses) {
+        if (this.allies.length < 200) {
+          this.allies.push({ x: c.x, y: c.y, arch: c.arch, cd: 0 });
+          taken++;
+        } else left.push(c);
+      }
+      this.corpses = left;
+      taken && this.addEffect({ kind: `burst`, x: this.player.x, y: this.player.y, radius: 120, life: 0.4, color: 0xbfe9ff });
+      left.length && this.armyFull();
+    }
+    consumeGhosts(e, held) {
+      if (!held || !this.allies.length) {
+        this.consumeAcc = 0;
+        return;
+      }
+      this.consumeAcc = (this.consumeAcc || 0) + e * 8;
+      let p = this.player;
+      while (this.consumeAcc >= 1 && this.allies.length) {
+        let near = null,
+          nd = 500;
+        for (let o of this.enemies) {
+          if (!o.active) continue;
+          let d = Math.hypot(o.x - p.x, o.y - p.y);
+          d < nd && ((nd = d), (near = o));
+        }
+        if (!near) break;
+        this.consumeAcc -= 1;
+        let g = this.allies.pop();
+        this.damageEnemy(near, 1, g.x, g.y);
+      }
     }
     spawnGhostShot(x, y, vx, vy, dmg, radius = 6, color = 0x7fdcff) {
       let c = this.projectiles.find((e) => !e.active);
@@ -7806,6 +7850,7 @@ var dm = class {
       let a = nr[this.classId].activeAbility;
       if (this.abilityCd > 0) return;
       this.abilityCd = a.cooldownSeconds;
+      if (a.soulHarvest) this.harvestSouls();
       for (let o of [this.player, ...this.allies]) this.castAt(a, o);
     }
     castAt(a, o) {
@@ -8076,6 +8121,7 @@ var dh = class extends l.default.Scene {
       this.soulGroundImgs = [];
       this.soulAllyImgs = [];
       this.soulMinionImgs = [];
+      this.corpseImgs = [];
       for (let i = 0; i < sp.maxEnemies; i++) {
         let im = this.add.sprite(0, 0, `orcWalk`, 0).setVisible(!1).setOrigin(0.5, 0.5);
         (this.worldLayer.add(im), this.enemyImgs.push(im));
@@ -8131,6 +8177,7 @@ var dh = class extends l.default.Scene {
           pause: `ESC`,
           inv: `H`,
           ability: `Q`,
+          consume: `R`,
           pick: `E`,
         })),
         this.input.addPointer(2),
@@ -8202,6 +8249,7 @@ var dh = class extends l.default.Scene {
           moveY: Math.max(-1, Math.min(1, n)),
           dash: r,
           ability: !!e && l.default.Input.Keyboard.JustDown(e.ability),
+          consume: !!e && !!e.consume && e.consume.isDown,
           pick: !!e && l.default.Input.Keyboard.JustDown(e.pick),
         }
       );
@@ -8625,13 +8673,18 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
         let e = ch(n.x, n.y);
       }
       let n = ch(e.player.x, e.player.y);
-      for (let c of e.corpses) {
-        let q = ch(c.x, c.y);
-        (t.fillStyle(0x2a2a3a, 0.9),
-          t.fillEllipse(q.sx, q.sy, 26 * q.s, 10 * q.s),
-          t.fillStyle(0xbfe9ff, 0.55 + 0.35 * Math.sin(this.time.now / 200 + c.x)),
-          t.fillCircle(q.sx, q.sy - 16 * q.s, 6 * q.s));
+      for (let i = 0; i < e.corpses.length; i++) {
+        let c = e.corpses[i],
+          q = ch(c.x, c.y),
+          im = this.corpseImgs[i] || (this.corpseImgs[i] = this.makeSprite(`monSoul`, !0));
+        let gy = q.sy - 16 * q.s + Math.sin(this.time.now / 220 + c.x) * 2,
+          gp = 0.5 + 0.5 * Math.sin(this.time.now / 260 + c.x);
+        t.fillStyle(0x2a2a3a, 0.9).fillEllipse(q.sx, q.sy, 26 * q.s, 10 * q.s);
+        t.fillStyle(0x3fffd9, 0.1 + 0.08 * gp).fillCircle(q.sx, gy, 22 * q.s);
+        t.fillStyle(0x3fffd9, 0.18 + 0.12 * gp).fillCircle(q.sx, gy, 15 * q.s);
+        im.setVisible(!0).setPosition(q.sx, gy).setScale(q.s * 2.1).setDepth(q.sy);
       }
+      for (let i = e.corpses.length; i < this.corpseImgs.length; i++) this.corpseImgs[i].visible && this.corpseImgs[i].setVisible(!1);
       let tm = this.time.now;
       for (let l of e.loot) {
         let q = ch(l.x, l.y),
@@ -8679,7 +8732,7 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       }
       for (let c of e.corpses) {
         let d = Math.hypot(c.x - e.player.x, c.y - e.player.y);
-        d <= pd && ((pd = d), (pk = { x: c.x, y: c.y, t: `invocar fantasma` }));
+        d <= pd && ((pd = d), (pk = { x: c.x, y: c.y, t: `Pegar` }));
       }
       for (let s of e.soulDrops) {
         let d = Math.hypot(s.x - e.player.x, s.y - e.player.y);
@@ -8690,13 +8743,13 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           let q = ch(pk.x, pk.y),
             key = pk.soul ? `soulOrb` : pk.id ? pickIconKey(this, pk.id) : null;
           this.pickPrompt.setVisible(!0).setPosition(q.sx, q.sy - 22 * q.s);
-          this.pickLabel.setText(pk.t);
+          this.pickLabel.setText(`Pegar`);
           if (key) {
             this.pickIcon.setTexture(key).setScale(48 / this.textures.get(key).getSourceImage().width).setVisible(!0);
             this.pickEmoji.setVisible(!1);
           } else {
             this.pickIcon.setVisible(!1);
-            this.pickEmoji.setText(pk.id ? na(pk.id) : `👻`).setVisible(!0);
+            pk.id ? this.pickEmoji.setText(na(pk.id)).setVisible(!0) : this.pickEmoji.setVisible(!1);
           }
         } else this.pickPrompt.setVisible(!1);
       }

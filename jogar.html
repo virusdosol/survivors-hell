@@ -1596,11 +1596,12 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
       activeAbility: {
         id: `reaper_spectral_whirl`,
         name: `Redemoinho Espectral`,
-        description: `Gira a foice por três segundos, atingindo tudo ao redor.`,
+        description: `Gira a foice por três segundos, atingindo tudo ao redor e coleta as almas do chão para o seu exército.`,
         cooldownSeconds: 9,
         durationSeconds: 3,
         damageMultiplier: 1.5,
         effect: `spectral-whirl`,
+        soulHarvest: true,
       },
       passive: {
         name: `Sede Espectral`,
@@ -6393,6 +6394,7 @@ var uf = class extends l.default.Scene {
         this.load.image(`merchantImg`, `data:image/png;base64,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`),
         this.load.image(`tsStone`, `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAADGSURBVDhPY4iz0YDjWBv1//HWGv/j7bT+J9hr/09y0Pmf7Kj7P9lJ73+Ks/7/VGeD/6kuhv/TQNjVCIzBGrNddIG0+v/FC6b9n9DbDMZ9PY1g3N5aiRdDbLZW/19fU4RiQH9PE9EGgDUjG0CsZhBmiLfVhBswd/YkuNOJNwAYYDADFi2YRZJmEGZIsEcYgOwCbIqxYbgBJQWp/2fNmECOAdpgzegGEGsQQyKKAf1wCbIMmDm9Dy5BlgHTp/ZiVYQPjxpQ+R8AzpBm4zS+P+IAAAAASUVORK5CYII=`),
         this.load.image(`tsGrass`, `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAcSURBVDhPYygqlf5PCR41YNQAEB41YBgYIP0fAKKPAR9WNRChAAAAAElFTkSuQmCC`),
+        this.load.image(`monSoul`, `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAAOCAYAAAD0f5bSAAABCUlEQVR4nI2SsUrEQBCGvw0Bi+tTJVUOMRAW7jV8AR9CEAvfQgVPsfJ8ACs5CyH3ALZiPIiES5NclT5wVmOxJhizBqfanZlv/plhFCOm/Vh++9LtWo0CPy3clUKZiPZjcf4C3qp31NM9ANPPiqLO4LUCwLUBzebZAHmDqlYm8PAB+xMAHBtQ1BnkDQChF5ng0UGXN1Aq6qx7y9mJUWpVZsGwLZYLoUwk3JUiIkKZCOdz418upN2m2wLp7WnXzmYvQF1cm2rfc+jjq27djvZjSV8ue6pjQH+mWUDoRRTJqku2AT0o9CKKm8dedbBfgDsA8gY9vxs9FyfdrtVkemh+/wB6pv1YbAdqsy8OvIu8s+ytJgAAAABJRU5ErkJggg==`),
         this.load.image(`soulOrb`, `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAAA1UlEQVR4nHWSIQ6EMBBFfwkKQdbtCjzZhCBRewE8fq/BEbgGHs8FUEjShOAR1JEVWFY0JdN2+ElFZ+b9mTYjwChPspPep1UKtybkgCaNUFYjAKDvCtTQcWogKEQBV31XoF6OCxYslDmU9OHA5Czoc+pj5BoBCEy3uwKqshrRpBHyJDtDtmLwPtHvaN2kkzXjkjd64BWk8CA8s1nFGpxWKerlsLOSHGI8qxjtvtm/OqvYGoWKi1sL8H288H7+WJh2s0ADA3rlzFsAoN03ADcrxxkYcUv+B+2UY2lQA0g9AAAAAElFTkSuQmCC`),
         this.load.image(`hud-slot`, `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAAyElEQVR4nN2WzQnCQBCFP4PoZVvwlg7EnizBEizAgz0FO8gtFQi5KMh6mBkTFdSDbwW/yy4JzMtkfnhQiAkAh1MGSPUMgG2yl5vezr4926XpYF2/jrhv7VwthmfLuemEkASPXckEnPhLJtR0aj19RlHvQFaj3SXfxZYJpWMu0wyBXChmUJ/RQ0frBtZj/0+NfiQUG1eOcnuPGy2mVylUrEbA8+L7MoUy8karYPAGSvQZuUmpYORyhExvt5il2Laf2Cr/2rc2rSRXv1xCpcUlWkAAAAAASUVORK5CYII=`),
         this.load.spritesheet(`vanIdle`, `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAlgAAABkCAYAAABaQU4jAAAAAXNSR0IArs4c6QAABXlJREFUeJzt3UFo3ncdx/HPZPYypSIuJH8hz6E9FOoxjsJOLRQGgqxMRWwPwzIiSHeRnSyyQU/CxmgPI455WiY4RxWcZhTSXQZz9NQ2oZR2sAhpTEHoNkSi8veQPY9Jm8NwJM/3/zyvFzzkeZ48h19483zz/PN7nn8SAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOp7aNgLAHZXr2na/vWPVlc954dMDxgPI/HkNrBq0aOOXtO0B46dyPTURC7PzyXRZJj0qMe8qmWUenxp2Av4ovoD6+jJ2cHtIS9prOlRR69p2jf+dCnTUxNZubOeJDl6claTIdGjHvOqllHr0ekXWAZWLXrU0Wua9uyF15Ikz5z8XqanJnL2wmu5PD+nyRDoUY95Vcso9ujsCywDqxY96ug1TfvkT362/b5vTiVJDhw7MYwljTU96jGvahnVHp18gWVg1aJHTdeXlrN8eyXLt1eSJL+5+MfcXrw45FWNLz1qMK9qGeUeDw97AV/E9aXlbbf7A2v6s/1b9pYew7X1KO/eJ59m/1e/kutLy7l288NhLmts6VGbeVXLKPbo1AssA6sWPerot/jtG6/nBz86lZU765lOsnJnPXff3Py02qPf3xxUK3fWN48MFy+2Xf+UTlV61GNe1TIOPTqzRbh1YCWbQ+neJ5/m2s0Pc/fNucHQ6n/vwLETnd237QI96rj/l3n/z+ord9Zze/Firv7zX/n217+W3/9iNtfeXbAttcv0qMe8qkWPQnpN0/aapv3Lu4ttr2naY6d+Orj0mqZt27b98dQ32o9vXm0/vnl18BhBdocetWxt8Ydf/6rt9+k1Tbv46iuDDlsvWuwePWoxr2rRoxgDqxY96tna4sVnZtqff3ei7TVN+/RzL7RPP/dC++pbfx581WL36VGHeVXLOPXozH5/r2na8+eez7Nnn8+z32ny97+t5PUrDw9OSPb4kcfy3vsf5PEjj+XcmdOdPwNsdXrU02uadmuLJ/bty8LGxrYm586cHtyvye7So47759X5t1eTxLwaknHp0alFG1i16FFP/0jviX37kiQLGxs5mHs5uO/RJMmhycm8vLJ5mgA9dp8edfTn1fm3V7f1MK+GYxx6dG7BBlYtetTSa5r26MnZwXDqtzg0OZkkubG2Nhhil+fnNNlletSyU48kD8wrPfbGqPfozKcItzp6cjYzL76y7Zf5ocnJHJqczI21tcFjurpv2zV61PPe+x8Mrt/auJsba2uDFuw9PWrZ2mOnecXeGtUenToP1lb9IEdmHknyj3y5+U+S5MmDR7Pw0jtDXNl40qOGj1ZXH7o8P9cmyamZfyd5JEky1WweER44+K0svPROJ48Gu0iPWnbu8eC80mNvjHqPzi04+d+2VP/8MtNTE/nr/C+TJD+88LucO3M6iS2pvaJHPb1m87/SJzv30GJv6VGLHrWMao9OLjpJnjp+vL2ytDTYs72V/UkyeEPczOHDeevSpc7+fF2jRy161KJHLXrUMqo9OrdF+NTx4w+8j+dW9mfm8OFcWVra8bFdDNMVetSiRy161KJHLaPeozMLTXaO8Xl1KUpX6FGLHrXoUYsetYxDj04scqv/J0pXYnSRHrXoUYsetehRy6j36MxC7/d5wnQpRNfpUYsetehRix616AEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALCz/wIf0vpEXDJeNAAAAABJRU5ErkJggg==`, { frameWidth: 100, frameHeight: 100 }),
@@ -7250,6 +7252,7 @@ var dm = class {
           this.tickAbility(n),
           this.tickAllies(n),
           this.tickSouls(n),
+          this.consumeGhosts(n, !!t.consume),
           t.ability && this.useAbility(),
           t.pick && this.pickup(),
           this.updatePlayer(n, t),
@@ -7761,7 +7764,7 @@ var dm = class {
         this.spawnCrystal(e.x + t, e.y + t, `coin`, lp(this.wave) * 5);
       }
       (this.classId === `reaper` &&
-        this.corpses.length < 12 &&
+        this.corpses.length < 200 &&
         this.corpses.push({ x: e.x, y: e.y, arch: e.archetype }),
         this.rng.next() < 0.03 * this.dropFactor() && this.grantDrop(this.dropTier(), e.x, e.y),
         this.addEffect({
@@ -7886,9 +7889,50 @@ var dm = class {
       }
       cb &&
         ((this.corpses = this.corpses.filter((c) => c !== cb)),
-        this.allies.length < 200 && this.allies.push({ x: cb.x, y: cb.y, arch: cb.arch, cd: 0 }),
+        (this.allies.length < 200
+          ? this.allies.push({ x: cb.x, y: cb.y, arch: cb.arch, cd: 0 })
+          : this.armyFull()),
         this.push({ type: `ghost` }),
         this.addEffect({ kind: `burst`, x: cb.x, y: cb.y, radius: 40, life: 0.3, color: 0xbfe9ff }));
+    }
+    armyFull() {
+      if (this.elapsed - (this.armyWarnAt ?? -9) < 1.5) return;
+      this.armyWarnAt = this.elapsed;
+      this.addEffect({ kind: `damage`, x: this.player.x, y: this.player.y - 40, life: 1.4, color: 0xff9a9a, text: `Seu exército de almas está cheio.` });
+    }
+    harvestSouls() {
+      let left = [],
+        taken = 0;
+      for (let c of this.corpses) {
+        if (this.allies.length < 200) {
+          this.allies.push({ x: c.x, y: c.y, arch: c.arch, cd: 0 });
+          taken++;
+        } else left.push(c);
+      }
+      this.corpses = left;
+      taken && this.addEffect({ kind: `burst`, x: this.player.x, y: this.player.y, radius: 120, life: 0.4, color: 0xbfe9ff });
+      left.length && this.armyFull();
+    }
+    consumeGhosts(e, held) {
+      if (!held || !this.allies.length) {
+        this.consumeAcc = 0;
+        return;
+      }
+      this.consumeAcc = (this.consumeAcc || 0) + e * 8;
+      let p = this.player;
+      while (this.consumeAcc >= 1 && this.allies.length) {
+        let near = null,
+          nd = 500;
+        for (let o of this.enemies) {
+          if (!o.active) continue;
+          let d = Math.hypot(o.x - p.x, o.y - p.y);
+          d < nd && ((nd = d), (near = o));
+        }
+        if (!near) break;
+        this.consumeAcc -= 1;
+        let g = this.allies.pop();
+        this.damageEnemy(near, 1, g.x, g.y);
+      }
     }
     spawnGhostShot(x, y, vx, vy, dmg, radius = 6, color = 0x7fdcff) {
       let c = this.projectiles.find((e) => !e.active);
@@ -8025,6 +8069,7 @@ var dm = class {
       let a = nr[this.classId].activeAbility;
       if (this.abilityCd > 0) return;
       this.abilityCd = a.cooldownSeconds;
+      if (a.soulHarvest) this.harvestSouls();
       for (let o of [this.player, ...this.allies]) this.castAt(a, o);
     }
     castAt(a, o) {
@@ -8295,6 +8340,7 @@ var dh = class extends l.default.Scene {
       this.soulGroundImgs = [];
       this.soulAllyImgs = [];
       this.soulMinionImgs = [];
+      this.corpseImgs = [];
       for (let i = 0; i < sp.maxEnemies; i++) {
         let im = this.add.sprite(0, 0, `orcWalk`, 0).setVisible(!1).setOrigin(0.5, 0.5);
         (this.worldLayer.add(im), this.enemyImgs.push(im));
@@ -8350,6 +8396,7 @@ var dh = class extends l.default.Scene {
           pause: `ESC`,
           inv: `H`,
           ability: `Q`,
+          consume: `R`,
           pick: `E`,
         })),
         this.input.addPointer(2),
@@ -8421,6 +8468,7 @@ var dh = class extends l.default.Scene {
           moveY: Math.max(-1, Math.min(1, n)),
           dash: r,
           ability: !!e && l.default.Input.Keyboard.JustDown(e.ability),
+          consume: !!e && !!e.consume && e.consume.isDown,
           pick: !!e && l.default.Input.Keyboard.JustDown(e.pick),
         }
       );
@@ -8844,13 +8892,18 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
         let e = ch(n.x, n.y);
       }
       let n = ch(e.player.x, e.player.y);
-      for (let c of e.corpses) {
-        let q = ch(c.x, c.y);
-        (t.fillStyle(0x2a2a3a, 0.9),
-          t.fillEllipse(q.sx, q.sy, 26 * q.s, 10 * q.s),
-          t.fillStyle(0xbfe9ff, 0.55 + 0.35 * Math.sin(this.time.now / 200 + c.x)),
-          t.fillCircle(q.sx, q.sy - 16 * q.s, 6 * q.s));
+      for (let i = 0; i < e.corpses.length; i++) {
+        let c = e.corpses[i],
+          q = ch(c.x, c.y),
+          im = this.corpseImgs[i] || (this.corpseImgs[i] = this.makeSprite(`monSoul`, !0));
+        let gy = q.sy - 16 * q.s + Math.sin(this.time.now / 220 + c.x) * 2,
+          gp = 0.5 + 0.5 * Math.sin(this.time.now / 260 + c.x);
+        t.fillStyle(0x2a2a3a, 0.9).fillEllipse(q.sx, q.sy, 26 * q.s, 10 * q.s);
+        t.fillStyle(0x3fffd9, 0.1 + 0.08 * gp).fillCircle(q.sx, gy, 22 * q.s);
+        t.fillStyle(0x3fffd9, 0.18 + 0.12 * gp).fillCircle(q.sx, gy, 15 * q.s);
+        im.setVisible(!0).setPosition(q.sx, gy).setScale(q.s * 2.1).setDepth(q.sy);
       }
+      for (let i = e.corpses.length; i < this.corpseImgs.length; i++) this.corpseImgs[i].visible && this.corpseImgs[i].setVisible(!1);
       let tm = this.time.now;
       for (let l of e.loot) {
         let q = ch(l.x, l.y),
@@ -8898,7 +8951,7 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       }
       for (let c of e.corpses) {
         let d = Math.hypot(c.x - e.player.x, c.y - e.player.y);
-        d <= pd && ((pd = d), (pk = { x: c.x, y: c.y, t: `invocar fantasma` }));
+        d <= pd && ((pd = d), (pk = { x: c.x, y: c.y, t: `Pegar` }));
       }
       for (let s of e.soulDrops) {
         let d = Math.hypot(s.x - e.player.x, s.y - e.player.y);
@@ -8909,13 +8962,13 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           let q = ch(pk.x, pk.y),
             key = pk.soul ? `soulOrb` : pk.id ? pickIconKey(this, pk.id) : null;
           this.pickPrompt.setVisible(!0).setPosition(q.sx, q.sy - 22 * q.s);
-          this.pickLabel.setText(pk.t);
+          this.pickLabel.setText(`Pegar`);
           if (key) {
             this.pickIcon.setTexture(key).setScale(48 / this.textures.get(key).getSourceImage().width).setVisible(!0);
             this.pickEmoji.setVisible(!1);
           } else {
             this.pickIcon.setVisible(!1);
-            this.pickEmoji.setText(pk.id ? na(pk.id) : `👻`).setVisible(!0);
+            pk.id ? this.pickEmoji.setText(na(pk.id)).setVisible(!0) : this.pickEmoji.setVisible(!1);
           }
         } else this.pickPrompt.setVisible(!1);
       }
