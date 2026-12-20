@@ -106,7 +106,7 @@
 #game-root .lvl-card strong{font-size:14px}
 .acc-title{text-align:center;margin:4px 0}
 .acc-row{display:flex;gap:8px;justify-content:center;margin:6px auto}
-#game-root .slot.slot-mini{width:52px;height:52px;padding:4px;justify-content:center;align-items:center;border-radius:8px;cursor:pointer;flex:none}
+#game-root .slot.slot-mini{width:40px;height:40px;padding:4px;justify-content:center;align-items:center;border-radius:8px;cursor:pointer;flex:none}
 #game-root .slot.slot-mini .silhouette{opacity:.3;font-size:18px}
 #game-root .slot.slot-mini:hover{border-color:rgba(217,164,65,.7)}
 .acc-hint{display:block;text-align:center;color:#9a93b5;margin-bottom:8px}
@@ -159,3 +159,46 @@
 
 /* Equipamentos: slots com moldura, um pouco menores */
 #game-root .slot.equip-slot{width:64px;height:64px;padding:4px;justify-content:center;align-items:center}
+
+#game-root .equip-layout{display:flex;gap:16px;align-items:flex-start;justify-content:center;margin:12px auto}
+#game-root .equip-stats{width:190px;flex:none;border:1px solid rgba(217,164,65,.22);border-radius:12px;padding:10px 12px;background:linear-gradient(180deg,#17152e,#100e22)}
+#game-root .equip-stats h3{margin:0 0 8px;color:var(--gold-hi);text-align:center;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+#game-root .equip-stats .stat-row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid rgba(217,164,65,.12)}
+#game-root .equip-center{display:flex;flex-direction:column;align-items:center;gap:12px;flex:1;min-width:0}
+#game-root .acc-col{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px;max-width:310px}
+#game-root .acc-col .acc-title{width:100%;text-align:center}
+
+#game-root .equip-layout{display:flex;gap:10px;align-items:center;justify-content:center;margin:8px auto;overflow:hidden}
+#game-root .equip-stats{width:84px;flex:none;border:1px solid rgba(217,164,65,.22);border-radius:10px;padding:6px 8px;background:linear-gradient(180deg,#17152e,#100e22)}
+#game-root .equip-stats h3{margin:0 0 6px;color:var(--gold-hi);text-align:center;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+#game-root .equip-stats .stat-row{display:flex;justify-content:space-between;gap:6px;font-size:12px;padding:3px 0;border-bottom:1px solid rgba(217,164,65,.12)}
+#game-root .equip-center{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;min-width:0}
+#game-root .equip-center .slot.equip-slot{width:54px;height:54px;padding:3px}
+#game-root .equip-center .slot.equip-slot small{font-size:9px}
+#game-root .acc-col{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:5px;max-width:none}
+#game-root .acc-col .acc-title{width:auto;font-size:9px;letter-spacing:.5px;margin:0 0 2px}
+#game-root .acc-col .slot.slot-mini{width:40px;height:40px}
+
+#game-root .panel-header .hdr-gold{margin:0 auto 0 16px;padding:0}
+#game-root .panel-header .hdr-gold .coin-lg{width:14px;height:14px}
+#game-root .panel-header .gold-num{font-size:14px}
+
+#game-root .equip-stats{width:auto;flex:none;align-self:center;border:0;border-radius:0;padding:0 6px 0 0;background:none}
+#game-root .equip-stats h3{text-align:left;margin:0 0 8px;font-size:11px}
+#game-root .equip-stats .stat-row{border-bottom:0;padding:3px 0;font-size:13px;gap:10px;min-width:92px}
+.inv-foot{flex:none;display:flex;justify-content:center;padding:8px 12px;border-top:1px solid #c9a24a66}
+.inv-foot .gold-line{margin:0}
+
+#game-root .equip-layout{align-items:flex-start;margin-top:0}
+#game-root .equip-stats{align-self:flex-start}
+#game-root .equip-stats h3,#game-root .acc-col .acc-title{font-size:11px;letter-spacing:1px;margin:0 0 8px}
+#game-root .equip-stats .stat-row{font-size:11px;padding:4px 0}
+#game-root .equip-center{justify-content:flex-start}
+
+#game-root .panel-body.inv-fit{overflow:hidden}
+#game-root .panel-body.inv-fit{padding:10px 14px}
+#game-root .panel-body.inv-fit .equip-layout{margin:4px auto 0}
+#game-root .panel-body.inv-fit .acc-col{gap:4px}
+#game-root .panel-body.inv-fit .acc-col .slot.slot-mini{width:36px;height:36px}
+#game-root .panel-body.inv-fit .equip-center .slot.equip-slot{width:48px;height:48px}
+#game-root .panel-body.inv-fit .equip-stats .stat-row{padding:2px 0}

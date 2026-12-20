@@ -116,7 +116,7 @@
 #game-root .lvl-card strong{font-size:14px}
 .acc-title{text-align:center;margin:4px 0}
 .acc-row{display:flex;gap:8px;justify-content:center;margin:6px auto}
-#game-root .slot.slot-mini{width:52px;height:52px;padding:4px;justify-content:center;align-items:center;border-radius:8px;cursor:pointer;flex:none}
+#game-root .slot.slot-mini{width:40px;height:40px;padding:4px;justify-content:center;align-items:center;border-radius:8px;cursor:pointer;flex:none}
 #game-root .slot.slot-mini .silhouette{opacity:.3;font-size:18px}
 #game-root .slot.slot-mini:hover{border-color:rgba(217,164,65,.7)}
 .acc-hint{display:block;text-align:center;color:#9a93b5;margin-bottom:8px}
@@ -169,6 +169,49 @@
 
 /* Equipamentos: slots com moldura, um pouco menores */
 #game-root .slot.equip-slot{width:64px;height:64px;padding:4px;justify-content:center;align-items:center}
+
+#game-root .equip-layout{display:flex;gap:16px;align-items:flex-start;justify-content:center;margin:12px auto}
+#game-root .equip-stats{width:190px;flex:none;border:1px solid rgba(217,164,65,.22);border-radius:12px;padding:10px 12px;background:linear-gradient(180deg,#17152e,#100e22)}
+#game-root .equip-stats h3{margin:0 0 8px;color:var(--gold-hi);text-align:center;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+#game-root .equip-stats .stat-row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid rgba(217,164,65,.12)}
+#game-root .equip-center{display:flex;flex-direction:column;align-items:center;gap:12px;flex:1;min-width:0}
+#game-root .acc-col{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px;max-width:310px}
+#game-root .acc-col .acc-title{width:100%;text-align:center}
+
+#game-root .equip-layout{display:flex;gap:10px;align-items:center;justify-content:center;margin:8px auto;overflow:hidden}
+#game-root .equip-stats{width:84px;flex:none;border:1px solid rgba(217,164,65,.22);border-radius:10px;padding:6px 8px;background:linear-gradient(180deg,#17152e,#100e22)}
+#game-root .equip-stats h3{margin:0 0 6px;color:var(--gold-hi);text-align:center;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+#game-root .equip-stats .stat-row{display:flex;justify-content:space-between;gap:6px;font-size:12px;padding:3px 0;border-bottom:1px solid rgba(217,164,65,.12)}
+#game-root .equip-center{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;min-width:0}
+#game-root .equip-center .slot.equip-slot{width:54px;height:54px;padding:3px}
+#game-root .equip-center .slot.equip-slot small{font-size:9px}
+#game-root .acc-col{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:5px;max-width:none}
+#game-root .acc-col .acc-title{width:auto;font-size:9px;letter-spacing:.5px;margin:0 0 2px}
+#game-root .acc-col .slot.slot-mini{width:40px;height:40px}
+
+#game-root .panel-header .hdr-gold{margin:0 auto 0 16px;padding:0}
+#game-root .panel-header .hdr-gold .coin-lg{width:14px;height:14px}
+#game-root .panel-header .gold-num{font-size:14px}
+
+#game-root .equip-stats{width:auto;flex:none;align-self:center;border:0;border-radius:0;padding:0 6px 0 0;background:none}
+#game-root .equip-stats h3{text-align:left;margin:0 0 8px;font-size:11px}
+#game-root .equip-stats .stat-row{border-bottom:0;padding:3px 0;font-size:13px;gap:10px;min-width:92px}
+.inv-foot{flex:none;display:flex;justify-content:center;padding:8px 12px;border-top:1px solid #c9a24a66}
+.inv-foot .gold-line{margin:0}
+
+#game-root .equip-layout{align-items:flex-start;margin-top:0}
+#game-root .equip-stats{align-self:flex-start}
+#game-root .equip-stats h3,#game-root .acc-col .acc-title{font-size:11px;letter-spacing:1px;margin:0 0 8px}
+#game-root .equip-stats .stat-row{font-size:11px;padding:4px 0}
+#game-root .equip-center{justify-content:flex-start}
+
+#game-root .panel-body.inv-fit{overflow:hidden}
+#game-root .panel-body.inv-fit{padding:10px 14px}
+#game-root .panel-body.inv-fit .equip-layout{margin:4px auto 0}
+#game-root .panel-body.inv-fit .acc-col{gap:4px}
+#game-root .panel-body.inv-fit .acc-col .slot.slot-mini{width:36px;height:36px}
+#game-root .panel-body.inv-fit .equip-center .slot.equip-slot{width:48px;height:48px}
+#game-root .panel-body.inv-fit .equip-stats .stat-row{padding:2px 0}
 </style>
   </head>
   <body>
@@ -298,7 +341,7 @@ var l = c(
     }
   };
 // Acessórios: 5 slots pequenos (livros, joias, amuletos...) além de capacete/armadura/arma/relíquia.
-const ACC_SLOTS = [`acc1`, `acc2`, `acc3`, `acc4`, `acc5`];
+const ACC_SLOTS = [`acc1`, `acc2`, `acc3`, `acc4`];
 const ACC_KINDS = {
   book: { name: `Livro`, stats: (t) => ({ int: 3 * t }), icons: [`📓`, `📒`, `📘`, `📙`, `📖`] },
   ring: { name: `Anel`, stats: (t) => ({ agi: 3 * t }), icons: [`⚪`, `🔵`, `💍`, `💎`, `🌟`] },
@@ -322,6 +365,8 @@ function p() {
     bankGold: 0,
     walletGold: 0,
     bankItems: [],
+    soulBag: Array.from({ length: 30 }, () => null),
+    soulEquipped: [null, null, null, null, null],
     equipment: { helmet: null, armor: null, weapon: null, relic: null, acc1: null, acc2: null, acc3: null, acc4: null, acc5: null },
     unlockedSkills: {},
     unlockedBossPortals: [],
@@ -454,18 +499,7 @@ var C = { parentId: `game-root`, backgroundColor: `#0d0f1a` },
     { x: 755, y: 40, w: 90, h: 1120 },
   ],
   k = { x: 800, y: 600, radius: 200 },
-  A = [
-    { id: `guild-hall`, style: `hall`, x: 250, y: 130, w: 230, h: 160, z: 150 },
-    { id: `tavern`, style: `tavern`, x: 1100, y: 120, w: 210, h: 150, z: 120 },
-    { id: `house-north`, style: `house`, x: 560, y: 140, w: 120, h: 100, z: 85 },
-    { id: `house-northeast`, style: `house`, x: 920, y: 150, w: 130, h: 110, z: 90 },
-    { id: `smithy`, style: `smith`, x: 300, y: 380, w: 170, h: 120, z: 110 },
-    { id: `bank`, style: `bank`, x: 1230, y: 360, w: 190, h: 140, z: 135 },
-    { id: `house-southwest`, style: `house`, x: 300, y: 800, w: 140, h: 120, z: 95 },
-    { id: `house-southeast`, style: `house`, x: 1240, y: 830, w: 160, h: 130, z: 105 },
-    { id: `workshop`, style: `workshop`, x: 560, y: 960, w: 150, h: 110, z: 90 },
-    { id: `warehouse`, style: `warehouse`, x: 920, y: 960, w: 170, h: 120, z: 100 },
-  ],
+  A = [],
   j = [300, 460, 620, 780, 940],
   M = {
     1: { x: 120, y: j[0], standX: 170 },
@@ -485,23 +519,13 @@ var C = { parentId: `game-root`, backgroundColor: `#0d0f1a` },
     { id: `npc-trainer`, kind: `npc-trainer`, x: 640, y: 470, solid: { w: 22, h: 12 } },
     { id: `npc-merchant`, kind: `npc-merchant`, x: 960, y: 470, solid: { w: 22, h: 12 } },
     { id: `npc-banker`, kind: `npc-banker`, x: 1345, y: 526, solid: { w: 22, h: 12 } },
-    { id: `stall`, kind: `stall`, x: 980, y: 452, solid: { w: 56, h: 26 } },
-    { id: `tree-1`, kind: `tree`, x: 430, y: 330, solid: { w: 22, h: 14 } },
-    { id: `tree-2`, kind: `tree`, x: 1180, y: 320, solid: { w: 22, h: 14 } },
-    { id: `tree-3`, kind: `tree`, x: 600, y: 790, solid: { w: 22, h: 14 } },
-    { id: `tree-4`, kind: `tree`, x: 1010, y: 780, solid: { w: 22, h: 14 } },
-    { id: `tree-5`, kind: `tree`, x: 1150, y: 1010, solid: { w: 22, h: 14 } },
-    { id: `tree-6`, kind: `tree`, x: 420, y: 1040, solid: { w: 22, h: 14 } },
+    { id: `stall`, kind: `stall`, x: 960, y: 520, solid: { w: 56, h: 26 } },
     { id: `lamp-1`, kind: `lamp`, x: 700, y: 520 },
     { id: `lamp-2`, kind: `lamp`, x: 900, y: 520 },
     { id: `lamp-3`, kind: `lamp`, x: 700, y: 680 },
     { id: `lamp-4`, kind: `lamp`, x: 900, y: 680 },
     { id: `lamp-5`, kind: `lamp`, x: 740, y: 230 },
     { id: `lamp-6`, kind: `lamp`, x: 860, y: 230 },
-    { id: `flowers-1`, kind: `flowerbed`, x: 470, y: 560 },
-    { id: `flowers-2`, kind: `flowerbed`, x: 1130, y: 700 },
-    { id: `crates-1`, kind: `crate`, x: 360, y: 530, solid: { w: 24, h: 16 } },
-    { id: `crates-2`, kind: `crate`, x: 1200, y: 540, solid: { w: 24, h: 16 } },
   ],
   P = [
     { id: `main-portal`, label: `Portal de expedição`, x: 800, y: 196 },
@@ -1603,9 +1627,10 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
       activeAbility: {
         id: `arcanist_arcane_blast`,
         name: `Explosão Arcana`,
-        description: `Libera uma explosão de área onde há mais inimigos.`,
-        cooldownSeconds: 8,
+        description: `Libera uma explosão de área onde há mais inimigos e congela todos os monstros por 3s.`,
+        cooldownSeconds: 4,
         durationSeconds: 0,
+        freezeSeconds: 3,
         damageMultiplier: 4,
         effect: `arcane-explosion`,
       },
@@ -3418,6 +3443,54 @@ function icUrl(e) {
 }
 const RARITY_LABEL = { common: `Comum`, uncommon: `Incomum`, rare: `Raro`, epic: `Épico`, legendary: `Lendário`, mythic: `Mítico` },
   RARITY_COLOR = { common: `#d8d8d8`, uncommon: `#55dd55`, rare: `#4da6ff`, epic: `#a855f7`, legendary: `#ffa23a`, mythic: `#ff5c8a` };
+function pickIconKey(scene, id) {
+  let u = icUrl(id);
+  if (!u) return null;
+  let key = `pick|${id}|${ea[id]?.rarity || `common`}`;
+  if (!scene.textures.exists(key)) {
+    scene.pickLoading = scene.pickLoading || {};
+    if (!scene.pickLoading[key]) {
+      scene.pickLoading[key] = 1;
+      scene.textures.addBase64(key, u);
+    }
+    return null;
+  }
+  scene.textures.get(key).setFilter(l.default.Textures.FilterMode.NEAREST);
+  return key;
+}
+const SOUL_SRC = `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAAA1UlEQVR4nHWSIQ6EMBBFfwkKQdbtCjzZhCBRewE8fq/BEbgGHs8FUEjShOAR1JEVWFY0JdN2+ElFZ+b9mTYjwChPspPep1UKtybkgCaNUFYjAKDvCtTQcWogKEQBV31XoF6OCxYslDmU9OHA5Czoc+pj5BoBCEy3uwKqshrRpBHyJDtDtmLwPtHvaN2kkzXjkjd64BWk8CA8s1nFGpxWKerlsLOSHGI8qxjtvtm/OqvYGoWKi1sL8H288H7+WJh2s0ADA3rlzFsAoN03ADcrxxkYcUv+B+2UY2lQA0g9AAAAAElFTkSuQmCC`;
+function soulIconEl() {
+  let i = document.createElement(`img`);
+  i.src = SOUL_SRC;
+  i.width = 32;
+  i.height = 32;
+  i.style.imageRendering = `pixelated`;
+  return i;
+}
+function lootHex(id) {
+  let r = ea[id]?.rarity || `common`;
+  return parseInt((RARITY_COLOR[r] || `#ffffff`).slice(1), 16);
+}
+function drawTicketGround(g, x, y, s, tm) {
+  let w = 22 * s,
+    h = 13 * s,
+    x0 = x - w / 2,
+    y0 = y - h / 2,
+    bob = Math.sin(tm / 300) * 0.8 * s;
+  g.fillStyle(0x000000, 0.45).fillRoundedRect(x0 + 1 * s, y0 + 2.5 * s + bob, w, h, 2.5 * s);
+  g.fillStyle(0xfff1c7, 1).fillRoundedRect(x0, y0 + bob, w, h, 2.5 * s);
+  g.lineStyle(1.5 * s, 0x4da6ff, 1).strokeRoundedRect(x0, y0 + bob, w, h, 2.5 * s);
+  let cy = y + bob;
+  g.fillStyle(0x0d0f1a, 1).fillCircle(x0, cy, 2.6 * s).fillCircle(x0 + w, cy, 2.6 * s);
+  g.lineStyle(1 * s, 0x4da6ff, 0.9);
+  for (let dx = w * 0.7; dx < w - 3 * s; dx += 3 * s) g.lineBetween(x0 + dx, y0 + 2 * s + bob, x0 + dx, y0 + h - 2 * s + bob);
+  g.fillStyle(0x4da6ff, 1).fillRoundedRect(x0 + 3 * s, cy - 2.5 * s, 7 * s, 2 * s, 1 * s);
+  g.fillStyle(0x8a6420, 0.8).fillRect(x0 + 3 * s, cy + 0.5 * s, 5 * s, 1 * s);
+  let sp = 0.6 + 0.4 * Math.sin(tm / 200);
+  g.fillStyle(0xf2c46b, sp).fillPoints([lh(x0 + w * 0.82, cy - 2.6 * s), lh(x0 + w * 0.82 + 1.6 * s, cy), lh(x0 + w * 0.82, cy + 2.6 * s), lh(x0 + w * 0.82 - 1.6 * s, cy)], !0);
+}
+const STAT_LABEL = { str: `Força`, agi: `Agilidade`, int: `Inteligência`, vit: `Vitalidade` };
+const STAT_ABBR = { str: `For`, agi: `Agi`, int: `Int`, vit: `Vit` };
 function itemTipEl() {
   let t = document.getElementById(`item-tip`);
   if (!t) {
@@ -3448,7 +3521,7 @@ function attachItemTip(el, itemId) {
       ul.style.cssText = `margin-top:6px;border-top:1px solid #333;padding-top:4px`;
       for (let [k, v] of entries) {
         let line = document.createElement(`div`);
-        line.textContent = `${k} +${v}`;
+        line.textContent = `${STAT_LABEL[k] || k} +${v}`;
         ul.append(line);
       }
       t.append(ul);
@@ -3593,19 +3666,23 @@ function goldLine(v) {
 }
 function itemHover(box, id) {
   let name = ta(id),
-    price = ea[id]?.price;
-  box.addEventListener(`mouseenter`, (ev) => shopTipShow(ev, name, price));
+    price = ea[id]?.price,
+    color = RARITY_COLOR[ea[id]?.rarity] || `#eee`;
+  box.addEventListener(`mouseenter`, (ev) => shopTipShow(ev, name, price, color));
   box.addEventListener(`mousemove`, (ev) => shopTipMove(ev));
   box.addEventListener(`mouseleave`, shopTipHide);
 }
-function shopTipShow(ev, name, price) {
+function shopTipShow(ev, name, price, color = `#eee`) {
   shopTipHide();
   let tip = document.createElement(`div`);
   tip.id = `shop-tip`;
-  tip.style.cssText = `position:fixed;z-index:100000;pointer-events:none;background:#1b1b22;border:1px solid #555;padding:4px 8px;color:#eee;font:12px Georgia,serif;white-space:nowrap`;
+  tip.style.cssText = `position:fixed;z-index:100000;pointer-events:none;background:#1b1b22;border:1px solid #555;padding:4px 8px;color:${color};font:12px Georgia,serif;white-space:nowrap`;
   let coin = document.createElement(`span`);
   coin.className = `coin`;
-  tip.append(document.createTextNode(price ? `${name}  ${price} ` : name), ...(price ? [coin] : []));
+  let label = document.createElement(`span`);
+  label.style.color = color;
+  label.textContent = price ? `${name}  ${price} ` : name;
+  tip.append(label, ...(price ? [coin] : []));
   document.body.append(tip);
   shopTipMove(ev);
 }
@@ -3829,7 +3906,7 @@ var ca = [
             (t.body.append(list),
               t.body.append(
                 Z(`p`, {}, `${cls.name}: ${cls.description}`),
-                Z(`p`, {}, `Tickets de troca: ${this.s.tickets()} (cada troca gasta 1)`),
+                Z(`p`, {}, `Tickets de troca: ${this.s.tickets()}`),
               ));
           } else if (tab === `atributos`) {
             t.body.append(Z(`h3`, {}, `Pontos disponíveis: ${p.unspentAttributePoints}`));
@@ -3958,7 +4035,13 @@ var ca = [
           let p = this.s.getProfile(),
             used = p.inventory.filter(Boolean).length;
           t.body.replaceChildren();
-          t.body.append(goldLine(p.bankGold));
+          t.body.classList.toggle(`inv-fit`, tab === `equip`);
+          let ft = t.root.querySelector(`.inv-foot`);
+          if (!ft) {
+            ft = Z(`div`, { class: `inv-foot` });
+            t.body.after(ft);
+          }
+          ft.replaceChildren(goldLine(p.bankGold));
           t.body.append(
             Z(
               `div`,
@@ -3987,14 +4070,22 @@ var ca = [
                 },
                 tab === `skills` ? `primary` : `ghost`,
               ),
+              ia(
+                `Almas`,
+                () => {
+                  tab = `souls`;
+                  n();
+                },
+                tab === `souls` ? `primary` : `ghost`,
+              ),
             ),
           );
           if (tab === `equip`) {
             let grid = Z(`div`, { class: `equip-grid` });
-            grid.style.cssText = `display:grid;grid-template-columns:repeat(3,64px);grid-template-areas:". helmet ." "weapon armor relic" ". . ."`;
+            grid.style.cssText = `display:grid;grid-template-columns:repeat(3,54px);grid-template-areas:". helmet ." "weapon armor relic" ". . ."`;
             grid.style.gap = `10px`;
             grid.style.maxWidth = `420px`;
-            grid.style.margin = `12px auto`;
+            grid.style.margin = `0 auto`;
             let sil = { helmet: `🪖`, armor: `🛡️`, weapon: `⚔️`, relic: `💍` };
             for (let sl of ua) {
               let i = p.equipment[sl],
@@ -4034,8 +4125,9 @@ var ca = [
               }
               grid.append(box);
             }
-            let accRow = Z(`div`, { class: `acc-col` }, Z(`small`, { class: `acc-title` }, `Acessórios`));
-            t.body.append(Z(`div`, { class: `equip-wrap` }, grid, accRow));
+            let statsBox = Z(`div`, { class: `equip-stats` });
+    let accRow = Z(`div`, { class: `acc-col` }, Z(`small`, { class: `acc-title` }, `Acessórios`));
+            t.body.append(Z(`div`, { class: `equip-layout` }, statsBox, Z(`div`, { class: `equip-center` }, grid), accRow));
             for (let k of ACC_SLOTS) {
               let it = p.equipment[k],
                 mini = Z(`div`, { class: `slot slot-mini` });
@@ -4067,24 +4159,16 @@ var ca = [
               } else mini.append(Z(`span`, { class: `silhouette` }, `✦`));
               accRow.append(mini);
             }
-            t.body.append(Z(`small`, { class: `acc-hint` }, `Clique direito em um equipamento para ver as opções.`));
             let tot = {};
             for (let sl of [...ua, ...ACC_SLOTS]) {
               let i = p.equipment[sl];
               if (i) for (let [k, v] of Object.entries(ea[i.itemId]?.stats || {})) tot[k] = (tot[k] || 0) + v;
             }
-            t.body.append(
-              Z(`h3`, {}, `Bônus dos equipamentos`),
-              Z(
-                `p`,
-                {},
-                Object.keys(tot).length
-                  ? Object.entries(tot)
-                      .map(([k, v]) => k.toUpperCase() + ` +` + v)
-                      .join(`  ·  `)
-                  : `Nenhum bônus equipado.`,
-              ),
-            );
+            statsBox.append(Z(`h3`, {}, `Status`));
+            for (let k of Object.keys(STAT_LABEL))
+              statsBox.append(Z(`div`, { class: `stat-row`, title: STAT_LABEL[k] }, Z(`span`, {}, STAT_ABBR[k]), Z(`strong`, {}, `+${tot[k] || 0}`)));
+            for (let k of Object.keys(tot))
+              STAT_LABEL[k] || statsBox.append(Z(`div`, { class: `stat-row` }, Z(`span`, {}, k.slice(0, 3)), Z(`strong`, {}, `+${tot[k]}`)));
           } else if (tab === `skills`) {
             let sk = Z(`div`, { class: `option-list` });
             let any = !1;
@@ -4104,6 +4188,38 @@ var ca = [
             t.body.append(Z(`h3`, {}, `Habilidades`));
             any || sk.append(Z(`p`, {}, `Nenhuma habilidade adquirida ainda.`));
             t.body.append(sk);
+          } else if (tab === `souls`) {
+            let bag = Array.isArray(p.soulBag) ? p.soulBag : Array.from({ length: 30 }, () => null),
+              eqs = Array.isArray(p.soulEquipped) ? p.soulEquipped : Array.from({ length: 5 }, () => null),
+              run = (r) => {
+                r.ok || this.notify(r.message ?? `Falhou.`, `warning`);
+                n();
+              };
+            t.body.append(Z(`h3`, {}, `Almas equipadas (${eqs.filter(Boolean).length}/5)`));
+            let eqRow = Z(`div`, { class: `bag-grid shop-area` });
+            eqRow.style.gridTemplateColumns = `repeat(5, 56px)`;
+            eqs.forEach((s, i) => {
+              let box = Z(`div`, { class: `slot slot-bare${s ? `` : ` slot-empty`}` });
+              if (s) {
+                box.title = s.name;
+                box.append(Z(`span`, { class: `item-icon` }, soulIconEl()));
+                box.addEventListener(`click`, () => run(this.s.unequipSoul(i)));
+              }
+              eqRow.append(box);
+            });
+            t.body.append(eqRow);
+            t.body.append(Z(`h3`, {}, `Almas guardadas`));
+            let store = Z(`div`, { class: `bag-grid shop-area` });
+            bag.forEach((s, i) => {
+              let box = Z(`div`, { class: `slot slot-bare${s ? `` : ` slot-empty`}` });
+              if (s) {
+                box.title = s.name;
+                box.append(Z(`span`, { class: `item-icon` }, soulIconEl()));
+                box.addEventListener(`click`, () => run(this.s.equipSoul(i)));
+              }
+              store.append(box);
+            });
+            t.body.append(store);
           } else {
             let a = Z(`div`, { class: `bag-grid shop-area` });
             p.inventory.forEach((it) => {
@@ -4890,7 +5006,7 @@ var nc = class {
         : os(ss.NOT_IN_CITY, `Esta ação só pode ser feita na cidade`);
     }
   },
-  rc = [`helmet`, `armor`, `weapon`, `relic`, ...ACC_SLOTS],
+  rc = [`helmet`, `armor`, `weapon`, `relic`, ...ACC_SLOTS, `acc5`],
   ic = (e, t) => Object.prototype.hasOwnProperty.call(e, t),
   ac = (e) => typeof e == `object` && !!e && !Array.isArray(e),
   oc = (e) => typeof e == `number` && Number.isInteger(e) && e > 0,
@@ -5900,7 +6016,12 @@ var sf = class {
             ((this.runBestWave = Math.max(this.runBestWave, e)), this.bosses.unlockMilestone(e));
           }),
           this.bus.on(`run:checkpoint`, (e) => this.saveCheckpoint(e)),
+          this.bus.on(`expedition:pickup`, ({ itemId: id }) => this.pickupRunLoot(id)),
         ));
+    }
+    pickupRunLoot(id) {
+      let r = this.inv(() => this.inventory.addItem(id, 1, `loot`));
+      r.ok || this.notify(r.error?.message ?? `Não foi possível guardar o item.`, `warning`);
     }
     saveCheckpoint(e) {
       let s = e.snapshot;
@@ -5911,6 +6032,7 @@ var sf = class {
           runId: this.runId,
           wave: e.wave,
           drops: [...s.drops],
+          souls: [...(s.souls || [])],
           totalXp: s.totalXp,
           runCoins: s.runCoins,
           runKills: s.runKills,
@@ -5918,8 +6040,39 @@ var sf = class {
       }));
       this.notify(`Progresso salvo na horda ${e.wave}.`, `success`);
     }
+    bankSouls(list) {
+      if (!list.length) return;
+      let p = this.store.getProfile(),
+        bag = Array.isArray(p.soulBag) ? [...p.soulBag] : Array.from({ length: 30 }, () => null),
+        lost = 0;
+      for (let s of list) {
+        let i = bag.indexOf(null);
+        i < 0 ? lost++ : (bag[i] = s);
+      }
+      this.store.update((t) => ({ ...t, soulBag: bag }));
+      lost && this.notify(`Armazenamento de almas cheio: ${lost} alma(s) perdida(s).`, `warning`);
+    }
+    soulAction(kind, idx) {
+      let p = this.store.getProfile(),
+        bag = Array.isArray(p.soulBag) ? [...p.soulBag] : Array.from({ length: 30 }, () => null),
+        eq = Array.isArray(p.soulEquipped) ? [...p.soulEquipped] : Array.from({ length: 5 }, () => null);
+      if (kind === `equip`) {
+        let s = bag[idx];
+        if (!s) return nf(`NOT_FOUND`, `Alma não encontrada.`);
+        let slot = eq.indexOf(null);
+        if (slot < 0) return nf(`SLOTS_FULL`, `Os 5 slots de alma estão cheios.`);
+        ((eq[slot] = s), (bag[idx] = null));
+      } else {
+        let s = eq[idx];
+        if (!s) return nf(`NOT_FOUND`, `Slot vazio.`);
+        let slot = bag.indexOf(null);
+        if (slot < 0) return nf(`BAG_FULL`, `Armazenamento de almas cheio.`);
+        ((bag[slot] = s), (eq[idx] = null));
+      }
+      return (this.store.update((t) => ({ ...t, soulBag: bag, soulEquipped: eq })), tf(void 0));
+    }
     settleRunResult(t, e, wave) {
-      for (let id of e.drops || []) this.inv(() => this.inventory.addItem(id, 1, `loot`));
+      this.bankSouls(e.souls || []);
       let n = rf(this.prog(() => this.progression.addRunXp(e.totalXp)));
       n.ok || this.notify(n.message, `warning`);
       let r = rf(this.prog(() => this.progression.bankRunProgress({ id: t })));
@@ -5963,6 +6116,8 @@ var sf = class {
         unequip: (e) => this.unequipAndEvent(e),
         moveToBank: (e, t) => af(this.inv(() => this.inventory.moveToBank(e, t))),
         moveFromBank: (e, t) => af(this.inv(() => this.inventory.moveFromBank(e, t))),
+        equipSoul: (i) => this.soulAction(`equip`, i),
+        unequipSoul: (i) => this.soulAction(`unequip`, i),
         sell: (e, t = 1) => af(this.economy.sell(e, t)),
         drop: (e, t = 1) => {
           let r = this.inv(() => this.inventory.removeItem(e, t));
@@ -6009,6 +6164,7 @@ var sf = class {
           maxHp: r.maxHp,
           bonuses: r.bonuses,
           startWave: e,
+          souls: this.store.getProfile().soulEquipped.filter(Boolean),
           onEnd: (e) => this.finishExpedition(e),
         }),
         tf(void 0)
@@ -6237,6 +6393,7 @@ var uf = class extends l.default.Scene {
         this.load.image(`merchantImg`, `data:image/png;base64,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`),
         this.load.image(`tsStone`, `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAADGSURBVDhPY4iz0YDjWBv1//HWGv/j7bT+J9hr/09y0Pmf7Kj7P9lJ73+Ks/7/VGeD/6kuhv/TQNjVCIzBGrNddIG0+v/FC6b9n9DbDMZ9PY1g3N5aiRdDbLZW/19fU4RiQH9PE9EGgDUjG0CsZhBmiLfVhBswd/YkuNOJNwAYYDADFi2YRZJmEGZIsEcYgOwCbIqxYbgBJQWp/2fNmECOAdpgzegGEGsQQyKKAf1wCbIMmDm9Dy5BlgHTp/ZiVYQPjxpQ+R8AzpBm4zS+P+IAAAAASUVORK5CYII=`),
         this.load.image(`tsGrass`, `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAcSURBVDhPYygqlf5PCR41YNQAEB41YBgYIP0fAKKPAR9WNRChAAAAAElFTkSuQmCC`),
+        this.load.image(`soulOrb`, `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAAA1UlEQVR4nHWSIQ6EMBBFfwkKQdbtCjzZhCBRewE8fq/BEbgGHs8FUEjShOAR1JEVWFY0JdN2+ElFZ+b9mTYjwChPspPep1UKtybkgCaNUFYjAKDvCtTQcWogKEQBV31XoF6OCxYslDmU9OHA5Czoc+pj5BoBCEy3uwKqshrRpBHyJDtDtmLwPtHvaN2kkzXjkjd64BWk8CA8s1nFGpxWKerlsLOSHGI8qxjtvtm/OqvYGoWKi1sL8H288H7+WJh2s0ADA3rlzFsAoN03ADcrxxkYcUv+B+2UY2lQA0g9AAAAAElFTkSuQmCC`),
         this.load.image(`hud-slot`, `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAAyElEQVR4nN2WzQnCQBCFP4PoZVvwlg7EnizBEizAgz0FO8gtFQi5KMh6mBkTFdSDbwW/yy4JzMtkfnhQiAkAh1MGSPUMgG2yl5vezr4926XpYF2/jrhv7VwthmfLuemEkASPXckEnPhLJtR0aj19RlHvQFaj3SXfxZYJpWMu0wyBXChmUJ/RQ0frBtZj/0+NfiQUG1eOcnuPGy2mVylUrEbA8+L7MoUy8karYPAGSvQZuUmpYORyhExvt5il2Laf2Cr/2rc2rSRXv1xCpcUlWkAAAAAASUVORK5CYII=`),
         this.load.spritesheet(`vanIdle`, `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAlgAAABkCAYAAABaQU4jAAAAAXNSR0IArs4c6QAABXlJREFUeJzt3UFo3ncdx/HPZPYypSIuJH8hz6E9FOoxjsJOLRQGgqxMRWwPwzIiSHeRnSyyQU/CxmgPI455WiY4RxWcZhTSXQZz9NQ2oZR2sAhpTEHoNkSi8veQPY9Jm8NwJM/3/zyvFzzkeZ48h19483zz/PN7nn8SAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOp7aNgLAHZXr2na/vWPVlc954dMDxgPI/HkNrBq0aOOXtO0B46dyPTURC7PzyXRZJj0qMe8qmWUenxp2Av4ovoD6+jJ2cHtIS9prOlRR69p2jf+dCnTUxNZubOeJDl6claTIdGjHvOqllHr0ekXWAZWLXrU0Wua9uyF15Ikz5z8XqanJnL2wmu5PD+nyRDoUY95Vcso9ujsCywDqxY96ug1TfvkT362/b5vTiVJDhw7MYwljTU96jGvahnVHp18gWVg1aJHTdeXlrN8eyXLt1eSJL+5+MfcXrw45FWNLz1qMK9qGeUeDw97AV/E9aXlbbf7A2v6s/1b9pYew7X1KO/eJ59m/1e/kutLy7l288NhLmts6VGbeVXLKPbo1AssA6sWPerot/jtG6/nBz86lZU765lOsnJnPXff3Py02qPf3xxUK3fWN48MFy+2Xf+UTlV61GNe1TIOPTqzRbh1YCWbQ+neJ5/m2s0Pc/fNucHQ6n/vwLETnd237QI96rj/l3n/z+ord9Zze/Firv7zX/n217+W3/9iNtfeXbAttcv0qMe8qkWPQnpN0/aapv3Lu4ttr2naY6d+Orj0mqZt27b98dQ32o9vXm0/vnl18BhBdocetWxt8Ydf/6rt9+k1Tbv46iuDDlsvWuwePWoxr2rRoxgDqxY96tna4sVnZtqff3ei7TVN+/RzL7RPP/dC++pbfx581WL36VGHeVXLOPXozH5/r2na8+eez7Nnn8+z32ny97+t5PUrDw9OSPb4kcfy3vsf5PEjj+XcmdOdPwNsdXrU02uadmuLJ/bty8LGxrYm586cHtyvye7So47759X5t1eTxLwaknHp0alFG1i16FFP/0jviX37kiQLGxs5mHs5uO/RJMmhycm8vLJ5mgA9dp8edfTn1fm3V7f1MK+GYxx6dG7BBlYtetTSa5r26MnZwXDqtzg0OZkkubG2Nhhil+fnNNlletSyU48kD8wrPfbGqPfozKcItzp6cjYzL76y7Zf5ocnJHJqczI21tcFjurpv2zV61PPe+x8Mrt/auJsba2uDFuw9PWrZ2mOnecXeGtUenToP1lb9IEdmHknyj3y5+U+S5MmDR7Pw0jtDXNl40qOGj1ZXH7o8P9cmyamZfyd5JEky1WweER44+K0svPROJ48Gu0iPWnbu8eC80mNvjHqPzi04+d+2VP/8MtNTE/nr/C+TJD+88LucO3M6iS2pvaJHPb1m87/SJzv30GJv6VGLHrWMao9OLjpJnjp+vL2ytDTYs72V/UkyeEPczOHDeevSpc7+fF2jRy161KJHLXrUMqo9OrdF+NTx4w+8j+dW9mfm8OFcWVra8bFdDNMVetSiRy161KJHLaPeozMLTXaO8Xl1KUpX6FGLHrXoUYsetYxDj04scqv/J0pXYnSRHrXoUYsetehRy6j36MxC7/d5wnQpRNfpUYsetehRix616AEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALCz/wIf0vpEXDJeNAAAAABJRU5ErkJggg==`, { frameWidth: 100, frameHeight: 100 }),
         this.load.spritesheet(`vanRun`, `data:image/png;base64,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`, { frameWidth: 100, frameHeight: 100 }),
@@ -7027,6 +7184,10 @@ var dm = class {
     runCoins = 0;
     runKills = 0;
     bossSouls = [];
+    soulDrops = [];
+    soulAllies = [];
+    soulMinions = [];
+    soulSeq = 0;
     temporaryUpgrades = [];
     drops = [];
     loot = [];
@@ -7047,7 +7208,8 @@ var dm = class {
       ((this.classId = e.classId),
         (this.weapon = cd(e.classId)),
         (this.rng = dp(e.seed ?? 1)),
-        (this.baseMaxHp = e.maxHp));
+        (this.baseMaxHp = e.maxHp),
+        (this.soulAllies = (e.souls || []).slice(0, 5).map((soul) => ({ soul, x: 0, y: 0, ready: !1, cd: 0, atkT: 0, minionT: 0 }))));
       let t = e.bonuses;
       (t &&
         ((this.mods.damageMult *= t.damageMult),
@@ -7087,6 +7249,7 @@ var dm = class {
           this.tickEffects(n),
           this.tickAbility(n),
           this.tickAllies(n),
+          this.tickSouls(n),
           t.ability && this.useAbility(),
           t.pick && this.pickup(),
           this.updatePlayer(n, t),
@@ -7339,6 +7502,7 @@ var dm = class {
         (i.kbX = 0),
         (i.kbY = 0),
         (i.strafeSign = this.rng.next() < 0.5 ? -1 : 1),
+        (i.frozen = 0),
         this.aliveEnemies++,
         i
       );
@@ -7386,6 +7550,11 @@ var dm = class {
       for (let n of this.enemies) {
         if (!n.active) continue;
         let r = ip[n.archetype];
+        if (n.frozen > 0) {
+          n.frozen = Math.max(0, n.frozen - e);
+          n.flash = Math.max(0, n.flash - e);
+          continue;
+        }
         ((n.flash = Math.max(0, n.flash - e)),
           (n.cooldown = Math.max(0, n.cooldown - e)),
           (n.x += n.kbX * e),
@@ -7584,6 +7753,7 @@ var dm = class {
           y: e.y,
           big: !!e.isBoss,
         }),
+        e.isBoss && this.dropBossSoul(e),
         this.spawnCrystal(e.x, e.y, `xp`, t.xp * 3),
         this.rng.next() < sp.coinChance * t.coinMultiplier)
       ) {
@@ -7691,7 +7861,21 @@ var dm = class {
       if (best) {
         ((this.loot = this.loot.filter((l) => l !== best)),
           this.drops.push(best.id),
+          this.onPickup && this.onPickup(best.id),
           this.push({ type: `drop`, name: ea[best.id].name }));
+        return;
+      }
+      let sb = null,
+        sd = 40;
+      for (let s of this.soulDrops) {
+        let d = Math.hypot(s.x - p.x, s.y - p.y);
+        d <= sd && ((sd = d), (sb = s));
+      }
+      if (sb) {
+        this.soulDrops = this.soulDrops.filter((s) => s !== sb);
+        this.bossSouls.push(sb.soul);
+        this.push({ type: `soul`, name: sb.soul.name });
+        this.addEffect({ kind: `burst`, x: sb.x, y: sb.y, radius: 40, life: 0.3, color: 0xffa23a });
         return;
       }
       let cb = null,
@@ -7720,6 +7904,76 @@ var dm = class {
         (c.hostile = !1),
         (c.ghost = !0),
         (c.gcolor = color));
+    }
+    dropBossSoul(e) {
+      this.soulDrops.push({
+        x: e.x,
+        y: e.y,
+        soul: {
+          id: `soul-${++this.soulSeq}-${this.wave}`,
+          name: `Alma do Chefe · Horda ${this.wave}`,
+          color: 0xffa23a,
+          skin: e.skin || BOSS_SKIN,
+          wave: this.wave,
+        },
+      });
+    }
+    tickSouls(e) {
+      let p = this.player,
+        n = this.soulAllies.length,
+        dmg = this.weapon.damage * this.mods.damageMult;
+      this.soulAllies.forEach((s, i) => {
+        let ang = this.elapsed * 0.7 + (n ? (i / n) * Math.PI * 2 : 0),
+          tx = p.x + Math.cos(ang) * 110,
+          ty = p.y + Math.sin(ang) * 80;
+        if (!s.ready) ((s.x = tx), (s.y = ty), (s.ready = !0));
+        let k = Math.min(1, e * 4);
+        ((s.x += (tx - s.x) * k), (s.y += (ty - s.y) * k));
+        ((s.cd = Math.max(0, s.cd - e)), (s.atkT = Math.max(0, s.atkT - e)), (s.minionT -= e));
+        let near = null,
+          nd = 320;
+        for (let o of this.enemies) {
+          if (!o.active) continue;
+          let d = Math.hypot(o.x - s.x, o.y - s.y);
+          d < nd && ((nd = d), (near = o));
+        }
+        if (near && s.cd <= 0) {
+          ((s.cd = 1.6), (s.atkT = 0.4));
+          this.damageEnemy(near, dmg * 2, s.x, s.y);
+        }
+        if (s.minionT <= 0 && this.soulMinions.filter((m) => m.owner === s).length < HORDE.minionsMax) {
+          s.minionT = HORDE.minionRespawnSeconds;
+          this.soulMinions.push({ x: s.x, y: s.y, skin: pickSkin(this.rng), owner: s, life: 14, cd: 0, atkT: 0, tt: 0, tgt: null });
+        }
+      });
+      for (let m of this.soulMinions) {
+        ((m.life -= e), (m.tt -= e), (m.cd = Math.max(0, m.cd - e)), (m.atkT = Math.max(0, m.atkT - e)));
+        if (m.tt <= 0 || !m.tgt || !m.tgt.active) {
+          ((m.tt = 0.3), (m.tgt = null));
+          let bd = 600;
+          for (let o of this.enemies) {
+            if (!o.active) continue;
+            let d = Math.hypot(o.x - m.x, o.y - m.y);
+            d < bd && ((bd = d), (m.tgt = o));
+          }
+        }
+        let t = m.tgt,
+          ref = t || m.owner,
+          d = Math.hypot(ref.x - m.x, ref.y - m.y) || 1;
+        if (t) {
+          if (d > t.radius + 16) {
+            let k = (130 * e) / d;
+            ((m.x += (t.x - m.x) * k), (m.y += (t.y - m.y) * k));
+          } else if (m.cd <= 0) {
+            ((m.cd = 1.1), (m.atkT = 0.35));
+            this.damageEnemy(t, dmg * 0.6, m.x, m.y);
+          }
+        } else if (d > 70) {
+          let k = (110 * e) / d;
+          ((m.x += (ref.x - m.x) * k), (m.y += (ref.y - m.y) * k));
+        }
+      }
+      this.soulMinions = this.soulMinions.filter((m) => m.life > 0 && this.soulAllies.includes(m.owner));
     }
     tickAllies(e) {
       for (let g of this.allies) {
@@ -7789,6 +8043,7 @@ var dm = class {
       } else if (a.effect === `spectral-whirl`) {
         this.whirls.push({ o, left: a.durationSeconds, tick: 0, dmg });
       } else if (a.effect === `arcane-explosion`) {
+        for (let e of this.enemies) e.active && (e.frozen = Math.max(e.frozen || 0, a.freezeSeconds || 0));
         for (let e of this.enemies)
           e.active && Math.hypot(e.x - o.x, e.y - o.y) <= 150 + e.radius && hit(e, o.x, o.y);
         this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 150, life: 0.35, color: this.weapon.color });
@@ -7856,7 +8111,9 @@ var dm = class {
           seed: t,
           startWave: e.startWave,
           bonuses: e.bonuses,
+          souls: e.souls,
         })),
+        (this.sim.onPickup = (id) => this.bus.emit(`expedition:pickup`, { itemId: id })),
         this.bus.emit(`scene:change`, { scene: `expedition` }),
         this.sim
       );
@@ -7878,6 +8135,7 @@ var dm = class {
       return e
         ? {
             drops: [...e.drops],
+            souls: [...e.bossSouls],
             reason: e.endReason ?? `returned`,
             wave: e.wave,
             runLevel: e.runLevel,
@@ -8034,6 +8292,9 @@ var dh = class extends l.default.Scene {
         .setAlpha(0.85);
       this.worldLayer.add(this.bossOutline);
       this.allyImgs = [];
+      this.soulGroundImgs = [];
+      this.soulAllyImgs = [];
+      this.soulMinionImgs = [];
       for (let i = 0; i < sp.maxEnemies; i++) {
         let im = this.add.sprite(0, 0, `orcWalk`, 0).setVisible(!1).setOrigin(0.5, 0.5);
         (this.worldLayer.add(im), this.enemyImgs.push(im));
@@ -8047,9 +8308,17 @@ var dh = class extends l.default.Scene {
           .setAlpha(0.5);
         (this.worldLayer.add(im), this.allyImgs.push(im));
       }
+      let cap = this.add.graphics();
+      cap.fillStyle(0x0b0b10, 1).fillRoundedRect(-12, -58, 24, 24, 5);
+      cap.fillStyle(0x3a3a48, 1).fillRoundedRect(-12, -62, 24, 22, 5);
+      cap.lineStyle(2, 0xb8b8cc, 1).strokeRoundedRect(-12, -62, 24, 22, 5);
+      cap.fillStyle(0xffffff, 0.12).fillRoundedRect(-9, -60, 18, 4, 2);
+      this.pickKeyTxt = this.add.text(0, -51, `E`, { ...ah, fontSize: `13px`, fontStyle: `bold`, color: `#ffffff` }).setOrigin(0.5);
+      this.pickLabel = this.add.text(18, -51, `pegar`, { ...ah, fontSize: `12px`, color: `#f2e6ff` }).setOrigin(0, 0.5);
+      this.pickIcon = this.add.image(0, -14).setScale(1.5).setVisible(!1);
+      this.pickEmoji = this.add.text(0, -14, ``, { fontSize: `30px` }).setOrigin(0.5).setVisible(!1);
       this.pickPrompt = this.add
-        .text(0, 0, ``, { ...ah, fontSize: `12px`, backgroundColor: `#0d0f1acc`, padding: { x: 5, y: 2 } })
-        .setOrigin(0.5)
+        .container(0, 0, [cap, this.pickKeyTxt, this.pickLabel, this.pickIcon, this.pickEmoji])
         .setVisible(!1);
       this.worldLayer.add(this.pickPrompt);
       for (let e = 0; e < ih; e++) {
@@ -8285,8 +8554,8 @@ var dh = class extends l.default.Scene {
         .setPosition(16, this.scale.height - 12)
         .setText(
           c
-            ? `Arraste à esquerda para mover · toque à direita para esquivar`
-            : `WASD: mover · Espaço: esquiva · Q: habilidade · E: pegar · H: mochila · Esc: pausar`,
+            ? ``
+            : ``,
         );
     }
     buildHudExtras() {
@@ -8488,8 +8757,7 @@ Continuar inicia a wave ${n + 1}.`,
               e / 2,
               t * 0.4,
               `Wave ${n.wave} · Nível ${n.runLevel} · Abates ${n.runKills}
-XP ${n.totalXp} · Moedas ${n.runCoins}
-O progresso desta expedição será salvo no perfil.`,
+XP ${n.totalXp} · Moedas ${n.runCoins}`,
               { ...ah, fontSize: `15px`, align: `center` },
             )
             .setOrigin(0.5),
@@ -8507,6 +8775,11 @@ O progresso desta expedição será salvo no perfil.`,
         i && s.push(this.add.text(0, 0, i, { ...ah, fontSize: `18px`, fontStyle: `bold` }).setOrigin(0.5)),
         this.add.container(e, t, s)
       );
+    }
+    makeSprite(key, isImage = !1) {
+      let o = isImage ? this.add.image(0, 0, key) : this.add.sprite(0, 0, key, 0);
+      this.worldLayer.add(o);
+      return o;
     }
     drawGround(e) {
       let t = ap.halfWidth,
@@ -8578,42 +8851,72 @@ O progresso desta expedição será salvo no perfil.`,
           t.fillStyle(0xbfe9ff, 0.55 + 0.35 * Math.sin(this.time.now / 200 + c.x)),
           t.fillCircle(q.sx, q.sy - 16 * q.s, 6 * q.s));
       }
+      let tm = this.time.now;
       for (let l of e.loot) {
         let q = ch(l.x, l.y),
-          y = q.sy - 8 * q.s + Math.sin(this.time.now / 220 + l.x) * 2,
-          r = 7 * q.s,
-          col =
-            { common: 0xdddddd, uncommon: 0x7fd18a, rare: 0x5aa9ff, epic: 0xb08cff, legendary: 0xf2c46b }[
-              ea[l.id].rarity
-            ] || 0xffffff;
-        (t.fillStyle(col, 1),
-          t.fillPoints([lh(q.sx, y - r), lh(q.sx + r, y), lh(q.sx, y + r), lh(q.sx - r, y)], !0));
+          rc = lootHex(l.id),
+          pulse = 0.5 + 0.5 * Math.sin(tm / 260 + l.y),
+          rar = ea[l.id].rarity,
+          bob = Math.sin(tm / 220 + l.x) * 2,
+          y = q.sy - 8 * q.s + bob;
+        t.fillStyle(0x000000, 0.35).fillEllipse(q.sx, q.sy, 22 * q.s, 8 * q.s);
+        t.lineStyle(2, rc, 0.4 + 0.4 * pulse).strokeEllipse(q.sx, q.sy, 24 * q.s, 10 * q.s);
+        if (l.id === `material_class_ticket`) {
+          drawTicketGround(t, q.sx, y, q.s, tm);
+          continue;
+        }
+        let r = 7 * q.s;
+        t.fillStyle(rc, 0.1 + 0.08 * pulse).fillCircle(q.sx, y, 14 * q.s);
+        t.fillStyle(rc, 0.22).fillCircle(q.sx, y, 9.5 * q.s);
+        t.fillStyle(0x000000, 0.55).fillPoints([lh(q.sx, y - r - 1.5), lh(q.sx + r + 1.5, y), lh(q.sx, y + r + 1.5), lh(q.sx - r - 1.5, y)], !0);
+        t.fillStyle(rc, 1).fillPoints([lh(q.sx, y - r), lh(q.sx + r, y), lh(q.sx, y + r), lh(q.sx - r, y)], !0);
+        t.fillStyle(0xffffff, 0.4).fillPoints([lh(q.sx, y - r * 0.9), lh(q.sx + r * 0.55, y - r * 0.1), lh(q.sx, y + r * 0.05), lh(q.sx - r * 0.55, y - r * 0.1)], !0);
+        t.fillStyle(0xffffff, 0.95).fillCircle(q.sx - r * 0.35, y - r * 0.5, 1.1 * q.s);
+        if (rar === `epic` || rar === `legendary` || rar === `mythic`) {
+          let sa = tm / 300 + l.x;
+          t.fillStyle(rc, 0.9).fillCircle(q.sx + Math.cos(sa) * (r + 5 * q.s), y + Math.sin(sa) * (r * 0.6 + 3 * q.s), 1.3 * q.s);
+        }
       }
-      for (let l of e.loot) {
-        let q = ch(l.x, l.y),
-          rc =
-            { common: 0xdddddd, uncommon: 0x7fd18a, rare: 0x5aa9ff, epic: 0xb08cff, legendary: 0xf2c46b }[
-              ea[l.id].rarity
-            ] || 0xffffff;
-        t.lineStyle(2, rc, 0.75).strokeEllipse(q.sx, q.sy, 24 * q.s, 10 * q.s);
+      let tmS = this.time.now,
+        pulseS = 0.5 + 0.5 * Math.sin(tmS / 260);
+      for (let i = 0; i < e.soulDrops.length; i++) {
+        let s = e.soulDrops[i],
+          q = ch(s.x, s.y),
+          y = q.sy - 12 * q.s + Math.sin(tmS / 220 + s.x) * 3,
+          im = this.soulGroundImgs[i] || (this.soulGroundImgs[i] = this.makeSprite(`soulOrb`, !0));
+        (t.fillStyle(0xffa23a, 0.12 + 0.1 * pulseS).fillCircle(q.sx, y, 20 * q.s),
+          t.fillStyle(0x000000, 0.35).fillEllipse(q.sx, q.sy, 22 * q.s, 8 * q.s));
+        im.setVisible(!0).setPosition(q.sx, y).setScale(q.s * 1.6).setDepth(q.sy);
       }
+      for (let i = e.soulDrops.length; i < this.soulGroundImgs.length; i++)
+        this.soulGroundImgs[i].visible && this.soulGroundImgs[i].setVisible(!1);
       let pk = null,
         pd = 40;
       for (let l of e.loot) {
         let d = Math.hypot(l.x - e.player.x, l.y - e.player.y);
-        d <= pd && ((pd = d), (pk = { x: l.x, y: l.y, t: `pegar ${na(l.id)} ${ea[l.id].name}` }));
+        d <= pd && ((pd = d), (pk = { x: l.x, y: l.y, id: l.id, t: `pegar` }));
       }
       for (let c of e.corpses) {
         let d = Math.hypot(c.x - e.player.x, c.y - e.player.y);
         d <= pd && ((pd = d), (pk = { x: c.x, y: c.y, t: `invocar fantasma` }));
       }
+      for (let s of e.soulDrops) {
+        let d = Math.hypot(s.x - e.player.x, s.y - e.player.y);
+        d <= pd && ((pd = d), (pk = { x: s.x, y: s.y, t: `pegar`, soul: !0 }));
+      }
       if (this.pickPrompt) {
         if (pk) {
-          let q = ch(pk.x, pk.y);
-          this.pickPrompt
-            .setVisible(!0)
-            .setPosition(q.sx, q.sy - 36 * q.s)
-            .setText(`E · ${pk.t}`);
+          let q = ch(pk.x, pk.y),
+            key = pk.soul ? `soulOrb` : pk.id ? pickIconKey(this, pk.id) : null;
+          this.pickPrompt.setVisible(!0).setPosition(q.sx, q.sy - 22 * q.s);
+          this.pickLabel.setText(pk.t);
+          if (key) {
+            this.pickIcon.setTexture(key).setScale(48 / this.textures.get(key).getSourceImage().width).setVisible(!0);
+            this.pickEmoji.setVisible(!1);
+          } else {
+            this.pickIcon.setVisible(!1);
+            this.pickEmoji.setText(pk.id ? na(pk.id) : `👻`).setVisible(!0);
+          }
         } else this.pickPrompt.setVisible(!1);
       }
       let MK = { brute: `orcWalk`, swarmer: `bloodWalk`, shooter: `demonWalk` },
@@ -8639,7 +8942,7 @@ O progresso desta expedição será salvo no perfil.`,
           dist = m.isBoss ? 1.1 : 1,
           norm = MON_REF / ma.size,
           atkNow = m.windup > 0 || m.cooldown > ip0[m.archetype].attackCooldown - 0.3,
-          tint = m.flash > 0 ? 0xff8a8a : m.horde && !m.isBoss ? 0xff3b3b : m.isBoss ? 0xffffff : heatTint(e.wave);
+          tint = m.frozen > 0 ? 0x9fdcff : m.flash > 0 ? 0xff8a8a : m.horde && !m.isBoss ? 0xff3b3b : m.isBoss ? 0xffffff : heatTint(e.wave);
         if (m.flash > 0) im.hurtUntil = this.time.now + 260;
         let st = this.time.now < (im.hurtUntil || 0) ? `hurt` : atkNow ? `attack` : moved ? `walk` : `idle`,
           key = `mon-${tid}-${st}`;
@@ -8712,6 +9015,38 @@ O progresso desta expedição será salvo no perfil.`,
       });
       for (let i = e.allies.length; i < this.allyImgs.length; i++)
         this.allyImgs[i].visible && this.allyImgs[i].setVisible(!1);
+      let maS = MON_ANIMS[BOSS_SKIN],
+        normS = MON_REF / maS.size;
+      e.soulAllies.forEach((s, i) => {
+        let im = this.soulAllyImgs[i] || (this.soulAllyImgs[i] = this.makeSprite(`mon-${BOSS_SKIN}-walk`));
+        let q = ch(s.x, s.y),
+          fy = (30 + 7 * Math.sin(tmS / 380)) * q.s;
+        (t.fillStyle(0, 0.3).fillEllipse(q.sx, q.sy, 110 * q.s, 34 * q.s),
+          im
+            .setVisible(!0)
+            .play(`mon-${BOSS_SKIN}-${s.atkT > 0 ? `attack` : `walk`}`, !0)
+            .setPosition(q.sx, q.sy - fy)
+            .setScale(q.s * 5.2 * normS, q.s * 5.2 * normS * 1.1)
+            .setTint(0xdfe8ff)
+            .setAlpha(0.6)
+            .setDepth(q.sy));
+      });
+      for (let i = e.soulAllies.length; i < this.soulAllyImgs.length; i++)
+        this.soulAllyImgs[i].visible && this.soulAllyImgs[i].setVisible(!1);
+      e.soulMinions.forEach((m, i) => {
+        let im = this.soulMinionImgs[i] || (this.soulMinionImgs[i] = this.makeSprite(`mon-${m.skin}-walk`));
+        let q = ch(m.x, m.y),
+          ma = MON_ANIMS[m.skin];
+        im.setVisible(!0)
+          .play(`mon-${m.skin}-${m.atkT > 0 ? `attack` : `walk`}`, !0)
+          .setPosition(q.sx, q.sy)
+          .setScale(q.s * 2.5 * (MON_REF / ma.size))
+          .setTint(0xdfe8ff)
+          .setAlpha(0.6)
+          .setDepth(q.sy - 1);
+      });
+      for (let i = e.soulMinions.length; i < this.soulMinionImgs.length; i++)
+        this.soulMinionImgs[i].visible && this.soulMinionImgs[i].setVisible(!1);
       (this.drawPlayer(), this.worldLayer.sort(`depth`));
       for (let t of e.projectiles) t.active && this.drawProjectile(t);
       for (let t of e.effects) t.kind !== `damage` && this.drawEffect(t);
@@ -9075,7 +9410,7 @@ O progresso desta expedição será salvo no perfil.`,
           .setOrigin(0.5)
           .setAlpha(0)),
         (this.pauseText = this.add
-          .text(this.cx, this.cy, `PAUSADO — ESC para continuar`, { ...e, fontSize: `24px` })
+          .text(this.cx, this.cy, `PAUSADO`, { ...e, fontSize: `24px` })
           .setOrigin(0.5)
           .setVisible(!1)
           .setDepth(60)),
@@ -9088,7 +9423,7 @@ O progresso desta expedição será salvo no perfil.`,
           .text(
             this.scale.width - 16,
             this.scale.height - 36,
-            `WASD/setas: mover · Espaço: esquiva · Q: relíquia · ESC: pausa`,
+            ``,
             { ...e, fontSize: `13px`, color: `#8a8fa8` },
           )
           .setOrigin(1, 0));
@@ -9649,6 +9984,7 @@ new (class {
           maxHp: e.maxHp,
           bonuses: e.bonuses,
           startWave: e.startWave,
+          souls: e.souls,
           onEnd: e.onEnd,
         };
         this.switchTo(`expedition`, t);
