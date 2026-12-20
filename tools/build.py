@@ -14,11 +14,12 @@ css = (ROOT / "src/styles/style.css").read_text(encoding="utf-8")
 js = (ROOT / "src/game/game.js").read_text(encoding="utf-8")
 
 # Embute todo PNG de assets/ que o código referencia (sprites e monstros).
-for rel in sorted(set(re.findall(r"assets/[\w/.-]+\.png", js))):
+for rel in sorted(set(re.findall(r"assets/[\w/.-]+\.(?:png|jpg)", js))):
     if not (ROOT / rel).exists():
         raise SystemExit(f"ERRO: o código referencia {rel}, mas o arquivo não existe. Adicione o PNG em assets/.")
     png = (ROOT / rel).read_bytes()
-    js = js.replace(rel, "data:image/png;base64," + base64.b64encode(png).decode("ascii"))
+    mime = "image/jpeg" if rel.endswith(".jpg") else "image/png"
+    js = js.replace(rel, f"data:{mime};base64," + base64.b64encode(png).decode("ascii"))
 
 html = html.replace(
     '<link rel="stylesheet" href="src/styles/style.css">',

@@ -18,6 +18,7 @@ with sync_playwright() as p:
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "ERR_NAME" not in m.text else None)
     pg.goto(URL)
     pg.wait_for_timeout(1500)
+    pg.click("text=START GAME!"); pg.wait_for_timeout(700)
     pg.click("text=Masculino"); pg.wait_for_timeout(800)
     pg.click("text=Ceifador"); pg.wait_for_timeout(2500)
     assert pg.evaluate("()=>window.__survivors.session.startExpedition(10).ok"), "expedição não iniciou"

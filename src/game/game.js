@@ -122,7 +122,7 @@ var l = c(
     }
   };
 // Acessórios: 5 slots pequenos (livros, joias, amuletos...) além de capacete/armadura/arma/relíquia.
-const ACC_SLOTS = [`acc1`, `acc2`, `acc3`, `acc4`];
+const ACC_SLOTS = [`acc1`, `acc2`, `acc3`];
 const ACC_KINDS = {
   book: { name: `Livro`, stats: (t) => ({ int: 3 * t }), icons: [`📓`, `📒`, `📘`, `📙`, `📖`] },
   ring: { name: `Anel`, stats: (t) => ({ agi: 3 * t }), icons: [`⚪`, `🔵`, `💍`, `💎`, `🌟`] },
@@ -148,7 +148,7 @@ function p() {
     bankItems: [],
     soulBag: Array.from({ length: 30 }, () => null),
     soulEquipped: [null, null, null, null, null],
-    equipment: { helmet: null, armor: null, weapon: null, relic: null, acc1: null, acc2: null, acc3: null, acc4: null, acc5: null },
+    equipment: { helmet: null, armor: null, weapon: null, relic: null, acc1: null, acc2: null, acc3: null },
     unlockedSkills: {},
     unlockedBossPortals: [],
     claimedBossRewards: [],
@@ -261,8 +261,293 @@ function x(e) {
 function S(e) {
   return typeof e == `number` && Number.isFinite(e) && e >= 0;
 }
+var CITY_MAP = {
+  W: 1024,
+  H: 1024,
+  ground: "assets/city/ground-tiles.png",
+  sprites: {},
+  props: [],
+  floors: {
+    1: [
+    [352, 32, 320, 32],
+    [256, 64, 96, 32],
+    [672, 64, 96, 32],
+    [224, 96, 64, 32],
+    [448, 96, 32, 32],
+    [736, 96, 64, 32],
+    [192, 128, 32, 32],
+    [544, 128, 32, 32],
+    [800, 128, 32, 32],
+    [160, 160, 32, 32],
+    [672, 160, 32, 32],
+    [832, 160, 32, 32],
+    [128, 192, 32, 32],
+    [864, 192, 32, 32],
+    [96, 224, 32, 32],
+    [224, 224, 32, 32],
+    [352, 224, 32, 32],
+    [480, 224, 32, 32],
+    [896, 224, 32, 32],
+    [64, 256, 64, 32],
+    [896, 256, 64, 32],
+    [64, 288, 32, 32],
+    [704, 288, 32, 32],
+    [928, 288, 32, 32],
+    [64, 320, 32, 32],
+    [832, 320, 32, 32],
+    [928, 320, 32, 32],
+    [32, 352, 32, 32],
+    [960, 352, 32, 32],
+    [32, 384, 32, 32],
+    [224, 384, 32, 32],
+    [768, 384, 32, 32],
+    [960, 384, 32, 32],
+    [32, 416, 32, 32],
+    [96, 416, 32, 32],
+    [960, 416, 32, 32],
+    [32, 448, 32, 32],
+    [448, 448, 128, 32],
+    [736, 448, 32, 32],
+    [960, 448, 32, 32],
+    [32, 480, 32, 32],
+    [448, 480, 128, 32],
+    [736, 480, 32, 32],
+    [832, 480, 32, 32],
+    [960, 480, 32, 32],
+    [32, 512, 32, 32],
+    [288, 512, 32, 32],
+    [448, 512, 128, 32],
+    [960, 512, 32, 32],
+    [32, 544, 32, 32],
+    [448, 544, 128, 32],
+    [960, 544, 32, 32],
+    [32, 576, 32, 32],
+    [160, 576, 32, 32],
+    [896, 576, 32, 32],
+    [960, 576, 32, 32],
+    [32, 608, 32, 32],
+    [960, 608, 32, 32],
+    [32, 640, 32, 32],
+    [800, 640, 32, 32],
+    [960, 640, 32, 32],
+    [64, 672, 32, 32],
+    [160, 672, 32, 32],
+    [928, 672, 32, 32],
+    [64, 704, 32, 32],
+    [928, 704, 32, 32],
+    [64, 736, 64, 32],
+    [896, 736, 64, 32],
+    [96, 768, 32, 32],
+    [608, 768, 32, 32],
+    [768, 768, 32, 32],
+    [896, 768, 32, 32],
+    [128, 800, 32, 32],
+    [416, 800, 32, 32],
+    [512, 800, 32, 32],
+    [864, 800, 32, 32],
+    [160, 832, 32, 32],
+    [320, 832, 32, 32],
+    [832, 832, 32, 32],
+    [192, 864, 32, 32],
+    [800, 864, 32, 32],
+    [224, 896, 64, 32],
+    [544, 896, 32, 32],
+    [736, 896, 64, 32],
+    [256, 928, 96, 32],
+    [672, 928, 96, 32],
+    [352, 960, 320, 32],
+    ],
+    2: [
+    [352, 32, 320, 32],
+    [256, 64, 96, 32],
+    [672, 64, 96, 32],
+    [224, 96, 64, 32],
+    [448, 96, 32, 32],
+    [736, 96, 64, 32],
+    [192, 128, 32, 32],
+    [544, 128, 32, 32],
+    [800, 128, 32, 32],
+    [160, 160, 32, 32],
+    [672, 160, 32, 32],
+    [832, 160, 32, 32],
+    [128, 192, 32, 32],
+    [864, 192, 32, 32],
+    [96, 224, 32, 32],
+    [224, 224, 32, 32],
+    [352, 224, 32, 32],
+    [480, 224, 32, 32],
+    [896, 224, 32, 32],
+    [64, 256, 64, 32],
+    [896, 256, 64, 32],
+    [64, 288, 32, 32],
+    [704, 288, 32, 32],
+    [928, 288, 32, 32],
+    [64, 320, 32, 32],
+    [832, 320, 32, 32],
+    [928, 320, 32, 32],
+    [32, 352, 32, 32],
+    [960, 352, 32, 32],
+    [32, 384, 32, 32],
+    [224, 384, 32, 32],
+    [768, 384, 32, 32],
+    [960, 384, 32, 32],
+    [32, 416, 32, 32],
+    [96, 416, 32, 32],
+    [960, 416, 32, 32],
+    [32, 448, 32, 32],
+    [448, 448, 128, 32],
+    [736, 448, 32, 32],
+    [960, 448, 32, 32],
+    [32, 480, 32, 32],
+    [448, 480, 128, 32],
+    [736, 480, 32, 32],
+    [832, 480, 32, 32],
+    [960, 480, 32, 32],
+    [32, 512, 32, 32],
+    [288, 512, 32, 32],
+    [448, 512, 128, 32],
+    [960, 512, 32, 32],
+    [32, 544, 32, 32],
+    [448, 544, 128, 32],
+    [960, 544, 32, 32],
+    [32, 576, 32, 32],
+    [160, 576, 32, 32],
+    [896, 576, 32, 32],
+    [960, 576, 32, 32],
+    [32, 608, 32, 32],
+    [960, 608, 32, 32],
+    [32, 640, 32, 32],
+    [800, 640, 32, 32],
+    [960, 640, 32, 32],
+    [64, 672, 32, 32],
+    [160, 672, 32, 32],
+    [928, 672, 32, 32],
+    [64, 704, 32, 32],
+    [928, 704, 32, 32],
+    [64, 736, 64, 32],
+    [896, 736, 64, 32],
+    [96, 768, 32, 32],
+    [608, 768, 32, 32],
+    [768, 768, 32, 32],
+    [896, 768, 32, 32],
+    [128, 800, 32, 32],
+    [416, 800, 32, 32],
+    [512, 800, 32, 32],
+    [864, 800, 32, 32],
+    [160, 832, 32, 32],
+    [320, 832, 32, 32],
+    [832, 832, 32, 32],
+    [192, 864, 32, 32],
+    [800, 864, 32, 32],
+    [224, 896, 64, 32],
+    [544, 896, 32, 32],
+    [736, 896, 64, 32],
+    [256, 928, 96, 32],
+    [672, 928, 96, 32],
+    [352, 960, 320, 32],
+    ],
+    3: [
+    [352, 32, 320, 32],
+    [256, 64, 96, 32],
+    [672, 64, 96, 32],
+    [224, 96, 64, 32],
+    [448, 96, 32, 32],
+    [736, 96, 64, 32],
+    [192, 128, 32, 32],
+    [544, 128, 32, 32],
+    [800, 128, 32, 32],
+    [160, 160, 32, 32],
+    [672, 160, 32, 32],
+    [832, 160, 32, 32],
+    [128, 192, 32, 32],
+    [864, 192, 32, 32],
+    [96, 224, 32, 32],
+    [224, 224, 32, 32],
+    [352, 224, 32, 32],
+    [480, 224, 32, 32],
+    [896, 224, 32, 32],
+    [64, 256, 64, 32],
+    [896, 256, 64, 32],
+    [64, 288, 32, 32],
+    [704, 288, 32, 32],
+    [928, 288, 32, 32],
+    [64, 320, 32, 32],
+    [832, 320, 32, 32],
+    [928, 320, 32, 32],
+    [32, 352, 32, 32],
+    [960, 352, 32, 32],
+    [32, 384, 32, 32],
+    [224, 384, 32, 32],
+    [768, 384, 32, 32],
+    [960, 384, 32, 32],
+    [32, 416, 32, 32],
+    [96, 416, 32, 32],
+    [960, 416, 32, 32],
+    [32, 448, 32, 32],
+    [448, 448, 128, 32],
+    [736, 448, 32, 32],
+    [960, 448, 32, 32],
+    [32, 480, 32, 32],
+    [448, 480, 128, 32],
+    [736, 480, 32, 32],
+    [832, 480, 32, 32],
+    [960, 480, 32, 32],
+    [32, 512, 32, 32],
+    [288, 512, 32, 32],
+    [448, 512, 128, 32],
+    [960, 512, 32, 32],
+    [32, 544, 32, 32],
+    [448, 544, 128, 32],
+    [960, 544, 32, 32],
+    [32, 576, 32, 32],
+    [160, 576, 32, 32],
+    [896, 576, 32, 32],
+    [960, 576, 32, 32],
+    [32, 608, 32, 32],
+    [960, 608, 32, 32],
+    [32, 640, 32, 32],
+    [800, 640, 32, 32],
+    [960, 640, 32, 32],
+    [64, 672, 32, 32],
+    [160, 672, 32, 32],
+    [928, 672, 32, 32],
+    [64, 704, 32, 32],
+    [928, 704, 32, 32],
+    [64, 736, 64, 32],
+    [896, 736, 64, 32],
+    [96, 768, 32, 32],
+    [608, 768, 32, 32],
+    [768, 768, 32, 32],
+    [896, 768, 32, 32],
+    [128, 800, 32, 32],
+    [416, 800, 32, 32],
+    [512, 800, 32, 32],
+    [864, 800, 32, 32],
+    [160, 832, 32, 32],
+    [320, 832, 32, 32],
+    [832, 832, 32, 32],
+    [192, 864, 32, 32],
+    [800, 864, 32, 32],
+    [224, 896, 64, 32],
+    [544, 896, 32, 32],
+    [736, 896, 64, 32],
+    [256, 928, 96, 32],
+    [672, 928, 96, 32],
+    [352, 960, 320, 32],
+    ],
+  },
+  stairs: [],
+  spawn: [528, 688],
+  fountain: [528, 528],
+  portal: [496, 240],
+  trainer: [240, 400],
+  merchant: [784, 400],
+  banker: [528, 816],
+  stall: [752, 480],
+  boss: [[912, 592], [784, 784], [560, 912], [336, 848], [176, 688], [112, 432], [240, 240], [464, 112], [688, 176], [848, 336]],
+};
 var C = { parentId: `game-root`, backgroundColor: `#0d0f1a` },
-  w = { width: 1600, depth: 1200, projectionY: 0.5, maxRise: 230, bottomPad: 60, edgeMargin: 30 },
+  w = { width: CITY_MAP.W, depth: CITY_MAP.H, projectionY: 1, maxRise: 40, bottomPad: 0, edgeMargin: 16 },
   T = {
     speed: 165,
     radius: 13,
@@ -275,44 +560,34 @@ var C = { parentId: `game-root`, backgroundColor: `#0d0f1a` },
   },
   E = { visibleWidth: 720, visibleHeight: 460, minZoom: 0.7, maxZoom: 2.4, followLerp: 0.12 },
   D = { radius: 52 },
-  O = [
-    { x: 180, y: 555, w: 1240, h: 90 },
-    { x: 755, y: 40, w: 90, h: 1120 },
-  ],
-  k = { x: 800, y: 600, radius: 200 },
+  O = CITY_MAP.floors[1].map(([x, y, w, h]) => ({ x, y, w, h })),
+  k = { x: CITY_MAP.fountain[0], y: CITY_MAP.fountain[1], radius: 40 },
   A = [],
   j = [300, 460, 620, 780, 940],
   M = {
-    1: { x: 120, y: j[0], standX: 170 },
-    2: { x: 120, y: j[1], standX: 170 },
-    3: { x: 120, y: j[2], standX: 170 },
-    4: { x: 120, y: j[3], standX: 170 },
-    5: { x: 120, y: j[4], standX: 170 },
-    6: { x: 1490, y: j[0], standX: 1446 },
-    7: { x: 1490, y: j[1], standX: 1446 },
-    8: { x: 1490, y: j[2], standX: 1446 },
-    9: { x: 1490, y: j[3], standX: 1446 },
-    10: { x: 1490, y: j[4], standX: 1446 },
+    1: { x: CITY_MAP.boss[0][0], y: CITY_MAP.boss[0][1], standX: CITY_MAP.boss[0][0] },
+    2: { x: CITY_MAP.boss[1][0], y: CITY_MAP.boss[1][1], standX: CITY_MAP.boss[1][0] },
+    3: { x: CITY_MAP.boss[2][0], y: CITY_MAP.boss[2][1], standX: CITY_MAP.boss[2][0] },
+    4: { x: CITY_MAP.boss[3][0], y: CITY_MAP.boss[3][1], standX: CITY_MAP.boss[3][0] },
+    5: { x: CITY_MAP.boss[4][0], y: CITY_MAP.boss[4][1], standX: CITY_MAP.boss[4][0] },
+    6: { x: CITY_MAP.boss[5][0], y: CITY_MAP.boss[5][1], standX: CITY_MAP.boss[5][0] },
+    7: { x: CITY_MAP.boss[6][0], y: CITY_MAP.boss[6][1], standX: CITY_MAP.boss[6][0] },
+    8: { x: CITY_MAP.boss[7][0], y: CITY_MAP.boss[7][1], standX: CITY_MAP.boss[7][0] },
+    9: { x: CITY_MAP.boss[8][0], y: CITY_MAP.boss[8][1], standX: CITY_MAP.boss[8][0] },
+    10: { x: CITY_MAP.boss[9][0], y: CITY_MAP.boss[9][1], standX: CITY_MAP.boss[9][0] },
   },
   N = [
-    { id: `main-portal`, kind: `main-portal`, x: 800, y: 118, solid: { w: 64, h: 22 } },
-    { id: `fountain`, kind: `fountain`, x: 800, y: 600, solid: { w: 64, h: 64 } },
-    { id: `npc-trainer`, kind: `npc-trainer`, x: 640, y: 470, solid: { w: 22, h: 12 } },
-    { id: `npc-merchant`, kind: `npc-merchant`, x: 960, y: 470, solid: { w: 22, h: 12 } },
-    { id: `npc-banker`, kind: `npc-banker`, x: 1345, y: 526, solid: { w: 22, h: 12 } },
-    { id: `stall`, kind: `stall`, x: 960, y: 520, solid: { w: 56, h: 26 } },
-    { id: `lamp-1`, kind: `lamp`, x: 700, y: 520 },
-    { id: `lamp-2`, kind: `lamp`, x: 900, y: 520 },
-    { id: `lamp-3`, kind: `lamp`, x: 700, y: 680 },
-    { id: `lamp-4`, kind: `lamp`, x: 900, y: 680 },
-    { id: `lamp-5`, kind: `lamp`, x: 740, y: 230 },
-    { id: `lamp-6`, kind: `lamp`, x: 860, y: 230 },
+    { id: `main-portal`, kind: `main-portal`, x: CITY_MAP.portal[0], y: CITY_MAP.portal[1], solid: { w: 32, h: 32 } },
+    { id: `npc-trainer`, kind: `npc-trainer`, x: CITY_MAP.trainer[0], y: CITY_MAP.trainer[1], solid: { w: 32, h: 32 } },
+    { id: `npc-merchant`, kind: `npc-merchant`, x: CITY_MAP.merchant[0], y: CITY_MAP.merchant[1], solid: { w: 32, h: 32 } },
+    { id: `npc-banker`, kind: `npc-banker`, x: CITY_MAP.banker[0], y: CITY_MAP.banker[1], solid: { w: 32, h: 32 } },
+    { id: `stall`, kind: `stall`, x: CITY_MAP.stall[0], y: CITY_MAP.stall[1], solid: { w: 32, h: 64 } },
   ],
   P = [
-    { id: `main-portal`, label: `Portal de expedição`, x: 800, y: 196 },
-    { id: `trainer`, label: `Treinador de classes`, x: 640, y: 500 },
-    { id: `shop`, label: `Mercador`, x: 960, y: 500 },
-    { id: `bank`, label: `Banco`, x: 1345, y: 556 },
+    { id: `main-portal`, label: `Portal de expedição`, x: CITY_MAP.portal[0], y: CITY_MAP.portal[1] },
+    { id: `trainer`, label: `Treinador de classes`, x: CITY_MAP.trainer[0], y: CITY_MAP.trainer[1] },
+    { id: `shop`, label: `Mercador`, x: CITY_MAP.merchant[0], y: CITY_MAP.merchant[1] },
+    { id: `bank`, label: `Banco`, x: CITY_MAP.banker[0], y: CITY_MAP.banker[1] },
     ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((e) => ({
       id: `boss-portal-${e}`,
       label: `Portal do chefe ${e}`,
@@ -355,14 +630,10 @@ function L(e, t, n) {
     y: Math.min(Math.max(e.y, n.minY + t), n.maxY - t),
   };
 }
-function R() {
-  let e = A.map((e) => {
-    let hh = (e.z + e.h * 0.5) / J,
-      top = Math.min(e.y, e.y + e.h - hh);
-    return { x: e.x, y: top, w: e.w, h: e.y + e.h - top };
-  });
+function R(f) {
+  let e = CITY_MAP.floors[f].map(([x, y, w, h]) => ({ x, y, w, h }));
   for (let t of N) t.solid && t.kind !== `fountain` && e.push(F(t.x, t.y, t.solid.w, t.solid.h));
-  for (let [t, n] of Object.entries(M)) e.push(F(n.x, n.y, 26, 36));
+  for (let [t, n] of Object.entries(M)) e.push(F(n.x, n.y, 32, 32));
   return e;
 }
 function z() {
@@ -940,61 +1211,46 @@ function dt(e, t, n, r, i) {
     e.fillStyle(U.ink, 0.35),
     e.fillRect(t - 14 * a, n - 4 * a, 28 * a, 6 * a));
 }
+function packWall(e, t, n) {
+  let Wt = Math.ceil(n.left + n.right),
+    Ht = Math.ceil(n.top + n.bottom);
+  if (!e.textures.exists(t)) {
+    let cv = e.textures.createCanvas(t, Wt, Ht),
+      x = cv.getContext(),
+      cap = e.textures.get(`pack-wall-cap`).getSourceImage(),
+      body = e.textures.get(`pack-wall-body`).getSourceImage(),
+      base = e.textures.get(`pack-wall-base`).getSourceImage();
+    x.imageSmoothingEnabled = !1;
+    for (let yy = cap.height; yy < Ht - base.height; yy += body.height)
+      for (let xx = 0; xx < Wt; xx += body.width) x.drawImage(body, xx, yy);
+    for (let xx = 0; xx < Wt; xx += cap.width) x.drawImage(cap, xx, 0);
+    for (let xx = 0; xx < Wt; xx += base.width) x.drawImage(base, xx, Ht - base.height);
+    cv.refresh();
+  }
+  return { key: t, originX: n.left / Wt, originY: n.top / Ht, width: Wt, height: Ht };
+}
 function en(e, t) {
   let n = te(e),
     r = [],
     i = [],
     a = (e) => (r.push(e), e),
     o = `city-ground`;
-  if (!e.textures.exists(`city-ground2`)) {
-    let W = Math.ceil(w.width),
-      H = Math.ceil(w.depth * J),
-      c = e.textures.createCanvas(`city-ground2`, W, H),
-      x = c.getContext(),
-      S = e.textures.get(`tsStone`).getSourceImage(),
-      G = e.textures.get(`tsGrass`).getSourceImage();
-    x.imageSmoothingEnabled = !1;
-    for (let yy = 0; yy < H; yy += 16)
-      for (let xx = 0; xx < W; xx += 16) {
-        let h = (((xx / 16) * 73856093) ^ ((yy / 16) * 19349663)) & 255;
-        x.drawImage(h < 110 ? G : S, xx, yy, 16, 16);
-      }
-    x.fillStyle = `rgba(96,72,48,0.92)`;
-    x.fillRect(0, Math.floor(H / 2) - 26, W, 52);
-    x.fillRect(Math.floor(W / 2) - 26, 0, 52, H);
-    x.fillStyle = `rgba(60,44,30,0.6)`;
-    x.fillRect(0, Math.floor(H / 2) - 26, W, 4);
-    x.fillRect(0, Math.floor(H / 2) + 22, W, 4);
-    x.fillRect(Math.floor(W / 2) - 26, 0, 4, H);
-    x.fillRect(Math.floor(W / 2) + 22, 0, 4, H);
-    c.refresh();
+  a(e.add.image(0, 0, `city-ground-map`).setOrigin(0, 0).setDepth(X));
+  const SX = w.width / 2,
+    SY = w.depth / 2 + 24;
+  const HEX_R = 380,
+    HEX_SY = 0.55;
+  for (let k = 0; k < 6; k++) {
+    const ang = (k * Math.PI) / 3,
+      dx = Math.round(HEX_R * Math.cos(ang)),
+      dy = Math.round(HEX_R * HEX_SY * Math.sin(ang));
+    posteMagico(e, SX + dx, SY + dy, SY + dy, n, a, i);
   }
-  a(e.add.image(0, 0, `city-ground2`).setOrigin(0, 0).setDepth(X).setTint(0x5c5560));
-  for (let t of A) {
+  a(e.add.image(w.width / 2, w.depth / 2 + 24, `statueImg`).setOrigin(0.5, 1).setScale(2.4).setDepth(w.depth / 2 + 24));
+  // Paredes e prédios já vêm da arte Scene Overview: sem desenho procedural.
+  for (let t of []) {
     let n = et(t),
-      r = K(e, `bld-${t.id}`, n, (g, l, tp) => {
-        let Wt = Math.ceil(n.left + n.right),
-          Ht = Math.ceil(n.top + n.bottom),
-          rh = Math.max(10, Math.round(Ht * 0.3)),
-          wy = rh,
-          wh = Ht - rh;
-        g.fillStyle(0x221e26, 1).fillRect(0, wy, Wt, wh);
-        for (let yy = 0; yy < wh; yy += 8)
-          for (let xx = ((yy / 8) % 2) * 6; xx < Wt; xx += 12) {
-            g.fillStyle([0x4a4450, 0x3c3742, 0x544e5a][(xx * 7 + yy * 3) % 3], 1).fillRect(
-              xx + 1,
-              wy + yy + 1,
-              10,
-              6,
-            );
-          }
-        g.fillStyle(0x17121b, 1).fillRect(0, 0, Wt, rh + 2);
-        for (let xx = 0; xx < Wt; xx += 10) g.fillStyle(0x2e1e16, 1).fillRect(xx, 0, 8, rh);
-        g.fillStyle(0x1a1420, 1).fillRect(Wt * 0.42, Ht - 26, Wt * 0.16, 26);
-        g.fillStyle(0xffb36b, 0.85)
-          .fillRect(Wt * 0.2, wy + 10, 8, 10)
-          .fillRect(Wt * 0.72, wy + 10, 8, 10);
-      }),
+      r = packWall(e, `bld-${t.id}`, n),
       i = (t.y + t.h) * J;
     a(
       e.add
@@ -1004,14 +1260,7 @@ function en(e, t) {
     );
   }
   for (let t of N) tn(e, t, n, a, i);
-  a(e.add.sprite(800, -2, `portalSwirl`, 0).setScale(3).setDepth(62).play(`portal-spin`));
-  a(
-    e.add
-      .image(w.width / 2, (w.depth * J) / 2 + 60, `statueImg`)
-      .setOrigin(0.5, 1)
-      .setScale(2.4)
-      .setDepth((w.depth * J) / 2 + 60),
-  );
+  a(e.add.sprite(CITY_MAP.portal[0], CITY_MAP.portal[1] - 40, `portalSwirl`, 0).setScale(3).setDepth(62).play(`portal-spin`));
   let pt = K(e, `prop-tree`, { left: 34, right: 34, top: 88, bottom: 8 }, rt);
   if (!e.textures.exists(`tree-white`)) {
     let src = e.textures.get(`prop-tree`).getSourceImage(),
@@ -1122,6 +1371,35 @@ function en(e, t) {
       ((r.length = 0), (i.length = 0));
     },
   };
+}
+const POSTE = { scale: 0.1, flameFromBase: 0.772 };
+function posteMagico(e, bx, by, d, glow, add, ups) {
+  add(e.add.sprite(bx, by, `poste-medieval`, 0).setOrigin(0.5, 1).setScale(POSTE.scale).setDepth(d));
+  const Hs = 1294 * POSTE.scale,
+    headY = by - POSTE.flameFromBase * Hs,
+    luz = (x, y, sx, sy, dep) =>
+      add(
+        e.add
+          .image(x, y, glow)
+          .setTint(U.warm)
+          .setScale(sx, sy)
+          .setAlpha(0)
+          .setBlendMode(l.default.BlendModes.ADD)
+          .setDepth(dep),
+      );
+  const pool = luz(bx, by + 2, 2.4, 1, -900),
+    beam = luz(bx, by - 40, 0.5, 2.6, d),
+    halo = luz(bx, headY, 1.1, 1.1, d + 1),
+    core = luz(bx, headY, 0.32, 0.32, d + 2);
+  ups.push(() => {
+    const p = e.pos || { x: 1e9, y: 1e9 },
+      dd = Math.hypot(p.x - bx, p.y - by),
+      k = Math.pow(Math.max(0, 1 - dd / 240), 1.5);
+    pool.setAlpha(0.03 + 0.25 * k);
+    beam.setAlpha(0.02 + 0.12 * k);
+    halo.setAlpha(0.04 + 0.5 * k).setScale(0.8 + 0.6 * k);
+    core.setAlpha(0.08 + 0.75 * k);
+  });
 }
 function tn(e, t, n, r, i) {
   let a = { x: t.x, y: t.y * J },
@@ -1244,7 +1522,7 @@ var nn = { vanguard: U.classVanguard, reaper: U.classReaper, arcanist: U.classAr
         dx = p.x - (this.lastIx ?? p.x),
         dy = p.y - (this.lastIy ?? p.y);
       ((this.lastIx = p.x), (this.lastIy = p.y));
-      (this.applyPosition(e.pos, t),
+      (this.applyPosition(e.pos, t + (e.stairLift || 0)),
         heroUpdate(this.sprite, dx, dy, !!e.moving && !e.dashing, undefined, e.timeMs),
         this.sprite.setAlpha(e.dashing ? 0.6 : 1));
     }
@@ -4788,14 +5066,14 @@ var nc = class {
         : os(ss.NOT_IN_CITY, `Esta ação só pode ser feita na cidade`);
     }
   },
-  rc = [`helmet`, `armor`, `weapon`, `relic`, ...ACC_SLOTS, `acc5`],
+  rc = [`helmet`, `armor`, `weapon`, `relic`, ...ACC_SLOTS],
   ic = (e, t) => Object.prototype.hasOwnProperty.call(e, t),
   ac = (e) => typeof e == `object` && !!e && !Array.isArray(e),
   oc = (e) => typeof e == `number` && Number.isInteger(e) && e > 0,
   sc = (e) => ({ ok: !0, value: e }),
   Q = (e, t) => ({ ok: !1, error: { code: e, message: t } });
 function cc() {
-  return { helmet: null, armor: null, weapon: null, relic: null, acc1: null, acc2: null, acc3: null, acc4: null, acc5: null };
+  return { helmet: null, armor: null, weapon: null, relic: null, acc1: null, acc2: null, acc3: null };
 }
 function lc(e, t, n, r) {
   let i = n;
@@ -6166,6 +6444,10 @@ var uf = class extends l.default.Scene {
           this.load.spritesheet(`mon-${tid}-${an}`, v.file, { frameWidth: v.fw, frameHeight: v.fh });
       for (let h of HERO.sheets)
         this.load.spritesheet(`hero-${h.anim}-${h.dir}`, h.file, { frameWidth: HERO.fw, frameHeight: HERO.fh });
+      this.load.image(`city-ground-map`, CITY_MAP.ground);
+      for (let [k, p] of Object.entries(CITY_MAP.sprites)) this.load.image(`cs-${k}`, p);
+      this.load.image(`poste-medieval`, `assets/sprites/poste-medieval.png`);
+      this.load.image(`exp-ground-art`, `assets/exp/exp-ground.png`);
       (this.load.image(`portalRing`, `assets/sprites/portalRing.png`),
         this.load.spritesheet(`portalSwirl`, `assets/sprites/portalSwirl.png`, {
           frameWidth: 32,
@@ -6174,7 +6456,12 @@ var uf = class extends l.default.Scene {
         this.load.image(`statueImg`, `assets/sprites/statueImg.png`),
         this.load.image(`merchantImg`, `assets/sprites/merchantImg.png`),
         this.load.image(`tsStone`, `assets/sprites/tsStone.png`),
+        this.load.image(`city-ground-map`, CITY_MAP.ground),
         this.load.image(`tsGrass`, `assets/sprites/tsGrass.png`),
+        this.load.image(`city-scene`, `assets/sprites/city-scene.png`),
+        this.load.image(`pack-wall-cap`, `assets/sprites/pack-wall-cap.png`),
+        this.load.image(`pack-wall-body`, `assets/sprites/pack-wall-body.png`),
+        this.load.image(`pack-wall-base`, `assets/sprites/pack-wall-base.png`),
         this.load.image(`monSoul`, `assets/sprites/alma-monstro.png`),
         this.load.image(`soulOrb`, `assets/sprites/alma-boss.png`),
         this.load.image(`hud-slot`, `assets/hud/hud_slot.png`),
@@ -6372,7 +6659,7 @@ var uf = class extends l.default.Scene {
     vignette = null;
     keys;
     dash = new ln();
-    pos = { x: 800, y: 740 };
+    pos = { x: CITY_MAP.spawn[0], y: CITY_MAP.spawn[1] };
     facing = { x: 0, y: 1 };
     nearby = null;
     camTarget = { x: 0, y: 0 };
@@ -6388,7 +6675,11 @@ var uf = class extends l.default.Scene {
       this.services = lf(this);
       let { world: e, store: t, bus: n, session: r, ui: i } = this.services;
       ((this.anchors = B()),
-        (this.solids = R()),
+        (this.solidsByFloor = { 1: R(1), 2: R(2), 3: R(3) }),
+        (this.floor = 1),
+        (this.onStair = null),
+        (this.stairLift = 0),
+        (this.solids = this.solidsByFloor[1]),
         (this.bounds = z()),
         (this.art = en(this, this.anchors)),
         (this.avatar = new rn(this, t.getProfile().classId, this.pos)),
@@ -6436,6 +6727,7 @@ var uf = class extends l.default.Scene {
         moving: s,
         dashing: this.dash.isDashing(),
         timeMs: e,
+        stairLift: this.stairLift,
       }),
         this.updateInteractions(this.services.world),
         this.updateCamera(n),
@@ -6446,7 +6738,42 @@ var uf = class extends l.default.Scene {
         r = T.speed,
         i = this.dash.update(e);
       (i && ((n = i.direction), (r = i.speed)),
-        (this.pos = sn(this.pos, n, r * e, T.radius, this.solids, this.bounds)));
+        (this.pos = sn(this.pos, n, r * e, T.radius, this.solidsByFloor[this.floor], this.bounds)),
+        this.updateFloor());
+    }
+    updateFloor() {
+      const p = this.pos;
+      let hit = -1;
+      for (let i = 0; i < CITY_MAP.stairs.length; i += 1) {
+        const s = CITY_MAP.stairs[i];
+        if (p.x > s.x - 4 && p.x < s.x + s.w + 4 && p.y > s.y - 4 && p.y < s.y + s.h + 4) {
+          hit = i;
+          break;
+        }
+      }
+      if (hit >= 0) {
+        const s = CITY_MAP.stairs[hit];
+        this.onStair = hit;
+        const near = s.axis === `y` ? (p.y < s.y + s.h / 2 ? `n` : `s`) : p.x < s.x + s.w / 2 ? `w` : `e`;
+        this.floor = s.ends[near] ?? this.floor;
+        let frac = 0;
+        if (s.axis === `y` && s.ends.n !== s.ends.s) {
+          const t = (p.y - s.y) / s.h;
+          frac = s.ends.n > s.ends.s ? 1 - t : t;
+        } else if (s.axis === `x` && s.ends.w !== s.ends.e) {
+          const t = (p.x - s.x) / s.w;
+          frac = s.ends.e > s.ends.w ? t : 1 - t;
+        }
+        this.stairLift = Math.max(0, Math.min(1, frac)) * 22;
+        return;
+      }
+      if (this.onStair !== null) {
+        const s = CITY_MAP.stairs[this.onStair];
+        const side = s.axis === `y` ? (p.y < s.y ? `n` : `s`) : p.x < s.x ? `w` : `e`;
+        this.floor = s.ends[side] ?? this.floor;
+        this.onStair = null;
+        this.stairLift = 0;
+      }
     }
     updateInteractions(e) {
       this.keys.inv &&
@@ -6636,7 +6963,7 @@ var uf = class extends l.default.Scene {
     mushroom: { id: `mushroom`, name: `Cogumelo Venenoso`, kind: `ranged`, hp: 28, speed: 30, damage: 8, radius: 13, xp: 3, coinMultiplier: 1.2, contactRange: 0, windup: 0.6, attackCooldown: 2, preferredRange: 190, projectileSpeed: 170, projectileRadius: 6, color: 0xb0365c, accent: 0xff8fb0, skin: `mushroom` },
     flyingeye: { id: `flyingeye`, name: `Olho Voador`, kind: `ranged`, hp: 22, speed: 70, damage: 6, radius: 11, xp: 3, coinMultiplier: 1.2, contactRange: 0, windup: 0.5, attackCooldown: 1.8, preferredRange: 220, projectileSpeed: 200, projectileRadius: 5, color: 0x5b3f8c, accent: 0xff5a5a, skin: `flyingeye` },
   },
-  ap = { halfWidth: 760, halfHeight: 520 },
+  ap = { halfWidth: 780, halfHeight: 780 },
   op = {
     radius: 14,
     speed: 185,
@@ -6913,6 +7240,17 @@ function rm(e, t) {
 }
 var im = { moveX: 0, moveY: 0, dash: !1 },
   am = rp;
+const ARENA_R = 1120;
+function arenaPt(x, y) {
+  const d = Math.hypot(x, y);
+  return d > ARENA_R ? { x: (x * ARENA_R) / d, y: (y * ARENA_R) / d } : { x, y };
+}
+function arenaFit(o) {
+  const q = arenaPt(o.x, o.y);
+  o.x = q.x;
+  o.y = q.y;
+  return o;
+}
 function om(e, t, n) {
   return Math.min(n, Math.max(t, e));
 }
@@ -7166,8 +7504,8 @@ var dm = class {
       let k = w / 7,
         cfg = up(w),
         ang = this.rng.next() * Math.PI * 2,
-        x = om(this.player.x + Math.cos(ang) * sp.spawnRingMax, -ap.halfWidth, ap.halfWidth),
-        y = om(this.player.y + Math.sin(ang) * sp.spawnRingMax, -ap.halfHeight, ap.halfHeight),
+        x = arenaPt(this.player.x + Math.cos(ang) * sp.spawnRingMax, this.player.y + Math.sin(ang) * sp.spawnRingMax).x,
+        y = arenaPt(this.player.x + Math.cos(ang) * sp.spawnRingMax, this.player.y + Math.sin(ang) * sp.spawnRingMax).y,
         b = this.placeEnemy(`brute`, x, y, {
           ...cfg,
           hpMultiplier: cfg.hpMultiplier * HORDE.bossHpMult,
@@ -7230,8 +7568,7 @@ var dm = class {
       let s = Math.exp(-9 * e);
       ((n.kbX *= s),
         (n.kbY *= s),
-        (n.x = om(n.x, -ap.halfWidth, ap.halfWidth)),
-        (n.y = om(n.y, -ap.halfHeight, ap.halfHeight)));
+        arenaFit(n));
     }
     updateWave(e) {
       this.waveElapsed += e;
@@ -7248,8 +7585,8 @@ var dm = class {
       let t = this.pickArchetype(e.weights),
         n = this.rng.next() * Math.PI * 2,
         r = sp.spawnRingMin + this.rng.next() * (sp.spawnRingMax - sp.spawnRingMin),
-        i = om(this.player.x + Math.cos(n) * r, -ap.halfWidth, ap.halfWidth),
-        a = om(this.player.y + Math.sin(n) * r, -ap.halfHeight, ap.halfHeight);
+        i = arenaPt(this.player.x + Math.cos(n) * r, this.player.y + Math.sin(n) * r).x,
+        a = arenaPt(this.player.x + Math.cos(n) * r, this.player.y + Math.sin(n) * r).y;
       let m = this.placeEnemy(t, i, a, e);
       return m && ((m.waveTag = !0), m);
     }
@@ -7316,8 +7653,8 @@ var dm = class {
       let cfg = up(this.wave),
         ang = this.rng.next() * Math.PI * 2,
         d = 90 + this.rng.next() * 40,
-        x = om(boss.x + Math.cos(ang) * d, -ap.halfWidth, ap.halfWidth),
-        y = om(boss.y + Math.sin(ang) * d, -ap.halfHeight, ap.halfHeight),
+        x = arenaPt(boss.x + Math.cos(ang) * d, boss.y + Math.sin(ang) * d).x,
+        y = arenaPt(boss.x + Math.cos(ang) * d, boss.y + Math.sin(ang) * d).y,
         m = this.placeEnemy(`brute`, x, y, {
           ...cfg,
           hpMultiplier: cfg.hpMultiplier * HORDE.minionHpMult,
@@ -7366,7 +7703,7 @@ var dm = class {
                 : this.moveEnemy(n, -l * n.strafeSign, c * n.strafeSign, n.speed * 0.5 * e),
               n.cooldown <= 0 && s <= t + 220 && (n.windup = n.windupMax));
           }
-          ((n.x = om(n.x, -ap.halfWidth, ap.halfWidth)), (n.y = om(n.y, -ap.halfHeight, ap.halfHeight)));
+          arenaFit(n);
         }
       }
     }
@@ -7406,7 +7743,7 @@ var dm = class {
       for (let n of this.projectiles) {
         if (!n.active) continue;
         ((n.x += n.vx * e), (n.y += n.vy * e), (n.life -= e));
-        let r = Math.abs(n.x) > ap.halfWidth + 80 || Math.abs(n.y) > ap.halfHeight + 80;
+        let r = Math.hypot(n.x, n.y) > ARENA_R + 80;
         if (n.life <= 0 || r) n.active = !1;
         else if (n.hostile)
           Math.hypot(t.x - n.x, t.y - n.y) <= op.radius + n.radius &&
@@ -7860,8 +8197,9 @@ var dm = class {
         hit = (en, x, y) => this.damageEnemy(en, dmg * (this.rollCrit() ? this.mods.critMult : 1), x, y);
       if (a.effect === `dash-impact`) {
         if (isHero) {
-          ((o.x = om(o.x + o.facingX * 140, -ap.halfWidth, ap.halfWidth)),
-            (o.y = om(o.y + o.facingY * 140, -ap.halfHeight, ap.halfHeight)));
+          o.x += o.facingX * 140;
+          o.y += o.facingY * 140;
+          arenaFit(o);
         }
         for (let e of this.enemies)
           e.active && Math.hypot(e.x - o.x, e.y - o.y) <= 110 + e.radius && hit(e, o.x, o.y);
@@ -8611,39 +8949,7 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       return o;
     }
     drawGround(e) {
-      let t = ap.halfWidth,
-        n = ap.halfHeight * th,
-        X0 = -t - 400,
-        Y0 = -n - 400,
-        W = Math.ceil((t + 400) * 2),
-        H = Math.ceil((n + 400) * 2);
-      if (!this.textures.exists(`exp-ground`)) {
-        let c = this.textures.createCanvas(`exp-ground`, W, H),
-          x = c.getContext(),
-          G = this.textures.get(`tsGrass`).getSourceImage(),
-          S = this.textures.get(`tsStone`).getSourceImage();
-        let dc = document.createElement(`canvas`);
-        dc.width = 16;
-        dc.height = 16;
-        let dx = dc.getContext(`2d`);
-        dx.drawImage(G, 0, 0, 16, 16);
-        dx.fillStyle = `rgba(120,88,52,0.55)`;
-        dx.fillRect(0, 0, 16, 16);
-        x.imageSmoothingEnabled = !1;
-        for (let yy = 0; yy < H; yy += 16)
-          for (let xx = 0; xx < W; xx += 16) {
-            let h = (((xx / 16) * 73856093) ^ ((yy / 16) * 19349663)) & 255;
-            x.drawImage(h < 150 ? G : h < 210 ? S : dc, xx, yy, 16, 16);
-          }
-        for (let k = 0; k < 500; k++) {
-          let px = (k * 7919) % W,
-            py = (k * 104729) % H;
-          x.fillStyle = k % 2 ? `rgba(20,36,18,0.22)` : `rgba(0,0,0,0.14)`;
-          x.fillRect(px, py, 36 + (k % 4) * 18, 28 + (k % 5) * 14);
-        }
-        c.refresh();
-      }
-      let ts = this.add.image(X0, Y0, `exp-ground`).setOrigin(0, 0).setDepth(-1e6).setTint(0x5c5560);
+      let ts = this.add.image(-1300, -1040, `exp-ground-art`).setOrigin(0, 0).setDepth(-1e6);
       this.worldLayer.add(ts);
     }
     updateCamera() {
@@ -9837,3 +10143,68 @@ new (class {
     };
   }
 })().start();
+
+/* ---------- Identidade visual: ícone, título e tela inicial ---------- */
+(function brandAndTitle() {
+  document.title = `Survivors Hell`;
+  const setMeta = (name, content, prop) => {
+    let m = document.querySelector(`meta[${prop || 'name'}="${name}"]`);
+    if (!m) {
+      m = document.createElement(`meta`);
+      m.setAttribute(prop || `name`, name);
+      document.head.appendChild(m);
+    }
+    m.setAttribute(`content`, content);
+  };
+  const icon = document.createElement(`link`);
+  icon.rel = `icon`;
+  icon.type = `image/png`;
+  icon.href = `assets/ui/icon-512.png`;
+  document.head.appendChild(icon);
+  const apple = document.createElement(`link`);
+  apple.rel = `apple-touch-icon`;
+  apple.href = `assets/ui/icon-512.png`;
+  document.head.appendChild(apple);
+  setMeta(`og:image`, `assets/ui/logo.png`, `property`);
+  setMeta(`og:title`, `Survivors Hell`, `property`);
+  setMeta(`description`, `Sobreviva ao inferno: classes, skill tree e chefes.`);
+
+  const style = document.createElement(`style`);
+  style.textContent = `
+    #title-screen{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:22px;padding-bottom:9vh;
+      background:#050405 center/cover no-repeat;font-family:'Courier New',monospace;transition:opacity .45s ease}
+    #title-screen::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 35%,rgba(0,0,0,.85) 100%);pointer-events:none}
+    #title-screen .start{position:relative;cursor:pointer;margin:0;padding:18px 44px;border:0;outline:0;
+      font:700 22px 'Courier New',monospace;letter-spacing:4px;color:#fff4d6;text-shadow:3px 3px 0 #000;
+      background:#9e1717;clip-path:polygon(10px 0,calc(100% - 10px) 0,calc(100% - 10px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 10px) calc(100% - 4px),calc(100% - 10px) 100%,10px 100%,10px calc(100% - 4px),0 calc(100% - 4px),0 4px,10px 4px);
+      }
+    #title-screen .frame{position:relative;padding:4px;background:#000;
+      clip-path:polygon(14px 0,calc(100% - 14px) 0,calc(100% - 14px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 14px) calc(100% - 4px),calc(100% - 14px) 100%,14px 100%,14px calc(100% - 4px),0 calc(100% - 4px),0 4px,14px 4px);
+      animation:st-bob 1.2s steps(2,end) infinite}
+    #title-screen .start:hover{background:#c12020}
+    #title-screen .start:active{background:#6e0f0f;transform:translateY(4px)}
+    #title-screen .start:focus-visible{background:#c12020}
+    @keyframes st-bob{0%{transform:translateY(0)}50%{transform:translateY(-3px)}100%{transform:translateY(0)}}
+    #title-screen .hint{position:relative;color:#f0d9c2;font-size:13px;letter-spacing:2px;text-shadow:2px 2px 0 #000}
+    #title-screen.out{opacity:0;pointer-events:none}`;
+  document.head.appendChild(style);
+
+  const screen = document.createElement(`div`);
+  screen.id = `title-screen`;
+  screen.style.backgroundImage = `url(assets/ui/title-bg.png)`;
+  screen.innerHTML = `
+    <div class="frame"><button class="start" type="button">START GAME!</button></div>
+    <div class="hint">ENTER / CLIQUE PARA INICIAR</div>`;
+  document.body.appendChild(screen);
+  const start = () => {
+    if (screen.classList.contains(`out`)) return;
+    screen.classList.add(`out`);
+    setTimeout(() => screen.remove(), 500);
+    window.removeEventListener(`keydown`, onKey);
+  };
+  const onKey = (e) => {
+    if (e.key === `Enter` || e.key === ` `) start();
+  };
+  screen.querySelector(`.start`).addEventListener(`click`, start);
+  window.addEventListener(`keydown`, onKey);
+})();
