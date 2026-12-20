@@ -1,0 +1,114 @@
+# Changelog
+
+## [Não lançado]
+- Ícones de arma reamostrados pelo pixel nativo (sem borrar), com margem para evitar fragmentos da borda da sheet (86 sprites). Espadas para Vanguarda, foices/machados para Reaper e cajados para Arcanista.
+- Ícones de relíquia agora usam a sheet `assets/sprites/relics.png` (20 sprites, fundo transparente). Sem tint de raridade.
+- Ícones de elmo agora usam a sheet `assets/sprites/helmets.png` (32 elmos, fundo transparente), um por tier. Sem tint de raridade, pois a própria sheet já tem as cores.
+- Mochila com 30 posições (saves antigos de 5 continuam válidos); mesma grade do banco, sem moldura e sem contador na aba.
+- Equipamentos voltam a ter moldura por slot, um pouco menores.
+- Equipamentos e acessórios sem moldura por slot, dentro da área escura (igual à loja).
+- Banco: abas se chamam só "Banco" e "Mochila"; grade com espaços vazios (sem textos) até 30 no banco e 5 na mochila.
+- Inventário: habilidades em aba própria; equipamentos menores; acessórios em coluna à direita; linha de moedas no topo (como Loja e Banco).
+- Mochila e banco usam a mesma grade da loja (5 colunas, sem moldura, hover com nome e preço, clique direito).
+- Abas (Classe, Atributos, Habilidades, lojas) sempre em uma linha; o texto encolhe com a largura da tela.
+- Círculo do dash fica atrás do personagem (profundidade abaixo do sprite) e com preenchimento laranja-avermelhado a 20% de opacidade, sem borda.
+- Círculo do dash nos pés do personagem: usa a mesma projeção do sprite (ch), com deslocamento para baixo; acompanha o personagem em todas as direções.
+- Painéis menores, com rolagem: loja, inventário e banco mostram todos os itens.
+- Ícones de armadura agora usam a sheet `assets/sprites/armours.png` (16 px, 9 colunas), com um sprite por tier. Armaduras não recebem o tint de raridade, porque a própria sheet já tem as cores.
+- Loja com abas: Armas, Elmos, Armaduras, Relíquias e Equipáveis.
+- Novos itens da loja (30 por aba, do comum ao mítico). Preço e status crescem a cada tier; os de alto tier custam milhares de moedas e não são acessíveis no início.
+- Relíquias e acessórios da loja agora entram no slot certo (antes cairiam como arma).
+- Moedas no banco: ícone de moeda e número dourado, no lugar do texto.
+- Grade de itens com 5 colunas.
+- Área da loja separada do resto do menu: fundo escuro, bordas arredondadas e sombra interna.
+- Itens sem moldura em todos os menus (só a sprite). Na loja, nome e preço (com ícone de moeda) aparecem no hover; comprar pelo clique direito.
+- Banco, equipados e acessórios: botões trocados pelo clique direito, com o mesmo menu do inventário.
+- Menu do item (estilo OSRS): caixa marrom com o nome do item no topo, opções com destaque amarelo ao passar o mouse, Esc fecha.
+- Dropar: clique direito no item e depois "Dropar" (vermelho). Confirmação em popup pequeno; mostra aviso quando o item é largado. Na expedição o item vai para o chão, na posição do herói, e pode ser pego com E. Na expedição, o item vai para o chão na posição do herói e pode ser pego de volta com E.
+- Tickets de troca de classe: a troca agora consome o ticket da mochila ou do banco (antes só da mochila, e a troca acontecia mesmo sem gasto). Corrigido também o perfil ser regravado com o ticket de volta após o gasto.
+- HUD: círculo de carga do dash agora fica nos pés do personagem.
+- HUD: removida a barra de esquiva do painel inferior (o mostrador no personagem continua).
+- HUD: lateral direita com ícone de projétil (dano) e ícone de crítico (taxa atual), alinhada à barra da Q.
+- HUD: barras de vida e XP mais para baixo; XP verde e barra da Q azul.
+- HUD: barra da Q vertical na lateral esquerda, com só a letra Q; pisca com borda vermelha quando pronta. Painéis laterais suavizados.
+- HUD: ABATES virou ícone de caveira e ouro virou ícone de moeda, lado a lado, sem texto.
+
+## v0.12 — Acessórios
+- 5 slots pequenos de acessório (livros, joias etc.) abaixo dos slots de equipamento, na aba Equipamento do inventário. Clique no acessório para guardá-lo na mochila.
+- 25 itens novos (5 tipos x 5 raridades): Livro (INT), Anel (AGI), Amuleto (VIT), Talismã (FOR), Bracelete (todos os atributos). Aparecem como drop junto de capacete, armadura e arma (1 em 4).
+- Equipar um acessório usa o primeiro slot livre; com os 5 cheios, substitui o primeiro. Saves antigos continuam válidos.
+- Raridade "Épico" agora tem nome e cor no tooltip.
+
+## v0.11 — Sincronização do repositório e fechamento dos lotes pendentes
+- Repositório: restaurado `assets/hud/hud_slot.png` (o código o referenciava e o build falhava); `jogar.html` regenerado a partir do `src/` atual (o do zip estava defasado: sem HUD nova, NPCs novos e corpos animados).
+- `tools/build.py` agora para com mensagem clara se um PNG referenciado não existir.
+- Novo `tools/smoke_test.py`: teste no navegador (abre o jogo, inicia expedição, força checkpoint, recarrega e confere a recuperação).
+- Waves: mais densas e com crescimento gradual (orçamento 10 + 4/wave até 100; spawn mais rápido; vida e dano com leve aceleração em vez de linear).
+- Drops: chance escala com a wave (25% do normal na horda 1, 100% a partir da horda 11).
+- HUD: barra da habilidade Q (recarga) no painel central.
+- Fantasmas: alcance, velocidade, tamanho e cor do projétil vêm do monstro de origem (antes só o Conjurador atirava).
+- Correção: projéteis reaproveitados mantinham a cor de fantasma; agora a flag é zerada.
+- Salvamento a cada 10 hordas: no checkpoint o progresso da expedição (XP, moedas, drops) é gravado; se a aba fechar, ele é liquidado ao abrir o jogo de novo.
+- Banco: ícones e tooltips, aba para guardar itens da mochila, retirada por item.
+
+## v0.10 — Bosses, hitbox e escolha de melhorias
+- Hitbox: sprites dos monstros centralizadas no ponto de colisão (antes ficavam acima).
+- Boss com sprite exclusiva (Mimic transformado, não usado pelos mobs), 5,2x maior.
+- Boss flutua com sombra no chão e contorno lilás.
+- Arqueiro (arcanist) não recebe alcance.
+- Escolha de melhoria nunca traz duas opções da mesma família (ex.: 15% e 20% de dano).
+- Escolha de melhoria: 3 botões flutuando na tela, sem painel. Teclas 1, 2 e 3 selecionam.
+
+## v0.9 — Animação completa dos monstros
+- Cada monstro tem idle, andar, ataque, dano e morte (sprites dos pacotes Tiny RPG e Monsters Creatures Fantasy).
+- Estado escolhido automaticamente: parado (idle), andando (walk), atacando (windup e recarga), levando dano (hurt) e morte (cadáver animado que some ao fim).
+- Monstros viram para o lado do movimento.
+- Bosses e minions usam o mesmo sistema de animação.
+- Limitação: Goblin, Cogumelo, Olho Voador e Esqueleto têm só a sheet de ataque no pacote; idle, andar, dano e morte são derivados dela.
+
+## v0.8 — Waves com composição fixa e vitória por limpeza
+- Tamanho padrão: a altura visível de cada monstro é normalizada (medida nos sprites), então tipos diferentes têm porte parecido.
+- Cada wave tem uma combinação fixa de tipos (10 combinações, repetidas em ciclo).
+- Orçamento de monstros por wave: 8 + 3 por wave (máximo 80). O spawn para ao atingir o orçamento.
+- Vitória da wave: ao acabar o tempo (40 s) OU ao matar todos os monstros da wave depois que o orçamento acabou.
+
+## v0.7 — Novos tipos de monstro
+- Cada tipo de monstro normal tem sprite própria (12 tipos): Orc, Blood Monster, Demon (já existiam) e mais 9 novos: Limo Vivo, Mímico Faminto, Ratazana Veloz, Morcego Sombrio, Goblin Saqueador, Soldado Caído, Esqueleto Errante, Cogumelo Venenoso (ranged) e Olho Voador (ranged).
+- Novos tipos entram em waves diferentes, para a progressão ficar gradual.
+- Tom vermelho progressivo: cada wave deixa os monstros um pouco mais avermelhados (máximo de 60%).
+- Bosses e minions continuam sorteando a sprite entre todas as disponíveis.
+
+## v0.6.1 — Ajustes do herói
+- Herói reduzido (escala 2.0).
+- Direção vem do movimento visto na tela: andando para cima mostra as costas.
+
+## v0.6 — Personagem Adventurer
+- Todas as classes usam o mesmo herói: sprite do pacote FREE Adventurer 2D Pixel Art.
+- Animações completas em 4 direções: idle, run, ataque 1 e ataque 2 (alternados a cada golpe).
+- Aplicado na expedição, no avatar da cidade e no chefe (antes era um círculo no chefe).
+
+## v0.5 — Bosses com minions
+- Boss a cada 7 waves: 2x maior (raio), 100x vida e 10x dano dos monstros normais. Sprite aleatória do pool.
+- Minions vermelhos: 10x velocidade, 20x vida, 3x dano. Renascem até o máximo de 5 enquanto o boss estiver vivo; somem quando ele morre.
+- Sprites de bosses e minions vêm dos pacotes Monsters Creatures Fantasy 1.3 e 2 (8 monstros, escolhidos aleatoriamente).
+- Boss desenhado grande e distorcido (4x de largura, 5,2x de altura).
+- Build embute automaticamente todos os PNG de assets/ usados no código.
+
+## v0.4 — Lote 1: ícones e tooltip de itens
+- Ícones do pacote Raven (RPG Maker IconSet) para armas, armaduras e drops; cada item recebe um ícone de forma determinística, para reduzir repetição.
+- Ícones de armas que antes eram emoji agora são sprites.
+- Tooltip customizado ao passar o mouse: nome colorido pela raridade, raridade e status.
+- Slots vazios sem texto.
+
+## v0.3 — Phaser separado e código formatado
+- Phaser 3.90.0 oficial movido para `vendor/phaser.min.js` (antes estava embutido no código).
+- `game.js` formatado e reduzido de ~1,4 MB para ~200 KB.
+- `jogar.html` continua sendo arquivo único.
+
+## v0.2 — Organização do projeto
+- Código, estilos e sprites separados em pastas (`src/`, `assets/`).
+- Adicionados `tools/build.py` (gera `jogar.html`) e `tools/inventario.py` (gera `docs/INVENTARIO.md`).
+- Build validado: o `jogar.html` gerado é idêntico ao HTML original.
+
+## v0.1 — Versão de referência
+- HTML único enviado como versão mais recente do jogo (Vanguarda, Ceifador, Arcanista, monstros com ataque, NPCs, portal).
