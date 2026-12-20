@@ -630,8 +630,21 @@ function L(e, t, n) {
     y: Math.min(Math.max(e.y, n.minY + t), n.maxY - t),
   };
 }
+function postAnchors() {
+  const SX = w.width / 2,
+    SY = w.depth / 2 + 24,
+    out = [];
+  for (let k = 0; k < 6; k++) {
+    const ang = (k * Math.PI) / 3;
+    out.push({
+      x: SX + Math.round(380 * Math.cos(ang)),
+      y: SY + Math.round(380 * 0.55 * Math.sin(ang)),
+    });
+  }
+  return out;
+}
 function R(f) {
-  let e = CITY_MAP.floors[f].map(([x, y, w, h]) => ({ x, y, w, h }));
+  let e = postAnchors().map((p) => F(p.x, p.y - 7, 22, 14));
   for (let t of N) t.solid && t.kind !== `fountain` && e.push(F(t.x, t.y, t.solid.w, t.solid.h));
   for (let [t, n] of Object.entries(M)) e.push(F(n.x, n.y, 32, 32));
   return e;
@@ -1238,14 +1251,7 @@ function en(e, t) {
   a(e.add.image(0, 0, `city-ground-map`).setOrigin(0, 0).setDepth(X));
   const SX = w.width / 2,
     SY = w.depth / 2 + 24;
-  const HEX_R = 380,
-    HEX_SY = 0.55;
-  for (let k = 0; k < 6; k++) {
-    const ang = (k * Math.PI) / 3,
-      dx = Math.round(HEX_R * Math.cos(ang)),
-      dy = Math.round(HEX_R * HEX_SY * Math.sin(ang));
-    posteMagico(e, SX + dx, SY + dy, SY + dy, n, a, i);
-  }
+  for (const p of postAnchors()) posteMagico(e, p.x, p.y, p.y, n, a, i);
   a(e.add.image(w.width / 2, w.depth / 2 + 24, `statueImg`).setOrigin(0.5, 1).setScale(2.4).setDepth(w.depth / 2 + 24));
   // Paredes e prédios já vêm da arte Scene Overview: sem desenho procedural.
   for (let t of []) {
@@ -1372,10 +1378,10 @@ function en(e, t) {
     },
   };
 }
-const POSTE = { scale: 0.1, flameFromBase: 0.772 };
+const POSTE = { scale: 0.19, h: 673, flameFromBase: 0.78 };
 function posteMagico(e, bx, by, d, glow, add, ups) {
   add(e.add.sprite(bx, by, `poste-medieval`, 0).setOrigin(0.5, 1).setScale(POSTE.scale).setDepth(d));
-  const Hs = 1294 * POSTE.scale,
+  const Hs = POSTE.h * POSTE.scale,
     headY = by - POSTE.flameFromBase * Hs,
     luz = (x, y, sx, sy, dep) =>
       add(
@@ -3303,6 +3309,90 @@ const HORDE = {
   minionSpeedMult: 10,
   minionDamageMult: 3,
 };
+const POWER_KINDS = [
+  { id: `dano`, name: `Fúria`, base: 0.12, label: `de dano` },
+  { id: `vida`, name: `Couraça`, base: 0.15, label: `de vida` },
+  { id: `vel`, name: `Celeridade`, base: 0.1, label: `de velocidade` },
+];
+const SOUL_RARITY = [`common`, `uncommon`, `rare`, `legendary`, `mythic`];
+const SOUL_RARITY_NAME = { common: `Comum`, uncommon: `Incomum`, rare: `Raro`, legendary: `Lendário`, mythic: `Mítico` };
+function hslInt(h, sat, lig) {
+  const c = (1 - Math.abs(2 * lig - 1)) * sat,
+    x = c * (1 - Math.abs(((h / 60) % 2) - 1)),
+    m = lig - c / 2,
+    hh = ((h % 360) + 360) % 360;
+  let r = 0,
+    g = 0,
+    b = 0;
+  if (hh < 60) [r, g, b] = [c, x, 0];
+  else if (hh < 120) [r, g, b] = [x, c, 0];
+  else if (hh < 180) [r, g, b] = [0, c, x];
+  else if (hh < 240) [r, g, b] = [0, x, c];
+  else if (hh < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  return (Math.round((r + m) * 255) << 16) | (Math.round((g + m) * 255) << 8) | Math.round((b + m) * 255);
+}
+function soulColor(seq) {
+  return hslInt((seq * 137.508) % 360, 0.75, 0.6);
+}
+let ACTIVE_SIM = null;
+const SOUL_PRICE = { common: 10000, uncommon: 25000, rare: 60000, legendary: 150000, mythic: 400000 };
+function soulPrice(s) {
+  return SOUL_PRICE[s?.rarity] ?? 10000;
+}
+function soulColorOf(s) {
+  if (s && s.color != null) return s.color;
+  let h = 0;
+  for (let ch of String(s?.id ?? ``)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return hslInt(h % 360, 0.75, 0.6);
+}
+function attachSoulTip(el, s) {
+  el.addEventListener(`mouseenter`, () => {
+    let t = itemTipEl();
+    t.innerHTML = ``;
+    let name = document.createElement(`strong`);
+    name.textContent = s.name;
+    name.style.color = colorHex(soulColorOf(s));
+    let body = document.createElement(`div`);
+    body.style.cssText = `margin-top:6px;border-top:1px solid #333;padding-top:4px`;
+    for (let ln of soulInfoText(s).split(`\n`).slice(1)) {
+      let d = document.createElement(`div`);
+      d.textContent = ln;
+      body.append(d);
+    }
+    t.append(name, body);
+    t.style.display = `block`;
+  });
+  el.addEventListener(`mousemove`, (ev) => {
+    let t = itemTipEl();
+    t.style.left = ev.clientX + 14 + `px`;
+    t.style.top = ev.clientY + 14 + `px`;
+  });
+  el.addEventListener(`mouseleave`, () => {
+    itemTipEl().style.display = `none`;
+  });
+  return el;
+}
+function colorHex(c) {
+  return `#${((c >>> 0) & 0xffffff).toString(16).padStart(6, `0`)}`;
+}
+function bonusMult(bv, kind) {
+  return bv && bv.bonus && bv.bonus.kind === kind ? 1 + bv.bonus.value : 1;
+}
+function soulMult(soul, kind) {
+  return soul && soul.bonus && soul.bonus.kind === kind ? 1 + soul.bonus.value : 1;
+}
+function soulInfoText(s) {
+  if (!s) return ``;
+  const k = POWER_KINDS.find((x) => x.id === (s.bonus && s.bonus.kind));
+  return [
+    s.name,
+    `Raridade: ${SOUL_RARITY_NAME[s.rarity] || `Comum`}`,
+    `Aparência: ${s.skin || `—`}`,
+    `Minions: ${s.minionSkin || `—`}`,
+    `Poder: ${k ? `${k.name} +${Math.round(s.bonus.value * 100)}% ${k.id === `vida` ? `de respawn dos minions` : k.label}` : `—`}`,
+  ].join(`\n`);
+}
 function pickSkin(rng) {
   return HORDE_SKINS[Math.floor(rng.next() * HORDE_SKINS.length)].id;
 }
@@ -3519,12 +3609,30 @@ function pickIconKey(scene, id) {
   return key;
 }
 const SOUL_SRC = `assets/sprites/alma-boss.png`;
-function soulIconEl() {
+function soulIconEl(color) {
   let i = document.createElement(`img`);
-  i.src = SOUL_SRC;
   i.width = 32;
   i.height = 32;
   i.style.imageRendering = `pixelated`;
+  if (color == null) {
+    i.src = SOUL_SRC;
+    return i;
+  }
+  let src = new Image();
+  src.onload = () => {
+    let c = document.createElement(`canvas`);
+    c.width = src.width;
+    c.height = src.height;
+    let x = c.getContext(`2d`);
+    x.drawImage(src, 0, 0);
+    x.globalCompositeOperation = `multiply`;
+    x.fillStyle = colorHex(color);
+    x.fillRect(0, 0, c.width, c.height);
+    x.globalCompositeOperation = `destination-in`;
+    x.drawImage(src, 0, 0);
+    i.src = c.toDataURL();
+  };
+  src.src = SOUL_SRC;
   return i;
 }
 function lootHex(id) {
@@ -4256,14 +4364,28 @@ var ca = [
                 n();
               };
             t.body.append(Z(`h3`, {}, `Almas equipadas (${eqs.filter(Boolean).length}/5)`));
-            let eqRow = Z(`div`, { class: `bag-grid shop-area` });
-            eqRow.style.gridTemplateColumns = `repeat(5, 56px)`;
+            let eqRow = Z(`div`, { class: `shop-area` });
+            eqRow.style.cssText = `display:flex;gap:10px;justify-content:center;`;
             eqs.forEach((s, i) => {
               let box = Z(`div`, { class: `slot slot-bare${s ? `` : ` slot-empty`}` });
+              box.style.cssText = `width:56px;height:56px;border-radius:4px;border:2px solid ${s ? colorHex(s.color ?? 0xc9a24a) : `#3a3550`};background:#0b0a18;display:flex;align-items:center;justify-content:center;`;
               if (s) {
-                box.title = s.name;
-                box.append(Z(`span`, { class: `item-icon` }, soulIconEl()));
+                attachSoulTip(box, s);
+                box.append(Z(`span`, { class: `item-icon` }, soulIconEl(soulColorOf(s))));
                 box.addEventListener(`click`, () => run(this.s.unequipSoul(i)));
+                box.addEventListener(`contextmenu`, (ev) =>
+                  openItemMenu(ev, s.name, [
+                    { label: `Guardar`, fn: () => run(this.s.unequipSoul(i)) },
+                    {
+                      label: `Dropar`,
+                      color: `#ff6b6b`,
+                      fn: async () => {
+                        if (!(await ocMini(this.host, `Dropar ${s.name}?`))) return;
+                        run(this.s.dropSoul(`eq`, i));
+                      },
+                    },
+                  ]),
+                );
               }
               eqRow.append(box);
             });
@@ -4273,9 +4395,27 @@ var ca = [
             bag.forEach((s, i) => {
               let box = Z(`div`, { class: `slot slot-bare${s ? `` : ` slot-empty`}` });
               if (s) {
-                box.title = s.name;
-                box.append(Z(`span`, { class: `item-icon` }, soulIconEl()));
+                attachSoulTip(box, s);
+                box.append(Z(`span`, { class: `item-icon` }, soulIconEl(soulColorOf(s))));
                 box.addEventListener(`click`, () => run(this.s.equipSoul(i)));
+                box.addEventListener(`contextmenu`, (ev) =>
+                  openItemMenu(ev, s.name, [
+                    { label: `Equipar`, fn: () => run(this.s.equipSoul(i)) },
+                    {
+                      label: `Vender (${soulPrice(s)} moedas)`,
+                      color: `#f2c12e`,
+                      fn: () => run(this.s.sellSoul(i)),
+                    },
+                    {
+                      label: `Dropar`,
+                      color: `#ff6b6b`,
+                      fn: async () => {
+                        if (!(await ocMini(this.host, `Dropar ${s.name}?`))) return;
+                        run(this.s.dropSoul(`bag`, i));
+                      },
+                    },
+                  ]),
+                );
               }
               store.append(box);
             });
@@ -6077,6 +6217,8 @@ var sf = class {
           }),
           this.bus.on(`run:checkpoint`, (e) => this.saveCheckpoint(e)),
           this.bus.on(`expedition:pickup`, ({ itemId: id }) => this.pickupRunLoot(id)),
+          this.bus.on(`expedition:soul`, ({ soul }) => this.bankSouls([soul])),
+          this.bus.on(`expedition:souls`, ({ souls }) => ACTIVE_SIM && ACTIVE_SIM.setSouls(souls)),
         ));
     }
     pickupRunLoot(id) {
@@ -6112,6 +6254,28 @@ var sf = class {
       this.store.update((t) => ({ ...t, soulBag: bag }));
       lost && this.notify(`Armazenamento de almas cheio: ${lost} alma(s) perdida(s).`, `warning`);
     }
+    soulDrop(where, idx) {
+      let p = this.store.getProfile(),
+        bag = Array.isArray(p.soulBag) ? [...p.soulBag] : Array.from({ length: 30 }, () => null),
+        eq = Array.isArray(p.soulEquipped) ? [...p.soulEquipped] : Array.from({ length: 5 }, () => null),
+        arr = where === `eq` ? eq : bag;
+      if (!arr[idx]) return nf(`NOT_FOUND`, `Alma não encontrada.`);
+      arr[idx] = null;
+      this.store.update((t) => ({ ...t, soulBag: bag, soulEquipped: eq }));
+      this.bus.emit(`expedition:souls`, { souls: eq.filter(Boolean) });
+      return tf(void 0);
+    }
+    soulSell(idx) {
+      let p = this.store.getProfile(),
+        bag = Array.isArray(p.soulBag) ? [...p.soulBag] : Array.from({ length: 30 }, () => null),
+        s = bag[idx];
+      if (!s) return nf(`NOT_FOUND`, `Alma não encontrada.`);
+      let price = soulPrice(s);
+      bag[idx] = null;
+      this.store.update((t) => ({ ...t, soulBag: bag, bankGold: (t.bankGold || 0) + price }));
+      this.notify(`Vendido: ${s.name} por ${price} moedas.`, `success`);
+      return tf(void 0);
+    }
     soulAction(kind, idx) {
       let p = this.store.getProfile(),
         bag = Array.isArray(p.soulBag) ? [...p.soulBag] : Array.from({ length: 30 }, () => null),
@@ -6129,6 +6293,7 @@ var sf = class {
         if (slot < 0) return nf(`BAG_FULL`, `Armazenamento de almas cheio.`);
         ((bag[slot] = s), (eq[idx] = null));
       }
+      this.bus.emit(`expedition:souls`, { souls: eq.filter(Boolean) });
       return (this.store.update((t) => ({ ...t, soulBag: bag, soulEquipped: eq })), tf(void 0));
     }
     settleRunResult(t, e, wave) {
@@ -6178,6 +6343,8 @@ var sf = class {
         moveFromBank: (e, t) => af(this.inv(() => this.inventory.moveFromBank(e, t))),
         equipSoul: (i) => this.soulAction(`equip`, i),
         unequipSoul: (i) => this.soulAction(`unequip`, i),
+        sellSoul: (i) => this.soulSell(i),
+        dropSoul: (where, i) => this.soulDrop(where, i),
         sell: (e, t = 1) => af(this.economy.sell(e, t)),
         drop: (e, t = 1) => {
           let r = this.inv(() => this.inventory.removeItem(e, t));
@@ -6681,11 +6848,13 @@ var uf = class extends l.default.Scene {
         (this.stairLift = 0),
         (this.solids = this.solidsByFloor[1]),
         (this.bounds = z()),
+        (CITY_MASK = makeMask(this, `city-ground-map`, 512, 512, 0, 0, 1)),
+        (this.blackBg = this.add.rectangle(512, 512, 8192, 8192, 0x000000).setDepth(-2e6)),
         (this.art = en(this, this.anchors)),
         (this.avatar = new rn(this, t.getProfile().classId, this.pos)),
         (this.prompt = new df(this)),
         re(this),
-        (this.vignette = this.add.image(0, 0, `fx-vignette`).setScrollFactor(0).setDepth(99999)),
+        (this.vignette = this.add.image(0, 0, `fx-vignette`).setScrollFactor(0).setDepth(99999).setVisible(false)),
         (this.keys = this.createKeys()),
         this.input.keyboard?.addCapture(`UP,DOWN,LEFT,RIGHT,SPACE`));
       for (let t = 1; t <= 10; t += 1) e.isBossPortalUnlocked(t) && this.art.setBossPortalUnlocked(t, !0);
@@ -6738,7 +6907,7 @@ var uf = class extends l.default.Scene {
         r = T.speed,
         i = this.dash.update(e);
       (i && ((n = i.direction), (r = i.speed)),
-        (this.pos = sn(this.pos, n, r * e, T.radius, this.solidsByFloor[this.floor], this.bounds)),
+        (this.pos = cityFit(sn(this.pos, n, r * e, T.radius, this.solidsByFloor[this.floor], this.bounds))),
         this.updateFloor());
     }
     updateFloor() {
@@ -7241,7 +7410,52 @@ function rm(e, t) {
 var im = { moveX: 0, moveY: 0, dash: !1 },
   am = rp;
 const ARENA_R = 1120;
+let CITY_MASK = null,
+  ARENA_MASK = null;
+function makeMask(scene, key, cx, cy, ox, oy, sy) {
+  const src = scene.textures.get(key).getSourceImage(),
+    w = src.width,
+    h = src.height,
+    c = document.createElement(`canvas`);
+  c.width = w;
+  c.height = h;
+  const cx2 = c.getContext(`2d`, { willReadFrequently: true });
+  cx2.drawImage(src, 0, 0);
+  const d = cx2.getImageData(0, 0, w, h).data,
+    a = new Uint8Array(w * h);
+  for (let k = 0; k < w * h; k++) a[k] = d[k * 4 + 3];
+  return { a, w, h, cx, cy, ox, oy, sy };
+}
+function maskPoint(M, x, y) {
+  const px = Math.floor(x + M.ox),
+    py = Math.floor(y * M.sy + M.oy);
+  if (px < 0 || py < 0 || px >= M.w || py >= M.h) return false;
+  return M.a[py * M.w + px] >= 250;
+}
+function maskOk(M, x, y) {
+  if (!maskPoint(M, x, y)) return false;
+  for (let k = 0; k < 8; k++) {
+    const an = (k * Math.PI) / 4;
+    if (!maskPoint(M, x + 12 * Math.cos(an), y + 12 * Math.sin(an))) return false;
+  }
+  return true;
+}
+function maskFit(M, x, y) {
+  if (maskOk(M, x, y)) return { x, y };
+  let lo = 0,
+    hi = 1;
+  for (let k = 0; k < 16; k++) {
+    const m = (lo + hi) / 2;
+    if (maskOk(M, M.cx + (x - M.cx) * m, M.cy + (y - M.cy) * m)) lo = m;
+    else hi = m;
+  }
+  return { x: M.cx + (x - M.cx) * lo, y: M.cy + (y - M.cy) * lo };
+}
+function cityFit(p) {
+  return CITY_MASK ? maskFit(CITY_MASK, p.x, p.y) : p;
+}
 function arenaPt(x, y) {
+  if (ARENA_MASK) return maskFit(ARENA_MASK, x, y);
   const d = Math.hypot(x, y);
   return d > ARENA_R ? { x: (x * ARENA_R) / d, y: (y * ARENA_R) / d } : { x, y };
 }
@@ -7331,6 +7545,8 @@ var dm = class {
         (this.rng = dp(e.seed ?? 1)),
         (this.baseMaxHp = e.maxHp),
         (this.soulAllies = (e.souls || []).slice(0, 5).map((soul) => ({ soul, x: 0, y: 0, ready: !1, cd: 0, atkT: 0, minionT: 0 }))));
+      this.ghostForce = 0;
+      this.bossCount = 0;
       let t = e.bonuses;
       (t &&
         ((this.mods.damageMult *= t.damageMult),
@@ -7370,7 +7586,9 @@ var dm = class {
           this.tickEffects(n),
           this.tickAbility(n),
           this.tickAllies(n),
+          this.separateAllies(),
           this.tickSouls(n),
+          this.separateSouls(),
           this.consumeGhosts(n, !!t.consume),
           t.ability && this.useAbility(),
           t.pick && this.pickup(),
@@ -7378,6 +7596,7 @@ var dm = class {
           this.updateWave(n),
           this.updateAttack(n),
           this.updateEnemies(n),
+          this.separateBosses(),
           this.updateHorde(n),
           this.updateProjectiles(n),
           this.updateCrystals());
@@ -7506,14 +7725,20 @@ var dm = class {
         ang = this.rng.next() * Math.PI * 2,
         x = arenaPt(this.player.x + Math.cos(ang) * sp.spawnRingMax, this.player.y + Math.sin(ang) * sp.spawnRingMax).x,
         y = arenaPt(this.player.x + Math.cos(ang) * sp.spawnRingMax, this.player.y + Math.sin(ang) * sp.spawnRingMax).y,
+        bv = this.bossVariant(),
         b = this.placeEnemy(`brute`, x, y, {
           ...cfg,
-          hpMultiplier: cfg.hpMultiplier * HORDE.bossHpMult,
-          damageMultiplier: cfg.damageMultiplier * HORDE.bossDamageMult,
+          hpMultiplier: cfg.hpMultiplier * HORDE.bossHpMult * bonusMult(bv, `vida`),
+          damageMultiplier: cfg.damageMultiplier * HORDE.bossDamageMult * bonusMult(bv, `dano`),
+          speedMultiplier: cfg.speedMultiplier * bonusMult(bv, `vel`),
         });
       if (b) {
         ((b.isBoss = !0),
-          (b.skin = BOSS_SKIN),
+          (b.skin = bv.skin),
+          (b.minionSkin = bv.minionSkin),
+          (b.bonus = bv.bonus),
+          (b.bossIdx = bv.idx),
+          (this.bossCount += 1),
           (b.radius *= HORDE.bossRadiusMult),
           (b.maxHp = b.hp),
           (this.hordeActive = !1),
@@ -7663,7 +7888,7 @@ var dm = class {
         });
       if (m) {
         m.horde = !0;
-        m.skin = pickSkin(this.rng);
+        m.skin = boss.minionSkin || pickSkin(this.rng);
       }
     }
     updateEnemies(e) {
@@ -7766,7 +7991,7 @@ var dm = class {
     fireWeapon() {
       let e = this.player,
         t = this.weapon,
-        n = t.damage * this.mods.damageMult * (this.rollCrit() ? this.mods.critMult : 1),
+        n = (t.damage + this.ghostForce) * this.mods.damageMult * (this.rollCrit() ? this.mods.critMult : 1),
         r = t.range * this.mods.rangeMult;
       switch (t.kind) {
         case `arc`: {
@@ -7994,7 +8219,7 @@ var dm = class {
       }
       if (sb) {
         this.soulDrops = this.soulDrops.filter((s) => s !== sb);
-        this.bossSouls.push(sb.soul);
+        this.onSoulPick && this.onSoulPick(sb.soul);
         this.push({ type: `soul`, name: sb.soul.name });
         this.addEffect({ kind: `burst`, x: sb.x, y: sb.y, radius: 40, life: 0.3, color: 0xffa23a });
         return;
@@ -8031,25 +8256,94 @@ var dm = class {
       taken && this.addEffect({ kind: `burst`, x: this.player.x, y: this.player.y, radius: 120, life: 0.4, color: 0xbfe9ff });
       left.length && this.armyFull();
     }
+    setSouls(list) {
+      const old = this.soulAllies;
+      this.soulAllies = list.slice(0, 5).map((soul) => {
+        const ex = old.find((a) => a.soul.id === soul.id);
+        return ex ? { ...ex, soul } : { soul, x: 0, y: 0, ready: !1, cd: 0, atkT: 0, minionT: 0 };
+      });
+    }
+    separateSouls() {
+      const A = this.soulAllies,
+        R = 72;
+      for (let i = 0; i < A.length; i++)
+        for (let j = i + 1; j < A.length; j++) {
+          const a = A[i],
+            b = A[j],
+            dx = b.x - a.x,
+            dy = b.y - a.y,
+            d = Math.hypot(dx, dy);
+          if (d >= R) continue;
+          const ux = d > 0.001 ? dx / d : Math.cos(i * 1.3),
+            uy = d > 0.001 ? dy / d : Math.sin(i * 1.3),
+            push = (R - d) / 2;
+          a.x -= ux * push;
+          a.y -= uy * push;
+          b.x += ux * push;
+          b.y += uy * push;
+          arenaFit(a);
+          arenaFit(b);
+        }
+    }
+    separateAllies() {
+      const A = this.allies,
+        R = 24;
+      for (let i = 0; i < A.length; i++)
+        for (let j = i + 1; j < A.length; j++) {
+          const a = A[i],
+            b = A[j],
+            dx = b.x - a.x,
+            dy = b.y - a.y,
+            d = Math.hypot(dx, dy);
+          if (d >= R) continue;
+          const ux = d > 0.001 ? dx / d : Math.cos(i * 1.7),
+            uy = d > 0.001 ? dy / d : Math.sin(i * 1.7),
+            push = (R - d) / 2;
+          a.x -= ux * push;
+          a.y -= uy * push;
+          b.x += ux * push;
+          b.y += uy * push;
+        }
+    }
+    separateBosses() {
+      for (let k = 0; k < 3; k++) this.separateBossesOnce();
+    }
+    separateBossesOnce() {
+      const B = this.enemies.filter((m) => m.active && m.isBoss);
+      for (let i = 0; i < B.length; i++)
+        for (let j = i + 1; j < B.length; j++) {
+          const a = B[i],
+            b = B[j],
+            R = (a.radius + b.radius) * 1.2,
+            dx = b.x - a.x,
+            dy = b.y - a.y,
+            d = Math.hypot(dx, dy);
+          if (d >= R) continue;
+          const ux = d > 0.001 ? dx / d : Math.cos(i * 2.1),
+            uy = d > 0.001 ? dy / d : Math.sin(i * 2.1),
+            push = (R - d) / 2;
+          a.x -= ux * push;
+          a.y -= uy * push;
+          b.x += ux * push;
+          b.y += uy * push;
+          const qa = arenaPt(a.x, a.y),
+            qb = arenaPt(b.x, b.y);
+          a.x = qa.x;
+          a.y = qa.y;
+          b.x = qb.x;
+          b.y = qb.y;
+        }
+    }
     consumeGhosts(e, held) {
       if (!held || !this.allies.length) {
         this.consumeAcc = 0;
         return;
       }
       this.consumeAcc = (this.consumeAcc || 0) + e * 8;
-      let p = this.player;
       while (this.consumeAcc >= 1 && this.allies.length) {
-        let near = null,
-          nd = 500;
-        for (let o of this.enemies) {
-          if (!o.active) continue;
-          let d = Math.hypot(o.x - p.x, o.y - p.y);
-          d < nd && ((nd = d), (near = o));
-        }
-        if (!near) break;
         this.consumeAcc -= 1;
-        let g = this.allies.pop();
-        this.damageEnemy(near, 1, g.x, g.y);
+        this.allies.pop();
+        this.ghostForce += 1;
       }
     }
     spawnGhostShot(x, y, vx, vy, dmg, radius = 6, color = 0x7fdcff) {
@@ -8067,15 +8361,33 @@ var dm = class {
         (c.ghost = !0),
         (c.gcolor = color));
     }
+    bossVariant() {
+      const idx = this.bossCount,
+        kind = POWER_KINDS[Math.floor(this.rng.next() * POWER_KINDS.length)],
+        value = kind.base * (1 + 0.3 * idx);
+      return {
+        idx,
+        skin: pickSkin(this.rng),
+        minionSkin: pickSkin(this.rng),
+        bonus: { kind: kind.id, value },
+      };
+    }
     dropBossSoul(e) {
+      const seq = ++this.soulSeq,
+        idx = e.bossIdx ?? 0,
+        bump = this.rng.next() < 0.25 ? 1 : 0,
+        rar = SOUL_RARITY[Math.min(SOUL_RARITY.length - 1, idx + bump)];
       this.soulDrops.push({
         x: e.x,
         y: e.y,
         soul: {
-          id: `soul-${++this.soulSeq}-${this.wave}`,
-          name: `Alma do Chefe · Horda ${this.wave}`,
-          color: 0xffa23a,
+          id: `soul-${seq}-${this.wave}`,
+          name: `Alma ${SOUL_RARITY_NAME[rar]} · Horda ${this.wave}`,
+          color: soulColor(seq),
           skin: e.skin || BOSS_SKIN,
+          minionSkin: e.minionSkin || null,
+          bonus: e.bonus || null,
+          rarity: rar,
           wave: this.wave,
         },
       });
@@ -8083,29 +8395,37 @@ var dm = class {
     tickSouls(e) {
       let p = this.player,
         n = this.soulAllies.length,
-        dmg = this.weapon.damage * this.mods.damageMult;
+        dmg = (this.weapon.damage + this.ghostForce) * this.mods.damageMult;
       this.soulAllies.forEach((s, i) => {
-        let ang = this.elapsed * 0.7 + (n ? (i / n) * Math.PI * 2 : 0),
-          tx = p.x + Math.cos(ang) * 110,
-          ty = p.y + Math.sin(ang) * 80;
-        if (!s.ready) ((s.x = tx), (s.y = ty), (s.ready = !0));
-        let k = Math.min(1, e * 4);
-        ((s.x += (tx - s.x) * k), (s.y += (ty - s.y) * k));
+        if (!s.ready) ((s.x = p.x + 60 * (i - 2)), (s.y = p.y + 40), (s.ready = !0));
         ((s.cd = Math.max(0, s.cd - e)), (s.atkT = Math.max(0, s.atkT - e)), (s.minionT -= e));
-        let near = null,
-          nd = 320;
+        let tgt = null,
+          td = 600;
         for (let o of this.enemies) {
           if (!o.active) continue;
           let d = Math.hypot(o.x - s.x, o.y - s.y);
-          d < nd && ((nd = d), (near = o));
+          d < td && ((td = d), (tgt = o));
         }
-        if (near && s.cd <= 0) {
-          ((s.cd = 1.6), (s.atkT = 0.4));
-          this.damageEnemy(near, dmg * 2, s.x, s.y);
+        if (tgt) {
+          let reach = tgt.radius + 46;
+          if (td > reach) {
+            let k = (150 * soulMult(s.soul, `vel`) * e) / td;
+            ((s.x += (tgt.x - s.x) * k), (s.y += (tgt.y - s.y) * k));
+          } else if (s.cd <= 0) {
+            ((s.cd = 1.6), (s.atkT = 0.4));
+            this.damageEnemy(tgt, dmg * 2 * soulMult(s.soul, `dano`), s.x, s.y);
+          }
+        } else {
+          let dp = Math.hypot(p.x - s.x, p.y - s.y);
+          if (dp > 170) {
+            let k = (150 * soulMult(s.soul, `vel`) * e) / dp;
+            ((s.x += (p.x - s.x) * k), (s.y += (p.y - s.y) * k));
+          }
         }
+        arenaFit(s);
         if (s.minionT <= 0 && this.soulMinions.filter((m) => m.owner === s).length < HORDE.minionsMax) {
-          s.minionT = HORDE.minionRespawnSeconds;
-          this.soulMinions.push({ x: s.x, y: s.y, skin: pickSkin(this.rng), owner: s, life: 14, cd: 0, atkT: 0, tt: 0, tgt: null });
+          s.minionT = HORDE.minionRespawnSeconds * Math.max(0.3, 1 - (s.soul.bonus && s.soul.bonus.kind === `vida` ? s.soul.bonus.value : 0));
+          this.soulMinions.push({ x: s.x, y: s.y, skin: s.soul.minionSkin || pickSkin(this.rng), owner: s, life: 14, cd: 0, atkT: 0, tt: 0, tgt: null });
         }
       });
       for (let m of this.soulMinions) {
@@ -8162,7 +8482,7 @@ var dm = class {
             ((g.x += (best.x - g.x) * k), (g.y += (best.y - g.y) * k));
           } else if (g.cd <= 0) {
             ((g.cd = this.weapon.cooldown * this.mods.cooldownMult), (g.atkT = 0.4));
-            let dmg = this.weapon.damage * this.mods.damageMult * (this.rollCrit() ? this.mods.critMult : 1);
+            let dmg = (this.weapon.damage + this.ghostForce) * this.mods.damageMult * (this.rollCrit() ? this.mods.critMult : 1);
             if (ranged) {
               let spd = Math.max(220, (spec.projectileSpeed || 190) * 1.35),
                 vx = ((best.x - g.x) / d) * spd,
@@ -8193,7 +8513,7 @@ var dm = class {
     castAt(a, o) {
       let p = this.player,
         isHero = o === p,
-        dmg = this.weapon.damage * this.mods.damageMult * a.damageMultiplier,
+        dmg = (this.weapon.damage + this.ghostForce) * this.mods.damageMult * a.damageMultiplier,
         hit = (en, x, y) => this.damageEnemy(en, dmg * (this.rollCrit() ? this.mods.critMult : 1), x, y);
       if (a.effect === `dash-impact`) {
         if (isHero) {
@@ -8278,6 +8598,8 @@ var dm = class {
           souls: e.souls,
         })),
         (this.sim.onPickup = (id) => this.bus.emit(`expedition:pickup`, { itemId: id })),
+        (this.sim.onSoulPick = (soul) => this.bus.emit(`expedition:soul`, { soul })),
+        (ACTIVE_SIM = this.sim),
         this.bus.emit(`scene:change`, { scene: `expedition` }),
         this.sim
       );
@@ -8429,12 +8751,14 @@ var dh = class extends l.default.Scene {
         this.input.keyboard?.on(`keydown`, this.onLevelKey),
         this.events.once(`shutdown`, () => this.input.keyboard?.off(`keydown`, this.onLevelKey)),
         this.events.once(`shutdown`, () => this.corpseOff?.()),
+        this.events.once(`shutdown`, () => (ACTIVE_SIM = null)),
         (this.sim = this.director.start({
           classId: this.sceneData.classId,
           maxHp: this.sceneData.maxHp,
           seed: this.sceneData.seed,
           startWave: this.sceneData.startWave,
           bonuses: this.sceneData.bonuses,
+          souls: this.sceneData.souls,
         })),
         (this.worldLayer = this.add.container(0, 0)),
         (this.uiLayer = this.add.container(0, 0).setDepth(100)));
@@ -8456,6 +8780,7 @@ var dh = class extends l.default.Scene {
         .setAlpha(0.85);
       this.worldLayer.add(this.bossOutline);
       this.allyImgs = [];
+      this.allyGlowImgs = [];
       this.soulGroundImgs = [];
       this.soulAllyImgs = [];
       this.soulMinionImgs = [];
@@ -8653,7 +8978,7 @@ var dh = class extends l.default.Scene {
         g.fillStyle(0x3ddc5c, 1).fillRect(BX, HH - 52, 360 * xp, 10));
       let i = op.dashCooldown * e.mods.dashCooldownMult,
         a = 1 - Math.min(1, e.player.dashCooldown / i);
-      let dmgNow = e.weapon.damage * e.mods.damageMult,
+      let dmgNow = (e.weapon.damage + e.ghostForce) * e.mods.damageMult,
         SIDE_H = 110,
         SIDE_Y = Math.round(HH * 0.5 - SIDE_H / 2),
         RW = 78,
@@ -8712,7 +9037,7 @@ var dh = class extends l.default.Scene {
           .setPosition(RX + 30, ROW2)
           .setOrigin(0, 0.5),
         this.hudGhost
-          .setText(`FANTASMAS ${e.allies.length}/200`)
+          .setText(`FANTASMAS ${e.allies.length + e.soulAllies.length}/200`)
           .setPosition(W / 2, HH - 14)
           .setOrigin(0.5));
       this.updateHudExtras(e, W, HH, ac, a);
@@ -8774,27 +9099,32 @@ var dh = class extends l.default.Scene {
         }
         g.closePath().fillPath();
       }
-            let souls = e.bossSouls || [];
+            let souls = (e.soulAllies || []).map((a) => a.soul);
       while (this.soulViews.length < souls.length) {
         let i = this.soulViews.length,
           x = 16 + i * 32,
           y = 16,
           frame = this.add.image(x, y, `hud-slot`).setOrigin(0, 0),
           orb = this.add.graphics(),
-          zone = this.add.zone(x + 13, y + 13, 26, 26).setOrigin(0.5).setInteractive();
+          zone = this.add.zone(x, y, 14, 14).setOrigin(0.5).setInteractive();
         zone.on(`pointerover`, () => {
-          let s = this.sim.bossSouls[i];
-          s && this.soulTip.setText(s.name).setPosition(zone.x + 18, zone.y - 6).setVisible(!0);
+          let s = this.sim.soulAllies[i]?.soul;
+          s && this.soulTip.setText(soulInfoText(s)).setPosition(zone.x + 18, zone.y - 6).setVisible(!0);
         });
         zone.on(`pointerout`, () => this.soulTip.setVisible(!1));
         this.uiLayer.add([frame, orb, zone]);
         this.soulViews.push({ frame, orb, zone, x, y });
       }
+      let gh = this.hudGhost,
+        ghX = gh.x + gh.displayWidth / 2 + 12,
+        ghY = gh.y;
       this.soulViews.forEach((v, i) => {
-        let s = souls[i];
-        v.frame.setVisible(!!s);
+        let s = souls[i],
+          cx = ghX + i * 18 + 6;
+        v.frame.setVisible(!1);
+        v.zone.setPosition(cx, ghY);
         v.orb.clear();
-        if (s) v.orb.fillStyle(s.color, 1).fillCircle(v.x + 13, v.y + 13, 8).lineStyle(1, 0xffffff, 0.8).strokeCircle(v.x + 13, v.y + 13, 8);
+        if (s) v.orb.fillStyle(soulColorOf(s), 1).fillCircle(cx, ghY, 6).lineStyle(1, 0xffffff, 0.8).strokeCircle(cx, ghY, 6);
       });
     }
     syncOverlay() {
@@ -8949,6 +9279,12 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       return o;
     }
     drawGround(e) {
+      try {
+        ARENA_MASK = makeMask(this, `exp-ground-art`, 0, 0, 1300, 1040, 0.8);
+      } catch (err) {
+        ARENA_MASK = null;
+        console.error(err);
+      }
       let ts = this.add.image(-1300, -1040, `exp-ground-art`).setOrigin(0, 0).setDepth(-1e6);
       this.worldLayer.add(ts);
     }
@@ -9024,7 +9360,7 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           q = ch(s.x, s.y),
           y = q.sy - 12 * q.s + Math.sin(tmS / 220 + s.x) * 3,
           im = this.soulGroundImgs[i] || (this.soulGroundImgs[i] = this.makeSprite(`soulOrb`, !0));
-        (t.fillStyle(0xffa23a, 0.12 + 0.1 * pulseS).fillCircle(q.sx, y, 20 * q.s),
+        (t.fillStyle(s.soul?.color ?? 0xffa23a, 0.12 + 0.1 * pulseS).fillCircle(q.sx, y, 20 * q.s),
           t.fillStyle(0x000000, 0.35).fillEllipse(q.sx, q.sy, 22 * q.s, 8 * q.s));
         im.setVisible(!0).setPosition(q.sx, y).setScale(q.s * 1.6).setDepth(q.sy);
       }
@@ -9150,25 +9486,36 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           .setPosition(q.sx, q.sy)
           .setScale(q.s * 2.5 * (MON_REF / ma.size))
           .setTint(0xbfe9ff)
-          .setAlpha(0.75)
+          .setAlpha(0.55)
           .setDepth(q.sy - 1);
       });
+      for (let i = 0; i < e.allies.length; i++) {
+        let gl = this.allyGlowImgs[i];
+        if (!gl) {
+          gl = this.allyGlowImgs[i] = this.add.image(0, 0, te(this)).setBlendMode(l.default.BlendModes.ADD);
+          this.worldLayer.add(gl);
+        }
+        let q = ch(e.allies[i].x, e.allies[i].y);
+        gl.setVisible(!0).setPosition(q.sx, q.sy - 6).setScale(q.s * 0.45).setTint(0x7fdcff).setAlpha(0.2).setDepth(q.sy - 1.5);
+      }
+      for (let i = e.allies.length; i < this.allyGlowImgs.length; i++) this.allyGlowImgs[i] && this.allyGlowImgs[i].setVisible(!1);
       for (let i = e.allies.length; i < this.allyImgs.length; i++)
         this.allyImgs[i].visible && this.allyImgs[i].setVisible(!1);
-      let maS = MON_ANIMS[BOSS_SKIN],
-        normS = MON_REF / maS.size;
       e.soulAllies.forEach((s, i) => {
-        let im = this.soulAllyImgs[i] || (this.soulAllyImgs[i] = this.makeSprite(`mon-${BOSS_SKIN}-walk`));
+        let sk = s.soul.skin || BOSS_SKIN,
+          mk = MON_ANIMS[sk] || MON_ANIMS[BOSS_SKIN],
+          nk = MON_REF / mk.size,
+          im = this.soulAllyImgs[i] || (this.soulAllyImgs[i] = this.makeSprite(`mon-${sk}-walk`));
         let q = ch(s.x, s.y),
           fy = (30 + 7 * Math.sin(tmS / 380)) * q.s;
         (t.fillStyle(0, 0.3).fillEllipse(q.sx, q.sy, 110 * q.s, 34 * q.s),
           im
             .setVisible(!0)
-            .play(`mon-${BOSS_SKIN}-${s.atkT > 0 ? `attack` : `walk`}`, !0)
+            .play(`mon-${sk}-${s.atkT > 0 ? `attack` : `walk`}`, !0)
             .setPosition(q.sx, q.sy - fy)
-            .setScale(q.s * 5.2 * normS, q.s * 5.2 * normS * 1.1)
-            .setTint(0xdfe8ff)
-            .setAlpha(0.6)
+            .setScale(q.s * 5.2 * nk, q.s * 5.2 * nk * 1.1)
+            .setTint(0xffffff)
+            .setAlpha(1)
             .setDepth(q.sy));
       });
       for (let i = e.soulAllies.length; i < this.soulAllyImgs.length; i++)

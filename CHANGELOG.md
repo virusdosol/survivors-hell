@@ -1,10 +1,35 @@
 # Changelog
 
 ## [Não lançado]
+- HUD: bolinhas das almas equipadas menores (raio 6) e posicionadas ao lado do contador de fantasmas, abaixo das barras de vida e XP.
+- Almas aliadas: equipar ou desequipar durante a expedição atualiza a luta na hora. Ao desequipar, a alma some; ao reequipar, aparece perto do jogador.
+- Almas aliadas se separam entre si (72 px), em vez de empilharem no mesmo ponto.
+- Chefes: separação agora roda depois do movimento dos inimigos, em 3 passes, para que não voltem a se sobrepor.
+- Almas: dica ao passar o mouse no mesmo formato da dica de itens (nome na cor da alma, raridade, aparência, minions e poder). Almas antigas sem cor salva ganham uma cor fixa pelo id.
+- Almas do chefe coletadas na expedição vão direto para o armazenamento (aba de almas), em vez de esperar o fim da run.
+- HUD: as bolinhas coloridas mostram as almas equipadas, na cor de cada uma. Os ícones da aba de almas também usam a cor da alma.
+- Almas: menu de clique direito agora tem Vender (moedas por raridade: Comum 10000, Incomum 25000, Raro 60000, Lendário 150000, Mítico 400000) e Dropar (com confirmação) nas guardadas; nas equipadas, Guardar (volta para o armazenamento) e Dropar.
+- Almas: clique direito abre o menu (Equipar nas guardadas, Desequipar nas equipadas), igual aos itens.
+- Chefes: não se sobrepõem mais; são empurrados um para o outro e ficam dentro da arena.
+- Tooltip da alma: o poder Couraça diz "de respawn dos minions", já que a alma não tem vida própria.
+- Chefes da expedição: cada chefe novo sorteia uma skin, uma skin de minion e um poder (Fúria: dano, Couraça: vida, Celeridade: velocidade). O poder cresce 30% a cada chefe da run.
+- Almas: herdam as três características do chefe, têm cor própria (matiz única por alma) e raridade pela ordem do chefe (Comum a Mítico, com 25% de chance de subir um nível). Ao passar o mouse, mostram raridade, aparência, minions e poder.
+- Almas antigas (sem essas informações) continuam válidas com os valores padrão.
+- Almas dos chefes agora agem sozinhas, como os fantasmas: procuram o inimigo mais próximo (até 600 px), andam até ele e atacam no alcance. Sem inimigo por perto, ficam perto do jogador (até 170 px).
+- Corrigido: as almas equipadas não chegavam ao simulador da expedição (faltava `souls` na chamada da cena). Agora o contador mostra as almas e os chefes lutam ao lado do jogador.
+- Fantasmas: ao consumir, cada fantasma vira +1 de dano (sem teto) e sai do contador. O dano na barra lateral atualiza na hora. O contador soma fantasmas e almas equipadas (ex.: 5/200 com 5 almas).
+- Fantasmas: se afastam uns dos outros (24 px), sem ocupar o mesmo lugar. Opacidade reduzida para 0,55 e brilho azul bem sutil.
+- Almas dos chefes: aparecem no tamanho e com a skin do chefe de origem, opacas. Não são consumidas pelo consumo de fantasmas.
+- Slots de almas: 5 quadrados em linha, no lugar do grid da mochila.
+- Postes medievais: nova sprite (`assets/sprites/poste-medieval.png`, fundo branco removido). Cada poste tem colisão na base (22x14 px), então o jogador não entra em cima dele, mas passa na frente e atrás pela ordenação por profundidade, como a estátua. Posições dos postes vêm de `postAnchors()`, usadas no desenho e na colisão.
+- Limite de movimento: o jogador é barrado pelo corpo inteiro (9 pontos de checagem), não só pelo centro, e na expedição o anel de pedra da borda passa a ser caminhável. Lava continua bloqueada.
+- Cidade e expedição: mapa redondo irregular feito de tiles quadrados (32 px na cidade, 65 px na expedição). Fora dos tiles o fundo é preto. O movimento é limitado pelo próprio desenho dos tiles (alfa da textura), então o jogador para no último tile e não existe parede invisível. Na expedição a lava e a borda de pedra não são caminháveis.
+- Cidade: caminhos de pedra deixam de bloquear o jogador (eram obstáculos invisíveis, pois vinham dos retângulos de `CITY_MAP.floors`). O movimento na cidade fica preso ao círculo de raio 470 em torno do centro, então não é mais possível andar fora da borda. A borda da cidade virou grama em tiles, sem o muro marrom e sem o arco preto.
 - Acessórios: 3 slots (`acc1`..`acc3`) em vez de 4. Os slots `acc4` e `acc5` foram removidos do estado de equipamento; itens guardados neles em saves antigos deixam de aparecer.
 - Cidade: árvores removidas. 6 postes de luz medievais (`assets/sprites/poste-medieval.png`, estático) em hexágono ao redor da estátua, raio 380 px. A luz (halo, núcleo, poça e feixe) cresce conforme o jogador se aproxima (alcance de 240 px).
-- Cidade: chão recomposto com tiles de mármore, grama preta e solo (`assets/city/ground-tiles.png`). Caminhos de mármore com contorno escuro, grama com manchas de solo e a borda original de muro preservada.
-- Expedição: mapa circular e maior (raio 1300 px no mundo), com praça de mármore no centro, anel de mármore, 8 raios de mármore até a borda e anel de lava na borda (`assets/exp/exp-ground.png`, com transparência fora da borda). Limite de movimento circular (raio 1120 px), dentro da muralha de mármore, então o jogador e os inimigos não pisam na lava. Projéteis seguem até raio 1200.
+- Cidade: chão recomposto com tiles de mármore, grama preta e solo (`assets/city/ground-tiles.png`), com caminhos de mármore definidos pelo desenho original e borda do muro preservada.
+- Vinheta (`fx-vignette`) desligada: era o círculo escuro sobre a tela.
+- Expedição: mapa circular e maior (raio 1300 px no mundo), com praça de mármore no centro, anel de mármore, 8 raios de mármore até a borda e anel de lava na borda (`assets/exp/exp-ground.png`, preenchido fora da borda). Limite de movimento circular (raio 1120 px), dentro da muralha de mármore, então o jogador e os inimigos não pisam na lava. Projéteis seguem até raio 1200.
 - Identidade visual: tela inicial com a arte de herói e botão retrô START GAME! (Enter/clique), logo do jogo na tela inicial, ícone e og:image. Ferramenta tools/slice_sheet.py e prompts para os próximos assets.
 - Cidade (rodada 2): andares derivados das camadas do Unity (L1/L2/L3). Escadas levam entre andares: o andar muda ao sair da escada, o avatar sobe/desce visualmente (elevação de até 22px) e os sólidos do andar atual são usados na colisão. Portal principal no platô central, NPCs (treinador, mercador, banqueiro, barraca) em áreas abertas e 10 portais de chefe espalhados e encostados em paredes. Validado no navegador: todas as âncoras alcançáveis a partir do spawn, 10/10 transições de escada corretas.
 - Cidade: mapa real extraído de SC Demo.unity do pack Pixel Art Top Down - Basic v1.2.3 (tilemaps de grama, pedra e parede, mais 264 prefabs de props). Chão, paredes e props no mesmo layout da Scene Overview; colisão gerada a partir das células de parede e dos BoxCollider2D dos props (escadas livres); projeção da cidade em topo (projectionY 1). Portais, NPCs, loja, banco e 10 portais de chefe reposicionados automaticamente em áreas caminháveis (ajuste fino pendente).
