@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Jogo mais leve, sem mudar nada na tela
+- A placa de vídeo não pinta mais a borda transparente dos sprites (`aparaQuadros`). Os 1332 quadros comparados ficaram idênticos, pixel a pixel. Com 31 monstros, o quadro caiu de 85 para 32 ms na medição sem placa de vídeo.
+- Desligados o MSAA e os efeitos do Phaser, que o jogo não usa.
+- Ordenação por profundidade, números de dano e fundo da cidade mais baratos.
+- Se mesmo assim o aparelho não der conta, `vigiaRitmo` segura em 60 quadros as telas de 120 e baixa a resolução aos poucos. Se baixar não ajudar, ele desfaz.
+
 ### Instalar no celular
 - A tela de entrada sempre ensina o caminho para instalar; antes, no Android, só aparecia algo quando o Chrome liberava o pedido, o que costuma levar uns 30 segundos.
 - O botão "Instalar no celular" também aparece na pausa da expedição.

@@ -2759,6 +2759,56 @@ function pickIconKey(scene, id) {
   scene.textures.get(key).setFilter(l.default.Textures.FilterMode.NEAREST);
   return key;
 }
+// Cor atrás do mapa: limpar a tela já com ela sai de graça, um retângulo por cima não.
+function corDeFundo(cena, cor) {
+  cena.sys.renderer.config.backgroundColor.setTo(cor >> 16, (cor >> 8) & 255, cor & 255);
+}
+// Tira da conta a borda transparente de cada quadro: a posição na tela é a mesma, mas a placa de vídeo pinta só o desenho.
+function aparaQuadros(texturas) {
+  let cv = document.createElement(`canvas`),
+    c = cv.getContext(`2d`, { willReadFrequently: !0 });
+  for (let k of texturas.getTextureKeys()) {
+    let tx = texturas.get(k),
+      nomes = tx.getFrameNames();
+    // folhas dos chefes de portão ficam de fora: são grandes de ler e só há um chefe por vez
+    if (nomes.length < 2 || k.startsWith(`__`) || k.includes(`chefe-`)) continue;
+    let src = tx.getSourceImage(),
+      W = src.width,
+      H = src.height;
+    ((cv.width = W), (cv.height = H), c.drawImage(src, 0, 0));
+    let px = new Uint32Array(c.getImageData(0, 0, W, H).data.buffer),
+      vazia = (x0, y0, w, h) => {
+        for (let y = y0; y < y0 + h; y++) for (let i = y * W + x0, f = i + w; i < f; i++) if (px[i] >>> 24) return !1;
+        return !0;
+      };
+    for (let n of nomes) {
+      let f = tx.get(n),
+        { cutX: X, cutY: Y, cutWidth: w, cutHeight: h } = f,
+        a = 0,
+        b = w,
+        t = 0,
+        e = h;
+      while (t < h - 1 && vazia(X, Y + t, w, 1)) t++;
+      while (e > t + 1 && vazia(X, Y + e - 1, w, 1)) e--;
+      while (a < w - 1 && vazia(X + a, Y + t, 1, e - t)) a++;
+      while (b > a + 1 && vazia(X + b - 1, Y + t, 1, e - t)) b--;
+      if (b - a === w && e - t === h) continue;
+      f.setSize(b - a, e - t, X + a, Y + t);
+      f.setTrim(w, h, a, t, b - a, e - t);
+    }
+  }
+}
+// Ordena por profundidade. A lista muda pouco de um quadro para o outro, então inserir no lugar sai quase de graça.
+function ordenaProfundidade(v) {
+  for (let i = 1; i < v.length; i++) {
+    let o = v[i],
+      d = o._depth,
+      j = i - 1;
+    if (v[j]._depth <= d) continue;
+    while (j >= 0 && v[j]._depth > d) ((v[j + 1] = v[j]), j--);
+    v[j + 1] = o;
+  }
+}
 const BONUS_IMG = loadSheet(`data:image/png;base64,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`);
 // Quadro de uma folha de 32x32 como imagem.
 function folhaEl(img, n, cols) {
@@ -5687,6 +5737,7 @@ var uf = class extends l.default.Scene {
       for (let k of this.textures.getTextureKeys())
         /^(mon-|hero-|portoes|porta|braseiro|becos|tecela|poderes|bonus|saque|almas|city-ground-map|adornos|efeitos|portais|tiros|poste|statueImg|santaPreta|portalSwirl|knightIdle|vikingIdle|koboldIdle|monSoul|icones)/.test(k) &&
           this.textures.get(k).setFilter(l.default.Textures.FilterMode.NEAREST);
+      aparaQuadros(this.textures);
       for (let h of HERO.sheets)
         this.anims.create({
           key: `ad-${h.anim}-${h.dir}`,
@@ -5877,7 +5928,7 @@ var uf = class extends l.default.Scene {
         (this.bounds = z(lugar)),
         (CITY_MASK = lugar === `labirinto` ? labMask() : makeMask(this, `city-ground-map`, 512, 512, 0, 0, 1, PIXEL)),
         (this.pos = livrePerto(this.livre, this.pos.x, this.pos.y)),
-        (this.blackBg = this.add.rectangle(512, 512, 8192, 8192, 0x07060c).setDepth(-2e6)),
+        corDeFundo(this, 0x07060c),
         (this.art = en(this, lugar)),
         (this.hud = new HubHud(this.services, lugar)),
         this.cleanups.push(() => this.hud.destroy()),
@@ -9122,7 +9173,8 @@ var dh = class extends l.default.Scene {
           relicId: this.sceneData.relicId,
           boss: this.sceneData.boss,
         })),
-        (this.worldLayer = this.add.container(0, 0)));
+        (this.worldLayer = this.add.container(0, 0)),
+        corDeFundo(this, 0x0d0f1a));
       let e = this.add.graphics();
       (this.worldLayer.add(e),
         e.setDepth(-1e6),
@@ -9801,7 +9853,7 @@ var dh = class extends l.default.Scene {
       for (let i = this.npx; i < this.poderImgs.length; i++) this.poderImgs[i].visible && this.poderImgs[i].setVisible(!1);
       for (let i = this.nfx; i < this.fxImgs.length; i++) this.fxImgs[i].visible && this.fxImgs[i].setVisible(!1);
       this.pintaGfx();
-      this.worldLayer.sort(`depth`);
+      ordenaProfundidade(this.worldLayer.list);
 
       for (let t of e.effects) t.kind !== `damage` && this.drawEffect(t);
       this.syncDamageTexts(e.effects);
@@ -10008,7 +10060,12 @@ var dh = class extends l.default.Scene {
         let e = this.textViews.get(n);
         if (!e) {
           if (!(e = this.textPool.find((e) => !e.visible))) continue;
-          (e.setText(n.text).setColor(uh(n.color)).setVisible(!0), this.textViews.set(n, e));
+          // cor e texto juntos: redesenha a letra uma vez só, e nenhuma se for igual à anterior
+          let cor = uh(n.color),
+            mudou = e.style.color !== cor;
+          e.style.color = cor;
+          e.text === n.text ? mudou && e.updateText() : e.setText(n.text);
+          (e.setVisible(!0), this.textViews.set(n, e));
         }
         let r = 1 - n.life / n.maxLife,
           i = ch(n.x, n.y);
@@ -10047,9 +10104,46 @@ var dh = class extends l.default.Scene {
     }
   };
 // Pixels do canvas por pixel da página. Telas densas ficam nítidas, com teto para não pesar no celular.
-let NITIDEZ = 1;
+const TETOS = TOQUE ? [1.3e6, 0.9e6, 0.6e6, 0.4e6] : [3.2e6, 2.1e6, 1.4e6];
+let NITIDEZ = 1,
+  nivelImagem = 0;
 function medeNitidez() {
-  NITIDEZ = Math.max(1, Math.min(devicePixelRatio || 1, 2, Math.sqrt((TOQUE ? 1.3e6 : 3.2e6) / (innerWidth * innerHeight))));
+  NITIDEZ = Math.max(1, Math.min(devicePixelRatio || 1, 2, Math.sqrt(TETOS[nivelImagem] / (innerWidth * innerHeight))));
+}
+// Só mexe na imagem se o aparelho não der conta. Primeiro segura em 60 quadros quem tem tela de 120;
+// depois baixa a resolução aos poucos, e desfaz se baixar não tiver ajudado.
+function vigiaRitmo(g) {
+  let ult = 0,
+    v = [],
+    lentas = 0,
+    antes = 0,
+    fim = !1;
+  g.events.on(`step`, () => {
+    let t = performance.now(),
+      d = t - ult;
+    ult = t;
+    if (fim || document.hidden || d > 250) return void (v.length = 0); // troca de cena ou aba parada não conta
+    if (v.push(d) < 90) return;
+    let media = v.reduce((a, b) => a + b, 0) / v.length,
+      tela = v.sort((a, b) => a - b)[9];
+    v.length = 0;
+    if (antes) {
+      // confere se o último corte de resolução valeu a pena
+      let valeu = media < antes * 0.93;
+      antes = 0;
+      if (!valeu) return ((fim = !0), nivelImagem--, ajustaTela(g));
+    }
+    if (TOQUE && tela < 9.5 && media > 10.5 && !g.loop.hasFpsLimit) return void ((g.loop.hasFpsLimit = !0), (g.loop._limitRate = 13.5));
+    if (media < 20) return void (lentas = 0);
+    if (++lentas < 2) return;
+    lentas = 0;
+    let era = NITIDEZ;
+    if (nivelImagem >= TETOS.length - 1) return void (fim = !0);
+    (nivelImagem++, medeNitidez());
+    if (NITIDEZ === era) return void ((fim = !0), nivelImagem--);
+    antes = media;
+    ajustaTela(g);
+  });
 }
 medeNitidez();
 function ajustaTela(g) {
@@ -10061,7 +10155,10 @@ function i_(e) {
     parent: C.parentId,
     backgroundColor: C.backgroundColor,
     scale: { mode: l.default.Scale.NONE, width: Math.round(innerWidth * NITIDEZ), height: Math.round(innerHeight * NITIDEZ), zoom: 1 / NITIDEZ },
-    render: { antialias: !0, pixelArt: !1, roundPixels: !1, powerPreference: `high-performance` },
+    // sem MSAA nem efeitos do Phaser: o jogo não usa, e eles pesam na placa de vídeo do celular
+    render: { antialias: !0, antialiasGL: !1, pixelArt: !1, roundPixels: !1, powerPreference: `high-performance` },
+    disablePreFX: !0,
+    disablePostFX: !0,
     input: { keyboard: !0, mouse: !0, touch: { capture: !0 } },
     scene: [uf, np, dh],
     callbacks: {
@@ -10113,7 +10210,7 @@ new (class {
     Promise.race([Promise.all([`400 16px Cinzel`, `700 16px Cinzel`, `400 16px Pirata`].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]).then(inicia, inicia);
   }
   bootGame(t) {
-    ((this.game = new l.default.Game(i_(t))), (window.__game = this.game), this.exposeDebugHook());
+    ((this.game = new l.default.Game(i_(t))), (window.__game = this.game), vigiaRitmo(this.game), this.exposeDebugHook());
     let espera = 0;
     window.addEventListener(`resize`, () => (clearTimeout(espera), (espera = setTimeout(() => this.game && ajustaTela(this.game), 60))));
   }

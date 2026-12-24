@@ -2338,6 +2338,56 @@ function pickIconKey(scene, id) {
   scene.textures.get(key).setFilter(l.default.Textures.FilterMode.NEAREST);
   return key;
 }
+// Cor atrás do mapa: limpar a tela já com ela sai de graça, um retângulo por cima não.
+function corDeFundo(cena, cor) {
+  cena.sys.renderer.config.backgroundColor.setTo(cor >> 16, (cor >> 8) & 255, cor & 255);
+}
+// Tira da conta a borda transparente de cada quadro: a posição na tela é a mesma, mas a placa de vídeo pinta só o desenho.
+function aparaQuadros(texturas) {
+  let cv = document.createElement(`canvas`),
+    c = cv.getContext(`2d`, { willReadFrequently: !0 });
+  for (let k of texturas.getTextureKeys()) {
+    let tx = texturas.get(k),
+      nomes = tx.getFrameNames();
+    // folhas dos chefes de portão ficam de fora: são grandes de ler e só há um chefe por vez
+    if (nomes.length < 2 || k.startsWith(`__`) || k.includes(`chefe-`)) continue;
+    let src = tx.getSourceImage(),
+      W = src.width,
+      H = src.height;
+    ((cv.width = W), (cv.height = H), c.drawImage(src, 0, 0));
+    let px = new Uint32Array(c.getImageData(0, 0, W, H).data.buffer),
+      vazia = (x0, y0, w, h) => {
+        for (let y = y0; y < y0 + h; y++) for (let i = y * W + x0, f = i + w; i < f; i++) if (px[i] >>> 24) return !1;
+        return !0;
+      };
+    for (let n of nomes) {
+      let f = tx.get(n),
+        { cutX: X, cutY: Y, cutWidth: w, cutHeight: h } = f,
+        a = 0,
+        b = w,
+        t = 0,
+        e = h;
+      while (t < h - 1 && vazia(X, Y + t, w, 1)) t++;
+      while (e > t + 1 && vazia(X, Y + e - 1, w, 1)) e--;
+      while (a < w - 1 && vazia(X + a, Y + t, 1, e - t)) a++;
+      while (b > a + 1 && vazia(X + b - 1, Y + t, 1, e - t)) b--;
+      if (b - a === w && e - t === h) continue;
+      f.setSize(b - a, e - t, X + a, Y + t);
+      f.setTrim(w, h, a, t, b - a, e - t);
+    }
+  }
+}
+// Ordena por profundidade. A lista muda pouco de um quadro para o outro, então inserir no lugar sai quase de graça.
+function ordenaProfundidade(v) {
+  for (let i = 1; i < v.length; i++) {
+    let o = v[i],
+      d = o._depth,
+      j = i - 1;
+    if (v[j]._depth <= d) continue;
+    while (j >= 0 && v[j]._depth > d) ((v[j + 1] = v[j]), j--);
+    v[j + 1] = o;
+  }
+}
 const BONUS_IMG = loadSheet(`assets/sprites/bonus.png`);
 // Quadro de uma folha de 32x32 como imagem.
 function folhaEl(img, n, cols) {
@@ -5266,6 +5316,7 @@ var uf = class extends l.default.Scene {
       for (let k of this.textures.getTextureKeys())
         /^(mon-|hero-|portoes|porta|braseiro|becos|tecela|poderes|bonus|saque|almas|city-ground-map|adornos|efeitos|portais|tiros|poste|statueImg|santaPreta|portalSwirl|knightIdle|vikingIdle|koboldIdle|monSoul|icones)/.test(k) &&
           this.textures.get(k).setFilter(l.default.Textures.FilterMode.NEAREST);
+      aparaQuadros(this.textures);
       for (let h of HERO.sheets)
         this.anims.create({
           key: `ad-${h.anim}-${h.dir}`,
@@ -5456,7 +5507,7 @@ var uf = class extends l.default.Scene {
         (this.bounds = z(lugar)),
         (CITY_MASK = lugar === `labirinto` ? labMask() : makeMask(this, `city-ground-map`, 512, 512, 0, 0, 1, PIXEL)),
         (this.pos = livrePerto(this.livre, this.pos.x, this.pos.y)),
-        (this.blackBg = this.add.rectangle(512, 512, 8192, 8192, 0x07060c).setDepth(-2e6)),
+        corDeFundo(this, 0x07060c),
         (this.art = en(this, lugar)),
         (this.hud = new HubHud(this.services, lugar)),
         this.cleanups.push(() => this.hud.destroy()),
@@ -8701,7 +8752,8 @@ var dh = class extends l.default.Scene {
           relicId: this.sceneData.relicId,
           boss: this.sceneData.boss,
         })),
-        (this.worldLayer = this.add.container(0, 0)));
+        (this.worldLayer = this.add.container(0, 0)),
+        corDeFundo(this, 0x0d0f1a));
       let e = this.add.graphics();
       (this.worldLayer.add(e),
         e.setDepth(-1e6),
@@ -9380,7 +9432,7 @@ var dh = class extends l.default.Scene {
       for (let i = this.npx; i < this.poderImgs.length; i++) this.poderImgs[i].visible && this.poderImgs[i].setVisible(!1);
       for (let i = this.nfx; i < this.fxImgs.length; i++) this.fxImgs[i].visible && this.fxImgs[i].setVisible(!1);
       this.pintaGfx();
-      this.worldLayer.sort(`depth`);
+      ordenaProfundidade(this.worldLayer.list);
 
       for (let t of e.effects) t.kind !== `damage` && this.drawEffect(t);
       this.syncDamageTexts(e.effects);
@@ -9587,7 +9639,12 @@ var dh = class extends l.default.Scene {
         let e = this.textViews.get(n);
         if (!e) {
           if (!(e = this.textPool.find((e) => !e.visible))) continue;
-          (e.setText(n.text).setColor(uh(n.color)).setVisible(!0), this.textViews.set(n, e));
+          // cor e texto juntos: redesenha a letra uma vez só, e nenhuma se for igual à anterior
+          let cor = uh(n.color),
+            mudou = e.style.color !== cor;
+          e.style.color = cor;
+          e.text === n.text ? mudou && e.updateText() : e.setText(n.text);
+          (e.setVisible(!0), this.textViews.set(n, e));
         }
         let r = 1 - n.life / n.maxLife,
           i = ch(n.x, n.y);
@@ -9626,9 +9683,46 @@ var dh = class extends l.default.Scene {
     }
   };
 // Pixels do canvas por pixel da página. Telas densas ficam nítidas, com teto para não pesar no celular.
-let NITIDEZ = 1;
+const TETOS = TOQUE ? [1.3e6, 0.9e6, 0.6e6, 0.4e6] : [3.2e6, 2.1e6, 1.4e6];
+let NITIDEZ = 1,
+  nivelImagem = 0;
 function medeNitidez() {
-  NITIDEZ = Math.max(1, Math.min(devicePixelRatio || 1, 2, Math.sqrt((TOQUE ? 1.3e6 : 3.2e6) / (innerWidth * innerHeight))));
+  NITIDEZ = Math.max(1, Math.min(devicePixelRatio || 1, 2, Math.sqrt(TETOS[nivelImagem] / (innerWidth * innerHeight))));
+}
+// Só mexe na imagem se o aparelho não der conta. Primeiro segura em 60 quadros quem tem tela de 120;
+// depois baixa a resolução aos poucos, e desfaz se baixar não tiver ajudado.
+function vigiaRitmo(g) {
+  let ult = 0,
+    v = [],
+    lentas = 0,
+    antes = 0,
+    fim = !1;
+  g.events.on(`step`, () => {
+    let t = performance.now(),
+      d = t - ult;
+    ult = t;
+    if (fim || document.hidden || d > 250) return void (v.length = 0); // troca de cena ou aba parada não conta
+    if (v.push(d) < 90) return;
+    let media = v.reduce((a, b) => a + b, 0) / v.length,
+      tela = v.sort((a, b) => a - b)[9];
+    v.length = 0;
+    if (antes) {
+      // confere se o último corte de resolução valeu a pena
+      let valeu = media < antes * 0.93;
+      antes = 0;
+      if (!valeu) return ((fim = !0), nivelImagem--, ajustaTela(g));
+    }
+    if (TOQUE && tela < 9.5 && media > 10.5 && !g.loop.hasFpsLimit) return void ((g.loop.hasFpsLimit = !0), (g.loop._limitRate = 13.5));
+    if (media < 20) return void (lentas = 0);
+    if (++lentas < 2) return;
+    lentas = 0;
+    let era = NITIDEZ;
+    if (nivelImagem >= TETOS.length - 1) return void (fim = !0);
+    (nivelImagem++, medeNitidez());
+    if (NITIDEZ === era) return void ((fim = !0), nivelImagem--);
+    antes = media;
+    ajustaTela(g);
+  });
 }
 medeNitidez();
 function ajustaTela(g) {
@@ -9640,7 +9734,10 @@ function i_(e) {
     parent: C.parentId,
     backgroundColor: C.backgroundColor,
     scale: { mode: l.default.Scale.NONE, width: Math.round(innerWidth * NITIDEZ), height: Math.round(innerHeight * NITIDEZ), zoom: 1 / NITIDEZ },
-    render: { antialias: !0, pixelArt: !1, roundPixels: !1, powerPreference: `high-performance` },
+    // sem MSAA nem efeitos do Phaser: o jogo não usa, e eles pesam na placa de vídeo do celular
+    render: { antialias: !0, antialiasGL: !1, pixelArt: !1, roundPixels: !1, powerPreference: `high-performance` },
+    disablePreFX: !0,
+    disablePostFX: !0,
     input: { keyboard: !0, mouse: !0, touch: { capture: !0 } },
     scene: [uf, np, dh],
     callbacks: {
@@ -9692,7 +9789,7 @@ new (class {
     Promise.race([Promise.all([`400 16px Cinzel`, `700 16px Cinzel`, `400 16px Pirata`].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]).then(inicia, inicia);
   }
   bootGame(t) {
-    ((this.game = new l.default.Game(i_(t))), (window.__game = this.game), this.exposeDebugHook());
+    ((this.game = new l.default.Game(i_(t))), (window.__game = this.game), vigiaRitmo(this.game), this.exposeDebugHook());
     let espera = 0;
     window.addEventListener(`resize`, () => (clearTimeout(espera), (espera = setTimeout(() => this.game && ajustaTela(this.game), 60))));
   }
