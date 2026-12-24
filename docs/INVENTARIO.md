@@ -210,7 +210,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `rare`
 - `uncommon`
 
-## Textos da interface (461)
+## Textos da interface (462)
 -  a linha dos pés, 
 -  até 
 - +1 projétil com 55% do dano
@@ -521,6 +521,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - O chefe está furioso!
 - O chefe venceu desta vez. Seu progresso permanente foi preservado.
 - O fim que pulsa
+- O portão continua aberto para uma segunda luta, que dá as armas.
+- O portão se fechou para sempre.
 - O que repete tua voz
 - Olhar Maldito
 - Olho Certeiro
@@ -656,7 +658,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Vitalidade Arcana
 - Você ainda não tem 3 almas do mesmo nível guardadas.
 - Você foi marcado: corra!
-- Você já coletou todas as recompensas únicas deste chefe.
 - Você precisa de um Ticket de Troca de Classe.
 - Você voltou à cidade.
 - Volta mais rápido e explode mais forte

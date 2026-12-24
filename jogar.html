@@ -1088,7 +1088,9 @@ function en(e, lugar) {
           aberto: !1,
           pinta() {
             im.setFrame(fim ? (o.aberto ? 0 : 1) : o.aberto ? b.portal - 1 : 9 + b.portal);
-            t.setText(o.aberto ? `${b.portal} · ${b.name}` : `${b.portal} · Selado\nvença a horda ${b.requiredWave}`).setColor(o.aberto ? `#f2d08a` : `#b7b0cc`);
+            t.setText(
+              `${b.portal} · ` + ({ primeira: b.name, segunda: `${b.name}\nsegunda luta`, fechado: `${b.name}\nportão fechado` }[o.estado] ?? `Selado\nvença a horda ${b.requiredWave}`),
+            ).setColor(o.aberto ? `#f2d08a` : `#b7b0cc`);
             o.aberto || g.setAlpha(0);
           },
         };
@@ -1097,9 +1099,9 @@ function en(e, lugar) {
     }
   }
   return {
-    setBossPortalUnlocked(n, v) {
+    setPortao(n, estado) {
       let o = s.get(n);
-      o && ((o.aberto = v), o.pinta());
+      o && ((o.aberto = estado === `primeira` || estado === `segunda`), (o.estado = estado), o.pinta());
     },
     update(t) {
       for (let f of ups) f(t);
@@ -4729,41 +4731,30 @@ for (let p of P) {
   b && (p.label = `Enfrentar ${b.name}`);
 }
 const bossGold = (portal) => Math.round((2500 * 1.22 ** (portal - 1)) / 10) * 10;
+// Cada portão tem duas lutas: a 1ª dá elmo, armadura e relíquia; a 2ª dá a arma das três classes. Depois ele fecha de vez.
 function nu(e, t, n) {
-  let r = new Set(t);
-  if (!r.has(dl.helmet(e))) {
-    let t = [
-      { itemId: e.loot.helmet.id, quantity: 1, kind: `helmet`, rewardId: dl.helmet(e) },
-      { itemId: e.loot.armor.id, quantity: 1, kind: `armor`, rewardId: dl.armor(e) },
-      { itemId: e.relicId, quantity: 1, kind: `relic`, rewardId: dl.relic(e) },
-    ];
-    return (
-      r.has(dl.weapon(e, n)) ||
-        t.push({ itemId: e.loot.weapons[n].id, quantity: 1, kind: `weapon`, rewardId: dl.weapon(e, n) }),
-      {
-        phase: `first`,
-        grants: t,
-        gold: bossGold(e.portal),
-        newRewardIds: eu(t.map((e) => e.rewardId).filter((e) => e !== null)),
-      }
-    );
-  }
-  let i = tu(n).find((t) => !r.has(dl.weapon(e, t)));
-  if (i) {
-    let t = dl.weapon(e, i);
-    return {
-      phase: `weapon`,
-      grants: [{ itemId: e.loot.weapons[i].id, quantity: 1, kind: `weapon`, rewardId: t }],
-      gold: 0,
-      newRewardIds: [t],
-    };
-  }
+  let r = new Set(t),
+    primeira = !r.has(dl.helmet(e)),
+    grants = (
+      primeira
+        ? [
+            { itemId: e.loot.helmet.id, quantity: 1, kind: `helmet`, rewardId: dl.helmet(e) },
+            { itemId: e.loot.armor.id, quantity: 1, kind: `armor`, rewardId: dl.armor(e) },
+            { itemId: e.relicId, quantity: 1, kind: `relic`, rewardId: dl.relic(e) },
+          ]
+        : tu(n).map((c) => ({ itemId: e.loot.weapons[c].id, quantity: 1, kind: `weapon`, classe: c, rewardId: dl.weapon(e, c) }))
+    ).filter((g) => !r.has(g.rewardId)); // saves antigos podem já ter parte das armas
   return {
-    phase: `farm`,
-    grants: [{ itemId: dr, quantity: 2, kind: `material`, rewardId: null }],
-    gold: Math.round(bossGold(e.portal) * 0.35),
-    newRewardIds: [],
+    phase: primeira ? `first` : `weapon`,
+    grants,
+    gold: Math.round(bossGold(e.portal) * (primeira ? 1 : 0.35)),
+    newRewardIds: grants.map((g) => g.rewardId),
   };
+}
+// Em que pé está um portão: `selado`, `primeira` luta, `segunda` luta ou `fechado`.
+function portaoEstado(perfil, n) {
+  let f = ru(oi.get(n), perfil.claimedBossRewards);
+  return f.complete ? `fechado` : !perfil.unlockedBossPortals.includes(n) ? `selado` : f.helmet ? `segunda` : `primeira`;
 }
 function ru(e, t) {
   let n = new Set(t),
@@ -4808,7 +4799,9 @@ var iu = (e) => ({ ok: !0, value: e }),
       let t = oi.get(e);
       return t
         ? this.isPortalUnlocked(e)
-          ? (this.deps.telemetry?.record(`boss.start`, { bossId: t.id }), iu(t))
+          ? ru(t, this.deps.profile.read().claimedBossRewards).complete
+            ? au(`portal-done`, `Portão fechado: ${t.name} já caiu duas vezes.`)
+            : (this.deps.telemetry?.record(`boss.start`, { bossId: t.id }), iu(t))
           : au(`portal-locked`, `O portal ${e} ainda está bloqueado.`)
         : au(`unknown-portal`, `Portal ${e} não existe.`);
     }
@@ -5487,9 +5480,9 @@ var sf = class {
         let t = this.store.getProfile(),
           n = rf(this.bosses.recordBossVictory(e.id, t.classId));
         if (n.ok) {
-          let t = n.value.grants.map((e) => `Recebido: ${ta(e.itemId)}`);
+          let t = n.value.grants.map((e) => `Recebido: ${ta(e.itemId)}${e.classe ? ` (${nr[e.classe].name})` : ``}`);
           (n.value.gold > 0 && t.push(`+${n.value.gold} moedas no banco.`),
-            t.length === 0 && t.push(`Você já coletou todas as recompensas únicas deste chefe.`),
+            t.push(n.value.phase === `first` ? `O portão continua aberto para uma segunda luta, que dá as armas.` : `O portão se fechou para sempre.`),
             (this.pending = { title: `${e.name} derrotado`, lines: t }));
         } else this.pending = { title: `Recompensa não concedida`, lines: [n.message] };
       } else if (t === `death`)
@@ -5814,7 +5807,7 @@ var uf = class extends l.default.Scene {
       this.cel = k;
       for (let y = cy - 3; y <= cy + 3; y++) for (let x = cx - 3; x <= cx + 3; x++) this.visto.add(x + y * 100);
       let g = this.mapa.getContext(`2d`),
-        abertos = this.s.store.getProfile().unlockedBossPortals;
+        perfil = this.s.store.getProfile();
       g.clearRect(0, 0, 999, 999);
       LAB_MAPA.forEach((l, y) =>
         [...l].forEach((c, x) => {
@@ -5827,7 +5820,7 @@ var uf = class extends l.default.Scene {
         let x = q.x / LAB_CEL,
           y = Math.floor(q.y / LAB_CEL);
         if (!this.visto.has(x + y * 100)) continue;
-        g.fillStyle = abertos.includes(+n) ? `#f2c46b` : `#a0455a`;
+        g.fillStyle = { selado: `#a0455a`, fechado: `#3a3448` }[portaoEstado(perfil, +n)] ?? `#f2c46b`;
         g.fillRect(x * 5 - 3, y * 5 - 1, 6, 6);
       }
       g.fillStyle = `#8fd0ff`;
@@ -5894,8 +5887,11 @@ var uf = class extends l.default.Scene {
         (this.vignette = this.add.image(0, 0, `fx-vignette`).setScrollFactor(0).setDepth(99999).setVisible(false)),
         (this.keys = this.createKeys()),
         this.input.keyboard?.addCapture(`UP,DOWN,LEFT,RIGHT,SPACE`));
-      for (let t = 1; t <= 10; t += 1) e.isBossPortalUnlocked(t) && this.art.setBossPortalUnlocked(t, !0);
-      (this.cleanups.push(e.onBossPortalChange((e, t) => this.art?.setBossPortalUnlocked(e, t))),
+      let portoes = () => {
+        for (let n = 1; n <= 10; n++) this.art?.setPortao(n, portaoEstado(t.getProfile(), n));
+      };
+      portoes();
+      (this.cleanups.push(e.onBossPortalChange(portoes)),
         this.cleanups.push(n.on(`class:changed`, ({ classId: e }) => this.avatar?.setClass(this, e))),
         e.enterScene(lugar),
         r.enterCity(),
@@ -5917,7 +5913,8 @@ var uf = class extends l.default.Scene {
       let veio = this.lugar;
       if (lugar === `labirinto`) {
         let q = portal ? LAB.portoes[portal] : LAB.spawn;
-        return { x: q.x, y: q.y + 34 };
+        // longe o bastante do portão para não entrar de novo sem querer
+        return { x: q.x, y: q.y + 64 };
       }
       return veio === `labirinto` ? { x: CITY_MAP.porta[0], y: CITY_MAP.porta[1] + 36 } : { x: CITY_MAP.spawn[0], y: CITY_MAP.spawn[1] };
     }
@@ -5958,7 +5955,10 @@ var uf = class extends l.default.Scene {
     // Portão selado mostra o que falta em vez de convidar para a luta.
     rotulo(a) {
       let n = +(/^boss-portal-(\d+)$/.exec(a.id)?.[1] ?? 0);
-      return n && !this.services.store.getProfile().unlockedBossPortals.includes(n) ? { ...a, label: `Selado: vença a horda ${ii[n - 1].requiredWave}` } : a;
+      if (!n) return a;
+      let b = ii[n - 1],
+        e = portaoEstado(this.services.store.getProfile(), n);
+      return { ...a, parado: e === `selado` || e === `fechado`, label: { selado: `Selado: vença a horda ${b.requiredWave}`, primeira: a.label, segunda: `Segunda luta: ${b.name}`, fechado: `Portão fechado: ${b.name}` }[e] };
     }
     updateInteractions(e) {
       this.keys.inv &&
@@ -5968,7 +5968,7 @@ var uf = class extends l.default.Scene {
       (t?.id !== this.nearby?.id &&
         ((this.nearby = t),
         t ? this.prompt?.show(this.rotulo(t)) : this.prompt?.hide()),
-        this.hud.acao(t && this.rotulo(t).label),
+        this.hud.acao(t && !this.rotulo(t).parado && this.rotulo(t).label),
         t && (this.hud.age || l.default.Input.Keyboard.JustDown(this.keys.interact)) && e.interact(t.id));
       this.hud.age = !1;
     }

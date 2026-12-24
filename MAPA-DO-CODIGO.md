@@ -134,7 +134,7 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 | Item de nível `i` | atributos × 1,25^i · preço base × 1,8^i (`ITEM_PRICE`: arma 180, relíquia 155, armadura 145, elmo 100, acessório 90) · venda 50% |
 | Nível equivalente | drop tier 1 a 5 = níveis 0, 2, 4, 6, 8 · chefe `n` = 4 + 0,7(n−1) |
 | Chefe de horda | a cada 7 hordas, um monstro comum em tamanho grande (`SOUL_TIPOS`, nome "X Colossal") com os golpes de `BOSS_KIT[tipo−1]`; no `k`-ésimo (contado pela dificuldade `nivelHorda`), vida ×(4 + 7k) e dano ×(0,85 + 0,25k) sobre o monstro da horda (`HORDE`); a horda só acaba quando ele cai. **Só ele solta alma** |
-| Portões de chefe | hordas 100, 200, … 1000 (`requiredWave`) · vida `PORTAL_HP` (38 mil a 415 mil) · dano `PORTAL_DANO` (85 a 577) · ouro 2500 × 1,22^(n−1), 35% ao repetir · não soltam alma |
+| Portões de chefe | hordas 100, 200, … 1000 (`requiredWave`) · vida `PORTAL_HP` (38 mil a 415 mil) · dano `PORTAL_DANO` (85 a 577) · duas lutas por portão (`nu`, `portaoEstado`): a 1ª dá elmo, armadura, relíquia e ouro 2500 × 1,22^(n−1); a 2ª dá as armas das três classes e 35% do ouro, e o portão fecha de vez · não soltam alma |
 | Fusão de almas | 3 do mesmo nível + 300, 900, 2600, 7500 ou 21000 moedas → 1 do nível seguinte, com o aspecto da primeira |
 | Almas aliadas | golpe do chefe: `SOUL_POWER[nível]` × dano do herói · monstro invocado: 10% + 2,5% por nível |
 | Fantasmas (Ceifador) | dano de cada um: 25% ÷ (1 + n/20) · absorvidos: +1 até 20, depois 20 + 1,6√(n−20) (`ghostBonus`) |
@@ -188,14 +188,14 @@ Depois registre em `CHANGELOG.md`.
 | Grupo | Símbolo: linha |
 |---|---|
 | Base e save | `f`: 102 · `p`: 158 · `_`: 196 · `b`: 259 |
-| Cidade e labirinto | `CITY_MAP`: 286 · `LAB_MAPA`: 309 · `LAB`: 369 · `P`: 380 · `R`: 395 · `NPCS`: 587 · `en`: 595 · `labTextura`: 693 · `trevasTextura`: 726 · `rn`: 748 · `np`: 5428 · `HubHud`: 5346 · `anda`: 5897 · `livrePerto`: 5886 |
-| Classes, skills e atributos | `tr`: 850 · `nr`: 851 · `rr`: 923 · `ar`: 936 · `sd`: 4549 · `lo`: 3449 · `dd`: 4596 · `ef`: 4609 · `tc`: 3703 · `is`: 3487 · `nc`: 3712 |
-| Itens e loja | `or`: 1331 · `sr`: 1332 · `shopGen`: 1378 · `ITEM_POW`: 135 · `ITEM_COST`: 136 · `ITEM_PRICE`: 137 · `ITEM_W`: 138 · `itemPrice`: 150 · `sellValue`: 1428 · `ea`: 1749 · `al`: 3949 · `ul`: 4158 · `lc`: 3842 · `el`: 3875 · `tl`: 3886 · `il`: 3897 |
-| Ícones e dicas | `ICONE_FAMILIAS`: 2257 · `icone`: 2263 · `iconCell`: 2278 · `icUrl`: 2308 · `icEl`: 2473 · `icoEl`: 2312 · `na`: 2485 · `itemBox`: 2550 · `attachItemTip`: 2470 · `fillItemTip`: 2378 · `openItemMenu`: 2579 · `ligaDica`: 2432 · `ligaAcoes`: 2462 |
-| Menus e sessão | `da`: 2677 · `od`: 4454 · `sf`: 4666 |
-| Chefes | `ii`: 1554 · `ni`: 1436 · `ri`: 1470 · `cu`: 4359 · `bossGold`: 4310 · `BOSS_MOVES`: 5948 · `GOLPE_NOME`: 5972 · `BOSS_KIT`: 5978 · `bossMarcas`: 5994 · `portalBossHp`: 5998 · `portalBossDamage`: 5999 · `CHEFE_SHEETS`: 2021 |
-| Horda | `ip`: 5616 · `rp`: 5615 · `op`: 5685 · `sp`: 5695 · `HORDE`: 2052 · `ELITES`: 5748 · `DROP`: 5756 · `WAVE_COMBOS`: 5712 · `up`: 5727 · `cp`: 5705 · `em`: 5778 · `RUN_UPS`: 5797 · `tm`: 5799 · `PODERES`: 5819 · `BONUS`: 5839 · `ghostBonus`: 6002 · `ghostShare`: 6004 · `dm`: 6005 · `eh`: 8059 · `dh`: 8647 · `RunHud`: 8370 · `Controles`: 8319 · `TOQUE`: 2107 · `NITIDEZ`: 9628 |
-| Almas | `SOUL_RARITY`: 2068 · `SOUL_FORCA`: 2070 · `SOUL_ASPECTOS`: 2073 · `FUSAO_CUSTO`: 2084 · `SOUL_PRICE`: 2108 · `novaAlma`: 2095 · `soulSoma`: 2099 · `soulInfoText`: 2198 · `soulIconEl`: 2351 · `SOUL_TIPOS`: 2172 · `nivelHorda`: 2066 · `SANTA`: 5853 · `SERVO_GOLPES`: 2184 · `SOUL_POWER`: 2168 · `fillSoulTip`: 2143 |
-| Sprites | `PIXEL`: 354 · `PODER_FR`: 5835 · `HORDE_SKINS`: 1904 · `MON_ANIMS`: 1927 · `HERO`: 2207 · `heroUpdate`: 2241 · `uf`: 5231 |
+| Cidade e labirinto | `CITY_MAP`: 286 · `LAB_MAPA`: 309 · `LAB`: 369 · `P`: 380 · `R`: 395 · `NPCS`: 587 · `en`: 595 · `labTextura`: 695 · `trevasTextura`: 728 · `rn`: 750 · `np`: 5421 · `HubHud`: 5339 · `anda`: 5897 · `livrePerto`: 5886 |
+| Classes, skills e atributos | `tr`: 852 · `nr`: 853 · `rr`: 925 · `ar`: 938 · `sd`: 4542 · `lo`: 3451 · `dd`: 4589 · `ef`: 4602 · `tc`: 3705 · `is`: 3489 · `nc`: 3714 |
+| Itens e loja | `or`: 1333 · `sr`: 1334 · `shopGen`: 1380 · `ITEM_POW`: 135 · `ITEM_COST`: 136 · `ITEM_PRICE`: 137 · `ITEM_W`: 138 · `itemPrice`: 150 · `sellValue`: 1430 · `ea`: 1751 · `al`: 3951 · `ul`: 4160 · `lc`: 3844 · `el`: 3877 · `tl`: 3888 · `il`: 3899 |
+| Ícones e dicas | `ICONE_FAMILIAS`: 2259 · `icone`: 2265 · `iconCell`: 2280 · `icUrl`: 2310 · `icEl`: 2475 · `icoEl`: 2314 · `na`: 2487 · `itemBox`: 2552 · `attachItemTip`: 2472 · `fillItemTip`: 2380 · `openItemMenu`: 2581 · `ligaDica`: 2434 · `ligaAcoes`: 2464 |
+| Menus e sessão | `da`: 2679 · `od`: 4447 · `sf`: 4659 |
+| Chefes | `ii`: 1556 · `ni`: 1438 · `ri`: 1472 · `cu`: 4350 · `bossGold`: 4312 · `BOSS_MOVES`: 5948 · `GOLPE_NOME`: 5972 · `BOSS_KIT`: 5978 · `bossMarcas`: 5994 · `portalBossHp`: 5998 · `portalBossDamage`: 5999 · `CHEFE_SHEETS`: 2023 |
+| Horda | `ip`: 5616 · `rp`: 5615 · `op`: 5685 · `sp`: 5695 · `HORDE`: 2054 · `ELITES`: 5748 · `DROP`: 5756 · `WAVE_COMBOS`: 5712 · `up`: 5727 · `cp`: 5705 · `em`: 5778 · `RUN_UPS`: 5797 · `tm`: 5799 · `PODERES`: 5819 · `BONUS`: 5839 · `ghostBonus`: 6002 · `ghostShare`: 6004 · `dm`: 6005 · `eh`: 8059 · `dh`: 8647 · `RunHud`: 8370 · `Controles`: 8319 · `TOQUE`: 2109 · `NITIDEZ`: 9628 |
+| Almas | `SOUL_RARITY`: 2070 · `SOUL_FORCA`: 2072 · `SOUL_ASPECTOS`: 2075 · `FUSAO_CUSTO`: 2086 · `SOUL_PRICE`: 2110 · `novaAlma`: 2097 · `soulSoma`: 2101 · `soulInfoText`: 2200 · `soulIconEl`: 2353 · `SOUL_TIPOS`: 2174 · `nivelHorda`: 2068 · `SANTA`: 5853 · `SERVO_GOLPES`: 2186 · `SOUL_POWER`: 2170 · `fillSoulTip`: 2145 |
+| Sprites | `PIXEL`: 354 · `PODER_FR`: 5835 · `HORDE_SKINS`: 1906 · `MON_ANIMS`: 1929 · `HERO`: 2209 · `heroUpdate`: 2243 · `uf`: 5224 |
 
 <!-- LINHAS:FIM -->

@@ -67,6 +67,15 @@ with sync_playwright() as p:
     cena("CityScene"); pg.wait_for_timeout(500)
     assert pg.evaluate(f"()=>{SESSAO}.lugar") == "labirinto", "depois do chefe deveria voltar ao labirinto"
     assert perfil().get("pendingRun"), "a luta do portal apagou a expedição pausada"
+    # cada portão tem duas lutas e depois fecha
+    itens = lambda: sorted(r for r in perfil()["claimedBossRewards"] if r.startswith("boss-1:"))
+    assert itens() == ["boss-1:armor", "boss-1:helmet", "boss-1:relic"], f"primeira recompensa errada: {itens()}"
+    assert pg.evaluate("()=>window.__game.scene.getScene('CityScene').nearby") is None, "o herói volta colado no portão"
+    pg.evaluate(f"()=>{SESSAO}.startBoss(1)"); cena("expedition"); pg.wait_for_timeout(600)
+    pg.evaluate(f"()=>{{const s={SIM};s.killEnemy(s.boss)}}")
+    cena("CityScene"); pg.wait_for_timeout(500)
+    assert len(itens()) == 6, f"a segunda luta não deu as armas: {itens()}"
+    assert not pg.evaluate(f"()=>{SESSAO}.startBoss(1).ok"), "o portão deveria fechar depois da segunda vitória"
     b.close()
 
 if errs:

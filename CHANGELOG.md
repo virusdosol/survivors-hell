@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Portões com duas lutas
+- Cada portão tem duas lutas: a primeira dá elmo, armadura, relíquia e ouro; a segunda dá as armas das três classes e mais ouro. Depois ele fecha de vez.
+- O herói volta um passo longe do portão, para não entrar de novo sem querer. Portão, minimapa e aviso mostram em que luta ele está.
+
 ### Correções da interface de toque
 - Na expedição, a mochila abria por baixo do HUD e dos botões, e no celular não dava para fechar. Agora abre por cima.
 - Relíquia equipada no meio da expedição ganha o botão na hora.
