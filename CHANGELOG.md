@@ -7,7 +7,7 @@
 - **Chefes da expedição** voltaram a ser os próprios monstros em tamanho grande: 9 tipos, cada um com golpes próprios.
 - **Almas só dos chefes da expedição.** Os chefes dos portões não soltam mais alma. As runas do pacote enviado pelo dono são os sprites, uma por tipo e na cor do nível.
 - **Portões** liberam nas hordas 100, 200, … 1000. A dificuldade das hordas cresce mais devagar para isso ser possível, e a força dos 10 chefes foi refeita.
-- **Santa** de volta ao centro da praça e da expedição. É sólida, e os monstros contornam.
+- **Santa** de volta ao centro da praça e da expedição; a da expedição é de pedra preta. É sólida, e os monstros contornam.
 - **Porta do labirinto** menor, com runas que pulsam, numa clareira separada da cidade, no fim de uma trilha.
 - **Relicários** com 10 desenhos novos, um santuário diferente para cada nível.
 - Ouro rende menos nas hordas altas. Almas de nível maior só caem mais adiante (nível 2 na horda 140, nível 3 na 450).

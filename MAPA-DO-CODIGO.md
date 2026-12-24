@@ -15,7 +15,7 @@ Procure pelo **nome do símbolo**; a tabela do fim traz as linhas atuais e é re
 | `assets/` | Sprites (`hero`, `monsters`, `sprites` = ícones, `city`, `exp`, `hud`, `ui`, `bosses`) |
 | `assets/sprites/icones.png` | **Gerado** por `tools/gerar_icones.py`: 307 ícones de 32×32 (todos os itens e símbolos) |
 | `assets/monsters/<monstro>-<animação>.png` | **Arte original** dos monstros, uma folha por animação, usada sem tratamento. Não gere nem redesenhe: o dono pediu os originais |
-| `assets/city/portais.png`, `portal.png`, `poste.png`, `chao.png`, `assets/sprites/tiros.png` | **Gerado** por `tools/gerar_cenario.py`. `mapa_cidade()` desenha a praça, a trilha e a clareira da porta. `ground-tiles.png` é só fonte do chão |
+| `assets/city/portais.png`, `portal.png`, `poste.png`, `chao.png`, `assets/sprites/tiros.png`, `assets/exp/santa.png` (santa preta da expedição) | **Gerado** por `tools/gerar_cenario.py`. `mapa_cidade()` desenha a praça, a trilha e a clareira da porta. `ground-tiles.png` é só fonte do chão |
 | `assets/exp/arenas.png`, `adornos.png` | **Gerado** por `tools/gerar_arenas.py`: ladrilhos e enfeites de cada tema; os quadros 33 a 36 de `adornos.png` são só da cidade. `exp-ground.png` é só fonte |
 | `assets/fontes/` | Artes originais (CC0) que os geradores leem. O jogo não carrega nada daqui |
 | `tools/icones_dcss.py` | Diz qual desenho do Dungeon Crawl vira qual item e recusa os de licença incerta |
@@ -187,14 +187,14 @@ Depois registre em `CHANGELOG.md`.
 | Grupo | Símbolo: linha |
 |---|---|
 | Base e save | `f`: 102 · `p`: 158 · `_`: 196 · `b`: 259 |
-| Cidade e labirinto | `CITY_MAP`: 286 · `LAB_MAPA`: 309 · `LAB`: 369 · `P`: 380 · `R`: 395 · `NPCS`: 587 · `en`: 595 · `labTextura`: 693 · `trevasTextura`: 726 · `rn`: 748 · `np`: 5427 · `HubHud`: 5345 · `anda`: 5896 · `livrePerto`: 5885 |
+| Cidade e labirinto | `CITY_MAP`: 286 · `LAB_MAPA`: 309 · `LAB`: 369 · `P`: 380 · `R`: 395 · `NPCS`: 587 · `en`: 595 · `labTextura`: 693 · `trevasTextura`: 726 · `rn`: 748 · `np`: 5428 · `HubHud`: 5346 · `anda`: 5897 · `livrePerto`: 5886 |
 | Classes, skills e atributos | `tr`: 850 · `nr`: 851 · `rr`: 923 · `ar`: 936 · `sd`: 4549 · `lo`: 3449 · `dd`: 4596 · `ef`: 4609 · `tc`: 3703 · `is`: 3487 · `nc`: 3712 |
 | Itens e loja | `or`: 1331 · `sr`: 1332 · `shopGen`: 1378 · `ITEM_POW`: 135 · `ITEM_COST`: 136 · `ITEM_PRICE`: 137 · `ITEM_W`: 138 · `itemPrice`: 150 · `sellValue`: 1428 · `ea`: 1749 · `al`: 3949 · `ul`: 4158 · `lc`: 3842 · `el`: 3875 · `tl`: 3886 · `il`: 3897 |
 | Ícones e dicas | `ICONE_FAMILIAS`: 2257 · `icone`: 2263 · `iconCell`: 2278 · `icUrl`: 2308 · `icEl`: 2473 · `icoEl`: 2312 · `na`: 2485 · `itemBox`: 2550 · `attachItemTip`: 2470 · `fillItemTip`: 2378 · `openItemMenu`: 2579 · `ligaDica`: 2432 · `ligaAcoes`: 2462 |
 | Menus e sessão | `da`: 2677 · `od`: 4454 · `sf`: 4666 |
-| Chefes | `ii`: 1554 · `ni`: 1436 · `ri`: 1470 · `cu`: 4359 · `bossGold`: 4310 · `BOSS_MOVES`: 5947 · `GOLPE_NOME`: 5971 · `BOSS_KIT`: 5977 · `bossMarcas`: 5993 · `portalBossHp`: 5997 · `portalBossDamage`: 5998 · `CHEFE_SHEETS`: 2021 |
-| Horda | `ip`: 5615 · `rp`: 5614 · `op`: 5684 · `sp`: 5694 · `HORDE`: 2052 · `ELITES`: 5747 · `DROP`: 5755 · `WAVE_COMBOS`: 5711 · `up`: 5726 · `cp`: 5704 · `em`: 5777 · `RUN_UPS`: 5796 · `tm`: 5798 · `PODERES`: 5818 · `BONUS`: 5838 · `ghostBonus`: 6001 · `ghostShare`: 6003 · `dm`: 6004 · `eh`: 8058 · `dh`: 8644 · `RunHud`: 8369 · `Controles`: 8318 · `TOQUE`: 2107 · `NITIDEZ`: 9621 |
-| Almas | `SOUL_RARITY`: 2068 · `SOUL_FORCA`: 2070 · `SOUL_ASPECTOS`: 2073 · `FUSAO_CUSTO`: 2084 · `SOUL_PRICE`: 2108 · `novaAlma`: 2095 · `soulSoma`: 2099 · `soulInfoText`: 2198 · `soulIconEl`: 2351 · `SOUL_TIPOS`: 2172 · `nivelHorda`: 2066 · `SANTA`: 5852 · `SERVO_GOLPES`: 2184 · `SOUL_POWER`: 2168 · `fillSoulTip`: 2143 |
-| Sprites | `PIXEL`: 354 · `PODER_FR`: 5834 · `HORDE_SKINS`: 1904 · `MON_ANIMS`: 1927 · `HERO`: 2207 · `heroUpdate`: 2241 · `uf`: 5231 |
+| Chefes | `ii`: 1554 · `ni`: 1436 · `ri`: 1470 · `cu`: 4359 · `bossGold`: 4310 · `BOSS_MOVES`: 5948 · `GOLPE_NOME`: 5972 · `BOSS_KIT`: 5978 · `bossMarcas`: 5994 · `portalBossHp`: 5998 · `portalBossDamage`: 5999 · `CHEFE_SHEETS`: 2021 |
+| Horda | `ip`: 5616 · `rp`: 5615 · `op`: 5685 · `sp`: 5695 · `HORDE`: 2052 · `ELITES`: 5748 · `DROP`: 5756 · `WAVE_COMBOS`: 5712 · `up`: 5727 · `cp`: 5705 · `em`: 5778 · `RUN_UPS`: 5797 · `tm`: 5799 · `PODERES`: 5819 · `BONUS`: 5839 · `ghostBonus`: 6002 · `ghostShare`: 6004 · `dm`: 6005 · `eh`: 8059 · `dh`: 8645 · `RunHud`: 8370 · `Controles`: 8319 · `TOQUE`: 2107 · `NITIDEZ`: 9622 |
+| Almas | `SOUL_RARITY`: 2068 · `SOUL_FORCA`: 2070 · `SOUL_ASPECTOS`: 2073 · `FUSAO_CUSTO`: 2084 · `SOUL_PRICE`: 2108 · `novaAlma`: 2095 · `soulSoma`: 2099 · `soulInfoText`: 2198 · `soulIconEl`: 2351 · `SOUL_TIPOS`: 2172 · `nivelHorda`: 2066 · `SANTA`: 5853 · `SERVO_GOLPES`: 2184 · `SOUL_POWER`: 2168 · `fillSoulTip`: 2143 |
+| Sprites | `PIXEL`: 354 · `PODER_FR`: 5835 · `HORDE_SKINS`: 1904 · `MON_ANIMS`: 1927 · `HERO`: 2207 · `heroUpdate`: 2241 · `uf`: 5231 |
 
 <!-- LINHAS:FIM -->

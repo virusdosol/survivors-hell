@@ -5243,6 +5243,7 @@ var uf = class extends l.default.Scene {
         this.load.spritesheet(`hero-${h.anim}-${h.dir}`, h.file, { frameWidth: HERO.fw, frameHeight: HERO.fh });
       this.load.image(`city-ground-map`, CITY_MAP.ground);
       this.load.image(`statueImg`, `assets/sprites/statueImg.png`);
+      this.load.image(`santaPreta`, `assets/exp/santa.png`);
       this.load.image(`poste`, `assets/city/poste.png`);
       this.load.image(`arenas`, `assets/exp/arenas.png`);
       this.load.image(`lab-ladrilhos`, `assets/maze/ladrilhos.png`);
@@ -5270,7 +5271,7 @@ var uf = class extends l.default.Scene {
       (te(this), ne(this), re(this));
       // pixel art nítida: só os sprites; chão pintado e brilhos continuam suaves
       for (let k of this.textures.getTextureKeys())
-        /^(mon-|hero-|portoes|porta|braseiro|becos|tecela|poderes|bonus|saque|almas|city-ground-map|adornos|efeitos|portais|tiros|poste|statueImg|portalSwirl|knightIdle|vikingIdle|koboldIdle|monSoul|icones)/.test(k) &&
+        /^(mon-|hero-|portoes|porta|braseiro|becos|tecela|poderes|bonus|saque|almas|city-ground-map|adornos|efeitos|portais|tiros|poste|statueImg|santaPreta|portalSwirl|knightIdle|vikingIdle|koboldIdle|monSoul|icones)/.test(k) &&
           this.textures.get(k).setFilter(l.default.Textures.FilterMode.NEAREST);
       for (let h of HERO.sheets)
         this.anims.create({
@@ -8921,7 +8922,7 @@ var dh = class extends l.default.Scene {
     }
     drawGround() {
       ARENA_MASK = arenaMask(!!this.sceneData.boss);
-      this.sceneData.boss || this.worldLayer.add(this.add.image(SANTA.x, SANTA.y * th + 18, `statueImg`).setOrigin(0.5, 1).setScale(PIXEL).setDepth(SANTA.y * th + 16));
+      this.sceneData.boss || this.worldLayer.add(this.add.image(SANTA.x, SANTA.y * th + 18, `santaPreta`).setOrigin(0.5, 1).setScale(PIXEL).setDepth(SANTA.y * th + 16));
       this.chao = null;
       this.enfeites = [];
       // chão de partidas anteriores não fica ocupando memória

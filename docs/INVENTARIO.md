@@ -8,7 +8,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `CityScene`
 - `expedition`
 
-## Texturas e spritesheets (22)
+## Texturas e spritesheets (23)
 - `adornos`
 - `almas`
 - `arenas`
@@ -26,6 +26,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `portalSwirl`
 - `portoes`
 - `poste`
+- `santaPreta`
 - `saque`
 - `statueImg`
 - `tecela`

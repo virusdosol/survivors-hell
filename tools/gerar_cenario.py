@@ -2,7 +2,7 @@
 
 Uso: python tools/gerar_cenario.py [previa.png]
 Gera assets/city/portais.png (10 portais de chefe: linha 0 aberto, linha 1 trancado),
-assets/city/portal.png, assets/city/poste.png, assets/city/chao.png e assets/sprites/tiros.png.
+assets/city/portal.png, assets/city/poste.png, assets/city/chao.png, assets/sprites/tiros.png e assets/exp/santa.png (a santa preta da expedição).
 """
 import pathlib
 import sys
@@ -193,7 +193,19 @@ def chao():
     return im
 
 
+def santa_preta():
+    """Santa da expedição: a mesma estátua da cidade em pedra preta, com brilho frio só nas quinas."""
+    a = np.array(Image.open(RAIZ / "assets/sprites/statueImg.png").convert("RGBA"))
+    luz = a[..., :3] @ np.array([0.3, 0.59, 0.11])
+    tons = np.array([(6, 5, 9), (13, 12, 17), (21, 20, 27), (31, 30, 39), (45, 44, 56), (72, 71, 88)], np.uint8)
+    a[..., :3] = tons[np.digitize(luz, (58, 82, 104, 124, 139))]
+    im = Image.fromarray(a)
+    im.save(RAIZ / "assets/exp/santa.png", optimize=True)
+    return im
+
+
 def main():
+    santa_preta()
     ims = [portais(), portal(), poste(), tiros()]
     c = chao()
     if "--chao" in sys.argv:
