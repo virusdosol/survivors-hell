@@ -286,7 +286,7 @@ function S(e) {
 var CITY_MAP = {
   W: 1024,
   H: 1024,
-  ground: "assets/city/ground-tiles.png",
+  ground: "assets/city/chao.png",
   sprites: {},
   props: [],
   floors: {
@@ -1270,7 +1270,7 @@ function en(e, t) {
     i = [],
     a = (e) => (r.push(e), e),
     o = `city-ground`;
-  a(e.add.image(0, 0, `city-ground-map`).setOrigin(0, 0).setDepth(X));
+  a(e.add.image(0, 0, `city-ground-map`).setOrigin(0, 0).setScale(PIXEL).setDepth(X));
   const SX = w.width / 2,
     SY = w.depth / 2 + 24;
   for (const p of postAnchors()) posteMagico(e, p.x, p.y, p.y, n, a, i);
@@ -5823,7 +5823,7 @@ var uf = class extends l.default.Scene {
       (te(this), ne(this), re(this));
       // pixel art nítida: só os sprites; chão pintado e brilhos continuam suaves
       for (let k of this.textures.getTextureKeys())
-        /^(mon-|hero-|adornos|efeitos|portais|tiros|poste|portalSwirl|statueImg|knightIdle|vikingIdle|koboldIdle|monSoul|soulOrb|icones|hud-slot)/.test(k) &&
+        /^(mon-|hero-|city-ground-map|adornos|efeitos|portais|tiros|poste|portalSwirl|statueImg|knightIdle|vikingIdle|koboldIdle|monSoul|soulOrb|icones|hud-slot)/.test(k) &&
           this.textures.get(k).setFilter(l.default.Textures.FilterMode.NEAREST);
       let { width: e, height: t } = this.scale;
       for (let h of HERO.sheets)
@@ -5936,7 +5936,7 @@ var uf = class extends l.default.Scene {
         (this.stairLift = 0),
         (this.solids = this.solidsByFloor[1]),
         (this.bounds = z()),
-        (CITY_MASK = makeMask(this, `city-ground-map`, 512, 512, 0, 0, 1)),
+        (CITY_MASK = makeMask(this, `city-ground-map`, 512, 512, 0, 0, 1, PIXEL)),
         (this.blackBg = this.add.rectangle(512, 512, 8192, 8192, 0x000000).setDepth(-2e6)),
         (this.art = en(this, this.anchors)),
         (this.avatar = new rn(this, t.getProfile().classId, this.pos)),
@@ -6346,7 +6346,7 @@ var im = { moveX: 0, moveY: 0, dash: !1 },
 const ARENA_R = 1120;
 let CITY_MASK = null,
   ARENA_MASK = null;
-function makeMask(scene, key, cx, cy, ox, oy, sy) {
+function makeMask(scene, key, cx, cy, ox, oy, sy, cel = 1) {
   const src = scene.textures.get(key).getSourceImage(),
     w = src.width,
     h = src.height,
@@ -6358,7 +6358,7 @@ function makeMask(scene, key, cx, cy, ox, oy, sy) {
   const d = cx2.getImageData(0, 0, w, h).data,
     a = new Uint8Array(w * h);
   for (let k = 0; k < w * h; k++) a[k] = d[k * 4 + 3];
-  return { a, w, h, cx, cy, ox, oy, sy };
+  return { a, w, h, cel, cx, cy, ox, oy, sy };
 }
 function maskPoint(M, x, y) {
   const cel = M.cel || 1,

@@ -2,7 +2,7 @@
 
 Uso: python tools/gerar_cenario.py [previa.png]
 Gera assets/city/portais.png (10 portais de chefe: linha 0 aberto, linha 1 trancado),
-assets/city/portal.png, assets/city/poste.png e assets/sprites/tiros.png.
+assets/city/portal.png, assets/city/poste.png, assets/city/chao.png e assets/sprites/tiros.png.
 """
 import pathlib
 import sys
@@ -104,8 +104,59 @@ def tiros():
     return folha
 
 
+def chao():
+    """Chão da cidade com o desenho do mapa original (células de 32) refeito a 1 pixel = 2 do mundo."""
+    from gerar_arenas import do_jogo
+
+    velho = np.array(Image.open(RAIZ / "assets/city/ground-tiles.png").convert("RGBA")).astype(float)
+    pos, pega = do_jogo()
+    lad = {k: [np.array(pega(*p)) for p in v] for k, v in pos.items()}
+    n = 32
+    tipo = [[" "] * (n + 2) for _ in range(n + 2)]
+    for y in range(n):
+        for x in range(n):
+            c = velho[y * 32 + 4:y * 32 + 28, x * 32 + 4:x * 32 + 28]
+            if c[..., 3].mean() < 128:
+                continue
+            r, g, b = c[..., :3].reshape(-1, 3).mean(0)
+            tipo[y + 1][x + 1] = "+" if r + g + b > 330 else ":" if r > b * 1.25 else "."
+    fora = lambda y, x: any(tipo[y + j][x + i] == " " for j in (-1, 0, 1) for i in (-1, 0, 1))
+    out = np.zeros((n * 16, n * 16, 4), np.uint8)
+    rng = np.random.default_rng(7)
+    sorte = rng.integers(0, 1000, (n, n))
+    for y in range(n):
+        for x in range(n):
+            t = tipo[y + 1][x + 1]
+            if t == " ":
+                continue
+            if t == "+" and fora(y + 1, x + 1):
+                q = np.array(Image.fromarray(lad["borda"][0]).resize((16, 16), Image.Resampling.BOX))
+            else:
+                # cada ladrilho de 32 cobre 2x2 células, para o desenho continuar de uma para a outra
+                l = lad[{"+": "pedra", ":": "terra", ".": "grama"}[t]]
+                s = sorte[y // 2, x // 2]
+                q = l[s % len(l)][y % 2 * 16:y % 2 * 16 + 16, x % 2 * 16:x % 2 * 16 + 16].copy()
+                f = q[..., :3].astype(float)
+                if tipo[y][x + 1] != t and t != "+":  # beira de cima mais escura: o calçamento fica acima da terra
+                    f[:2] *= 0.6
+                if t == "+":
+                    f *= 0.86
+                    if tipo[y + 2][x + 1] != "+":
+                        f[-2:] *= 0.55
+                q[..., :3] = f
+            q[..., 3] = 255
+            out[y * 16:y * 16 + 16, x * 16:x * 16 + 16] = q
+    im = Image.fromarray(out)
+    im.save(RAIZ / "assets/city/chao.png", optimize=True)
+    return im
+
+
 def main():
     ims = [portais(), portal(), poste(), tiros()]
+    c = chao()
+    if "--chao" in sys.argv:
+        c.resize((1024, 1024), 0).save(sys.argv[-1])
+        return
     print([i.size for i in ims])
     if len(sys.argv) > 1:
         P = Image.new("RGBA", (1140, 480), (52, 50, 62, 255))

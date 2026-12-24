@@ -3,6 +3,8 @@
 ## [Não lançado]
 
 ### Arenas e efeitos
+- Chão da cidade refeito no mesmo tamanho de pixel dos sprites, com o mesmo desenho e as mesmas colisões.
+- `tools/balanceamento.js` passou a respeitar as bordas da arena e o robô desvia delas.
 - 11 cenários: um por chefe de portal e o campo inicial. Cada um tem chão, muro, margem e enfeites próprios (Dungeon Crawl Stone Soup, CC0).
 - Nas hordas, o cenário muda a cada 7, depois do chefe, com o nome do lugar no aviso.
 - Lava, água, muros e estátuas da borda agora barram a passagem, e o herói desliza neles em vez de ser puxado para o centro.

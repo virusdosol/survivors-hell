@@ -14,14 +14,14 @@ Procure pelo **nome do símbolo**; a tabela do fim traz as linhas atuais e é re
 | `assets/` | Sprites (`hero`, `monsters`, `sprites` = ícones, `city`, `exp`, `hud`, `ui`, `bosses`) |
 | `assets/sprites/icones.png` | **Gerado** por `tools/gerar_icones.py`: 289 ícones de 32×32 (todos os itens e símbolos) |
 | `assets/monsters/padrao/*.png` | **Gerado** por `tools/padronizar_sprites.py`: uma folha por monstro. O script também reescreve o bloco `<padrao>` do `game.js` |
-| `assets/city/portais.png`, `portal.png`, `poste.png`, `assets/sprites/tiros.png` | **Gerado** por `tools/gerar_cenario.py` |
+| `assets/city/portais.png`, `portal.png`, `poste.png`, `chao.png`, `assets/sprites/tiros.png` | **Gerado** por `tools/gerar_cenario.py`. `ground-tiles.png` é só fonte do chão |
 | `assets/exp/arenas.png`, `adornos.png`, `assets/sprites/efeitos.png` | **Gerado** por `tools/gerar_arenas.py`: ladrilhos e enfeites de cada tema, nuvem, fogo e gelo. `exp-ground.png` é só fonte |
 | `assets/fontes/` | Artes originais (CC0) que os geradores leem. O jogo não carrega nada daqui |
 | `tools/icones_dcss.py` | Diz qual desenho do Dungeon Crawl vira qual item e recusa os de licença incerta |
 | `CREDITOS.md` | Origem e licença de cada arte |
 | `assets/bosses/chefe-1..10.png` | **Gerado** por `tools/gerar_chefes.py`: 26 quadros de 116×116 por chefe |
 | `tools/pixel.py` | Biblioteca de pixel art usada pelos dois geradores (precisa de Pillow) |
-| `tools/balanceamento.js` | `node tools/balanceamento.js`: robô joga hordas e portais com as 3 classes e mostra onde cada uma chega |
+| `tools/balanceamento.js` | `node tools/balanceamento.js`: robô joga hordas e portais com as 3 classes e mostra onde cada uma chega. `SO_HORDA=1`, `N=9`, `SEG=22` e `SEM_BORDA=1` ajustam a medição |
 | `tools/build.py` | Gera `jogar.html`. Só embute imagens cujo caminho apareça **literal** no `game.js` (nada de montar o caminho com template) |
 | `tools/smoke_test.py` | Teste de fumaça em navegador (Playwright) |
 | `tools/inventario.py` / `tools/mapa.py` | Refazem `docs/INVENTARIO.md` / a tabela de linhas deste arquivo |
