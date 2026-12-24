@@ -210,7 +210,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `rare`
 - `uncommon`
 
-## Textos da interface (459)
+## Textos da interface (461)
 -  a linha dos pés, 
 -  até 
 - +1 projétil com 55% do dano
@@ -261,6 +261,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Bomba Caseira
 - Bosque das Estações
 - Botão direito
+- Botão Relíquia
 - Buraco de estrela
 - Buraco dourado
 - Buraco Negro
@@ -544,7 +545,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Placas de Vidro Temperado
 - Poder Ancestral
 - Poderes e habilidades recarregam 3× mais rápido
-- Poderes, Q e F recarregam 9% mais rápido
+- Poderes, habilidade e relíquia recarregam 9% mais rápido
 - Pontos redistribuídos.
 - Por 3 s um vórtice à sua frente puxa e fere monstros e engole projéteis.
 - Por 7 s cada ataque ecoa: mais dois golpes com 40% do dano.
@@ -628,6 +629,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Survivors Hell
 - Talismã
 - Tecelã de Almas
+- Tecla F
 - Teclado indisponível no Phaser.
 - Tempestade Arcana
 - Tempestade de Cristal

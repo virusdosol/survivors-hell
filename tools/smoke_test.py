@@ -34,6 +34,10 @@ with sync_playwright() as p:
     assert perfil().get("pendingRun"), "a horda vencida não salvou a expedição"
     assert perfil()["bestWave"] >= 10, "bestWave não atualizado"
 
+    # a mochila abre por cima do HUD da expedição e fecha no X
+    pg.click('[aria-label^="Inventário"]'); pg.click(".panel-close", timeout=3000)
+    assert pg.evaluate(f"()=>!{SIM}.paused"), "a expedição não voltou depois de fechar a mochila"
+
     # volta à cidade e retoma no mesmo ponto
     pg.evaluate(f"()=>{{{SIM}.player.x=123}}")
     pg.evaluate("()=>window.__game.scene.getScene('expedition').irCidade()")

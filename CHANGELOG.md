@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Correções da interface de toque
+- Na expedição, a mochila abria por baixo do HUD e dos botões, e no celular não dava para fechar. Agora abre por cima.
+- Relíquia equipada no meio da expedição ganha o botão na hora.
+- Em telas pequenas, os acessórios e o menu de pausa cabem inteiros. Textos no celular não falam mais em teclas.
+- Apagadas as cópias antigas `survivors-hell/` e `survivors-hell.html`.
+
 ### Instalar no celular
 - **Instalável:** aberto num site, o jogo pode ser instalado no celular (e no computador), com ícone próprio, tela cheia deitada e funcionando sem internet. Versão nova é baixada sozinha e entra na abertura seguinte.
 - A tela de entrada mostra "Instalar no celular" quando o navegador permite; no iPhone, ensina o caminho.

@@ -374,6 +374,15 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
 .toque .caixa{gap:4px;padding:0 18px 8px}
 .toque .caixa h2{font-size:28px}
 
+@media (max-height:350px){
+  .toque .menu-pausa .caixa p{display:none}
+}
+@media (max-width:700px) and (orientation:landscape){
+  .toque .equip-layout{--cell:48px;gap:12px;margin-top:6px}
+  .toque .equip-stats{width:112px}
+  .toque .acc-col{--cell:44px;gap:4px}
+  .toque .chefe{width:34vw}
+}
 @media (orientation:portrait){
   .toque .topo{top:calc(var(--cima) + 122px)}
   .toque .chefe{width:78vw}
@@ -2491,7 +2500,7 @@ const SOUL_ASPECTOS = [
   { id: `colheita`, name: `Colheita`, txt: (k) => `Cada abate dá +${pct(0.35 * k)} de dano por 6 s (até 25 vezes)` },
   { id: `combustao`, name: `Combustão`, txt: (k) => `${pct(Math.min(70, 7 * k))} de chance de o monstro explodir ao morrer (${pct(60 + 12 * k)} do dano)` },
   { id: `ossos`, name: `Ossos`, txt: (k) => `+${pct(3.5 * k)} de vida máxima e +${pct(1.2 * k)} de dano` },
-  { id: `vazio`, name: `Vazio`, txt: (k) => `Poderes, Q e F recarregam ${pct(2.5 * k)} mais rápido; a cada 6 s um pulso atrai e fere (${pct(20 * k)} do dano)` },
+  { id: `vazio`, name: `Vazio`, txt: (k) => `Poderes, habilidade e relíquia recarregam ${pct(2.5 * k)} mais rápido; a cada 6 s um pulso atrai e fere (${pct(20 * k)} do dano)` },
 ];
 const FUSAO_CUSTO = [300, 900, 2600, 7500, 21000]; // ouro para juntar 3 almas do nível 1, 2, 3, 4 ou 5
 const soulLevel = (s) => Math.max(1, SOUL_RARITY.indexOf(s?.rarity) + 1);
@@ -2823,7 +2832,7 @@ function fillItemTip(t, itemId, o = {}) {
     t.append(box);
   }
   let rel = ri.get(itemId);
-  rel && t.append(line(`${rel.cooldown ? `Tecla F (recarga ${rel.cooldown}s): ` : `Passiva: `}${rel.description}`, `margin-top:6px;color:#e6b8ff;font-size:12px`));
+  rel && t.append(line(`${rel.cooldown ? `${TOQUE ? `Botão Relíquia` : `Tecla F`} (recarga ${rel.cooldown}s): ` : `Passiva: `}${rel.description}`, `margin-top:6px;color:#e6b8ff;font-size:12px`));
   if (itemId === `material_class_ticket`) t.append(line(`Usado no Treinador para trocar de classe.`, `margin-top:6px;font-size:12px`));
   if (itemId === dr) t.append(line(`Prova de vitória contra um chefe. Vale um bom preço.`, `margin-top:6px;font-size:12px`));
   let sv = sellValue(itemId);
@@ -6213,7 +6222,7 @@ var tm = [
   { id: `haste`, glyph: `haste`, name: `Ritmo de Guerra`, description: `+10% de velocidade de ataque`, max: 5, add: { haste: 0.1 } },
   { id: `crit`, glyph: `crit`, name: `Olho Certeiro`, description: `+6% de chance e +12% de dano crítico`, max: 5, add: { crit: 0.06, critDmg: 0.12 } },
   { id: `reach`, glyph: `range`, name: `Alcance`, description: `+9% de alcance e de área dos poderes`, max: 4, add: { range: 0.09 } },
-  { id: `mastery`, glyph: `cooldown`, name: `Domínio`, description: `Poderes, Q e F recarregam 9% mais rápido`, max: 5, add: { ability: 0.09 } },
+  { id: `mastery`, glyph: `cooldown`, name: `Domínio`, description: `Poderes, habilidade e relíquia recarregam 9% mais rápido`, max: 5, add: { ability: 0.09 } },
   { id: `multishot`, glyph: `damage`, name: `Projétil Extra`, description: `+1 projétil com 55% do dano`, max: 3, classes: [`arcanist`], add: { shots: 1 } },
   { id: `war_cry`, glyph: `defense`, name: `Bastião`, description: `−8% de dano recebido e +6% de dano`, max: 4, classes: [`vanguard`], add: { guard: 0.08, dmg: 0.06 } },
   { id: `reaping`, glyph: `effect`, name: `Marca da Ceifa`, description: `+8% de dano e +4% de crítico`, max: 4, classes: [`reaper`], add: { dmg: 0.08, crit: 0.04 } },
@@ -8856,7 +8865,9 @@ class RunHud {
         ),
       );
     }
-    document.body.append(this.el);
+    // na mesma camada dos menus, para a mochila abrir por cima do HUD
+    (document.getElementById(C.parentId) ?? document.body).append(this.el);
+    this.relicId = s.relicId;
   }
   // Selo pequeno (poder, bônus ou alma): criado uma vez e só mostrado ou escondido depois.
   selo(pai, id, faz, dica) {
@@ -9218,7 +9229,11 @@ var dh = class extends l.default.Scene {
       for (let ev of this.director.update(t / 1e3, r)) this.onSimEvent(ev);
       (n.ended && n.endReason !== `death`
           ? this.finish()
-          : (this.syncOverlay(), this.updateCamera(), this.drawWorld(), this.desenhaEsquiva(), this.hud.update()));
+          : (this.syncOverlay(), this.updateCamera(), this.drawWorld(), this.desenhaEsquiva(), this.trocouReliquia(), this.hud.update()));
+    }
+    // relíquia trocada na mochila: refaz o HUD para o botão dela aparecer, sumir ou mudar de ícone
+    trocouReliquia() {
+      this.hud.relicId !== this.sim.relicId && (this.hud.destroy(), (this.hud = new RunHud(this)));
     }
     abreMochila() {
       let n = this.sim;

@@ -353,6 +353,15 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
 .toque .caixa{gap:4px;padding:0 18px 8px}
 .toque .caixa h2{font-size:28px}
 
+@media (max-height:350px){
+  .toque .menu-pausa .caixa p{display:none}
+}
+@media (max-width:700px) and (orientation:landscape){
+  .toque .equip-layout{--cell:48px;gap:12px;margin-top:6px}
+  .toque .equip-stats{width:112px}
+  .toque .acc-col{--cell:44px;gap:4px}
+  .toque .chefe{width:34vw}
+}
 @media (orientation:portrait){
   .toque .topo{top:calc(var(--cima) + 122px)}
   .toque .chefe{width:78vw}

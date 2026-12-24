@@ -29,7 +29,6 @@ Procure pelo **nome do símbolo**; a tabela do fim traz as linhas atuais e é re
 | `tools/build.py` | Gera `jogar.html`. Só embute imagens cujo caminho apareça **literal** no `game.js` ou no `style.css` (nada de montar o caminho com template) |
 | `tools/smoke_test.py` | Teste de fumaça em navegador (Playwright) |
 | `tools/inventario.py` / `tools/mapa.py` | Refazem `docs/INVENTARIO.md` / a tabela de linhas deste arquivo |
-| `survivors-hell/` e `survivors-hell.html` | **Cópias antigas.** Ignore. |
 
 ## 2. Rodar e testar
 
@@ -63,7 +62,7 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 - **`dm` é a simulação pura** (sem Phaser): dá para rodar milhares de passos com `step(dt, input)` para testar balanceamento. `dh` só desenha.
 - **Cidade e labirinto são a mesma cena** (`np`); `sf.lugar` diz qual. Mapa do labirinto em `LAB_MAPA` (`#` parede, `.` chão, `,` salão, `1`–`9` e `X` portões, `S` saída, `b` braseiro, `o` enfeite de beco sem saída). A entrada fica na clareira a leste da cidade (`CITY_MAP.porta`), ligada à praça por uma trilha. São 17×11 salas, 25 becos e 9 voltas.
 - **Parede só barra:** `anda(o, dx, dy, livre)` anda um eixo por vez e desliza; `livrePerto` só age se alguém nascer dentro de uma parede. Nada empurra o herói.
-- **HUD em HTML:** `RunHud` (expedição e portal) e `HubHud` (cidade) ficam por cima do canvas; o Phaser só desenha o mundo.
+- **HUD em HTML:** `RunHud` (expedição e portal) e `HubHud` (cidade) ficam por cima do canvas, dentro de `#game-root`, a mesma camada dos menus (`.panel-backdrop` vem por cima); o Phaser só desenha o mundo. Trocar a relíquia refaz o `RunHud` (`trocouReliquia`).
 - **Celular:** `TOQUE` é decidido ao abrir (tela de toque, ou `?celular=1`) e põe `.toque` no `<html>`. `Controles` tem o direcional e os botões; a dica do item vira ficha com as ações (`openItemMenu`). `NITIDEZ` limita a resolução do canvas e `applyZoom` aproxima a câmera.
 - **Tela cheia e instalação:** `telaCheia()` (só dentro de um toque; o iPhone não permite) e `linhaInstalar()`. O registro do `sw.js` fica no `dev.html`, que é a base do `jogar.html`.
 - **Expedição pausada:** `suspendExpedition` guarda a simulação na memória (`simPausada`) e o `retrato()` dela em `pendingRun`; `retomaExpedicao` usa a memória ou, depois de recarregar a página, `restaura(retrato)`. O retrato também é salvo a cada horda vencida.
@@ -195,7 +194,7 @@ Depois registre em `CHANGELOG.md`.
 | Ícones e dicas | `ICONE_FAMILIAS`: 2257 · `icone`: 2263 · `iconCell`: 2278 · `icUrl`: 2308 · `icEl`: 2473 · `icoEl`: 2312 · `na`: 2485 · `itemBox`: 2550 · `attachItemTip`: 2470 · `fillItemTip`: 2378 · `openItemMenu`: 2579 · `ligaDica`: 2432 · `ligaAcoes`: 2462 |
 | Menus e sessão | `da`: 2677 · `od`: 4454 · `sf`: 4666 |
 | Chefes | `ii`: 1554 · `ni`: 1436 · `ri`: 1470 · `cu`: 4359 · `bossGold`: 4310 · `BOSS_MOVES`: 5948 · `GOLPE_NOME`: 5972 · `BOSS_KIT`: 5978 · `bossMarcas`: 5994 · `portalBossHp`: 5998 · `portalBossDamage`: 5999 · `CHEFE_SHEETS`: 2021 |
-| Horda | `ip`: 5616 · `rp`: 5615 · `op`: 5685 · `sp`: 5695 · `HORDE`: 2052 · `ELITES`: 5748 · `DROP`: 5756 · `WAVE_COMBOS`: 5712 · `up`: 5727 · `cp`: 5705 · `em`: 5778 · `RUN_UPS`: 5797 · `tm`: 5799 · `PODERES`: 5819 · `BONUS`: 5839 · `ghostBonus`: 6002 · `ghostShare`: 6004 · `dm`: 6005 · `eh`: 8059 · `dh`: 8645 · `RunHud`: 8370 · `Controles`: 8319 · `TOQUE`: 2107 · `NITIDEZ`: 9622 |
+| Horda | `ip`: 5616 · `rp`: 5615 · `op`: 5685 · `sp`: 5695 · `HORDE`: 2052 · `ELITES`: 5748 · `DROP`: 5756 · `WAVE_COMBOS`: 5712 · `up`: 5727 · `cp`: 5705 · `em`: 5778 · `RUN_UPS`: 5797 · `tm`: 5799 · `PODERES`: 5819 · `BONUS`: 5839 · `ghostBonus`: 6002 · `ghostShare`: 6004 · `dm`: 6005 · `eh`: 8059 · `dh`: 8647 · `RunHud`: 8370 · `Controles`: 8319 · `TOQUE`: 2107 · `NITIDEZ`: 9628 |
 | Almas | `SOUL_RARITY`: 2068 · `SOUL_FORCA`: 2070 · `SOUL_ASPECTOS`: 2073 · `FUSAO_CUSTO`: 2084 · `SOUL_PRICE`: 2108 · `novaAlma`: 2095 · `soulSoma`: 2099 · `soulInfoText`: 2198 · `soulIconEl`: 2351 · `SOUL_TIPOS`: 2172 · `nivelHorda`: 2066 · `SANTA`: 5853 · `SERVO_GOLPES`: 2184 · `SOUL_POWER`: 2168 · `fillSoulTip`: 2143 |
 | Sprites | `PIXEL`: 354 · `PODER_FR`: 5835 · `HORDE_SKINS`: 1904 · `MON_ANIMS`: 1927 · `HERO`: 2207 · `heroUpdate`: 2241 · `uf`: 5231 |
 
