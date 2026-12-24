@@ -1,5 +1,5 @@
 """Monta a folha de ícones 32x32: armas, elmos, armaduras, livros, colares e talismãs vêm do acervo CC0
-(icones_dcss.py); relicários, orbes, relíquias de chefe, anéis, pulseiras, materiais e glifos são desenhados aqui.
+(icones_dcss.py); orbes, relíquias de chefe, anéis, pulseiras, materiais e glifos são desenhados aqui.
 
 Uso: python tools/gerar_icones.py [previa.png]
 Grava assets/sprites/icones.png. A ordem de FAMILIAS é a mesma de ICONE_FAMILIAS no game.js:
@@ -82,25 +82,6 @@ def espada(t, i, cor):
     t.pinta(t.m_oval(*ax(0.4, 0), 2.2), cg, 1, dither=0)
     x, y = ax(ini - 1, 0)
     t.chapa(t.m_oval(x, y, 1.5), gema)
-
-
-def relicario(t, i, cor):
-    metal, punho, gema = cor
-    mt = ramp(metal)
-    t.pinta(t.m_poly([(6, 14), (26, 14), (26, 27), (6, 27)]), mt, 2, dither=0)
-    teto = [[(4, 14), (16, 4), (28, 14)], [(5, 14), (8, 7), (24, 7), (27, 14)], spline([(4, 14), (8, 6), (16, 4), (24, 6), (28, 14)], False)][i % 3]
-    t.pinta(t.m_poly(teto), ramp(mix(metal, punho, 0.35)), 2, dither=0)
-    t.chapa(t.m_poly([(10, 17), (22, 17), (22, 25), (10, 25)]), 0x140C20)
-    t.chapa(t.m_oval(16, 21, 3.4 - (i % 2) * 0.6, 3.6), gema)
-    t.px(15, 19, 0xFFFFFF)
-    if i % 2:
-        t.chapa(t.m_line([(16, 17), (16, 25)], 1), mix(metal, 0xFFFFFF, 0.4))
-    for x in (8, 24):
-        t.pinta(t.m_line([(x, 14), (x, 28)], 2.4), ramp(0xC9A24A), 1, dither=0)
-    t.pinta(t.m_line([(5, 28), (27, 28)], 2.4), ramp(0xC9A24A), 1, dither=0)
-    if i > 3:
-        t.pinta(t.m_line([(16, 1.5), (16, 6)], 1.8), ramp(0xF2C46B), 1, dither=0)
-        t.pinta(t.m_line([(14, 3.4), (18, 3.4)], 1.8), ramp(0xF2C46B), 1, dither=0)
 
 
 def orbe(t, i, cor):
@@ -335,7 +316,7 @@ def hud(t, i, _):
 
 FAMILIAS = [
     ("sword", dcss.ESPADAS), ("scythe", dcss.FOICES), ("staff", dcss.CAJADOS),
-    ("relicario", relicario, LOJA), ("orbe", orbe, LOJA), ("amuleto", dcss.AMULETOS_SAGRADOS), ("bossrelic", reliquia_chefe, CHEFE),
+    ("relicario", dcss.RELICARIOS), ("orbe", orbe, LOJA), ("amuleto", dcss.AMULETOS_SAGRADOS), ("bossrelic", reliquia_chefe, CHEFE),
     ("book", dcss.LIVROS), ("ring", anel, ACESSORIOS), ("amulet", dcss.COLARES), ("talisman", dcss.TALISMAS), ("bracelet", bracelete, ACESSORIOS),
     ("helmet", dcss.ELMOS), ("armor", dcss.ARMADURAS), ("misc", diversos, [None] * 6), ("glyph", glifo, [None] * 16),
     ("poder", gerar_poderes.icones_poder()), ("hud", hud, [None] * 6),

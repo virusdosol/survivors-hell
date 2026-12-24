@@ -2,6 +2,17 @@
 
 ## [Não lançado]
 
+### Monstros originais, santa, porta mística e portões de 100 em 100
+- **Monstros da expedição** voltaram à arte original, com todas as animações.
+- **Chefes da expedição** voltaram a ser os próprios monstros em tamanho grande: 9 tipos, cada um com golpes próprios.
+- **Almas só dos chefes da expedição.** Os chefes dos portões não soltam mais alma. As runas do pacote enviado pelo dono são os sprites, uma por tipo e na cor do nível.
+- **Portões** liberam nas hordas 100, 200, … 1000. A dificuldade das hordas cresce mais devagar para isso ser possível, e a força dos 10 chefes foi refeita.
+- **Santa** de volta ao centro da praça e da expedição. É sólida, e os monstros contornam.
+- **Porta do labirinto** menor, com runas que pulsam, numa clareira separada da cidade, no fim de uma trilha.
+- **Relicários** com 10 desenhos novos, um santuário diferente para cada nível.
+- Ouro rende menos nas hordas altas. Almas de nível maior só caem mais adiante (nível 2 na horda 140, nível 3 na 450).
+- Aliados um pouco menores que os chefes inimigos, para não tapar o herói.
+
 ### Visual medieval, almas com ataque próprio e celular
 - **Parede só barra a passagem.** Antes, encostar numa quina podia arremessar o herói.
 - **Labirinto maior:** 17×11 salas, 25 becos sem saída, cada um com um enfeite, e 9 caminhos que dão voltas.

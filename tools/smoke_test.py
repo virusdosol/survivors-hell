@@ -57,7 +57,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>window.__game.scene.getScene('expedition').irCidade()"); cena("CityScene")
 
     # chefe do labirinto com a expedição ainda pausada
-    pg.evaluate(f"()=>{{const s={SESSAO};s.store.update(p=>({{...p,bestWave:50}}));s.syncPortals();s.startBoss(1)}}")
+    pg.evaluate(f"()=>{{const s={SESSAO};s.store.update(p=>({{...p,bestWave:100}}));s.syncPortals();s.startBoss(1)}}")
     cena("expedition"); pg.wait_for_timeout(600)
     pg.evaluate(f"()=>{{const s={SIM};s.killEnemy(s.boss)}}")
     cena("CityScene"); pg.wait_for_timeout(500)

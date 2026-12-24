@@ -5,7 +5,7 @@ Gera assets/sprites/poderes.png  quadros de 32x32 em 8 colunas, na ordem de PODE
      assets/sprites/efeitos.png  explosão, fogo e gelo sobre os monstros
      assets/sprites/bonus.png    frascos dos bônus momentâneos, na ordem de BONUS (32x32)
      assets/sprites/saque.png    baú do item no chão: linha = raridade (6), colunas = 4 quadros de brilho (32x32)
-     assets/sprites/almas.png    alma de chefe: linha = nível (6), coluna = aspecto (10), 32x32
+     assets/sprites/almas.png    alma de chefe de horda: linha = nível (6), coluna = tipo (9), 32x32, feita das runas de assets/fontes/runas
 As fontes vêm de assets/fontes/dcss (copiadas por tools/icones_dcss.py, que confere a licença).
 """
 import math
@@ -335,50 +335,30 @@ def bau(cor, i):
     return t.imagem()
 
 
-# símbolo de cada aspecto (7x7), na ordem de SOUL_ASPECTOS
-SIMBOLOS = [
-    ["#######", "#######", "#######", "#######", ".#####.", "..###..", "...#..."],  # muralha: escudo
-    ["...#...", "..###..", "..###..", ".#####.", ".#####.", ".#####.", "..###.."],  # maré: gota
-    ["#..#...", ".#..#..", "..#..#.", "...#..#", "..#..#.", ".#..#..", "#..#..."],  # eco: ondas
-    ["...#...", "..#.#..", ".##.##.", "###.###", ".##.##.", "..#.#..", "...#..."],  # estilhaço: cristal partido
-    ["...###.", "..###..", ".###...", ".#####.", "...##..", "..##...", ".##...."],  # tempestade: raio
-    [".####..", "######.", "##..##.", "#...##.", "...##..", "..##...", ".##...."],  # colheita: foice
-    ["...#...", "..##...", "..###..", ".#####.", "###.###", "##...##", ".##.##."],  # combustão: chama
-    [".#####.", "#######", "#..#..#", "#..#..#", "###.###", ".#####.", ".#.#.#."],  # ossos: caveira
-    ["..###..", ".#...#.", "#..#..#", "#.###.#", "#..#..#", ".#...#.", "..###.."],  # vazio: olho
-    ["#..#..#", "#..#..#", "##.#.##", "#######", "#######", ".......", "#######"],  # coroa
-]
+
+# as 9 runas do dono do jogo, uma por tipo de alma (mesma ordem de SOUL_TIPOS no game.js)
+RUNAS = ["fa318", "fa320", "fa322", "fa324", "fa326", "fa328", "fa330", "fa332", "fa334"]
 
 
 def alma(cor, n, a):
-    """Chama lisa em três tons com o símbolo do aspecto. O nível muda a cor e os adornos:
-    I chama, II e III línguas laterais, IV chifres de ferro, V de ouro, VI de ouro com brasas."""
-    t = Tela(32)
-    tinta, escuro, meio, claro = mix(cor, 0x0A0612, 0.86), mix(cor, 0x1A0830, 0.5), mix(cor, 0x2A1040, 0.12), mix(cor, 0xFFFFFF, 0.7)
-    if n >= 3:
-        chifre = ramp(0x8A8CA0 if n == 3 else 0xE0A83C, 1.1)
-        for l in (-1, 1):
-            t.pinta(t.m_line(spline([(16 + l * 7, 21), (16 + l * 12.5, 18), (16 + l * 13, 9), (16 + l * 9.5, 4)], False), 5, 0.8), chifre, 2, dither=0)
-    fora = [(16, 1.5), (19, 8), (24.5, 14), (25, 22), (21, 28.5), (16, 30), (11, 28.5), (7, 22), (7.5, 14), (13, 8)]
-    corpo = t.m_poly(spline(fora))
-    if n >= 1:
-        for l in (-1, 1)[: n]:
-            corpo |= t.m_poly(spline([(16 + l * 8, 6.5 if n > 1 else 8), (16 + l * 9.5, 13), (16 + l * 8, 20), (16 + l * 4, 18), (16 + l * 6, 12)]))
-    t.chapa(corpo, meio)
-    # sombra só do lado direito e embaixo: um corte liso, sem pontilhado
-    luz = t.m_poly(spline([(x - 3.2, y - 2.2) for x, y in fora])) | t.m_oval(12, 18, 5.5, 9)
-    t.chapa(corpo & ~luz, escuro)
-    miolo = t.m_poly(spline([(16, 9), (19, 13), (22, 18), (21.5, 24), (16, 27.5), (10.5, 24), (10, 18), (13, 13)]))
-    t.chapa(miolo, claro)
-    for y, l in enumerate(SIMBOLOS[a]):
-        for x, c in enumerate(l):
-            if c == "#":
-                t.img[16 + y, 13 + x] = (*tinta, 255)
-    if n == 5:
-        for x, y in ((3, 25), (28, 25), (3, 3), (28, 3)):
-            t.chapa(t.m_poly([(x, y - 2), (x + 1.6, y), (x, y + 2), (x - 1.6, y)]), 0xFFE9A8)
-    t.contorno()
-    return t.imagem()
+    """Runa em pixels dobrados, tingida com a cor do nível. Do nível IV em diante o sinal gravado se acende."""
+    r = np.array(Image.open(RAIZ / f"assets/fontes/runas/{RUNAS[a]}.png").convert("RGBA"))
+    m, v = r[..., 3] > 0, r[..., :3].astype(float).mean(-1)
+    c = np.array([cor >> 16, cor >> 8 & 255, cor & 255], float)
+    borda = m & (np.abs(r[..., 0].astype(int) - r[..., 1]) > 8)  # contorno arroxeado do desenho
+    sinal = m & ~borda & (v < 75)
+    f = r[..., :3].astype(float)
+    if n:
+        k = (v / 190)[..., None]
+        f = np.where(k < 1, c * k, c + (255 - c) * (k - 1) * 1.6)
+        f = np.where(borda[..., None], c * 0.22, f)
+        if n >= 3:
+            f = np.where(sinal[..., None], 255 - (255 - c) * 0.25, f)
+            f = np.where((m & ~borda & ~sinal)[..., None], f * 0.72, f)
+    out = r.copy()
+    out[..., :3] = np.clip(f, 0, 255)
+    out[~m] = 0
+    return Image.fromarray(out).resize((32, 32), 0)
 
 
 def grade(nome, desenha, cols=4):
@@ -391,7 +371,7 @@ def grade(nome, desenha, cols=4):
 
 
 def main():
-    ims = [poderes(), bonus(), grade("saque", lambda c, n, i: bau(c, i)), grade("almas", alma, 10)]
+    ims = [poderes(), bonus(), grade("saque", lambda c, n, i: bau(c, i)), grade("almas", alma, 9)]
     efeitos()
     n, fr = 0, []
     for nome, l in PODERES:

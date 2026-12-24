@@ -8,7 +8,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `CityScene`
 - `expedition`
 
-## Texturas e spritesheets (20)
+## Texturas e spritesheets (22)
 - `adornos`
 - `almas`
 - `arenas`
@@ -21,11 +21,13 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `koboldIdle`
 - `monSoul`
 - `poderes`
+- `porta`
 - `portais`
 - `portalSwirl`
 - `portoes`
 - `poste`
 - `saque`
+- `statueImg`
 - `tecela`
 - `tiros`
 - `vikingIdle`
@@ -39,7 +41,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 ## Controles
 - `UP,DOWN,LEFT,RIGHT,SPACE`
 
-## Nomes de itens, melhorias e entidades (161)
+## Nomes de itens, melhorias e entidades (159)
 - ${def.name} de Campanha ${[
 - ${wn} de Campanha ${tn}
 - Afinidade Elemental
@@ -68,16 +70,13 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Canalização
 - Carne Sombria
 - Ceifa Total
-- Ceifada
 - Ceifador
 - Ceifeiro das Estações Perdidas
-- Chuva de Estrelas
 - Chuva de Meteoros
 - Chuva de Meteoros de Cobre
 - Ciclo Reverso
 - Clareza
 - Cogumelo Venenoso
-- Colapso
 - Colheita
 - Colheita Noturna
 - Colosso de Sal e Ossos
@@ -85,13 +84,13 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Conjurador Sombrio
 - Coração Coroado de Estrelas Mortas
 - Coração de Gravidade Invertida
-- Coroa
 - Coroa de Relâmpagos Cegos
-- Corrente de Raios
 - Corte Largo
 - Cota de Malha
 - Couraça
 - Couro Reforçado
+- Cuspe de Dentes
+- Dança de Sangue
 - Dardos Arcanos
 - Domínio
 - Dreno Vital
@@ -107,6 +106,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Espada de Ferro
 - Espelho de Mil Ecos
 - Esporos
+- Esporos Ardentes
 - Esporões de Osso
 - Esqueleto Errante
 - Estilhaço
@@ -130,11 +130,11 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Goblin Saqueador
 - Golpe Pesado
 - Golpe Titânico
+- Golpe Traiçoeiro
 - Guarda Espectral
 - Guarda Firme
 - Investida
 - Lança de Cristal
-- Leque de Vidro
 - Limo Vivo
 - Livro
 - Longo Alcance
@@ -155,19 +155,19 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Olhar Maldito
 - Olho Certeiro
 - Olho Voador
-- Onda de Maré
+- Onda de Limo
 - Ossos
-- Passo do Eco
 - Passo Leve
 - Passo Sombrio
 - Passos Firmes
-- Pisão de Ferro
+- Pisada Marcial
 - Poder Ancestral
 - Poça Ácida
 - Pressa
 - Projétil Extra
 - Pulso Arcano
 - Punho do Colapso Estelar
+- Raio Ocular
 - Ratazana Veloz
 - Recuperação
 - Redemoinho Espectral
@@ -183,7 +183,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Singularidade Negra
 - Soldado Caído
 - Sombra Veloz
-- Sopro de Brasas
 - Sugar Sangue
 - Talismã
 - Tempestade
@@ -192,6 +191,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Ticket de Troca de Classe
 - Titã de Vidro Quebrado
 - Tornado
+- Turbilhão Faminto
 - Tóxico
 - Vanguarda
 - Vazio
@@ -209,9 +209,9 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `rare`
 - `uncommon`
 
-## Textos da interface (457)
+## Textos da interface (456)
+-  a linha dos pés, 
 -  até 
--  é a linha dos pés e 
 - +1 projétil com 55% do dano
 - +12% de chance de efeito elemental e +10% de vida máxima.
 - +12% de chance de itens, moedas e bônus
@@ -289,7 +289,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Chapéu
 - Chefe aliado
 - Chefe derrotado!
-- Chuva de Estrelas
 - Chuva de faíscas
 - Chuva de Meteoros
 - Chuva de Meteoros de Cobre
@@ -315,7 +314,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Coroa de Relâmpagos Cegos
 - Coroa do Vazio
 - Coroa que devora a luz
-- Corrente de Raios
+- corta em círculo e devolve vida a você
 - Corte do vazio
 - Corte Largo
 - Cota de Malha
@@ -327,11 +326,13 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Crânio Coroado de Sal
 - Cura 35% da vida e cancela projéteis e ataques em curso.
 - Cura mais e dura mais
+- Cuspe de Dentes
 - Custo: 1 ponto
 - Círculo que cura você e protege de 25% do dano
+- Dança de Sangue
 - Dardos Arcanos
 - Dardos mágicos que perseguem o alvo
-- deixa o chão em chamas por três segundos
+- deixa o chão em brasa por três segundos
 - deixa ácido no chão
 - Derrotar o chefe 1
 - Derrotar o chefe 2
@@ -342,7 +343,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Deserto de Sal
 - Desistir da luta
 - Diadema das Marés
-- dispara cinco estilhaços em leque
 - Domínio
 - Doze meteoros de 180% do seu dano caem sobre os inimigos.
 - Dreno Vital
@@ -368,6 +368,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Espada Flamejante Antiga
 - Espelho de Mil Ecos
 - Espiral de espuma
+- Esporos Ardentes
 - Esporões de Osso
 - Esqueleto Errante
 - Esta alma já está no nível máximo.
@@ -388,7 +389,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Explosão de 600% do seu dano que apaga projéteis e empurra tudo.
 - Explosão em toda a tela
 - Faltam moedas no banco.
-- faz três estrelas caírem sobre os mais próximos
 - Febre do Ouro
 - Fenda do Vazio
 - Fendas cruzadas
@@ -428,6 +428,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Goblin Saqueador
 - Golpe Pesado
 - Golpe Titânico
+- Golpe Traiçoeiro
+- golpeia o chão e atordoa todos em volta
 - Guarda Espectral
 - Guarda Firme
 - Guardar no banco
@@ -445,13 +447,11 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - JSON inválido
 - Já existe uma atividade em andamento.
 - já existe uma expedição ativa
-- Labirinto dos Chefes
 - Lança de Cristal
 - Lança que atravessa todos em linha reta
 - lança uma onda que atravessa a fila e deixa lento
 - Lendária
 - Lendário
-- Leque de Vidro
 - Limo Vivo
 - Linha de frente. Golpes fortes em arco, muita vida e defesa.
 - Longo Alcance
@@ -522,7 +522,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Olho Certeiro
 - Olho do Furacão
 - Olho Voador
-- Onda de Maré
+- Onda de Limo
 - Onda rasteira
 - Operação recusada.
 - Orbe das Profundezas
@@ -531,13 +531,12 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Ossos que se erguem
 - Paralisa por 2 s tudo ao redor e causa 250% do seu dano.
 - Passo de colosso
-- Passo do Eco
 - Passo Leve
 - Passo Sombrio
 - Passos Firmes
 - Pertence a outra classe
+- Pisada Marcial
 - Pisão de bigorna
-- Pisão de Ferro
 - Placas de Vidro Temperado
 - Poder Ancestral
 - Poderes e habilidades recarregam 3× mais rápido
@@ -569,6 +568,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Quem colhe o tempo
 - Raio giratório
 - Raio no chão
+- Raio Ocular
 - Raiz que prende
 - Rajada de rebites
 - Ratazana Veloz
@@ -617,7 +617,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Solo profano
 - Solo Sagrado
 - Sombra Veloz
-- Sopro de Brasas
 - Suga os inimigos para um ponto e explode
 - Sugar Sangue
 - Supernova anelar
@@ -635,6 +634,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Todos os inimigos param
 - Totens de proteção
 - Tridente Afogado
+- Turbilhão Faminto
 - Tóxico
 - Um anel de fogo queima os inimigos próximos
 - Um raio salta de inimigo em inimigo
@@ -646,7 +646,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Valor da compra excede o limite.
 - Valor de depósito inválido.
 - Valor de saque inválido.
-- varre em círculo e devolve vida a você
 - Vassalos de ouro
 - Vitalidade Arcana
 - Você ainda não tem 3 almas do mesmo nível guardadas.

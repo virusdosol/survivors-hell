@@ -284,11 +284,13 @@ function S(e) {
   return typeof e == `number` && Number.isFinite(e) && e >= 0;
 }
 var CITY_MAP = {
-  W: 1024,
+  W: 1600,
   H: 1024,
   ground: "assets/city/chao.png",
   spawn: [512, 704],
-  porta: [512, 560], // porta do labirinto, no centro da praça
+  santa: [512, 536], // estátua no centro da praça
+  porta: [1360, 460], // porta do labirinto, numa clareira à parte; a trilha sai da praça para leste
+  luzes: [[1010, 610], [1128, 548], [1210, 420], [1262, 330], [1458, 330], [1510, 440], [1470, 580], [1250, 590]],
   portal: [512, 192],
   trainer: [224, 512],
   merchant: [800, 512],
@@ -296,7 +298,9 @@ var CITY_MAP = {
   tecela: [720, 768],
   // [x, y, quadro de adornos.png]: 0-1 coluna e árvore, 6 estátua, 33-35 árvores, 36 fonte
   enfeites: [
-    [416, 216, 0], [608, 216, 0], [256, 336, 34], [184, 392, 33], [768, 336, 33], [848, 400, 35], [352, 248, 35], [672, 240, 34], [160, 640, 35], [416, 832, 33], [560, 864, 34], [608, 816, 35], [864, 640, 34], [464, 900, 35],
+    [416, 216, 0], [608, 216, 0], [256, 336, 34], [184, 392, 33], [768, 336, 33], [848, 400, 35], [352, 248, 35], [672, 240, 34], [160, 640, 35], [416, 832, 33], [560, 864, 34], [608, 816, 35], [896, 780, 34], [464, 900, 35],
+    // trilha e clareira da porta
+    [1000, 700, 33], [1068, 578, 35], [1130, 712, 34], [1236, 384, 33], [1300, 348, 0], [1420, 348, 0], [1490, 396, 34], [1500, 540, 35], [1262, 604, 0], [1440, 628, 33], [1318, 668, 35],
     [408, 640, 36],
   ],
 };
@@ -396,7 +400,8 @@ function R(lugar) {
     ...CITY_MAP.enfeites.map(([x, y]) => F(x, y - 10, 44, 20)),
     ...[`trainer`, `merchant`, `banker`, `tecela`].map((k) => F(CITY_MAP[k][0], CITY_MAP[k][1], 32, 28)),
     F(CITY_MAP.portal[0], CITY_MAP.portal[1], 40, 24),
-    F(CITY_MAP.porta[0], CITY_MAP.porta[1] - 26, 176, 40),
+    F(CITY_MAP.porta[0], CITY_MAP.porta[1] - 12, 84, 20),
+    F(CITY_MAP.santa[0], CITY_MAP.santa[1] - 16, 74, 34),
   ];
 }
 const tamanhoLugar = (lugar) => (lugar === `labirinto` ? { w: LAB.w, h: LAB.h } : { w: w.width, h: w.depth });
@@ -611,11 +616,29 @@ function en(e, lugar) {
     a(e.add.sprite(px, py - 40, `portalSwirl`, 0).setScale(PIXEL).setDepth(py).play(`portal-spin`));
     ups.push((t) => brilho.setAlpha(0.35 + 0.12 * Math.sin(t / 360)));
     placa(px, py - 104, `Expedição`, py + 2);
+    // a santa, no centro da praça
+    let [ax, ay] = CITY_MAP.santa;
+    a(e.add.image(ax, ay, `statueImg`).setOrigin(0.5, 1).setScale(PIXEL).setDepth(ay));
+    // a porta do labirinto: runas que pulsam, luz por baixo e fogos-fátuos na trilha
     let [dx, dy] = CITY_MAP.porta,
-      vao = luz(dx, dy - 70, 0x8a5cff, 1.4, 1.4, 0.3, dy + 1);
-    a(e.add.image(dx, dy, `portoes`, 2).setOrigin(0.5, 1).setScale(PIXEL).setDepth(dy));
-    ups.push((t) => vao.setAlpha(0.25 + 0.12 * Math.sin(t / 500)));
-    placa(dx, dy - 200, `Labirinto dos Chefes`, dy + 2);
+      porta = a(e.add.sprite(dx, dy, `porta`, 0).setOrigin(0.5, 1).setScale(PIXEL).setDepth(dy)),
+      chama = luz(dx, dy - 46, 0x9a5cff, 1.5, 1.7, 0.2, dy + 1),
+      fresta = luz(dx, dy + 8, 0xb48cff, 1.7, 0.5, 0.3, X + 1);
+    ups.push((t) => {
+      let k = 0.5 + 0.5 * Math.sin(t / 900);
+      (porta.setFrame(Math.min(3, Math.floor(k * 4))), chama.setAlpha(0.1 + 0.2 * k), fresta.setAlpha(0.2 + 0.3 * k));
+    });
+    CITY_MAP.luzes.forEach(([x, y], i) => {
+      let f = a(e.add.sprite(x, y, `tiros`, 9).setScale(PIXEL).setTint(0xc9a6ff).setDepth(y + 40)),
+        h = luz(x, y, 0x9a6cff, 0.8, 0.8, 0.3, y + 41);
+      ups.push((t) => {
+        let u = x + Math.sin(t / 1700 + i * 2) * 26,
+          v = y - 34 + Math.sin(t / 1100 + i * 3) * 12,
+          k = 0.55 + 0.45 * Math.sin(t / 620 + i * 1.7);
+        (f.setPosition(u, v).setAlpha(k), h.setPosition(u, v).setAlpha(0.35 * k));
+      });
+    });
+    placa(dx, dy - 112, `Labirinto`, dy + 2);
   } else {
     a(e.add.image(0, 0, labTextura(e)).setOrigin(0, 0).setScale(PIXEL).setDepth(X));
     // escuridão em degraus que acompanha o herói
@@ -632,7 +655,7 @@ function en(e, lugar) {
       });
     });
     LAB.becos.forEach((b, i) => a(e.add.image(b.x, b.y + 4, `becos`, (i * 5 + (i >> 2)) % 6).setOrigin(0.5, 46 / 48).setScale(PIXEL).setDepth(b.y)));
-    a(e.add.image(LAB.spawn.x, LAB.spawn.y, `portoes`, 2).setOrigin(0.5, 1).setScale(1).setDepth(LAB.spawn.y));
+    a(e.add.image(LAB.spawn.x, LAB.spawn.y, `porta`, 2).setOrigin(0.5, 1).setScale(PIXEL).setDepth(LAB.spawn.y));
     placa(LAB.spawn.x, LAB.spawn.y - 104, `Saída`, 9e4 + 2);
     for (let b of ii) {
       let q = LAB.portoes[b.portal],
@@ -1532,7 +1555,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-1`,
       portal: 1,
-      requiredWave: 5,
+      requiredWave: 100,
       name: `Sentinela de Ferro Oxidado`,
       title: `Guardiã da primeira ponte`,
       palette: { body: 7031342, accent: 0xd08c4a, glow: 0xffb36b },
@@ -1549,7 +1572,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-2`,
       portal: 2,
-      requiredWave: 8,
+      requiredWave: 200,
       name: `Mãe das Marés Cinzentas`,
       title: `Voz que afoga`,
       palette: { body: 2902635, accent: 8374504, glow: 0xbfe9ff },
@@ -1566,7 +1589,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-3`,
       portal: 3,
-      requiredWave: 11,
+      requiredWave: 300,
       name: `Eco Sem Rosto`,
       title: `O que repete tua voz`,
       palette: { body: 3877455, accent: 0xb08cff, glow: 0xd9c7ff },
@@ -1583,7 +1606,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-4`,
       portal: 4,
-      requiredWave: 14,
+      requiredWave: 400,
       name: `Titã de Vidro Quebrado`,
       title: `Colosso de estilhaços`,
       palette: { body: 2768207, accent: 0x9be3ff, glow: 0xe0f7ff },
@@ -1600,7 +1623,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-5`,
       portal: 5,
-      requiredWave: 17,
+      requiredWave: 500,
       name: `Rei-Corvo das Tempestades`,
       title: `Senhor das asas de raio`,
       palette: { body: 1711403, accent: 6122454, glow: 0xa7b4ff },
@@ -1617,7 +1640,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-6`,
       portal: 6,
-      requiredWave: 20,
+      requiredWave: 600,
       name: `Ceifeiro das Estações Perdidas`,
       title: `Quem colhe o tempo`,
       palette: { body: 4151866, accent: 0xb5d48a, glow: 0xe2f5b8 },
@@ -1634,7 +1657,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-7`,
       portal: 7,
-      requiredWave: 23,
+      requiredWave: 700,
       name: `Arauto das Brasas Eternas`,
       title: `Fogo que nunca apaga`,
       palette: { body: 5906196, accent: 0xff6a2a, glow: 0xffc27a },
@@ -1651,7 +1674,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-8`,
       portal: 8,
-      requiredWave: 26,
+      requiredWave: 800,
       name: `Colosso de Sal e Ossos`,
       title: `Montanha de tudo que foi`,
       palette: { body: 9210496, accent: 0xe8e2d0, glow: 0xfffbea },
@@ -1668,7 +1691,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-9`,
       portal: 9,
-      requiredWave: 29,
+      requiredWave: 900,
       name: `Senhor do Vazio Dourado`,
       title: `Coroa que devora a luz`,
       palette: { body: 2826512, accent: 0xd9a441, glow: 0xffe08a },
@@ -1685,7 +1708,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-10`,
       portal: 10,
-      requiredWave: 33,
+      requiredWave: 1000,
       name: `Coração Coroado de Estrelas Mortas`,
       title: `O fim que pulsa`,
       palette: { body: 1773358, accent: 0xc86bff, glow: 0xffffff },
@@ -1879,7 +1902,6 @@ function ta(e) {
   return ea[e]?.name ?? e;
 }
 const HORDE_SKINS = [`slime`, `mimic`, `rat`, `bat`, `goblin`, `mushroom`, `flyingeye`, `skeleton`, `soldier`].map((id) => ({ id }));
-const BOSS_SKIN = `mimicboss`;
 const TYPE_OF = {
   brute: `orc`,
   swarmer: `blood`,
@@ -1894,35 +1916,105 @@ const TYPE_OF = {
   mushroom: `mushroom`,
   flyingeye: `flyingeye`,
 };
-// Folha padronizada: uma imagem por monstro. `pe` é a linha dos pés e `voa` a altura do voo,
-// `alt`/`larg` medem o corpo em pixels do desenho e cada animação é [primeiro quadro, último, quadros por segundo].
-function folhaPadrao(file, fw, fh, pe, voa, alt, larg, an) {
+// Monstros com a arte original de cada pacote. `corpo` é a altura do corpo no desenho (define a escala, para todos terem o mesmo porte),
+// `lado` o tamanho do quadro, `pe` a linha dos pés, `voa` a altura do voo e `alt`/`larg` a medida do corpo, tudo em pixels do desenho.
+// Cada animação é [folha, primeiro quadro, último, quadros por segundo].
+function monstro(corpo, lado, pe, voa, alt, larg, an) {
   let anims = {};
-  for (let [k, [start, end, fps]] of Object.entries(an)) anims[k] = { file, fw, fh, start, end, fps, loop: k === `idle` || k === `walk` };
-  return { footY: (pe + voa) / fh, alt, larg, voa, anims };
+  for (let [k, [file, start, end, fps]] of Object.entries(an)) anims[k] = { file, fw: lado, fh: lado, start, end, fps, loop: k === `idle` || k === `walk` };
+  return { corpo, footY: (pe + voa) / lado, alt, larg, voa, anims };
 }
 const MON_ANIMS = {
-  // <padrao> gerado por tools/padronizar_sprites.py
-  orc: folhaPadrao(`assets/monsters/padrao/orc.png`, 70, 45, 40, 0, 23, 33, { idle: [0, 5, 6], walk: [6, 13, 9], attack: [14, 19, 14], hurt: [20, 22, 14], death: [23, 26, 8] }),
-  blood: folhaPadrao(`assets/monsters/padrao/blood.png`, 54, 34, 31, 0, 17, 22, { idle: [0, 5, 6], walk: [6, 13, 9], attack: [14, 21, 14], hurt: [22, 24, 14], death: [25, 28, 8] }),
-  demon: folhaPadrao(`assets/monsters/padrao/demon.png`, 80, 32, 27, 0, 25, 26, { idle: [0, 5, 6], walk: [6, 13, 9], attack: [14, 20, 14], hurt: [21, 23, 14], death: [24, 27, 8] }),
-  soldier: folhaPadrao(`assets/monsters/padrao/soldier.png`, 58, 39, 34, 0, 25, 22, { idle: [0, 5, 6], walk: [6, 13, 9], attack: [14, 19, 14], hurt: [20, 22, 14], death: [23, 26, 8] }),
-  goblin: folhaPadrao(`assets/monsters/padrao/goblin.png`, 70, 37, 35, 0, 28, 23, { idle: [0, 3, 6], walk: [4, 11, 10], attack: [12, 19, 14], hurt: [20, 23, 14], death: [24, 27, 8] }),
-  mushroom: folhaPadrao(`assets/monsters/padrao/mushroom.png`, 62, 38, 35, 0, 28, 19, { idle: [0, 3, 6], walk: [4, 11, 10], attack: [12, 19, 14], hurt: [20, 23, 14], death: [24, 27, 8] }),
-  skeleton: folhaPadrao(`assets/monsters/padrao/skeleton.png`, 86, 40, 38, 0, 33, 30, { idle: [0, 3, 6], walk: [4, 7, 7], attack: [8, 15, 14], hurt: [16, 19, 14], death: [20, 23, 8] }),
-  flyingeye: folhaPadrao(`assets/monsters/padrao/flyingeye.png`, 54, 41, 36, 9, 23, 35, { idle: [0, 7, 8], walk: [8, 15, 12], attack: [16, 23, 14], hurt: [24, 27, 14], death: [28, 31, 8] }),
-  slime: folhaPadrao(`assets/monsters/padrao/slime.png`, 134, 34, 32, 0, 17, 39, { idle: [0, 13, 8], walk: [14, 19, 9], attack: [20, 38, 22], hurt: [39, 41, 12], death: [42, 52, 12] }),
-  mimic: folhaPadrao(`assets/monsters/padrao/mimic.png`, 78, 42, 40, 0, 24, 34, { idle: [0, 2, 4], walk: [3, 8, 9], attack: [9, 22, 16], hurt: [23, 25, 12], death: [26, 31, 10] }),
-  rat: folhaPadrao(`assets/monsters/padrao/rat.png`, 52, 20, 18, 0, 16, 31, { idle: [0, 9, 7], walk: [10, 17, 13], attack: [18, 29, 16], hurt: [30, 32, 12], death: [33, 38, 10] }),
-  bat: folhaPadrao(`assets/monsters/padrao/bat.png`, 58, 41, 34, 11, 18, 39, { idle: [0, 10, 12], walk: [11, 21, 14], attack: [22, 32, 16], hurt: [33, 35, 12], death: [36, 39, 8] }),
-  mimicboss: folhaPadrao(`assets/monsters/padrao/mimicboss.png`, 144, 35, 33, 0, 30, 42, { idle: [0, 8, 6], walk: [9, 17, 8], attack: [18, 30, 12], hurt: [31, 34, 16], death: [35, 41, 9] }),
-  // </padrao>
+  orc: monstro(18, 100, 59, 0, 20, 24, {
+    idle: [`assets/monsters/orc-idle.png`, 0, 5, 6],
+    walk: [`assets/monsters/orc-walk.png`, 0, 7, 9],
+    attack: [`assets/monsters/orc-attack.png`, 0, 5, 14],
+    hurt: [`assets/monsters/orc-hurt.png`, 0, 3, 12],
+    death: [`assets/monsters/orc-death.png`, 0, 3, 10],
+  }),
+  blood: monstro(15, 100, 59, 0, 19, 22, {
+    idle: [`assets/monsters/blood-idle.png`, 0, 5, 6],
+    walk: [`assets/monsters/blood-walk.png`, 0, 7, 9],
+    attack: [`assets/monsters/blood-attack.png`, 0, 7, 14],
+    hurt: [`assets/monsters/blood-hurt.png`, 0, 3, 12],
+    death: [`assets/monsters/blood-death.png`, 0, 3, 10],
+  }),
+  demon: monstro(20, 100, 59, 0, 22, 22, {
+    idle: [`assets/monsters/demon-idle.png`, 0, 5, 6],
+    walk: [`assets/monsters/demon-walk.png`, 0, 7, 9],
+    attack: [`assets/monsters/demon-attack.png`, 0, 6, 14],
+    hurt: [`assets/monsters/demon-hurt.png`, 0, 3, 12],
+    death: [`assets/monsters/demon-death.png`, 0, 3, 10],
+  }),
+  soldier: monstro(21, 100, 59, 0, 22, 19, {
+    idle: [`assets/monsters/soldier-idle.png`, 0, 5, 6],
+    walk: [`assets/monsters/soldier-walk.png`, 0, 7, 9],
+    attack: [`assets/monsters/soldier-attack.png`, 0, 5, 14],
+    hurt: [`assets/monsters/soldier-hurt.png`, 0, 3, 12],
+    death: [`assets/monsters/soldier-death.png`, 0, 3, 10],
+  }),
+  slime: monstro(18, 156, 87, 0, 20, 39, {
+    idle: [`assets/monsters/slime-idle.png`, 0, 13, 6],
+    walk: [`assets/monsters/slime-walk.png`, 0, 5, 9],
+    attack: [`assets/monsters/slime-attack.png`, 0, 18, 14],
+    hurt: [`assets/monsters/slime-hurt.png`, 0, 2, 12],
+    death: [`assets/monsters/slime-death.png`, 0, 10, 10],
+  }),
+  mimic: monstro(28, 146, 83, 0, 28, 34, {
+    idle: [`assets/monsters/mimic-walk.png`, 0, 2, 4],
+    walk: [`assets/monsters/mimic-walk.png`, 0, 5, 9],
+    attack: [`assets/monsters/mimic-attack.png`, 0, 13, 14],
+    hurt: [`assets/monsters/mimic-hurt.png`, 0, 2, 12],
+    death: [`assets/monsters/mimic-death.png`, 0, 5, 10],
+  }),
+  rat: monstro(19, 70, 45, 0, 20, 34, {
+    idle: [`assets/monsters/rat-idle.png`, 0, 9, 6],
+    walk: [`assets/monsters/rat-walk.png`, 0, 7, 9],
+    attack: [`assets/monsters/rat-attack.png`, 0, 11, 14],
+    hurt: [`assets/monsters/rat-hurt.png`, 0, 2, 12],
+    death: [`assets/monsters/rat-death.png`, 0, 5, 10],
+  }),
+  bat: monstro(24, 87, 63, 8, 25, 44, {
+    idle: [`assets/monsters/bat-idle.png`, 0, 10, 6],
+    walk: [`assets/monsters/bat-walk.png`, 0, 10, 9],
+    attack: [`assets/monsters/bat-attack.png`, 0, 10, 14],
+    hurt: [`assets/monsters/bat-hurt.png`, 0, 2, 12],
+    death: [`assets/monsters/bat-death.png`, 0, 3, 10],
+  }),
+  goblin: monstro(37, 150, 101, 0, 37, 32, {
+    idle: [`assets/monsters/goblin-attack.png`, 0, 3, 5],
+    walk: [`assets/monsters/goblin-attack.png`, 0, 11, 10],
+    attack: [`assets/monsters/goblin-attack.png`, 0, 11, 16],
+    hurt: [`assets/monsters/goblin-attack.png`, 0, 1, 14],
+    death: [`assets/monsters/goblin-attack.png`, 0, 11, 8],
+  }),
+  mushroom: monstro(37, 150, 101, 0, 37, 27, {
+    idle: [`assets/monsters/mushroom-attack.png`, 0, 3, 5],
+    walk: [`assets/monsters/mushroom-attack.png`, 0, 10, 10],
+    attack: [`assets/monsters/mushroom-attack.png`, 0, 10, 16],
+    hurt: [`assets/monsters/mushroom-attack.png`, 0, 1, 14],
+    death: [`assets/monsters/mushroom-attack.png`, 0, 10, 8],
+  }),
+  flyingeye: monstro(24, 150, 91, 10, 23, 28, {
+    idle: [`assets/monsters/flyingeye-attack.png`, 0, 3, 5],
+    walk: [`assets/monsters/flyingeye-attack.png`, 0, 5, 10],
+    attack: [`assets/monsters/flyingeye-attack.png`, 0, 5, 16],
+    hurt: [`assets/monsters/flyingeye-attack.png`, 0, 1, 14],
+    death: [`assets/monsters/flyingeye-attack.png`, 0, 5, 8],
+  }),
+  skeleton: monstro(50, 150, 101, 0, 50, 38, {
+    idle: [`assets/monsters/skeleton-attack.png`, 0, 3, 5],
+    walk: [`assets/monsters/skeleton-attack.png`, 0, 5, 10],
+    attack: [`assets/monsters/skeleton-attack.png`, 0, 5, 16],
+    hurt: [`assets/monsters/skeleton-attack.png`, 0, 1, 14],
+    death: [`assets/monsters/skeleton-attack.png`, 0, 5, 8],
+  }),
 };
-// Tamanho de pixel único: 1 pixel de qualquer sprite = 2 do mundo, igual ao herói. Chefe-aliado aparece com um terço.
 // Altura, a partir do chão, por onde passam os tiros e os golpes.
 const TIRO_ALT = 26,
   GOLPE_ALT = 20;
-const monEsc = (tid, aliado) => (aliado && tid.startsWith(`chefe`) ? PIXEL / 3 : PIXEL);
+// Escala de cada sprite. Monstro comum fica com 45 de altura no mundo e o chefe de horda, que é o mesmo monstro maior, com 94.
+const monEsc = (tid, grande) => (MON_ANIMS[tid].corpo ? (grande ? 94 : 45) / MON_ANIMS[tid].corpo : PIXEL);
 
 // Chefes desenhados por tools/gerar_chefes.py: 26 quadros por chefe em duas linhas; pés em 108/116 da altura.
 // Os nove primeiros têm quadros de 174x174 e o chefe final de 220x220.
@@ -1954,8 +2046,9 @@ CHEFE_SHEETS.forEach((file, i) => {
   let q = { file: `assets/bosses/totem.png`, fw: 48, fh: 64, start: 0, end: 0, fps: 1, loop: true };
   MON_ANIMS.totem = { footY: 62 / 64, alt: 46, larg: 26, voa: 0, anims: { idle: q, walk: q, attack: q, hurt: q } };
 }
-// Cada monstro tem uma folha só, com todas as animações.
-const monTex = (tid) => `mon-${tid}`;
+// Uma textura por folha; `monTex` é a do monstro parado.
+const folhaTex = (file) => `mon-${file.split(`/`).pop()}`;
+const monTex = (tid) => folhaTex(MON_ANIMS[tid].anims.idle.file);
 const HORDE = {
   every: 7, // chefe a cada 7 hordas
   minionsMax: 5,
@@ -1968,7 +2061,10 @@ const HORDE = {
   minionSpeedMult: 1.1,
   minionDamageMult: 0.8,
 };
-// Almas de chefe. O nível (1 a 6) dá a cor, a mesma das raridades dos itens; o aspecto vem do chefe que a deixou.
+// Dificuldade da horda. Sobe rápido no começo e devagar depois, para dar tempo de chegar à horda 1000:
+// 6 → 6 · 100 → 17 · 300 → 26 · 500 → 32 · 1000 → 42. Vida, dano, elites, ouro e almas usam este número, não o da horda.
+const nivelHorda = (w) => (w <= 6 ? w : 6 * (w / 6) ** 0.38);
+// Almas dos chefes de horda. O nível (1 a 6) dá a cor, a mesma das raridades dos itens; o tipo (`aspecto`, 1 a 9) é o monstro que a deixou.
 const SOUL_RARITY = [`common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`];
 const SOUL_CORES = [0xb9bcc8, 0x5fd35f, 0x4da6ff, 0xa855f7, 0xffa23a, 0xff4f7b];
 const SOUL_FORCA = [1, 1.7, 2.6, 3.8, 5.4, 7.5]; // quanto o bônus do aspecto rende em cada nível
@@ -1984,19 +2080,20 @@ const SOUL_ASPECTOS = [
   { id: `combustao`, name: `Combustão`, txt: (k) => `${pct(Math.min(70, 7 * k))} de chance de o monstro explodir ao morrer (${pct(60 + 12 * k)} do dano)` },
   { id: `ossos`, name: `Ossos`, txt: (k) => `+${pct(3.5 * k)} de vida máxima e +${pct(1.2 * k)} de dano` },
   { id: `vazio`, name: `Vazio`, txt: (k) => `Poderes, Q e F recarregam ${pct(2.5 * k)} mais rápido; a cada 6 s um pulso atrai e fere (${pct(20 * k)} do dano)` },
-  { id: `coroa`, name: `Coroa`, txt: (k) => `+${pct(2.4 * k)} de dano, +${pct(1 * k)} de velocidade de ataque e +${pct(0.8 * k)} de crítico` },
 ];
 const FUSAO_CUSTO = [300, 900, 2600, 7500, 21000]; // ouro para juntar 3 almas do nível 1, 2, 3, 4 ou 5
 const soulLevel = (s) => Math.max(1, SOUL_RARITY.indexOf(s?.rarity) + 1);
-// Almas de saves antigos não têm aspecto: ele sai do chefe da aparência.
+// Tipo da alma (1 a 9), a posição em SOUL_TIPOS. Almas antigas eram dos chefes dos portões: cada uma vira a do monstro com o mesmo bônus.
 const soulAspecto = (s) => {
-  let n = s?.aspecto ?? +(/^chefe(\d+)$/.exec(s?.skin ?? ``)?.[1] ?? 0);
+  let n = s?.aspecto ?? (SOUL_TIPOS.findIndex((x) => x.id === s?.skin) + 1 || +(/^chefe(\d+)$/.exec(s?.skin ?? ``)?.[1] ?? 0));
+  if (n === 10) return 8;
   if (!n) for (let ch of String(s?.id ?? ``)) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
-  return ((n - 1 + 10) % 10) + 1;
+  return ((n - 1 + 9) % 9) + 1;
 };
-const soulNome = (s) => `Alma de ${SOUL_ASPECTOS[soulAspecto(s) - 1].name} ${ROMANO[soulLevel(s) - 1]}`;
+const soulTipo = (s) => SOUL_TIPOS[soulAspecto(s) - 1];
+const soulNome = (s) => `Alma de ${soulTipo(s).nome} ${ROMANO[soulLevel(s) - 1]}`;
 function novaAlma(nivel, aspecto, seq) {
-  return { id: `soul-${Date.now().toString(36)}-${seq}`, rarity: SOUL_RARITY[nivel - 1], aspecto, skin: `chefe${aspecto}` };
+  return { id: `soul-${Date.now().toString(36)}-${seq}`, rarity: SOUL_RARITY[nivel - 1], aspecto };
 }
 // Soma dos aspectos das almas equipadas: `{muralha: k, …}`.
 function soulSoma(list) {
@@ -2045,7 +2142,7 @@ const RETRATOS = {};
 // Dica da alma: o chefe e o golpe dele, o monstro que ele invoca e o golpe do monstro, e o bônus.
 function fillSoulTip(t, s) {
   let n = soulLevel(s),
-    g = SOUL_GOLPES[soulAspecto(s) - 1],
+    g = soulTipo(s),
     sv = soulServo(s),
     m = SERVO_GOLPES[sv],
     asp = SOUL_ASPECTOS[soulAspecto(s) - 1],
@@ -2055,8 +2152,8 @@ function fillSoulTip(t, s) {
   nome.style.color = colorHex(soulColorOf(s));
   t.replaceChildren(
     nome,
-    Z(`small`, { class: `tip-sub` }, `Alma de chefe · nível ${n} · ${RARITY_LABEL[s.rarity] ?? `Comum`}`),
-    bloco(monRetrato(`chefe${soulAspecto(s)}`, 56), `Chefe aliado`, ii[soulAspecto(s) - 1].name, g.name, `${g.txt} (${Math.round(soulPower(s) * 100)}% do seu dano)`),
+    Z(`small`, { class: `tip-sub` }, `Alma de chefe de horda · nível ${n} · ${RARITY_LABEL[s.rarity] ?? `Comum`}`),
+    bloco(monRetrato(g.id, 56), `Chefe aliado`, `${g.nome} Colossal`, g.name, `${g.txt} (${Math.round(soulPower(s) * 100)}% do seu dano)`),
     bloco(monRetrato(sv, 56), `Invoca até ${soulQtdServos(s)}`, m.nome, m.name, m.txt),
     bloco(soulIconEl(s), `Bônus para você`, asp.name, ``, asp.txt(SOUL_FORCA[n - 1])),
   );
@@ -2070,18 +2167,18 @@ function colorHex(c) {
 // Dano da alma aliada em relação ao golpe do herói, por nível.
 const SOUL_POWER = [0.35, 0.45, 0.55, 0.7, 0.85, 1.05];
 const soulPower = (s) => SOUL_POWER[soulLevel(s) - 1];
-// Golpe de cada chefe quando luta ao seu lado, na ordem de `ii`. cd = recarga, alc = distância para golpear. O efeito está em `golpeAlma`.
-const SOUL_GOLPES = [
-  { name: `Pisão de Ferro`, cd: 2, alc: 60, txt: `pisa forte e atordoa todos em volta` },
-  { name: `Onda de Maré`, cd: 1.9, alc: 250, txt: `lança uma onda que atravessa a fila e deixa lento` },
-  { name: `Passo do Eco`, cd: 1.5, alc: 420, txt: `surge atrás do alvo e golpeia duas vezes` },
-  { name: `Leque de Vidro`, cd: 1.8, alc: 270, txt: `dispara cinco estilhaços em leque` },
-  { name: `Corrente de Raios`, cd: 2, alc: 320, txt: `um raio salta por até quatro inimigos` },
-  { name: `Ceifada`, cd: 1.7, alc: 80, txt: `varre em círculo e devolve vida a você` },
-  { name: `Sopro de Brasas`, cd: 2.4, alc: 260, txt: `deixa o chão em chamas por três segundos` },
-  { name: `Esporões de Osso`, cd: 2.1, alc: 260, txt: `ergue uma fileira de ossos sob os inimigos` },
-  { name: `Colapso`, cd: 2.5, alc: 300, txt: `suga os inimigos para um ponto e esmaga` },
-  { name: `Chuva de Estrelas`, cd: 2.5, alc: 380, txt: `faz três estrelas caírem sobre os mais próximos` },
+// Os 9 tipos de alma, na ordem de SOUL_ASPECTOS: o monstro, a cor e o golpe dele como chefe aliado. O número do tipo também diz
+// quais golpes ele usa quando é o chefe da horda (BOSS_KIT). cd = recarga, alc = distância para golpear. O efeito está em `golpeAlma`.
+const SOUL_TIPOS = [
+  { id: `soldier`, nome: `Soldado`, cor: 0xaec2e0, name: `Pisada Marcial`, cd: 2, alc: 60, txt: `golpeia o chão e atordoa todos em volta` },
+  { id: `slime`, nome: `Limo`, cor: 0x7fdc8a, name: `Onda de Limo`, cd: 1.9, alc: 250, txt: `lança uma onda que atravessa a fila e deixa lento` },
+  { id: `goblin`, nome: `Goblin`, cor: 0xb8e05a, name: `Golpe Traiçoeiro`, cd: 1.5, alc: 420, txt: `surge atrás do alvo e golpeia duas vezes` },
+  { id: `mimic`, nome: `Mímico`, cor: 0xf2c46b, name: `Cuspe de Dentes`, cd: 1.8, alc: 270, txt: `cospe cinco dentes em leque` },
+  { id: `flyingeye`, nome: `Olho Voador`, cor: 0xc58cff, name: `Raio Ocular`, cd: 2, alc: 320, txt: `um raio salta por até quatro inimigos` },
+  { id: `bat`, nome: `Morcego`, cor: 0xff5a6e, name: `Dança de Sangue`, cd: 1.7, alc: 80, txt: `corta em círculo e devolve vida a você` },
+  { id: `mushroom`, nome: `Cogumelo`, cor: 0xffa04a, name: `Esporos Ardentes`, cd: 2.4, alc: 260, txt: `deixa o chão em brasa por três segundos` },
+  { id: `skeleton`, nome: `Esqueleto`, cor: 0xe8e2d0, name: `Esporões de Osso`, cd: 2.1, alc: 260, txt: `ergue uma fileira de ossos sob os inimigos` },
+  { id: `rat`, nome: `Rato`, cor: 0xc9a27a, name: `Turbilhão Faminto`, cd: 2.5, alc: 300, txt: `puxa os inimigos para um ponto e morde todos` },
 ];
 // Golpe de cada monstro invocado pelas almas. O efeito está em `golpeServo`.
 const SERVO_GOLPES = {
@@ -2096,13 +2193,13 @@ const SERVO_GOLPES = {
   soldier: { nome: `Soldado`, name: `Flecha Longa`, cd: 1.6, alc: 280, txt: `flecha que atravessa a fila` },
 };
 // Monstro que a alma invoca. Almas antigas sem essa informação ganham um fixo, tirado do aspecto.
-const soulServo = (s) => (SERVO_GOLPES[s?.minionSkin] ? s.minionSkin : HORDE_SKINS[(soulAspecto(s) * 3) % HORDE_SKINS.length].id);
+const soulServo = (s) => (SERVO_GOLPES[s?.minionSkin] ? s.minionSkin : SOUL_TIPOS[(soulAspecto(s) * 2) % 9].id);
 const soulQtdServos = (s) => (soulLevel(s) >= 5 ? 4 : soulLevel(s) >= 3 ? 3 : 2);
 function soulInfoText(s) {
   if (!s) return ``;
-  let a = soulAspecto(s) - 1,
+  let a = soulTipo(s),
     m = SERVO_GOLPES[soulServo(s)];
-  return [soulNome(s), `${ii[a].name} · ${SOUL_GOLPES[a].name}`, `Invoca ${m.nome} · ${m.name}`, SOUL_ASPECTOS[a].txt(SOUL_FORCA[soulLevel(s) - 1])].join(`\n`);
+  return [soulNome(s), `${a.nome} Colossal · ${a.name}`, `Invoca ${m.nome} · ${m.name}`, SOUL_ASPECTOS[soulAspecto(s) - 1].txt(SOUL_FORCA[soulLevel(s) - 1])].join(`\n`);
 }
 function pickSkin(rng) {
   return HORDE_SKINS[Math.floor(rng.next() * HORDE_SKINS.length)].id;
@@ -2248,12 +2345,12 @@ function folhaEl(img, n, cols) {
   ((i.width = i.height = 32), (i.alt = ``), (i.className = `ico`));
   return i;
 }
-// Ícone da alma: a cor e os chifres vêm do nível; o símbolo, do aspecto.
+// Ícone da alma: uma runa por tipo; a cor vem do nível.
 const ALMAS_IMG = loadSheet(`assets/sprites/almas.png`);
-const soulFrame = (s) => (soulLevel(s) - 1) * 10 + soulAspecto(s) - 1;
+const soulFrame = (s) => (soulLevel(s) - 1) * 9 + soulAspecto(s) - 1;
 function soulIconEl(s) {
   let n = soulFrame(s),
-    u = cellUrl(`alma#${n}`, { img: ALMAS_IMG, cell: n, size: 32, cols: 10 }),
+    u = cellUrl(`alma#${n}`, { img: ALMAS_IMG, cell: n, size: 32, cols: 9 }),
     i = document.createElement(`img`);
   u && (i.src = u);
   i.width = i.height = 32;
@@ -3229,7 +3326,7 @@ var ca = [
             grade.append(box);
           });
           t.body.replaceChildren(
-            Z(`p`, {}, `Junte 3 almas do mesmo nível. A nova alma sobe um nível e continua sendo do chefe da primeira que você escolher.${TOQUE ? ` Segure uma alma para ver os detalhes.` : ``}`),
+            Z(`p`, {}, `Junte 3 almas do mesmo nível. A nova alma sobe um nível e continua sendo do tipo da primeira que você escolher.${TOQUE ? ` Segure uma alma para ver os detalhes.` : ``}`),
             Z(`div`, { class: `fusao` }, vaga(0), vaga(1), vaga(2), Z(`span`, { class: `seta` }, `→`), sai),
             Z(
               `div`,
@@ -4210,7 +4307,7 @@ for (let p of P) {
   let b = ii.find((x) => p.id === `boss-portal-${x.portal}`);
   b && (p.label = `Enfrentar ${b.name}`);
 }
-const bossGold = (portal) => Math.round((550 * 1.42 ** (portal - 1)) / 10) * 10;
+const bossGold = (portal) => Math.round((2500 * 1.22 ** (portal - 1)) / 10) * 10;
 function nu(e, t, n) {
   let r = new Set(t);
   if (!r.has(dl.helmet(e))) {
@@ -5136,20 +5233,21 @@ var uf = class extends l.default.Scene {
       super({ key: `BootScene` });
     }
     preload() {
-      for (let [tid, mt] of Object.entries(MON_ANIMS)) {
-        let v = mt.anims.idle;
-        this.load.spritesheet(monTex(tid), v.file, { frameWidth: v.fw, frameHeight: v.fh });
-      }
+      let folhas = new Map();
+      for (let mt of Object.values(MON_ANIMS)) for (let v of Object.values(mt.anims)) folhas.set(v.file, v);
+      for (let v of folhas.values()) this.load.spritesheet(folhaTex(v.file), v.file, { frameWidth: v.fw, frameHeight: v.fh });
       this.load.spritesheet(`portais`, `assets/city/portais.png`, { frameWidth: 48, frameHeight: 48 });
       this.load.spritesheet(`tiros`, `assets/sprites/tiros.png`, { frameWidth: 16, frameHeight: 16 });
       this.load.spritesheet(`icones`, ICONES_SRC, { frameWidth: 32, frameHeight: 32 });
       for (let h of HERO.sheets)
         this.load.spritesheet(`hero-${h.anim}-${h.dir}`, h.file, { frameWidth: HERO.fw, frameHeight: HERO.fh });
       this.load.image(`city-ground-map`, CITY_MAP.ground);
+      this.load.image(`statueImg`, `assets/sprites/statueImg.png`);
       this.load.image(`poste`, `assets/city/poste.png`);
       this.load.image(`arenas`, `assets/exp/arenas.png`);
       this.load.image(`lab-ladrilhos`, `assets/maze/ladrilhos.png`);
       this.load.spritesheet(`portoes`, `assets/maze/portoes.png`, { frameWidth: 96, frameHeight: 96 });
+      this.load.spritesheet(`porta`, `assets/maze/porta.png`, { frameWidth: 48, frameHeight: 48 });
       this.load.spritesheet(`braseiro`, `assets/maze/braseiro.png`, { frameWidth: 40, frameHeight: 48 });
       this.load.spritesheet(`becos`, `assets/maze/becos.png`, { frameWidth: 48, frameHeight: 48 });
       this.load.image(`tecela`, `assets/city/tecela.png`);
@@ -5172,7 +5270,7 @@ var uf = class extends l.default.Scene {
       (te(this), ne(this), re(this));
       // pixel art nítida: só os sprites; chão pintado e brilhos continuam suaves
       for (let k of this.textures.getTextureKeys())
-        /^(mon-|hero-|portoes|braseiro|becos|tecela|poderes|bonus|saque|almas|city-ground-map|adornos|efeitos|portais|tiros|poste|portalSwirl|knightIdle|vikingIdle|koboldIdle|monSoul|icones)/.test(k) &&
+        /^(mon-|hero-|portoes|porta|braseiro|becos|tecela|poderes|bonus|saque|almas|city-ground-map|adornos|efeitos|portais|tiros|poste|statueImg|portalSwirl|knightIdle|vikingIdle|koboldIdle|monSoul|icones)/.test(k) &&
           this.textures.get(k).setFilter(l.default.Textures.FilterMode.NEAREST);
       for (let h of HERO.sheets)
         this.anims.create({
@@ -5185,7 +5283,7 @@ var uf = class extends l.default.Scene {
         for (let [an, v] of Object.entries(mt.anims))
           this.anims.create({
             key: `mon-${tid}-${an}`,
-            frames: this.anims.generateFrameNumbers(monTex(tid), { start: v.start, end: v.end }),
+            frames: this.anims.generateFrameNumbers(folhaTex(v.file), { start: v.start, end: v.end }),
             frameRate: v.fps,
             repeat: v.loop ? -1 : 0,
           });
@@ -5606,8 +5704,9 @@ var uf = class extends l.default.Scene {
 function cp(e) {
   return Math.floor(36 + 4.4 * Math.max(1, e) ** 2.07);
 }
+// Moedas por dificuldade da horda: rende menos depois do nível 8, para o ouro não disparar nas hordas altas.
 function lp(e) {
-  return 1 + Math.floor(e / 2);
+  return 1 + Math.floor(e <= 8 ? e / 2 : 4 + (e - 8) * 0.15);
 }
 const WAVE_COMBOS = [
   [`brute`],
@@ -5626,18 +5725,18 @@ function waveCombo(w) {
 }
 function up(e) {
   let t = Math.max(1, Math.floor(e)),
-    n = t - 1,
+    n = nivelHorda(t) - 1,
     r = Object.fromEntries(rp.map((k) => [k, 0]));
   for (let k of waveCombo(t)) r[k] = 1;
   for (let e of rp) r[e] = Math.max(0, r[e]);
   return {
     wave: t,
     durationSeconds: 40,
-    budget: Math.min(110, 12 + 4 * n),
+    budget: Math.floor(Math.min(110, 12 + 4 * n)),
     spawnInterval: Math.max(0.18, 0.85 * 0.92 ** n),
     spawnCount: Math.min(16, 1 + Math.floor(n / 3)),
-    maxAlive: Math.min(90, 8 + 2 * n),
-    // depois da horda 13 a curva acelera, para acompanhar o equipamento da loja
+    maxAlive: Math.floor(Math.min(90, 8 + 2 * n)),
+    // do nível 13 (horda 46) em diante a curva acelera, para acompanhar o equipamento da loja
     hpMultiplier: (1 + 0.42 * n + 0.02 * n * n) * 1.1 ** Math.max(0, n - 12),
     speedMultiplier: Math.min(2.4, 1 + 0.05 * n),
     damageMultiplier: (1.15 + 0.2 * n + 0.009 * n * n) * 1.055 ** Math.max(0, n - 12),
@@ -5651,7 +5750,7 @@ const ELITES = [
   { id: `explosivo`, name: `Explosivo`, cor: 0xff7a3a, hp: 6, dano: 1.4, vel: 1.1 },
   { id: `toxico`, name: `Tóxico`, cor: 0x7ddc4a, hp: 7, dano: 1.4, vel: 1.05 },
 ];
-const elitesDaHorda = (w) => (w < 4 ? 0 : 1 + Math.floor(w / 12));
+const elitesDaHorda = (w) => (w < 4 ? 0 : 1 + Math.floor(nivelHorda(w) / 12));
 // Saque: chance por monstro abatido, espaço sorteado e nível do item conforme a horda.
 const DROP = {
   monstro: 0.006,
@@ -5660,7 +5759,7 @@ const DROP = {
   bonus: 0.014,
   espaco: [[`accessory`, 34], [`helmet`, 26], [`armor`, 22], [`weapon`, 18]],
   // horda mínima e peso de cada nível de item (1 a 5)
-  nivel: [[1, 60], [8, 34], [18, 20], [30, 10], [42, 4]],
+  nivel: [[1, 60], [15, 34], [90, 20], [300, 10], [600, 4]],
 };
 function dp(e) {
   let t = e >>> 0;
@@ -5749,6 +5848,8 @@ const BONUS = [
 var im = { moveX: 0, moveY: 0, dash: !1 },
   am = rp;
 const ARENA_R = 1120;
+// Estátua da santa no meio da arena das hordas (nos portões ela não aparece): base de 64x32 na tela, logo atrás de onde o herói nasce.
+const SANTA = { x: 0, y: -60 };
 let CITY_MASK = null,
   ARENA_MASK = null;
 function makeMask(scene, key, cx, cy, ox, oy, sy, cel = 1) {
@@ -5864,6 +5965,8 @@ const BOSS_MOVES = {
   totem: { label: `summon`, tele: 1, rec: 0.6, dmg: 0, anim: `cast`, ok: () => !0, raro: 30 },
   nova: { label: `zone`, tele: 0.5, rec: 1.6, dmg: 2.2, anim: `cast`, ok: () => !0, raro: 16 },
 };
+// Nomes dos golpes do chefe de horda; os chefes dos portões têm os seus em `ii`.
+const GOLPE_HORDA = { zone: `Impacto`, charge: `Investida`, radial: `Rajada`, summon: `Chamado` };
 // Nome na tela dos golpes que não têm rótulo próprio em `ii`.
 const GOLPE_NOME = {
   cross: `Fendas cruzadas`, wall: `Muralha de energia`, spiral: `Espiral`, orbs: `Orbes perseguidores`, laser: `Raio giratório`, pools: `Solo profano`,
@@ -5883,12 +5986,16 @@ const BOSS_KIT = [
   { w: { pull: 3, fan: 2, blink: 1, slam: 1, orbs: 2 }, fase: { 1: { laser: 3, clones: 4 }, 2: { spiral: 3, totem: 4 }, 3: { nova: 7 } }, keep: 120, speed: 1.05 },
   { w: { rain: 2, fan: 2, pull: 2, stomp: 1, orbs: 2, cross: 2 }, fase: { 1: { totem: 7, laser: 3, wall: 2 }, 2: { clones: 6, spiral: 3, mark: 3 }, 3: { nova: 8, pools: 2, blink: 2 }, 4: { spiral: 3, laser: 3, nova: 4 } }, keep: 140, speed: 1.05 },
 ];
+// Cor dos golpes: a do chefe do portão ou a do tipo de monstro.
+const e_glow = (b) => (b.skin.startsWith(`chefe`) ? oi.get(b.design).palette.accent : SOUL_TIPOS[b.design - 1].cor);
 const PORTAL_ARENA_R = 520;
 // Trocas de fase, em fração da vida.
 const bossMarcas = (portal) => (portal >= 10 ? [0.8, 0.6, 0.4, 0.2] : portal >= 7 ? [0.75, 0.5, 0.25] : [0.66, 0.33]);
-// Força do chefe do portal n (1 a 10).
-const portalBossHp = (n) => 12000 * 1.48 ** (n - 1);
-const portalBossDamage = (n) => 36 * 1.34 ** (n - 1) * (n === 10 ? 1.15 : 1);
+// Força do chefe do portão n (1 a 10), medida com o equipamento de quem chega às hordas 100, 200, … 1000.
+const PORTAL_HP = [38e3, 66e3, 108e3, 165e3, 25e4, 3e5, 335e3, 365e3, 39e4, 415e3],
+  PORTAL_DANO = [85, 125, 175, 235, 290, 340, 395, 450, 510, 577];
+const portalBossHp = (n) => PORTAL_HP[n - 1];
+const portalBossDamage = (n) => PORTAL_DANO[n - 1];
 const bossRaio = (d) => (d === 10 ? 54 : 44);
 // Almas consumidas pelo Ceifador: +1 de dano cada até 20, depois rende cada vez menos.
 const ghostBonus = (n) => (n <= 20 ? n : 20 + 1.6 * Math.sqrt(n - 20));
@@ -6003,15 +6110,15 @@ var dm = class {
         u = this.ups,
         s = this.almas,
         m = this.mods;
-      m.damageMult = b.damageMult * (1 + u.dmg + (1.2 * s.ossos + 2.4 * s.coroa) / 100);
-      m.cooldownMult = Math.max(0.33, 1 / (b.attackSpeedMult + u.haste + s.coroa / 100));
+      m.damageMult = b.damageMult * (1 + u.dmg + (1.2 * s.ossos) / 100);
+      m.cooldownMult = Math.max(0.33, 1 / (b.attackSpeedMult + u.haste));
       m.rangeMult = Math.min(this.weapon.kind === `bolt` ? 1.4 : 1.9, b.rangeMult + u.range);
       m.area = 1 + u.range;
       m.speedMult = 1 + Math.min(0.4, u.speed);
       m.dashCooldownMult = Math.max(0.4, b.dashCdMult / (1 + u.dash));
       m.abilityCdMult = Math.max(0.4, b.abilityCdMult / (1 + u.ability + (2.5 * s.vazio) / 100));
       m.poderCd = Math.max(0.45, 1 / (1 + u.ability + (2.5 * s.vazio) / 100));
-      m.critChance = Math.min(0.75, b.critChance + u.crit + (1.5 * s.estilhaco + 0.8 * s.coroa) / 100);
+      m.critChance = Math.min(0.75, b.critChance + u.crit + (1.5 * s.estilhaco) / 100);
       m.critMult = 2 + u.critDmg;
       m.lifesteal = b.lifesteal + u.leech;
       m.incomingDamageMult = Math.max(0.3, b.incomingDamageMult * (1 - Math.min(0.55, u.guard + (3 * s.muralha) / 100)));
@@ -6059,6 +6166,9 @@ var dm = class {
       ((this.player.hp = Math.min(this.player.hp, this.maxHp)), (this.player.invuln = 2));
       this.allies = allies.map((g) => ({ ...g, cd: 0 }));
       inimigos.forEach((m, i) => i < this.enemies.length && Object.assign(this.enemies[i], m));
+      // partida salva antes de o chefe de horda voltar a ser um monstro grande
+      for (let m of this.enemies) if (m.active && /^chefe/.test(m.skin ?? ``)) (m.isBoss && (m.design = m.design === 10 ? 8 : m.design), (m.skin = SOUL_TIPOS[(m.design ?? 1) - 1].id));
+      this.bossOrder = this.bossOrder.filter((n) => n < 10);
       this.aliveEnemies = inimigos.length;
       this.hordeActive = !!this.boss;
       this.push({ type: `wave-start`, wave: this.wave, volta: !0 });
@@ -6138,7 +6248,7 @@ var dm = class {
     }
     pulaEscolha() {
       if (!this.levelChoice) return !1;
-      this.runCoins += 10 + 5 * this.wave;
+      this.runCoins += 10 + Math.round(5 * nivelHorda(this.wave));
       this.fechaEscolha();
       return !0;
     }
@@ -6214,11 +6324,11 @@ var dm = class {
         this.push({ type: `wave-start`, wave: e }),
         e % HORDE.every === 0 && this.spawnHordeBoss(e));
     }
-    // Sorteia um dos 10 chefes sem repetir até todos aparecerem.
+    // Sorteia o monstro que será o chefe, sem repetir até os 9 tipos aparecerem.
     nextBossDesign() {
       if (!this.bossOrder.length) {
-        this.bossOrder = ii.map((b) => b.portal);
-        for (let i = 9; i > 0; i--) {
+        this.bossOrder = SOUL_TIPOS.map((_, i) => i + 1);
+        for (let i = 8; i > 0; i--) {
           let j = Math.floor(this.rng.next() * (i + 1));
           [this.bossOrder[i], this.bossOrder[j]] = [this.bossOrder[j], this.bossOrder[i]];
         }
@@ -6229,24 +6339,29 @@ var dm = class {
       let cfg = up(w),
         ang = this.rng.next() * Math.PI * 2,
         at = this.fit({ x: this.player.x + Math.cos(ang) * sp.spawnRingMin, y: this.player.y + Math.sin(ang) * sp.spawnRingMin }),
+        k = nivelHorda(w) / HORDE.every,
         design = this.nextBossDesign(),
+        tipo = SOUL_TIPOS[design - 1],
         b = this.placeEnemy(`brute`, at.x, at.y, {
           ...cfg,
-          hpMultiplier: cfg.hpMultiplier * HORDE.bossHpMult(w / HORDE.every),
-          damageMultiplier: cfg.damageMultiplier * HORDE.bossDamageMult(w / HORDE.every),
+          hpMultiplier: cfg.hpMultiplier * HORDE.bossHpMult(k),
+          damageMultiplier: cfg.damageMultiplier * HORDE.bossDamageMult(k),
           speedMultiplier: Math.min(2, cfg.speedMultiplier) * 1.4,
         });
       if (!b) return;
-      this.setupBoss(b, design, `Eco: ${oi.get(design).name}`);
-      ((b.minionSkin = pickSkin(this.rng)), (this.bossCount += 1));
+      this.setupBoss(b, design, `${tipo.nome} Colossal`, tipo.id);
+      do b.minionSkin = pickSkin(this.rng);
+      while (b.minionSkin === tipo.id);
+      this.bossCount += 1;
       this.push({ type: `boss-spawn`, wave: w, name: b.bossName });
     }
-    setupBoss(b, design, name) {
+    // `skin` só vem no chefe de horda, que é um monstro comum maior; sem ela, é o chefe do portão.
+    setupBoss(b, design, name, skin) {
       b.isBoss = !0;
       b.design = design;
-      b.skin = `chefe${design}`;
+      b.skin = skin ?? `chefe${design}`;
       b.bossName = name;
-      b.radius = bossRaio(design);
+      b.radius = skin ? 36 : bossRaio(design);
       b.maxHp = b.hp;
       b.ai = { state: `roar`, t: 1.4, tMax: 1.4, phase: 0, move: null, last: null, touch: 0, life: 0, enraged: !1, dx: 0, dy: 1, shots: 0, shotT: 0, combo: 0, marcas: bossMarcas(this.portalBoss ? design : 1), raro: {} };
       this.hordeActive = !0;
@@ -6488,7 +6603,7 @@ var dm = class {
       }
     }
     bossGlow(b) {
-      return oi.get(b.design).palette.accent;
+      return e_glow(b);
     }
     bossState(b, state, t) {
       // golpes em sequência: a brecha encurta enquanto durar o combo
@@ -6891,6 +7006,13 @@ var dm = class {
       }
     }
     moveEnemy(e, t, n, r) {
+      // contorna a estátua da santa em vez de empacar nela
+      if (r > 0 && !this.portalBoss && Math.abs(e.x) < 90 && Math.abs(e.y - SANTA.y) < 90 && !arenaLivre(e.x + t * 16, e.y + n * 16)) {
+        let lado = 1.25 * e.strafeSign,
+          c = Math.cos(lado),
+          q = Math.sin(lado);
+        [t, n] = [t * c - n * q, t * q + n * c];
+      }
       ((e.x += t * r), (e.y += n * r));
     }
     resolveEnemyAttack(e, t) {
@@ -7100,7 +7222,7 @@ var dm = class {
       if (run) {
         this.reward(e.x, e.y, `xp`, t.xp * 3 * (e.elite ? 6 : 1));
         let ouro = this.boons.ouro > 0 ? 2 : 1;
-        if (e.elite || this.rng.next() < sp.coinChance * t.coinMultiplier * sorte * ouro) this.reward(e.x + 10, e.y + 10, `coin`, lp(this.wave) * 3 * ouro * (e.elite ? 3 : 1));
+        if (e.elite || this.rng.next() < sp.coinChance * t.coinMultiplier * sorte * ouro) this.reward(e.x + 10, e.y + 10, `coin`, lp(nivelHorda(this.wave)) * 3 * ouro * (e.elite ? 3 : 1));
         this.rng.next() < (e.elite ? DROP.elite : DROP.monstro) * sorte && this.grantDrop(this.dropTier(sorte), e.x, e.y);
         this.soltaBonus(e);
       }
@@ -7430,11 +7552,11 @@ var dm = class {
       this.push({ type: `shake`, power: 0.014 });
       this.clearHostileShots();
       if (this.portalBoss) return ((this.won = !0), (this.wonT = 1.8));
-      let k = this.wave / HORDE.every;
+      let k = nivelHorda(this.wave) / HORDE.every;
       this.dropBossSoul(b);
       this.grantDrop(this.dropTier(1.6), b.x + 50, b.y);
       this.rng.next() < 0.3 * this.mods.luck && this.grantDrop(this.dropTier(1.6), b.x - 50, b.y);
-      this.reward(b.x, b.y - 10, `xp`, 45 * k);
+      this.reward(b.x, b.y - 10, `xp`, Math.round(45 * k));
       this.reward(b.x, b.y + 14, `coin`, Math.round(10 * k ** 1.3) * 10);
       this.push({ type: `boss-down`, name: b.bossName });
     }
@@ -7481,7 +7603,7 @@ var dm = class {
         this.levelChoice = null;
         this.pendingLevelUps = 0;
         this.healPlayer(this.maxHp * 0.2);
-        this.reward(this.player.x, this.player.y, `coin`, 10 + 5 * this.wave);
+        this.reward(this.player.x, this.player.y, `coin`, 10 + Math.round(5 * nivelHorda(this.wave)));
         return;
       }
       this.recentOffers = [...this.recentOffers, ...out].slice(-5);
@@ -7657,10 +7779,10 @@ var dm = class {
         (c.crit = !1),
         (c.gcolor = color));
     }
-    // Nível da alma: 1 nos primeiros chefes de horda, 2 a partir do 4º e 3 a partir do 8º, com 15% de chance de vir um acima. Daí para cima, só fundindo.
+    // Só chefe de horda deixa alma. Nível 1 no começo, 2 da horda 140 em diante e 3 da 450, com 15% de chance de vir um acima. Daí para cima, só fundindo.
     dropBossSoul(e) {
-      let k = Math.round(this.wave / HORDE.every),
-        nivel = 1 + (k >= 4 ? 1 : 0) + (k >= 8 ? 1 : 0) + (this.rng.next() < 0.15 * this.mods.luck ? 1 : 0);
+      let w = this.wave,
+        nivel = 1 + (w >= 140 ? 1 : 0) + (w >= 450 ? 1 : 0) + (this.rng.next() < 0.15 * this.mods.luck ? 1 : 0);
       this.soulDrops.push({ x: e.x, y: e.y, soul: { ...novaAlma(nivel, e.design, ++this.soulSeq), minionSkin: e.minionSkin || null, wave: this.wave } });
     }
     // Projétil de um aliado: atravessa quando `fura`, persegue quando `homing`.
@@ -7669,11 +7791,11 @@ var dm = class {
       c && Object.assign(c, { ghost: !0, spr }, extra);
       return c;
     }
-    // Golpe próprio de cada chefe-aliado. `k` é o dano cheio de um golpe da alma.
+    // Golpe próprio de cada tipo de chefe-aliado. `k` é o dano cheio de um golpe da alma.
     golpeAlma(s, alvo, k) {
       let a = soulAspecto(s.soul),
         ang = Math.atan2(alvo.y - s.y, alvo.x - s.x),
-        cor = ii[a - 1].palette.accent;
+        cor = soulTipo(s.soul).cor;
       switch (a) {
         case 1:
           this.addEffect({ kind: `quake`, shape: `circle`, x: s.x, y: s.y, r0: 0, radius: 105, life: 0.4, color: cor });
@@ -7715,12 +7837,6 @@ var dm = class {
             m.isBoss || m.totem || ((m.kbX -= (m.x - alvo.x) * 4), (m.kbY -= (m.y - alvo.y) * 4));
             this.damageEnemy(m, k * 0.7, alvo.x, alvo.y);
           }
-          break;
-        default:
-          this.near(s.x, s.y, 380)
-            .sort((m, n) => Math.hypot(m.x - s.x, m.y - s.y) - Math.hypot(n.x - s.x, n.y - s.y))
-            .slice(0, 3)
-            .forEach((m, i) => this.addHazard(null, { shape: `circle`, friendly: !0, meteoro: !0, estrela: !0, x: m.x, y: m.y, r: 62, t: 0.45 + i * 0.14, dmg: k * 0.75, color: cor }));
       }
     }
     // Golpe próprio de cada monstro invocado.
@@ -7773,7 +7889,7 @@ var dm = class {
       this.soulAllies.forEach((s, i) => {
         if (!s.ready) ((s.x = p.x + 60 * (i - 2)), (s.y = p.y + 40), (s.ready = !0));
         ((s.cd = Math.max(0, s.cd - e)), (s.atkT = Math.max(0, s.atkT - e)), (s.minionT -= e));
-        let g = SOUL_GOLPES[soulAspecto(s.soul) - 1],
+        let g = soulTipo(s.soul),
           tgt = this.nearestEnemy(s.x, s.y, 600);
         if (tgt) {
           if (this.aproxima(s, tgt, tgt.radius + g.alc, 165, e) && s.cd <= 0) {
@@ -8062,7 +8178,6 @@ function heatTint(w) {
     g = Math.round(255 - (255 - 59) * f);
   return (255 << 16) | (g << 8) | g;
 }
-const e_glow = (b) => oi.get(b.design).palette.accent;
 function mixHex(a, b, k) {
   let c = (s) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k);
   return (c(16) << 16) | (c(8) << 8) | c(0);
@@ -8133,11 +8248,15 @@ const ARENA_ENFEITES = (() => {
       if (`.:`.includes(arenaCel(x, y)) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => arenaCel(x + a, y + b) === `~`)) borda.push([x, y]);
   return borda.sort((a, b) => Math.atan2(a[1] - 16, a[0] - 20) - Math.atan2(b[1] - 16, b[0] - 20)).filter((_, i) => i % 6 === 2);
 })();
-function arenaMask() {
-  let a = new Uint8Array(ARENA_COLS * ARENA_LINS);
-  for (let i = 0; i < a.length; i++) a[i] = `.:+`.includes(arenaCel(i % ARENA_COLS, Math.floor(i / ARENA_COLS))) ? 255 : 0;
-  for (let [x, y] of ARENA_ENFEITES) a[y * ARENA_COLS + x] = 0;
-  return { a, w: ARENA_COLS, h: ARENA_LINS, cel: ARENA_CEL, cx: 0, cy: 0, ox: (ARENA_COLS * ARENA_CEL) / 2, oy: (ARENA_LINS * ARENA_CEL) / 2, sy: 0.8 };
+// Onde dá para pisar, em meias células. `chefe` = arena de portão, sem a santa.
+function arenaMask(chefe) {
+  let w = ARENA_COLS * 2,
+    h = ARENA_LINS * 2,
+    a = new Uint8Array(w * h);
+  for (let i = 0; i < a.length; i++) a[i] = `.:+`.includes(arenaCel((i % w) >> 1, Math.floor(i / w) >> 1)) ? 255 : 0;
+  for (let [x, y] of ARENA_ENFEITES) for (let k = 0; k < 4; k++) a[(y * 2 + (k >> 1)) * w + x * 2 + (k & 1)] = 0;
+  if (!chefe) for (let k of [-1, 0]) a[(h / 2 - 2) * w + w / 2 + k] = 0;
+  return { a, w, h, cel: ARENA_CEL / 2, cx: 0, cy: 0, ox: (ARENA_COLS * ARENA_CEL) / 2, oy: (ARENA_LINS * ARENA_CEL) / 2, sy: 0.8 };
 }
 // Monta o chão do tema numa textura de 32 pixels por célula (exibida em escala 2).
 function arenaTextura(scene, tema, chefe) {
@@ -8410,7 +8529,7 @@ class RunHud {
     if (!b) return void (this.bossLag = null);
     let k = Math.max(0, b.hp / b.maxHp),
       a = b.ai,
-      def = oi.get(b.design);
+      rotulos = b.skin.startsWith(`chefe`) ? oi.get(b.design).labels : GOLPE_HORDA;
     this.bossLag = Math.max(k, (this.bossLag ?? 1) - 0.004);
     poeEst(this.bCheia, `width`, pct(k));
     poeEst(this.bLag, `width`, pct(this.bossLag));
@@ -8419,7 +8538,7 @@ class RunHud {
     let marcas = a.marcas.join();
     this.marcas !== marcas && ((this.marcas = marcas), this.bMarcas.replaceChildren(...a.marcas.map((m) => Z(`i`, { style: `left:${m * 100}%` }))));
     poeTxt(this.bNome, b.bossName);
-    poeTxt(this.bGolpe, a.state === `tele` ? (GOLPE_NOME[a.move] ?? def.labels[BOSS_MOVES[a.move].label]) : a.state === `rec` ? `Vulnerável!` : ``);
+    poeTxt(this.bGolpe, a.state === `tele` ? (GOLPE_NOME[a.move] ?? rotulos[BOSS_MOVES[a.move].label]) : a.state === `rec` ? `Vulnerável!` : ``);
     poeCls(this.bGolpe, `aberto`, a.state === `rec`);
   }
   // Faixa de aviso no terço de cima da tela.
@@ -8801,7 +8920,8 @@ var dh = class extends l.default.Scene {
       return o;
     }
     drawGround() {
-      ARENA_MASK = arenaMask();
+      ARENA_MASK = arenaMask(!!this.sceneData.boss);
+      this.sceneData.boss || this.worldLayer.add(this.add.image(SANTA.x, SANTA.y * th + 18, `statueImg`).setOrigin(0.5, 1).setScale(PIXEL).setDepth(SANTA.y * th + 16));
       this.chao = null;
       this.enfeites = [];
       // chão de partidas anteriores não fica ocupando memória
@@ -9054,7 +9174,7 @@ var dh = class extends l.default.Scene {
         let q = ch(s.x, s.y),
           im = this.soulGroundImgs[i] || (this.soulGroundImgs[i] = this.makeSprite(`almas`));
         t.fillStyle(soulColorOf(s.soul), 0.18 + 0.1 * Math.sin(tm / 260)).fillEllipse(q.sx, q.sy, 70, 30, 32);
-        im.setVisible(!0).setFrame(soulFrame(s.soul)).setPosition(q.sx, q.sy - 28 + Math.sin(tm / 220 + s.x) * 3).setScale(PIXEL).setDepth(q.sy);
+        im.setVisible(!0).setFrame(soulFrame(s.soul)).setPosition(q.sx, q.sy - 28 + Math.sin(tm / 220 + s.x) * 3).setScale(PIXEL * 0.75).setDepth(q.sy);
       });
       for (let i = e.soulDrops.length; i < this.soulGroundImgs.length; i++) this.soulGroundImgs[i].setVisible(!1);
       let np = e.nearestPickup();
@@ -9084,7 +9204,8 @@ var dh = class extends l.default.Scene {
           dxs = im.lastSx === void 0 ? 0 : q.sx - im.lastSx,
           moved = im.lastSx !== void 0 && Math.abs(dxs) + Math.abs(q.sy - im.lastSy) > 0.4,
           a = m.ai,
-          k = m.clone ? q.s : q.s * monEsc(tid), // clone de chefe tem metade do tamanho
+          esc = monEsc(tid, m.isBoss || m.clone) * (m.clone ? 0.5 : 1), // clone de chefe tem metade do tamanho
+          k = q.s * esc,
           now = this.time.now,
           st;
         if (m.isBoss) {
@@ -9112,6 +9233,7 @@ var dh = class extends l.default.Scene {
           if (m.flash > 0) im.hurtUntil = now + 260;
           st = now < (im.hurtUntil || 0) ? `hurt` : m.windup > 0 || m.cooldown > ip[m.archetype].attackCooldown - 0.3 ? `attack` : moved ? `walk` : `idle`;
         }
+        st === `cast` && !ma.anims.cast && (st = `idle`);
         let key = `mon-${tid}-${st}`;
         if (im.curKey !== key) {
           im.curKey = key;
@@ -9123,14 +9245,14 @@ var dh = class extends l.default.Scene {
         let sx = k,
           sy = k,
           ox = 0;
-        m.isBoss || this.sombra(q, ma.larg, ma.voa);
+        m.isBoss || this.sombra(q, ma.larg * esc, ma.voa);
         if (m.elite) {
           let l = ELITES.find((x) => x.id === m.elite);
           t.lineStyle(4, l.cor, 0.75 + 0.2 * Math.sin(now / 150)).strokeEllipse(q.sx, q.sy, m.radius * 4.2, m.radius * 1.9, 32).fillStyle(l.cor, 0.16).fillEllipse(q.sx, q.sy, m.radius * 4.2, m.radius * 1.9, 32);
         }
         if (m.isBoss) {
           // sombra, aura da fase, tremor antes do golpe e corpo pesado quando cansa
-          let L = ma.larg * 2;
+          let L = ma.larg * esc;
           t.fillStyle(0x0a0612, 0.42).fillEllipse(q.sx, q.sy, L * q.s, L * 0.32 * q.s);
           e.enemies.some((o) => o.active && o.totem) && t.lineStyle(6, 0x8fd0ff, 0.6 + 0.3 * Math.sin(now / 120)).strokeEllipse(q.sx, q.sy, L * 1.1, L * 0.42, 48).fillStyle(0x5a9bff, 0.2).fillEllipse(q.sx, q.sy, L * 1.1, L * 0.42, 48);
           a.phase > 0 && t.lineStyle(3, e_glow(m), 0.35 + 0.25 * Math.sin(now / 160)).strokeEllipse(q.sx, q.sy, (L * 1.05 + 14 * a.phase) * q.s, (L * 0.36 + 6 * a.phase) * q.s);
@@ -9145,7 +9267,7 @@ var dh = class extends l.default.Scene {
           .setAlpha(m.clone ? 0.6 : 1)
           .setDepth(q.sy);
         if (m.burn > 0 || m.frozen > 0 || e.boons.gelo > 0) {
-          let alto = (ma.voa + ma.alt * 0.45) * PIXEL * q.s,
+          let alto = (ma.voa + ma.alt * 0.45) * k,
             f = Math.floor(now / 90 + m.x) % 3;
           m.frozen > 0 || e.boons.gelo > 0 ? this.fx(7 + (Math.floor(now / 160) & 1), q.sx, q.sy - alto, q.sy + 0.1) : this.fx(4 + Math.abs(f), q.sx + Math.sin(now / 110 + m.y) * 5, q.sy - alto, q.sy + 0.1);
         }
@@ -9167,7 +9289,7 @@ var dh = class extends l.default.Scene {
         }
         if (m.hp < m.maxHp) {
           let w = m.elite ? 54 : Math.max(18, m.radius * q.s * 2.2),
-            top = q.sy - (ma.alt + ma.voa) * (m.clone ? 1 : PIXEL) - 9;
+            top = q.sy - (ma.alt + ma.voa) * k - 9;
           (t.fillStyle(0, 0.6),
             t.fillRect(q.sx - w / 2, top, w, 4),
             t.fillStyle(7077770, 1),
@@ -9191,7 +9313,7 @@ var dh = class extends l.default.Scene {
           .play(`mon-${tid}-${atk ? `attack` : `walk`}`, !0)
           .setOrigin(0.5, ma.footY)
           .setPosition(q.sx, q.sy)
-          .setScale(q.s * PIXEL)
+          .setScale(q.s * monEsc(tid))
           .setTint(0xbfe9ff)
           .setAlpha(0.55)
           .setDepth(q.sy - 1);
@@ -9209,15 +9331,15 @@ var dh = class extends l.default.Scene {
       for (let i = e.allies.length; i < this.allyImgs.length; i++)
         this.allyImgs[i].visible && this.allyImgs[i].setVisible(!1);
       e.soulAllies.forEach((s, i) => {
-        let sk = `chefe${soulAspecto(s.soul)}`,
+        let sk = soulTipo(s.soul).id,
           mk = MON_ANIMS[sk],
           im = this.soulAllyImgs[i] || (this.soulAllyImgs[i] = this.makeSprite(monTex(sk))),
           q = ch(s.x, s.y),
-          k = q.s * monEsc(sk, !0),
+          k = q.s * monEsc(sk, !0) * 0.78, // menor que o chefe inimigo, para cinco aliados não taparem o herói
           dx = q.sx - (im.lastSx ?? q.sx);
         im.lastSx = q.sx;
         Math.abs(dx) > 0.4 && im.setFlipX(dx < 0);
-        t.fillStyle(soulColorOf(s.soul), 0.25).fillEllipse(q.sx, q.sy, 70 * q.s, 24 * q.s);
+        t.fillStyle(soulColorOf(s.soul), 0.25).fillEllipse(q.sx, q.sy, 90 * q.s, 30 * q.s);
         im.setVisible(!0)
           .play(`mon-${sk}-${s.atkT > 0 ? `attack` : `walk`}`, !0)
           .setOrigin(0.5, mk.footY)
@@ -9236,7 +9358,7 @@ var dh = class extends l.default.Scene {
           .play(`mon-${m.skin}-${m.atkT > 0 ? `attack` : `walk`}`, !0)
           .setOrigin(0.5, ma.footY)
           .setPosition(q.sx, q.sy)
-          .setScale(q.s * PIXEL)
+          .setScale(q.s * monEsc(m.skin))
           .setTint(0xdfe8ff)
           .setAlpha(0.6)
           .setDepth(q.sy - 1);
@@ -9257,7 +9379,7 @@ var dh = class extends l.default.Scene {
     }
     // Sombra única para herói e monstros; quem voa projeta uma menor e mais fraca.
     sombra(q, larg, voa) {
-      let w = Math.min(larg, 30) * PIXEL * (voa ? 0.7 : 0.95) * q.s;
+      let w = Math.min(larg, 60) * (voa ? 0.7 : 0.95) * q.s;
       this.gfx.fillStyle(0x0a0612, voa ? 0.28 : 0.42).fillEllipse(q.sx, q.sy, w, w * 0.36);
     }
     drawPlayer() {
@@ -9470,7 +9592,7 @@ var dh = class extends l.default.Scene {
       if (!ma || !ma.anims.death) return;
       let q = ch(d.x, d.y),
         key = `mon-${d.typeId}-death`,
-        k = q.s * monEsc(d.typeId),
+        k = q.s * monEsc(d.typeId, d.big),
         c = this.add
           .sprite(q.sx, q.sy, monTex(d.typeId), 0)
           .setOrigin(0.5, ma.footY)
@@ -9478,7 +9600,7 @@ var dh = class extends l.default.Scene {
           .setDepth(q.sy - 2);
       this.worldLayer.add(c);
       c.play(key);
-      ma.voa && this.tweens.add({ targets: c, y: q.sy + ma.voa * PIXEL * q.s, duration: 260, ease: `Quad.easeIn` });
+      ma.voa && this.tweens.add({ targets: c, y: q.sy + ma.voa * k, duration: 260, ease: `Quad.easeIn` });
       c.once(`animationcomplete`, () => c.destroy());
     }
     finish() {

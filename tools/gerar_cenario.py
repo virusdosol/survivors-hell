@@ -106,35 +106,46 @@ def tiros():
 
 # lugares da cidade em células de 32 (os mesmos pontos de CITY_MAP no game.js)
 PRACA, LUGARES = (16, 16.5), [(16, 6), (7, 16), (25, 16), (9.5, 24), (22.5, 24), (16, 22)]
+CID_W, CID_H = 50, 32
+# trilha que sai da cidade para leste e a clareira da porta do labirinto
+TRILHA, CLAREIRA = [(19, 19), (25, 20.6), (31, 20.6), (35.5, 18), (39, 16.5)], (42.5, 15.5)
 
 
-def mapa_cidade(n=32):
-    """Praça redonda no centro, uma avenida reta para cada lugar e terra batida na beira do calçamento."""
-    tipo = [[" "] * (n + 2) for _ in range(n + 2)]
+def dist(x, y, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    k = min(1, max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy or 1)))
+    return np.hypot(x - a[0] - dx * k, y - a[1] - dy * k)
+
+
+def mapa_cidade():
+    """Praça redonda com uma avenida para cada lugar e, à parte, uma trilha até a clareira da porta.
+    + calçada, : terra, . mato, # muro, * pedra gasta da clareira."""
+    tipo = [[" "] * (CID_W + 2) for _ in range(CID_H + 2)]
     rng = np.random.default_rng(3)
     manchas = rng.uniform(3, 29, (9, 2))
-
-    def dist(x, y, a, b):
-        dx, dy = b[0] - a[0], b[1] - a[1]
-        k = min(1, max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy or 1)))
-        return np.hypot(x - a[0] - dx * k, y - a[1] - dy * k)
-
-    for y in range(n):
-        for x in range(n):
+    gasto = rng.random((CID_H, CID_W))
+    for y in range(CID_H):
+        for x in range(CID_W):
             u, v = x + 0.5, y + 0.5
-            if np.hypot(u - 16, v - 16) > 14.6:
-                continue
-            if np.hypot(u - 16, v - 16) > 13.7:
-                tipo[y + 1][x + 1] = "+"
-                continue
-            praca = np.hypot(u - PRACA[0], v - PRACA[1])
-            via = min(min(dist(u, v, PRACA, l) for l in LUGARES), min(np.hypot(u - l[0], v - l[1]) - 1.3 for l in LUGARES) + 0.9)
-            if praca < 5 or via < 1:
-                c = "+"
-            elif praca < 5.8 or via < 1.8 or min(np.hypot(u - a, v - b) for a, b in manchas) < 1.5:
-                c = ":"
-            else:
-                c = "."
+            cidade, clareira = np.hypot(u - 16, v - 16), np.hypot(u - CLAREIRA[0], v - CLAREIRA[1])
+            trilha = min(dist(u, v, a, b) for a, b in zip(TRILHA, TRILHA[1:]))
+            c = " "
+            if cidade <= 13.7:
+                praca = np.hypot(u - PRACA[0], v - PRACA[1])
+                via = min(min(dist(u, v, PRACA, l) for l in LUGARES), min(np.hypot(u - l[0], v - l[1]) - 1.3 for l in LUGARES) + 0.9)
+                if praca < 5 or via < 1:
+                    c = "+"
+                elif praca < 5.8 or via < 1.8 or trilha < 1 or min(np.hypot(u - a, v - b) for a, b in manchas) < 1.5:
+                    c = ":"
+                else:
+                    c = "."
+            elif clareira < 5.7:
+                # círculo de pedras gastas em volta da porta
+                c = "*" if (clareira < 1.6 or 3 < clareira < 4.1) and gasto[y, x] < 0.85 else ":" if clareira < 4.6 else "."
+            elif trilha < 2.1:
+                c = ("*" if gasto[y, x] < 0.35 else ":") if trilha < 0.9 else ":" if trilha < 1.3 and gasto[y, x] < 0.6 else "."
+            elif cidade <= 14.6 or clareira < 6.6 or trilha < 3:
+                c = "#"
             tipo[y + 1][x + 1] = c
     return tipo
 
@@ -145,31 +156,36 @@ def chao():
 
     pos, pega = do_jogo()
     lad = {k: [np.array(pega(*p)) for p in v] for k, v in pos.items()}
-    n = 32
-    tipo = mapa_cidade(n)
-    out = np.zeros((n * 16, n * 16, 4), np.uint8)
+    tipo = mapa_cidade()
+    out = np.zeros((CID_H * 16, CID_W * 16, 4), np.uint8)
     rng = np.random.default_rng(7)
-    sorte = rng.integers(0, 1000, (n, n))
-    for y in range(n):
-        for x in range(n):
+    sorte = rng.integers(0, 1000, (CID_H, CID_W))
+    for y in range(CID_H):
+        for x in range(CID_W):
             t = tipo[y + 1][x + 1]
             if t == " ":
                 continue
-            if t == "+" and np.hypot(x - 15.5, y - 15.5) > 13.7:
+            if t == "#":
                 q = np.array(Image.fromarray(lad["borda"][0]).resize((16, 16), Image.Resampling.BOX))
             else:
                 # cada ladrilho de 32 cobre 2x2 células, para o desenho continuar de uma para a outra
-                l = lad[{"+": "pedra", ":": "terra", ".": "grama"}[t]]
+                l = lad[{"+": "pedra", "*": "pedra", ":": "terra", ".": "grama"}[t]]
                 s = sorte[y // 2, x // 2]
                 q = l[s % len(l)][y % 2 * 16:y % 2 * 16 + 16, x % 2 * 16:x % 2 * 16 + 16].copy()
                 f = q[..., :3].astype(float)
-                if tipo[y][x + 1] != t and t != "+":  # beira de cima mais escura: o calçamento fica acima da terra
+                if tipo[y][x + 1] != t and t not in "+*":  # beira de cima mais escura: o calçamento fica acima da terra
                     f[:2] *= 0.6
                 if t == "+":
                     f *= 0.86
                     if tipo[y + 2][x + 1] != "+":
                         f[-2:] *= 0.55
+                if t == "*":
+                    f = f * [0.5, 0.47, 0.6]
+                    f[-1:] *= 0.5
                 q[..., :3] = f
+            # a luz da cidade vai sumindo pela trilha
+            longe = min(1, max(0, (x - 28) / 9))
+            q[..., :3] = (q[..., :3] * (1 - longe * np.array([0.38, 0.42, 0.22]))).astype(np.uint8)
             q[..., 3] = 255
             out[y * 16:y * 16 + 16, x * 16:x * 16 + 16] = q
     im = Image.fromarray(out)
@@ -181,7 +197,7 @@ def main():
     ims = [portais(), portal(), poste(), tiros()]
     c = chao()
     if "--chao" in sys.argv:
-        c.resize((1024, 1024), 0).save(sys.argv[-1])
+        c.resize((c.width * 2, c.height * 2), 0).save(sys.argv[-1])
         return
     print([i.size for i in ims])
     if len(sys.argv) > 1:

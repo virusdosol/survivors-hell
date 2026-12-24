@@ -1,13 +1,13 @@
 # Situação atual do projeto
 
-Última atualização: HUD medieval, tela de entrada, almas com ataque próprio, labirinto maior e interface de celular (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
+Última atualização: monstros originais de volta, almas com runas, porta mística e portões de 100 em 100 (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
 
 ## Onde paramos (24/12/2026)
 
-- **Falta:** testar num celular de verdade (só houve emulação); teste com gente jogando; conferir as licenças pendentes do `CREDITOS.md`; sprites dos .zips do dono (não recebidos).
-- **Medição com o robô** (horda em que ele costuma cair): sem equipamento 7; equipamento 5, 17 a 21; equipamento 8, 27 ou 28; equipamento 10 com almas de nível 4, 35.
-- **Portões** (vitórias em 12; Vanguarda / Ceifador / Arcanista): portão 1, 3/9/6; portão 5, 9/9/4; portão 10, 4/0/1.
-- **Próximo passo:** abrir no celular, jogar até a horda 7 e dizer se os botões estão no lugar e no tamanho certos.
+- **Falta:** testar num celular de verdade (só houve emulação); teste com gente jogando; conferir as licenças pendentes do `CREDITOS.md`, agora também a das runas.
+- **Medição com o robô** (horda em que ele cai, uma partida por caso): sem equipamento 7; equipamento 5, Vanguarda 167, Arcanista 77 e Ceifador (absorvendo fantasmas) ainda vivo na 250; equipamentos 8 e 10, Vanguarda ainda viva na 337. Cada horda leva uns 20 s.
+- **Portões** (vitórias em 12; Vanguarda / Ceifador / Arcanista): portão 1, 12/10/5; portão 5, 12/5/12; portão 10, 5/2/1. O robô não absorve fantasmas, o que prejudica o Ceifador.
+- **Próximo passo:** jogar até o portão 1 e dizer se 100 hordas ficou longo demais.
 
 ## Resumo
 

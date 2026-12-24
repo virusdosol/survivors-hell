@@ -19,7 +19,7 @@ GRUPOS = {
     "Menus e sessão": "da od sf",
     "Chefes": "ii ni ri cu bossGold BOSS_MOVES GOLPE_NOME BOSS_KIT bossMarcas portalBossHp portalBossDamage CHEFE_SHEETS",
     "Horda": "ip rp op sp HORDE ELITES DROP WAVE_COMBOS up cp em RUN_UPS tm PODERES BONUS ghostBonus ghostShare dm eh dh RunHud Controles TOQUE NITIDEZ",
-    "Almas": "SOUL_RARITY SOUL_FORCA SOUL_ASPECTOS FUSAO_CUSTO SOUL_PRICE novaAlma soulSoma soulInfoText soulIconEl SOUL_GOLPES SERVO_GOLPES SOUL_POWER fillSoulTip",
+    "Almas": "SOUL_RARITY SOUL_FORCA SOUL_ASPECTOS FUSAO_CUSTO SOUL_PRICE novaAlma soulSoma soulInfoText soulIconEl SOUL_TIPOS nivelHorda SANTA SERVO_GOLPES SOUL_POWER fillSoulTip",
     "Sprites": "PIXEL PODER_FR HORDE_SKINS MON_ANIMS HERO heroUpdate uf",
 }
 

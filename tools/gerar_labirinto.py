@@ -2,7 +2,8 @@
 
 Uso: python tools/gerar_labirinto.py [previa.png]
 Gera assets/maze/ladrilhos.png  32x32: 0-5 chão, 6-7 chão do salão, 8-11 parede, 12-13 parede com nicho, 14-15 topo, 16-17 parede do salão
-     assets/maze/portoes.png    96x96: 0 portão do chefe 10 aberto, 1 trancado, 2 porta do labirinto (praça)
+     assets/maze/portoes.png    96x96: 0 portão do chefe 10 aberto, 1 trancado
+     assets/maze/porta.png      48x48: porta do labirinto na clareira, 4 quadros com as runas acendendo
      assets/maze/braseiro.png   40x48: 4 quadros
      assets/maze/becos.png      48x48: 6 enfeites dos becos sem saída
      assets/bosses/totem.png    48x64: totem que protege os chefes
@@ -29,7 +30,7 @@ SALAO = [FL + "tomb0", FL + "tomb1"]
 PAREDE = [WL + f"catacombs{i}" for i in (0, 1, 10, 12)]
 NICHO = [WL + "catacombs3", WL + "catacombs7"]
 SALAO_P = [WL + "hell07", WL + "hell08"]
-FINAL, PORTA = "d/gateways/enter_abyss1", "d/gateways/enter_tartarus1"
+FINAL, PORTA = "d/gateways/enter_abyss1", "d/doors/runed_door"
 BRASEIRO = [f"e/mon/statues/guardian-eyeclosed-flame{i}" for i in (1, 2, 3, 4)]
 NPC = "e/mon/deep_elf_death_mage"
 TOTEM = "e/mon/statues/orange_crystal_statue"
@@ -188,7 +189,7 @@ def junta(fundo, a, sobe):
 
 
 def portoes():
-    folha = Image.new("RGBA", (96 * 3, 96))
+    folha = Image.new("RGBA", (96 * 2, 96))
     final = redimensiona(abre(FINAL), 2.6)
     aberto = junta(degraus(92, ramp(0x4A3A5C), 2), final, 7)
     folha.paste(Image.fromarray(aberto), (0, 0))
@@ -200,9 +201,23 @@ def portoes():
     k = cad[..., 3] > 0
     fech[y:y + cad.shape[0], x:x + cad.shape[1]][k] = cad[k]
     folha.paste(Image.fromarray(fech), (96, 0))
-    porta = junta(degraus(96, ramp(0x8A8578)), redimensiona(abre(PORTA), 2.4), 14)
-    folha.paste(Image.fromarray(porta), (192, 0))
     folha.save(RAIZ / "assets/maze/portoes.png", optimize=True)
+    return folha
+
+
+def porta():
+    """Porta velha de madeira num arco de pedra; as runas azuis do desenho viram violeta e pulsam."""
+    a = redimensiona(abre(PORTA), 1.35)
+    f = a[..., :3].astype(float)
+    runa = (a[..., 3] > 0) & (f[..., 2] > f[..., 0] * 1.25) & (f[..., 2] > 90)
+    f = np.where(runa[..., None], f, f * [0.72, 0.66, 0.85])
+    folha = Image.new("RGBA", (48 * 4, 48))
+    for i, k in enumerate((0.35, 0.6, 0.85, 1.1)):
+        q = a.copy()
+        luz = f[..., 2:3] / 255
+        q[..., :3] = np.where(runa[..., None], np.clip(luz * [205, 130, 255] * k + 25 * k, 0, 255), f)
+        folha.paste(Image.fromarray(centra(contorno(q), 48, 48)), (i * 48, 0))
+    folha.save(RAIZ / "assets/maze/porta.png", optimize=True)
     return folha
 
 
@@ -237,7 +252,7 @@ def totem():
 def main():
     (RAIZ / "assets/maze").mkdir(exist_ok=True)
     l, p, b, n = ladrilhos(), portoes(), braseiro(), tecela()
-    totem(), becos()
+    totem(), becos(), porta()
     m = mapa()
     print("\n".join(m))
     js = RAIZ / "src/game/game.js"
