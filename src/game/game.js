@@ -1274,7 +1274,7 @@ function en(e, t) {
   const SX = w.width / 2,
     SY = w.depth / 2 + 24;
   for (const p of postAnchors()) posteMagico(e, p.x, p.y, p.y, n, a, i);
-  a(e.add.image(w.width / 2, w.depth / 2 + 24, `statueImg`).setOrigin(0.5, 1).setScale(2.4).setDepth(w.depth / 2 + 24));
+  a(e.add.image(w.width / 2, w.depth / 2 + 24, `statueImg`).setOrigin(0.5, 1).setScale(PIXEL).setDepth(w.depth / 2 + 24));
   // Paredes e prédios já vêm da arte Scene Overview: sem desenho procedural.
   for (let t of []) {
     let n = et(t),
@@ -1288,7 +1288,7 @@ function en(e, t) {
     );
   }
   for (let t of N) tn(e, t, n, a, i);
-  a(e.add.sprite(CITY_MAP.portal[0], CITY_MAP.portal[1] - 40, `portalSwirl`, 0).setScale(3).setDepth(62).play(`portal-spin`));
+  a(e.add.sprite(CITY_MAP.portal[0], CITY_MAP.portal[1] - 40, `portalSwirl`, 0).setScale(PIXEL).setDepth(62).play(`portal-spin`));
   let pt = K(e, `prop-tree`, { left: 34, right: 34, top: 88, bottom: 8 }, rt);
   if (!e.textures.exists(`tree-white`)) {
     let src = e.textures.get(`prop-tree`).getSourceImage(),
@@ -1303,12 +1303,11 @@ function en(e, t) {
   let s = new Map();
   for (let t = 1; t <= 10; t += 1) {
     let r = M[t],
-      i = K(e, `gate-locked`, { left: 28, right: 28, top: 96, bottom: 8 }, (e, t, n) => dt(e, t, n, 1, !1)),
-      o = K(e, `gate-open`, { left: 28, right: 28, top: 96, bottom: 8 }, (e, t, n) => dt(e, t, n, 1, !0)),
       c = r.x,
       u = r.y * J,
-      d = a(e.add.image(c, u, i.key).setOrigin(i.originX, i.originY).setDepth(q(r.y))),
-      f = a(e.add.image(c, u, o.key).setOrigin(o.originX, o.originY).setDepth(q(r.y)).setVisible(!1)),
+      gate = (fr) => a(e.add.sprite(c, u + 6, `portais`, fr).setOrigin(0.5, 1).setScale(PIXEL).setDepth(q(r.y))),
+      d = gate(9 + t),
+      f = gate(t - 1).setVisible(!1),
       p = a(
         e.add
           .image(c, u - 40, n)
@@ -1320,7 +1319,7 @@ function en(e, t) {
       ),
       m = a(
         e.add
-          .text(c, u - 104, String(t), {
+          .text(c, u - 96, String(t), {
             fontFamily: `Cinzel, Georgia, serif`,
             fontSize: `13px`,
             color: `#f2c46b`,
@@ -1400,9 +1399,9 @@ function en(e, t) {
     },
   };
 }
-const POSTE = { scale: 0.19, h: 673, flameFromBase: 0.78 };
+const POSTE = { scale: 2, h: 74, flameFromBase: 0.78 };
 function posteMagico(e, bx, by, d, glow, add, ups) {
-  add(e.add.sprite(bx, by, `poste-medieval`, 0).setOrigin(0.5, 1).setScale(POSTE.scale).setDepth(d));
+  add(e.add.image(bx, by, `poste`).setOrigin(0.5, 1).setScale(POSTE.scale).setDepth(d));
   const Hs = POSTE.h * POSTE.scale,
     headY = by - POSTE.flameFromBase * Hs,
     luz = (x, y, sx, sy, dep) =>
@@ -1568,7 +1567,7 @@ function an(e, t) {
   return {
     key: `hero-idle-down`,
     originX: 0.5,
-    originY: 0.5,
+    originY: HERO.footY,
     width: HERO.fw,
     height: HERO.fh,
   };
@@ -2689,20 +2688,7 @@ var dr = `material-boss-shard`,
 function ta(e) {
   return ea[e]?.name ?? e;
 }
-const HORDE_SKINS = [
-  { id: `slime`, ch: 18, file: `assets/monsters/slime-walk.png`, fw: 156, fh: 156, frames: 6 },
-  { id: `mimic`, ch: 28, file: `assets/monsters/mimic-walk.png`, fw: 146, fh: 146, frames: 6 },
-  { id: `rat`, ch: 19, file: `assets/monsters/rat-run.png`, fw: 70, fh: 70, frames: 8 },
-  { id: `bat`, ch: 24, file: `assets/monsters/bat-fly.png`, fw: 87, fh: 87, frames: 11 },
-  { id: `goblin`, ch: 37, file: `assets/monsters/goblin-attack.png`, fw: 150, fh: 150, frames: 12 },
-  { id: `mushroom`, ch: 37, file: `assets/monsters/mushroom-attack.png`, fw: 150, fh: 150, frames: 11 },
-  { id: `flyingeye`, ch: 24, file: `assets/monsters/flyingeye-attack.png`, fw: 150, fh: 150, frames: 6 },
-  { id: `skeleton`, ch: 50, file: `assets/monsters/skeleton-attack.png`, fw: 150, fh: 150, frames: 6 },
-  { id: `soldier`, ch: 21, file: `assets/monsters/soldier-walk.png`, fw: 100, fh: 100, frames: 8 },
-];
-// Tamanho padrão: a altura do conteúdo visível de cada sprite (mediana dos frames) é normalizada
-// para MON_REF. Os valores de MON_CH são medidos nos PNGs (orc, blood monster e demon).
-const MON_REF = 18;
+const HORDE_SKINS = [`slime`, `mimic`, `rat`, `bat`, `goblin`, `mushroom`, `flyingeye`, `skeleton`, `soldier`].map((id) => ({ id }));
 const BOSS_SKIN = `mimicboss`;
 const TYPE_OF = {
   brute: `orc`,
@@ -2718,102 +2704,36 @@ const TYPE_OF = {
   mushroom: `mushroom`,
   flyingeye: `flyingeye`,
 };
+// Folha padronizada: uma imagem por monstro. `pe` é a linha dos pés e `voa` a altura do voo,
+// `alt`/`larg` medem o corpo em pixels do desenho e cada animação é [primeiro quadro, último, quadros por segundo].
+function folhaPadrao(file, fw, fh, pe, voa, alt, larg, an) {
+  let anims = {};
+  for (let [k, [start, end, fps]] of Object.entries(an)) anims[k] = { file, fw, fh, start, end, fps, loop: k === `idle` || k === `walk` };
+  return { footY: (pe + voa) / fh, alt, larg, voa, anims };
+}
 const MON_ANIMS = {
-  mimicboss: {
-    size: 30,
-    anims: {
-      idle: { file: `assets/monsters/mimicboss-idle.png`, fw: 146, fh: 146, start: 0, end: 8, fps: 6, loop: true },
-      walk: { file: `assets/monsters/mimicboss-idle.png`, fw: 146, fh: 146, start: 0, end: 8, fps: 6, loop: true },
-      attack: { file: `assets/monsters/mimicboss-attack.png`, fw: 146, fh: 146, start: 0, end: 12, fps: 12, loop: false },
-      hurt: { file: `assets/monsters/mimicboss-transform.png`, fw: 146, fh: 146, start: 0, end: 3, fps: 16, loop: false },
-      death: { file: `assets/monsters/mimicboss-transform.png`, fw: 146, fh: 146, start: 0, end: 6, fps: 9, loop: false },
-    },
-  },
-  orc: { size: 18, anims: {
-    idle: { file: `assets/monsters/orc-idle.png`, fw: 100, fh: 100, start: 0, end: 5, fps: 6, loop: true },
-    walk: { file: `assets/monsters/orc-walk.png`, fw: 100, fh: 100, start: 0, end: 7, fps: 9, loop: true },
-    attack: { file: `assets/monsters/orc-attack.png`, fw: 100, fh: 100, start: 0, end: 5, fps: 14, loop: false },
-    hurt: { file: `assets/monsters/orc-hurt.png`, fw: 100, fh: 100, start: 0, end: 3, fps: 12, loop: false },
-    death: { file: `assets/monsters/orc-death.png`, fw: 100, fh: 100, start: 0, end: 3, fps: 10, loop: false },
-  }},
-  blood: { size: 15, anims: {
-    idle: { file: `assets/monsters/blood-idle.png`, fw: 100, fh: 100, start: 0, end: 5, fps: 6, loop: true },
-    walk: { file: `assets/monsters/blood-walk.png`, fw: 100, fh: 100, start: 0, end: 7, fps: 9, loop: true },
-    attack: { file: `assets/monsters/blood-attack.png`, fw: 100, fh: 100, start: 0, end: 7, fps: 14, loop: false },
-    hurt: { file: `assets/monsters/blood-hurt.png`, fw: 100, fh: 100, start: 0, end: 3, fps: 12, loop: false },
-    death: { file: `assets/monsters/blood-death.png`, fw: 100, fh: 100, start: 0, end: 3, fps: 10, loop: false },
-  }},
-  demon: { size: 20, anims: {
-    idle: { file: `assets/monsters/demon-idle.png`, fw: 100, fh: 100, start: 0, end: 5, fps: 6, loop: true },
-    walk: { file: `assets/monsters/demon-walk.png`, fw: 100, fh: 100, start: 0, end: 7, fps: 9, loop: true },
-    attack: { file: `assets/monsters/demon-attack.png`, fw: 100, fh: 100, start: 0, end: 6, fps: 14, loop: false },
-    hurt: { file: `assets/monsters/demon-hurt.png`, fw: 100, fh: 100, start: 0, end: 3, fps: 12, loop: false },
-    death: { file: `assets/monsters/demon-death.png`, fw: 100, fh: 100, start: 0, end: 3, fps: 10, loop: false },
-  }},
-  soldier: { size: 21, anims: {
-    idle: { file: `assets/monsters/soldier-idle.png`, fw: 100, fh: 100, start: 0, end: 5, fps: 6, loop: true },
-    walk: { file: `assets/monsters/soldier-walk.png`, fw: 100, fh: 100, start: 0, end: 7, fps: 9, loop: true },
-    attack: { file: `assets/monsters/soldier-attack.png`, fw: 100, fh: 100, start: 0, end: 5, fps: 14, loop: false },
-    hurt: { file: `assets/monsters/soldier-hurt.png`, fw: 100, fh: 100, start: 0, end: 3, fps: 12, loop: false },
-    death: { file: `assets/monsters/soldier-death.png`, fw: 100, fh: 100, start: 0, end: 3, fps: 10, loop: false },
-  }},
-  slime: { size: 18, anims: {
-    idle: { file: `assets/monsters/slime-idle.png`, fw: 156, fh: 156, start: 0, end: 13, fps: 6, loop: true },
-    walk: { file: `assets/monsters/slime-walk.png`, fw: 156, fh: 156, start: 0, end: 5, fps: 9, loop: true },
-    attack: { file: `assets/monsters/slime-attack.png`, fw: 156, fh: 156, start: 0, end: 18, fps: 14, loop: false },
-    hurt: { file: `assets/monsters/slime-hurt.png`, fw: 156, fh: 156, start: 0, end: 2, fps: 12, loop: false },
-    death: { file: `assets/monsters/slime-death.png`, fw: 156, fh: 156, start: 0, end: 10, fps: 10, loop: false },
-  }},
-  mimic: { size: 28, anims: {
-    idle: { file: `assets/monsters/mimic-walk.png`, fw: 146, fh: 146, start: 0, end: 2, fps: 4, loop: true },
-    walk: { file: `assets/monsters/mimic-walk.png`, fw: 146, fh: 146, start: 0, end: 5, fps: 9, loop: true },
-    attack: { file: `assets/monsters/mimic-attack.png`, fw: 146, fh: 146, start: 0, end: 13, fps: 14, loop: false },
-    hurt: { file: `assets/monsters/mimic-hurt.png`, fw: 146, fh: 146, start: 0, end: 2, fps: 12, loop: false },
-    death: { file: `assets/monsters/mimic-death.png`, fw: 146, fh: 146, start: 0, end: 5, fps: 10, loop: false },
-  }},
-  rat: { size: 19, anims: {
-    idle: { file: `assets/monsters/rat-idle.png`, fw: 70, fh: 70, start: 0, end: 9, fps: 6, loop: true },
-    walk: { file: `assets/monsters/rat-walk.png`, fw: 70, fh: 70, start: 0, end: 7, fps: 9, loop: true },
-    attack: { file: `assets/monsters/rat-attack.png`, fw: 70, fh: 70, start: 0, end: 11, fps: 14, loop: false },
-    hurt: { file: `assets/monsters/rat-hurt.png`, fw: 70, fh: 70, start: 0, end: 2, fps: 12, loop: false },
-    death: { file: `assets/monsters/rat-death.png`, fw: 70, fh: 70, start: 0, end: 5, fps: 10, loop: false },
-  }},
-  bat: { size: 24, anims: {
-    idle: { file: `assets/monsters/bat-idle.png`, fw: 87, fh: 87, start: 0, end: 10, fps: 6, loop: true },
-    walk: { file: `assets/monsters/bat-walk.png`, fw: 87, fh: 87, start: 0, end: 10, fps: 9, loop: true },
-    attack: { file: `assets/monsters/bat-attack.png`, fw: 87, fh: 87, start: 0, end: 10, fps: 14, loop: false },
-    hurt: { file: `assets/monsters/bat-hurt.png`, fw: 87, fh: 87, start: 0, end: 2, fps: 12, loop: false },
-    death: { file: `assets/monsters/bat-death.png`, fw: 87, fh: 87, start: 0, end: 3, fps: 10, loop: false },
-  }},
-  goblin: { size: 37, anims: {
-    idle: { file: `assets/monsters/goblin-attack.png`, fw: 150, fh: 150, start: 0, end: 3, fps: 5, loop: true },
-    walk: { file: `assets/monsters/goblin-attack.png`, fw: 150, fh: 150, start: 0, end: 11, fps: 10, loop: true },
-    attack: { file: `assets/monsters/goblin-attack.png`, fw: 150, fh: 150, start: 0, end: 11, fps: 16, loop: false },
-    hurt: { file: `assets/monsters/goblin-attack.png`, fw: 150, fh: 150, start: 0, end: 1, fps: 14, loop: false },
-    death: { file: `assets/monsters/goblin-attack.png`, fw: 150, fh: 150, start: 0, end: 11, fps: 8, loop: false },
-  }},
-  mushroom: { size: 37, anims: {
-    idle: { file: `assets/monsters/mushroom-attack.png`, fw: 150, fh: 150, start: 0, end: 3, fps: 5, loop: true },
-    walk: { file: `assets/monsters/mushroom-attack.png`, fw: 150, fh: 150, start: 0, end: 10, fps: 10, loop: true },
-    attack: { file: `assets/monsters/mushroom-attack.png`, fw: 150, fh: 150, start: 0, end: 10, fps: 16, loop: false },
-    hurt: { file: `assets/monsters/mushroom-attack.png`, fw: 150, fh: 150, start: 0, end: 1, fps: 14, loop: false },
-    death: { file: `assets/monsters/mushroom-attack.png`, fw: 150, fh: 150, start: 0, end: 10, fps: 8, loop: false },
-  }},
-  flyingeye: { size: 24, anims: {
-    idle: { file: `assets/monsters/flyingeye-attack.png`, fw: 150, fh: 150, start: 0, end: 3, fps: 5, loop: true },
-    walk: { file: `assets/monsters/flyingeye-attack.png`, fw: 150, fh: 150, start: 0, end: 5, fps: 10, loop: true },
-    attack: { file: `assets/monsters/flyingeye-attack.png`, fw: 150, fh: 150, start: 0, end: 5, fps: 16, loop: false },
-    hurt: { file: `assets/monsters/flyingeye-attack.png`, fw: 150, fh: 150, start: 0, end: 1, fps: 14, loop: false },
-    death: { file: `assets/monsters/flyingeye-attack.png`, fw: 150, fh: 150, start: 0, end: 5, fps: 8, loop: false },
-  }},
-  skeleton: { size: 50, anims: {
-    idle: { file: `assets/monsters/skeleton-attack.png`, fw: 150, fh: 150, start: 0, end: 3, fps: 5, loop: true },
-    walk: { file: `assets/monsters/skeleton-attack.png`, fw: 150, fh: 150, start: 0, end: 5, fps: 10, loop: true },
-    attack: { file: `assets/monsters/skeleton-attack.png`, fw: 150, fh: 150, start: 0, end: 5, fps: 16, loop: false },
-    hurt: { file: `assets/monsters/skeleton-attack.png`, fw: 150, fh: 150, start: 0, end: 1, fps: 14, loop: false },
-    death: { file: `assets/monsters/skeleton-attack.png`, fw: 150, fh: 150, start: 0, end: 5, fps: 8, loop: false },
-  }},
+  // <padrao> gerado por tools/padronizar_sprites.py
+  orc: folhaPadrao(`assets/monsters/padrao/orc.png`, 70, 45, 40, 0, 23, 33, { idle: [0, 5, 6], walk: [6, 13, 9], attack: [14, 19, 14], hurt: [20, 22, 14], death: [23, 26, 8] }),
+  blood: folhaPadrao(`assets/monsters/padrao/blood.png`, 54, 34, 31, 0, 17, 22, { idle: [0, 5, 6], walk: [6, 13, 9], attack: [14, 21, 14], hurt: [22, 24, 14], death: [25, 28, 8] }),
+  demon: folhaPadrao(`assets/monsters/padrao/demon.png`, 80, 32, 27, 0, 25, 26, { idle: [0, 5, 6], walk: [6, 13, 9], attack: [14, 20, 14], hurt: [21, 23, 14], death: [24, 27, 8] }),
+  soldier: folhaPadrao(`assets/monsters/padrao/soldier.png`, 58, 39, 34, 0, 25, 22, { idle: [0, 5, 6], walk: [6, 13, 9], attack: [14, 19, 14], hurt: [20, 22, 14], death: [23, 26, 8] }),
+  goblin: folhaPadrao(`assets/monsters/padrao/goblin.png`, 70, 37, 35, 0, 28, 23, { idle: [0, 3, 6], walk: [4, 11, 10], attack: [12, 19, 14], hurt: [20, 23, 14], death: [24, 27, 8] }),
+  mushroom: folhaPadrao(`assets/monsters/padrao/mushroom.png`, 62, 38, 35, 0, 28, 19, { idle: [0, 3, 6], walk: [4, 11, 10], attack: [12, 19, 14], hurt: [20, 23, 14], death: [24, 27, 8] }),
+  skeleton: folhaPadrao(`assets/monsters/padrao/skeleton.png`, 86, 40, 38, 0, 33, 30, { idle: [0, 3, 6], walk: [4, 7, 7], attack: [8, 15, 14], hurt: [16, 19, 14], death: [20, 23, 8] }),
+  flyingeye: folhaPadrao(`assets/monsters/padrao/flyingeye.png`, 54, 41, 36, 9, 23, 35, { idle: [0, 7, 8], walk: [8, 15, 12], attack: [16, 23, 14], hurt: [24, 27, 14], death: [28, 31, 8] }),
+  slime: folhaPadrao(`assets/monsters/padrao/slime.png`, 134, 34, 32, 0, 17, 39, { idle: [0, 13, 8], walk: [14, 19, 9], attack: [20, 38, 22], hurt: [39, 41, 12], death: [42, 52, 12] }),
+  mimic: folhaPadrao(`assets/monsters/padrao/mimic.png`, 78, 42, 40, 0, 24, 34, { idle: [0, 2, 4], walk: [3, 8, 9], attack: [9, 22, 16], hurt: [23, 25, 12], death: [26, 31, 10] }),
+  rat: folhaPadrao(`assets/monsters/padrao/rat.png`, 52, 20, 18, 0, 16, 31, { idle: [0, 9, 7], walk: [10, 17, 13], attack: [18, 29, 16], hurt: [30, 32, 12], death: [33, 38, 10] }),
+  bat: folhaPadrao(`assets/monsters/padrao/bat.png`, 58, 41, 34, 11, 18, 39, { idle: [0, 10, 12], walk: [11, 21, 14], attack: [22, 32, 16], hurt: [33, 35, 12], death: [36, 39, 8] }),
+  mimicboss: folhaPadrao(`assets/monsters/padrao/mimicboss.png`, 144, 35, 33, 0, 30, 42, { idle: [0, 8, 6], walk: [9, 17, 8], attack: [18, 30, 12], hurt: [31, 34, 16], death: [35, 41, 9] }),
+  // </padrao>
 };
+// Tamanho de pixel único: 1 pixel de qualquer sprite = 2 do mundo, igual ao herói. Chefe-aliado aparece pela metade.
+const PIXEL = 2;
+// Altura, a partir do chão, por onde passam os tiros e os golpes.
+const TIRO_ALT = 26,
+  GOLPE_ALT = 20;
+const monEsc = (tid, aliado) => (aliado && tid.startsWith(`chefe`) ? 1 : PIXEL);
 
 // Chefes desenhados por tools/gerar_chefes.py: uma linha de 26 quadros de 116x116 por chefe, pés em y=108.
 const CHEFE_SHEETS = [
@@ -2831,14 +2751,15 @@ const CHEFE_SHEETS = [
 CHEFE_SHEETS.forEach((file, i) => {
   let q = (start, end, fps, loop = false) => ({ file, fw: 116, fh: 116, start, end, fps, loop });
   MON_ANIMS[`chefe${i + 1}`] = {
-    size: 42,
     footY: 108 / 116,
-    sheet: `chefe${i + 1}`,
+    alt: 84,
+    larg: 58,
+    voa: 0,
     anims: { idle: q(0, 3, 6, true), walk: q(4, 9, 9, true), cast: q(10, 12, 7), attack: q(13, 16, 12), hurt: q(17, 18, 12), death: q(19, 25, 8) },
   };
 });
-// Textura de uma animação: os chefes usam uma folha só para todas.
-const monTex = (tid, an) => (MON_ANIMS[tid].sheet ? `mon-${tid}` : `mon-${tid}-${an}`);
+// Cada monstro tem uma folha só, com todas as animações.
+const monTex = (tid) => `mon-${tid}`;
 const HORDE = {
   every: 7, // chefe a cada 7 hordas
   minionsMax: 5,
@@ -2947,6 +2868,7 @@ const HERO = {
   fh: 80,
   frames: 8,
   scale: 2.0,
+  footY: 0.74, // linha dos pés no quadro: a posição do herói é onde ele pisa
   // Sprite do Adventurer (mesma aparência para todas as classes).
   sheets: [
   { anim: `idle`, dir: `down`, file: `assets/hero/idle-down.png` },
@@ -2988,12 +2910,12 @@ function heroUpdate(sp, dx, dy, moving, attackId, now) {
   let key = `ad-${moving ? `run` : `idle`}-${dir}`;
   if (sp.anims && sp.anims.currentAnim?.key !== key) sp.play(key, true);
 }
-// Ícones: elmos e armaduras usam as folhas originais; o resto vem de icones.png (tools/gerar_icones.py).
+// Ícones: todos vêm de icones.png (tools/gerar_icones.py), na ordem das famílias abaixo.
 const ICONES_SRC = `assets/sprites/icones.png`,
   ICONE_COLS = 20,
   ICONE_FAMILIAS = [
     [`sword`, 26], [`scythe`, 26], [`staff`, 26], [`relicario`, 10], [`orbe`, 10], [`amuleto`, 10], [`bossrelic`, 10],
-    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`misc`, 6], [`glyph`, 16],
+    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`helmet`, 47], [`armor`, 47], [`misc`, 6], [`glyph`, 16],
   ],
   ICONE_BASE = {};
 ICONE_FAMILIAS.reduce((n, [k, q]) => ((ICONE_BASE[k] = n), n + q), 0);
@@ -3010,16 +2932,11 @@ const loadSheet = (src) => {
   return ((i.src = src), i);
 };
 const ICONES_IMG = loadSheet(ICONES_SRC),
-  ARMOUR_IMG = loadSheet(`assets/sprites/armours.png`),
-  HELMET_IMG = loadSheet(`assets/sprites/helmets.png`),
   ICON_CACHE = {};
-// Célula do item: {img, cell, size, cols, hue?, tint?}. Cada item tem uma combinação própria.
+// Célula do item em icones.png. Cada item tem a sua.
 function iconCell(id) {
   let m,
-    ico = (fam, i) => ({ img: ICONES_IMG, cell: icone(fam, i), size: 32, cols: ICONE_COLS }),
-    elmo = (cell, o = {}) => ({ img: HELMET_IMG, cell, size: 32, cols: 32, ...o }),
-    arm = (cell, o = {}) => ({ img: ARMOUR_IMG, cell, size: 16, cols: 9, ...o }),
-    boss = (n) => ii[n - 1].palette.accent;
+    ico = (fam, i) => ({ img: ICONES_IMG, cell: icone(fam, i), size: 32, cols: ICONE_COLS });
   if ((m = id.match(/^weapon_(\w+?)_/))) return ico(CLASS_WEAPON_FAM[m[1]], 0);
   if ((m = id.match(/^shop_weapon_(\w+)_(\d+)$/))) return ico(CLASS_WEAPON_FAM[m[1]], +m[2]);
   if ((m = id.match(/^drop_weapon_(\w+)_(\d)$/))) return ico(CLASS_WEAPON_FAM[m[1]], 10 + +m[2]);
@@ -3028,47 +2945,14 @@ function iconCell(id) {
   if ((m = id.match(/^relic-(\d+)$/))) return ico(`bossrelic`, +m[1] - 1);
   if ((m = id.match(/^shop_acc_(\w+)_(\d)$/))) return ico(m[1], +m[2] - 1);
   if ((m = id.match(/^drop_acc_(\w+)_(\d)$/))) return ico(m[1], 5 + +m[2]);
-  if (id === `helmet_leather`) return elmo(28);
-  if (id === `helmet_iron`) return elmo(0);
-  if ((m = id.match(/^shop_helmet_elmo_(\d+)$/))) return elmo(+m[1]);
-  if ((m = id.match(/^shop_helmet_capacete_(\d+)$/))) return elmo(16 + ((+m[1] - 1) % 5), { hue: +m[1] > 5 ? 150 : 0 });
-  if ((m = id.match(/^shop_helmet_coroa_(\d+)$/))) return elmo([21, 22, 23, 24, 25, 26, 27, 29, 30, 31][+m[1] - 1]);
-  if ((m = id.match(/^drop_helmet_(\d)$/))) return elmo(10 + +m[1]);
-  if ((m = id.match(/^boss-(\d+)-helmet$/))) return elmo([2, 16, 21, 4, 17, 22, 8, 14, 12, 24][+m[1] - 1], { tint: boss(+m[1]) });
-  if (id === `armor_leather`) return arm(0);
-  if (id === `armor_chain`) return arm(18);
-  if ((m = id.match(/^shop_armor_(\w+)_(\d+)$/))) return arm(20 + [`armadura`, `peitoral`, `couraca`].indexOf(m[1]) * 10 + (+m[2] - 1));
-  if ((m = id.match(/^drop_armor_(\d)$/))) return arm(59 + +m[1]);
-  if ((m = id.match(/^boss-(\d+)-armor$/))) return arm(69 + +m[1], { tint: boss(+m[1]) });
+  // elmos e armaduras: 0-1 iniciais, 2-31 as três linhas da loja, 32-36 queda, 37-46 chefe
+  if ((m = id.match(/^(helmet|armor)_(leather|iron|chain)$/))) return ico(m[1], m[2] === `leather` ? 0 : 1);
+  if ((m = id.match(/^shop_(helmet|armor)_(\w+)_(\d+)$/)))
+    return ico(m[1], 1 + { elmo: 0, capacete: 10, coroa: 20, armadura: 0, peitoral: 10, couraca: 20 }[m[2]] + +m[3]);
+  if ((m = id.match(/^drop_(helmet|armor)_(\d)$/))) return ico(m[1], 31 + +m[2]);
+  if ((m = id.match(/^boss-(\d+)-(helmet|armor)$/))) return ico(m[2], 36 + +m[1]);
   let mi = [`material_class_ticket`, `material_iron_ore`, `material_leather_scrap`, dr].indexOf(id);
   return mi >= 0 ? ico(`misc`, mi) : null;
-}
-// Recolore preservando luz e sombra: `tint` pinta com a cor do chefe, `hue` gira a matiz.
-function recolor(x, { hue, tint }) {
-  if (!hue && tint == null) return;
-  let d = x.getImageData(0, 0, 32, 32),
-    p = d.data,
-    c = hue ? Math.cos((hue * Math.PI) / 180) : 0,
-    s = hue ? Math.sin((hue * Math.PI) / 180) : 0;
-  for (let i = 0; i < p.length; i += 4) {
-    if (!p[i + 3]) continue;
-    let [r, g, b] = [p[i], p[i + 1], p[i + 2]];
-    if (tint != null) {
-      let k = ((r * 0.3 + g * 0.59 + b * 0.11) / 255) * 1.7;
-      [r, g, b] = [(tint >> 16) & 255, (tint >> 8) & 255, tint & 255].map((v, j) => v * k * 0.82 + p[i + j] * 0.18);
-    } else {
-      let y = 0.299 * r + 0.587 * g + 0.114 * b,
-        u = (b - y) * 0.565,
-        v = (r - y) * 0.713,
-        u2 = u * c - v * s,
-        v2 = u * s + v * c;
-      [r, g, b] = [y + 1.403 * v2, y - 0.344 * u2 - 0.714 * v2, y + 1.77 * u2];
-    }
-    p[i] = Math.max(0, Math.min(255, r));
-    p[i + 1] = Math.max(0, Math.min(255, g));
-    p[i + 2] = Math.max(0, Math.min(255, b));
-  }
-  x.putImageData(d, 0, 0);
 }
 function cellUrl(key, c) {
   if (ICON_CACHE[key]) return ICON_CACHE[key];
@@ -3078,7 +2962,6 @@ function cellUrl(key, c) {
   let x = cv.getContext(`2d`);
   x.imageSmoothingEnabled = !1;
   x.drawImage(c.img, (c.cell % c.cols) * c.size, Math.floor(c.cell / c.cols) * c.size, c.size, c.size, 0, 0, 32, 32);
-  recolor(x, c);
   return (ICON_CACHE[key] = cv.toDataURL());
 }
 function icUrl(id) {
@@ -3326,7 +3209,7 @@ function goldLine(v) {
   return Z(
     `p`,
     { class: `gold-line` },
-    Z(`span`, { class: `coin coin-lg` }),
+    icoEl(`misc`, 4, 24, `coin-ico`),
     Z(`span`, { class: `gold-num` }, String(v)),
   );
 }
@@ -5906,66 +5789,40 @@ var uf = class extends l.default.Scene {
       super({ key: `BootScene` });
     }
     preload() {
-      for (let [tid, mt] of Object.entries(MON_ANIMS))
-        for (let [an, v] of Object.entries(mt.anims))
-          this.load.spritesheet(monTex(tid, an), v.file, { frameWidth: v.fw, frameHeight: v.fh });
+      for (let [tid, mt] of Object.entries(MON_ANIMS)) {
+        let v = mt.anims.idle;
+        this.load.spritesheet(monTex(tid), v.file, { frameWidth: v.fw, frameHeight: v.fh });
+      }
+      this.load.spritesheet(`portais`, `assets/city/portais.png`, { frameWidth: 48, frameHeight: 48 });
+      this.load.spritesheet(`tiros`, `assets/sprites/tiros.png`, { frameWidth: 16, frameHeight: 16 });
       this.load.spritesheet(`icones`, ICONES_SRC, { frameWidth: 32, frameHeight: 32 });
       for (let h of HERO.sheets)
         this.load.spritesheet(`hero-${h.anim}-${h.dir}`, h.file, { frameWidth: HERO.fw, frameHeight: HERO.fh });
       this.load.image(`city-ground-map`, CITY_MAP.ground);
       for (let [k, p] of Object.entries(CITY_MAP.sprites)) this.load.image(`cs-${k}`, p);
-      this.load.image(`poste-medieval`, `assets/sprites/poste-medieval.png`);
+      this.load.image(`poste`, `assets/city/poste.png`);
       this.load.image(`exp-ground-art`, `assets/exp/exp-ground.png`);
-      (this.load.image(`portalRing`, `assets/sprites/portalRing.png`),
-        this.load.spritesheet(`portalSwirl`, `assets/sprites/portalSwirl.png`, {
-          frameWidth: 32,
-          frameHeight: 32,
+      (this.load.spritesheet(`portalSwirl`, `assets/city/portal.png`, {
+          frameWidth: 48,
+          frameHeight: 48,
         }),
         this.load.image(`statueImg`, `assets/sprites/statueImg.png`),
-        this.load.image(`merchantImg`, `assets/sprites/merchantImg.png`),
-        this.load.image(`tsStone`, `assets/sprites/tsStone.png`),
-        this.load.image(`city-ground-map`, CITY_MAP.ground),
-        this.load.image(`tsGrass`, `assets/sprites/tsGrass.png`),
-        this.load.image(`city-scene`, `assets/sprites/city-scene.png`),
         this.load.image(`pack-wall-cap`, `assets/sprites/pack-wall-cap.png`),
         this.load.image(`pack-wall-body`, `assets/sprites/pack-wall-body.png`),
         this.load.image(`pack-wall-base`, `assets/sprites/pack-wall-base.png`),
         this.load.image(`monSoul`, `assets/sprites/alma-monstro.png`),
         this.load.image(`soulOrb`, `assets/sprites/alma-boss.png`),
         this.load.image(`hud-slot`, `assets/hud/hud_slot.png`),
-        this.load.spritesheet(`vanIdle`, `assets/sprites/vanIdle.png`, { frameWidth: 100, frameHeight: 100 }),
-        this.load.spritesheet(`vanRun`, `assets/sprites/vanRun.png`, { frameWidth: 100, frameHeight: 100 }),
-        this.load.spritesheet(`reaIdle`, `assets/sprites/reaIdle.png`, { frameWidth: 100, frameHeight: 100 }),
-        this.load.spritesheet(`reaRun`, `assets/sprites/reaRun.png`, { frameWidth: 100, frameHeight: 100 }),
-        this.load.spritesheet(`arcIdle`, `assets/sprites/arcIdle.png`, { frameWidth: 100, frameHeight: 100 }),
         this.load.spritesheet(`knightIdle`, `assets/sprites/knightIdle.png`, { frameWidth: 120, frameHeight: 120 }),
         this.load.spritesheet(`koboldIdle`, `assets/sprites/koboldIdle.png`, { frameWidth: 120, frameHeight: 120 }),
-        this.load.spritesheet(`vikingIdle`, `assets/sprites/vikingIdle.png`, { frameWidth: 120, frameHeight: 120 }),
-        this.load.spritesheet(`arcRun`, `assets/sprites/arcRun.png`, { frameWidth: 100, frameHeight: 100 }),
-        this.load.spritesheet(`bloodWalk`, `assets/sprites/bloodWalk.png`, {
-          frameWidth: 100,
-          frameHeight: 100,
-        }),
-        this.load.spritesheet(`bloodAtk`, `assets/sprites/bloodAtk.png`, {
-          frameWidth: 100,
-          frameHeight: 100,
-        }),
-        this.load.spritesheet(`demonWalk`, `assets/sprites/demonWalk.png`, {
-          frameWidth: 100,
-          frameHeight: 100,
-        }),
-        this.load.spritesheet(`demonAtk`, `assets/sprites/demonAtk.png`, {
-          frameWidth: 100,
-          frameHeight: 100,
-        }),
-        this.load.spritesheet(`orcAtk`, `assets/sprites/orcAtk.png`, { frameWidth: 100, frameHeight: 100 }),
-        this.load.spritesheet(`orcWalk`, `assets/sprites/orcWalk.png`, {
-          frameWidth: 100,
-          frameHeight: 100,
-        }));
+        this.load.spritesheet(`vikingIdle`, `assets/sprites/vikingIdle.png`, { frameWidth: 120, frameHeight: 120 }));
     }
     create() {
       (te(this), ne(this), re(this));
+      // pixel art nítida: só os sprites; chão pintado e brilhos continuam suaves
+      for (let k of this.textures.getTextureKeys())
+        /^(mon-|hero-|portais|tiros|poste|portalSwirl|statueImg|knightIdle|vikingIdle|koboldIdle|monSoul|soulOrb|icones|hud-slot)/.test(k) &&
+          this.textures.get(k).setFilter(l.default.Textures.FilterMode.NEAREST);
       let { width: e, height: t } = this.scale;
       for (let h of HERO.sheets)
         this.anims.create({
@@ -5978,83 +5835,11 @@ var uf = class extends l.default.Scene {
         for (let [an, v] of Object.entries(mt.anims))
           this.anims.create({
             key: `mon-${tid}-${an}`,
-            frames: this.anims.generateFrameNumbers(monTex(tid, an), { start: v.start, end: v.end }),
+            frames: this.anims.generateFrameNumbers(monTex(tid), { start: v.start, end: v.end }),
             frameRate: v.fps,
             repeat: v.loop ? -1 : 0,
           });
       this.anims.create({ key: `trainer-idle`, frames: this.anims.generateFrameNumbers(`knightIdle`, { start: 0, end: 13 }), frameRate: 8, repeat: -1 }), this.anims.create({ key: `merchant-idle`, frames: this.anims.generateFrameNumbers(`vikingIdle`, { start: 0, end: 12 }), frameRate: 8, repeat: -1 }), this.anims.create({ key: `banker-idle`, frames: this.anims.generateFrameNumbers(`koboldIdle`, { start: 0, end: 5 }), frameRate: 8, repeat: -1 }), (this.anims.create({
-        key: `van-idle`,
-        frames: this.anims.generateFrameNumbers(`vanIdle`, { start: 0, end: 5 }),
-        frameRate: 8,
-        repeat: -1,
-      }),
-        this.anims.create({
-          key: `van-run`,
-          frames: this.anims.generateFrameNumbers(`vanRun`, { start: 0, end: 7 }),
-          frameRate: 12,
-          repeat: -1,
-        }),
-        this.anims.create({
-          key: `rea-idle`,
-          frames: this.anims.generateFrameNumbers(`reaIdle`, { start: 0, end: 5 }),
-          frameRate: 8,
-          repeat: -1,
-        }),
-        this.anims.create({
-          key: `rea-run`,
-          frames: this.anims.generateFrameNumbers(`reaRun`, { start: 0, end: 7 }),
-          frameRate: 12,
-          repeat: -1,
-        }),
-        this.anims.create({
-          key: `arc-idle`,
-          frames: this.anims.generateFrameNumbers(`arcIdle`, { start: 0, end: 5 }),
-          frameRate: 8,
-          repeat: -1,
-        }),
-        this.anims.create({
-          key: `arc-run`,
-          frames: this.anims.generateFrameNumbers(`arcRun`, { start: 0, end: 7 }),
-          frameRate: 12,
-          repeat: -1,
-        }),
-        this.anims.create({
-          key: `m-blood`,
-          frames: this.anims.generateFrameNumbers(`bloodWalk`, { start: 0, end: 7 }),
-          frameRate: 10,
-          repeat: -1,
-        }),
-        this.anims.create({
-          key: `m-demon`,
-          frames: this.anims.generateFrameNumbers(`demonWalk`, { start: 0, end: 7 }),
-          frameRate: 10,
-          repeat: -1,
-        }),
-        this.anims.create({
-          key: `a-orc`,
-          frames: this.anims.generateFrameNumbers(`orcAtk`, { start: 0, end: 5 }),
-          frameRate: 14,
-          repeat: 0,
-        }),
-        this.anims.create({
-          key: `a-blood`,
-          frames: this.anims.generateFrameNumbers(`bloodAtk`, { start: 0, end: 7 }),
-          frameRate: 14,
-          repeat: 0,
-        }),
-        this.anims.create({
-          key: `a-demon`,
-          frames: this.anims.generateFrameNumbers(`demonAtk`, { start: 0, end: 6 }),
-          frameRate: 14,
-          repeat: 0,
-        }),
-        this.anims.create({
-          key: `m-brute`,
-          frames: this.anims.generateFrameNumbers(`orcWalk`, { start: 0, end: 7 }),
-          frameRate: 10,
-          repeat: -1,
-        }),
-        this.anims.create({
           key: `portal-spin`,
           frames: this.anims.generateFrameNumbers(`portalSwirl`, { start: 0, end: 5 }),
           frameRate: 8,
@@ -8353,6 +8138,7 @@ var dh = class extends l.default.Scene {
       ((this.playerSprite = this.add.sprite(0, 0, t.key, 0).setOrigin(t.originX, t.originY).setVisible(!1)),
         this.worldLayer.add(this.playerSprite));
       this.enemyImgs = [];
+      this.shotImgs = [];
       this.allyImgs = [];
       this.allyGlowImgs = [];
       this.soulGroundImgs = [];
@@ -8361,12 +8147,12 @@ var dh = class extends l.default.Scene {
       this.corpseImgs = [];
       this.lootImgs = [];
       for (let i = 0; i < sp.maxEnemies; i++) {
-        let im = this.add.sprite(0, 0, `orcWalk`, 0).setVisible(!1).setOrigin(0.5, 0.5);
+        let im = this.add.sprite(0, 0, `mon-orc`, 0).setVisible(!1).setOrigin(0.5, 0.5);
         (this.worldLayer.add(im), this.enemyImgs.push(im));
       }
       for (let i = 0; i < 200; i++) {
         let im = this.add
-          .sprite(0, 0, `orcWalk`, 0)
+          .sprite(0, 0, `mon-orc`, 0)
           .setVisible(!1)
           .setOrigin(0.5, 0.8)
           .setTint(0x9fd8ff)
@@ -8742,7 +8528,7 @@ var dh = class extends l.default.Scene {
         rx = 26 * q.s,
         ry = rx * 0.5,
         cx = q.sx,
-        cy = q.sy + 44 * q.s,
+        cy = q.sy + 2 * q.s,
         g = this.dashGfx.setDepth(q.sy - 1);
       g.clear();
       if (a > 0) {
@@ -9053,8 +8839,7 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           dxs = im.lastSx === void 0 ? 0 : q.sx - im.lastSx,
           moved = im.lastSx !== void 0 && Math.abs(dxs) + Math.abs(q.sy - im.lastSy) > 0.4,
           a = m.ai,
-          big = m.isBoss ? 5.2 : 2.5,
-          k = q.s * big * (MON_REF / ma.size),
+          k = q.s * monEsc(tid),
           now = this.time.now,
           st;
         if (m.isBoss) {
@@ -9093,6 +8878,7 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
         let sx = k,
           sy = k,
           ox = 0;
+        m.isBoss || this.sombra(q, ma.larg, ma.voa);
         if (m.isBoss) {
           // sombra, aura da fase, tremor antes do golpe e corpo pesado quando cansa
           t.fillStyle(0, 0.4).fillEllipse(q.sx, q.sy, 120 * q.s, 38 * q.s);
@@ -9101,7 +8887,7 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           if (a.state === `rec`) ((sy = k * (0.96 + 0.02 * Math.sin(now / 200))), (sx = k * 1.02));
         }
         im.setVisible(!0)
-          .setOrigin(0.5, ma.footY ?? 0.5)
+          .setOrigin(0.5, ma.footY)
           .setPosition(q.sx + ox, q.sy + (m.isBoss ? 6 * q.s : 0))
           .setScale(sx, sy)
           .setTint(m.frozen > 0 || m.chill > 0 ? 0x9fdcff : m.flash > 0 ? 0xff9a9a : m.burn > 0 ? 0xffb070 : m.isBoss ? (a.enraged ? 0xffb0a0 : 0xffffff) : m.horde ? 0xff7a7a : heatTint(e.wave))
@@ -9118,13 +8904,13 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
               t.strokeEllipse(q.sx, q.sy, rr * 2, rr * 2 * th));
           } else {
             // atirador: a carga brilha antes do disparo
-            t.fillStyle(sp.accent, 0.25 + 0.35 * k).fillCircle(q.sx, q.sy - 14 * q.s, (4 + 10 * k) * q.s);
-            t.lineStyle(1.5, sp.accent, 0.2 + 0.35 * k).lineBetween(q.sx, q.sy - 12 * q.s, q.sx + (n.sx - q.sx) * 0.4, q.sy + (n.sy - q.sy) * 0.4 - 12 * q.s);
+            t.fillStyle(sp.accent, 0.25 + 0.35 * k).fillCircle(q.sx, q.sy - TIRO_ALT * q.s, (4 + 10 * k) * q.s);
+            t.lineStyle(1.5, sp.accent, 0.2 + 0.35 * k).lineBetween(q.sx, q.sy - TIRO_ALT * q.s, q.sx + (n.sx - q.sx) * 0.4, q.sy + (n.sy - q.sy) * 0.4 - TIRO_ALT * q.s);
           }
         }
         if (m.hp < m.maxHp) {
           let w = Math.max(18, m.radius * q.s * 2.2),
-            top = q.sy - m.radius * q.s * 2.6 - 10;
+            top = q.sy - ((ma.alt + ma.voa) * PIXEL + 9) * q.s;
           (t.fillStyle(0, 0.6),
             t.fillRect(q.sx - w / 2, top, w, 4),
             t.fillStyle(7077770, 1),
@@ -9146,8 +8932,9 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
         }
         im.setVisible(!0)
           .play(`mon-${tid}-${atk ? `attack` : `walk`}`, !0)
+          .setOrigin(0.5, ma.footY)
           .setPosition(q.sx, q.sy)
-          .setScale(q.s * 2.5 * (MON_REF / ma.size))
+          .setScale(q.s * PIXEL)
           .setTint(0xbfe9ff)
           .setAlpha(0.55)
           .setDepth(q.sy - 1);
@@ -9159,7 +8946,7 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           this.worldLayer.add(gl);
         }
         let q = ch(e.allies[i].x, e.allies[i].y);
-        gl.setVisible(!0).setPosition(q.sx, q.sy - 6).setScale(q.s * 0.45).setTint(0x7fdcff).setAlpha(0.2).setDepth(q.sy - 1.5);
+        gl.setVisible(!0).setPosition(q.sx, q.sy - 22 * q.s).setScale(q.s * 0.45).setTint(0x7fdcff).setAlpha(0.2).setDepth(q.sy - 1.5);
       }
       for (let i = e.allies.length; i < this.allyGlowImgs.length; i++) this.allyGlowImgs[i] && this.allyGlowImgs[i].setVisible(!1);
       for (let i = e.allies.length; i < this.allyImgs.length; i++)
@@ -9167,16 +8954,16 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       e.soulAllies.forEach((s, i) => {
         let sk = MON_ANIMS[s.soul.skin] ? s.soul.skin : BOSS_SKIN,
           mk = MON_ANIMS[sk],
-          im = this.soulAllyImgs[i] || (this.soulAllyImgs[i] = this.makeSprite(monTex(sk, `walk`))),
+          im = this.soulAllyImgs[i] || (this.soulAllyImgs[i] = this.makeSprite(monTex(sk))),
           q = ch(s.x, s.y),
-          k = q.s * 3 * (MON_REF / mk.size),
+          k = q.s * monEsc(sk, !0),
           dx = q.sx - (im.lastSx ?? q.sx);
         im.lastSx = q.sx;
         Math.abs(dx) > 0.4 && im.setFlipX(dx < 0);
         t.fillStyle(soulColorOf(s.soul), 0.25).fillEllipse(q.sx, q.sy, 70 * q.s, 24 * q.s);
         im.setVisible(!0)
           .play(`mon-${sk}-${s.atkT > 0 ? `attack` : `walk`}`, !0)
-          .setOrigin(0.5, mk.footY ?? 0.6)
+          .setOrigin(0.5, mk.footY)
           .setPosition(q.sx, q.sy)
           .setScale(k)
           .setAlpha(0.85)
@@ -9185,29 +8972,39 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       for (let i = e.soulAllies.length; i < this.soulAllyImgs.length; i++)
         this.soulAllyImgs[i].visible && this.soulAllyImgs[i].setVisible(!1);
       e.soulMinions.forEach((m, i) => {
-        let im = this.soulMinionImgs[i] || (this.soulMinionImgs[i] = this.makeSprite(`mon-${m.skin}-walk`));
+        let im = this.soulMinionImgs[i] || (this.soulMinionImgs[i] = this.makeSprite(monTex(m.skin)));
         let q = ch(m.x, m.y),
           ma = MON_ANIMS[m.skin];
         im.setVisible(!0)
           .play(`mon-${m.skin}-${m.atkT > 0 ? `attack` : `walk`}`, !0)
+          .setOrigin(0.5, ma.footY)
           .setPosition(q.sx, q.sy)
-          .setScale(q.s * 2.5 * (MON_REF / ma.size))
+          .setScale(q.s * PIXEL)
           .setTint(0xdfe8ff)
           .setAlpha(0.6)
           .setDepth(q.sy - 1);
       });
       for (let i = e.soulMinions.length; i < this.soulMinionImgs.length; i++)
         this.soulMinionImgs[i].visible && this.soulMinionImgs[i].setVisible(!1);
+      let ns = 0;
+      for (let t of e.projectiles) t.active && this.drawProjectile(t, ns++);
+      for (; ns < this.shotImgs.length; ns++) this.shotImgs[ns].visible && this.shotImgs[ns].setVisible(!1);
       (this.drawPlayer(), this.worldLayer.sort(`depth`));
-      for (let t of e.projectiles) t.active && this.drawProjectile(t);
+
       for (let t of e.effects) t.kind !== `damage` && this.drawEffect(t);
       this.syncDamageTexts(e.effects);
+    }
+    // Sombra única para herói e monstros; quem voa projeta uma menor e mais fraca.
+    sombra(q, larg, voa) {
+      let w = Math.min(larg, 30) * PIXEL * (voa ? 0.7 : 0.95) * q.s;
+      this.gfx.fillStyle(0x0a0612, voa ? 0.28 : 0.42).fillEllipse(q.sx, q.sy, w, w * 0.36);
     }
     drawPlayer() {
       let e = this.sim.player,
         t = ch(e.x, e.y),
         n = e.invuln > 0 && e.dashTimer <= 0 && Math.floor(this.time.now / 70) % 2 == 0 ? 0.7 : 1,
         r = this.playerSprite;
+      this.sombra(t, 22, 0);
       r &&
         (heroUpdate(
           r,
@@ -9223,7 +9020,7 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           .setVisible(!0)
           .setDepth(t.sy)
           .setPosition(t.sx, t.sy)
-          .setScale(t.s * HERO.scale * (1 + 0.025 * Math.sin(this.time.now / 260)))
+          .setScale(t.s * HERO.scale)
           .setAlpha(this.sim.buffs.cloak > 0 ? 0.35 : n));
       this.sim.buffs.guard > 0 && this.gfx.lineStyle(3, 0xf2c46d, 0.7).strokeEllipse(t.sx, t.sy, 60 * t.s, 24 * t.s);
     }
@@ -9272,22 +9069,21 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
     weapon() {
       return cd(this.sim.classId);
     }
-    drawProjectile(e) {
+    drawProjectile(e, i) {
       let t = ch(e.x, e.y),
-        n = t.sy - 14 * t.s,
-        r = this.gfx;
-      if (e.hostile)
-        (r.fillStyle(e.color ?? 0xff6b3d, 0.45),
-          r.fillCircle(t.sx, n, (e.radius + 5) * t.s),
-          r.fillStyle(e.color ? 0xffffff : 0xffd0a0, 1),
-          r.fillCircle(t.sx, n, e.radius * t.s));
-      else {
-        let i = e.ghost ? (e.gcolor ?? 0x7fdcff) : this.weapon().color;
-        (r.fillStyle(i, 0.3),
-          r.fillCircle(t.sx, n, (e.radius + 6) * t.s),
-          r.fillStyle(0xffffff, 1),
-          r.fillCircle(t.sx, n, e.radius * t.s));
-      }
+        n = t.sy - TIRO_ALT * t.s,
+        im = this.shotImgs[i] || (this.shotImgs[i] = this.makeSprite(`tiros`)),
+        giro = Math.floor(this.time.now / 70),
+        cor = e.hostile ? (e.color ?? 0xff6b3d) : e.ghost ? (e.gcolor ?? 0x7fdcff) : this.weapon().color;
+      this.gfx.fillStyle(0x0a0612, 0.3).fillEllipse(t.sx, t.sy, e.radius * 2 * t.s, e.radius * 0.8 * t.s);
+      this.gfx.fillStyle(cor, 0.28).fillCircle(t.sx, n, (e.radius + 6) * t.s);
+      // orbe com borda escura = inimigo; estrela girando = seu
+      im.setVisible(!0)
+        .setFrame(e.hostile ? 8 + Math.max(0, Math.min(7, Math.round(e.radius) - 4)) : (giro & 3) + (e.radius < 6 ? 4 : 0))
+        .setPosition(t.sx, n)
+        .setScale(PIXEL * t.s)
+        .setTint(mixHex(cor, 0xffffff, e.hostile ? 0.15 : 0.35))
+        .setDepth(t.sy);
     }
     drawEffect(e) {
       let t = this.gfx,
@@ -9295,20 +9091,20 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
         r = ch(e.x, e.y);
       if (e.kind === `arc`)
         (t.fillStyle(e.color, 0.35 * n),
-          t.slice(r.sx, r.sy - 12 * r.s, e.radius, e.angle - e.halfArc, e.angle + e.halfArc, !1),
+          t.slice(r.sx, r.sy - GOLPE_ALT * r.s, e.radius, e.angle - e.halfArc, e.angle + e.halfArc, !1),
           t.fillPath(),
           t.lineStyle(4, 0xffffff, 0.8 * n),
           t.beginPath(),
-          t.arc(r.sx, r.sy - 12 * r.s, e.radius, e.angle - e.halfArc, e.angle + e.halfArc, !1),
+          t.arc(r.sx, r.sy - GOLPE_ALT * r.s, e.radius, e.angle - e.halfArc, e.angle + e.halfArc, !1),
           t.strokePath());
       else if (e.kind === `sweep`)
         (t.fillStyle(e.color, 0.14 * n),
-          t.fillCircle(r.sx, r.sy - 12 * r.s, e.radius),
+          t.fillCircle(r.sx, r.sy - GOLPE_ALT * r.s, e.radius),
           t.lineStyle(10 * n, e.color, 0.6 * n),
-          t.strokeCircle(r.sx, r.sy - 12 * r.s, e.radius),
+          t.strokeCircle(r.sx, r.sy - GOLPE_ALT * r.s, e.radius),
           t.lineStyle(6, 0xffffff, 0.8 * n),
           t.beginPath(),
-          t.arc(r.sx, r.sy - 12 * r.s, e.radius, e.angle, e.angle + 0.9, !1),
+          t.arc(r.sx, r.sy - GOLPE_ALT * r.s, e.radius, e.angle, e.angle + 0.9, !1),
           t.strokePath());
       else if (e.kind === `quake`) {
         // impacto: onda que abre no chão
@@ -9325,12 +9121,12 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
         }
       } else if (e.kind === `bolt`) {
         let q = ch(e.x2, e.y2),
-          pts = Array.from({ length: 6 }, (_, i) => lh(r.sx + ((q.sx - r.sx) * i) / 5 + (i % 5 ? (Math.random() - 0.5) * 22 : 0), r.sy - 14 + ((q.sy - r.sy) * i) / 5 + (i % 5 ? (Math.random() - 0.5) * 22 : 0)));
+          pts = Array.from({ length: 6 }, (_, i) => lh(r.sx + ((q.sx - r.sx) * i) / 5 + (i % 5 ? (Math.random() - 0.5) * 22 : 0), r.sy - TIRO_ALT + ((q.sy - r.sy) * i) / 5 + (i % 5 ? (Math.random() - 0.5) * 22 : 0)));
         t.lineStyle(6, e.color, 0.4 * n).strokePoints(pts);
         t.lineStyle(2, 0xffffff, n).strokePoints(pts);
       } else if (e.kind === `burst`) {
         let i = 1 + (1 - n) * 0.8;
-        (t.fillStyle(e.color, 0.6 * n), t.fillCircle(r.sx, r.sy - 6 * r.s, e.radius * i));
+        (t.fillStyle(e.color, 0.6 * n), t.fillCircle(r.sx, r.sy - GOLPE_ALT * r.s, e.radius * i));
       }
     }
     syncDamageTexts(e) {
@@ -9345,7 +9141,7 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
         }
         let r = 1 - n.life / n.maxLife,
           i = ch(n.x, n.y);
-        e.setPosition(i.sx, i.sy - 30 - r * 26).setAlpha(1 - r * 0.9);
+        e.setPosition(i.sx, i.sy - 54 - r * 26).setAlpha(1 - r * 0.9);
       }
       for (let [e, n] of this.textViews) t.has(e) || (n.setVisible(!1), this.textViews.delete(e));
     }
@@ -9354,13 +9150,16 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       if (!ma || !ma.anims.death) return;
       let q = ch(d.x, d.y),
         key = `mon-${d.typeId}-death`,
-        k = q.s * (d.big ? 5.2 : 2.5) * (MON_REF / ma.size),
+        k = q.s * monEsc(d.typeId),
         c = this.add
-          .sprite(q.sx, q.sy, monTex(d.typeId, `death`), 0)
-          .setOrigin(0.5, ma.footY ?? 0.5)
+          .sprite(q.sx, q.sy, monTex(d.typeId), 0)
+          .setOrigin(0.5, ma.footY)
           .setScale(k)
           .setDepth(q.sy - 2);
-      (this.worldLayer.add(c), c.play(key), c.once(`animationcomplete`, () => c.destroy()));
+      this.worldLayer.add(c);
+      c.play(key);
+      ma.voa && this.tweens.add({ targets: c, y: q.sy + ma.voa * PIXEL * q.s, duration: 260, ease: `Quad.easeIn` });
+      c.once(`animationcomplete`, () => c.destroy());
     }
     finish() {
       if (this.finished) return;

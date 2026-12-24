@@ -1,4 +1,5 @@
-"""Desenha os ícones de armas, relíquias, acessórios, materiais e glifos (32x32).
+"""Monta a folha de ícones 32x32: armas, elmos, armaduras, livros, colares e talismãs vêm do acervo CC0
+(icones_dcss.py); relicários, orbes, relíquias de chefe, anéis, pulseiras, materiais e glifos são desenhados aqui.
 
 Uso: python tools/gerar_icones.py [previa.png]
 Grava assets/sprites/icones.png. A ordem de FAMILIAS é a mesma de ICONE_FAMILIAS no game.js:
@@ -10,6 +11,7 @@ import sys
 
 from PIL import Image
 
+import icones_dcss as dcss
 from pixel import Tela, mix, ramp, rot, spline
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
@@ -29,9 +31,6 @@ CHEFE = [(0xB06A38, 0x5A5560, 0xFFB36B), (0x4FA8C0, 0x24505F, 0xBFE9FF), (0xB08C
          (0xA8E0F4, 0x3F7FA6, 0xFFFFFF), (0x5466B4, 0xD9A441, 0xC8D0FF), (0x9CC060, 0x6A4526, 0xF0FFC0),
          (0xFF6A2A, 0x3A2A30, 0xFFE08A), (0xE4DCC4, 0x8C8068, 0xFFF8E0), (0xE0AC48, 0x2B2140, 0xC86BFF),
          (0xC058C8, 0x4A2470, 0xFFFFFF)]
-FERRO = (0x9A9EA8, 0x7A5230, 0xC8CCD4)
-# 0 = arma inicial, 1-10 loja, 11-15 queda de horda, 16-25 chefe
-ARMAS = [FERRO] + LOJA + QUEDA + CHEFE
 ACESSORIOS = [LOJA[i] for i in (0, 2, 4, 5, 8, 9)] + QUEDA
 
 
@@ -84,83 +83,6 @@ def espada(t, i, cor):
     t.chapa(t.m_oval(x, y, 1.5), gema)
 
 
-def foice(t, i, cor):
-    metal, punho, gema = cor
-    f = i % 6
-    t.pinta(t.m_line(pol((-1, 0), (29, 0)), 2.6), ramp(punho), 1, dither=0)
-    for u in (6, 11, 16):
-        t.chapa(t.m_line(pol((u, -1.2), (u + 0.8, 1.2)), 0.9), mix(punho, 0xFFFFFF, 0.35))
-
-    def lam(lado, esc=1.0, u0=26.5):
-        fora = [(u0 + 1.5, 0), (u0 + 2 * esc, lado * 7 * esc), (u0 - 2, lado * 14 * esc), (u0 - 9 * esc, lado * 18.5 * esc)]
-        dent = [(u0 - 5, lado * 12.5 * esc), (u0 - 2.6, lado * 7 * esc), (u0 - 3, 0)]
-        p = spline(pol(*fora), False, 6) + spline(pol(*dent), False, 6)
-        m = t.pinta(t.m_poly(p), ramp(metal), 1, dither=0)
-        t.chapa(t.m_line(spline(pol(*fora), False, 6), 1.1) & m, mix(metal, 0xFFFFFF, 0.6))
-
-    if f == 3:
-        lam(-1, 0.62)
-    lam(1, 1.0 if i <= 15 else 1.08)
-    if f in (1, 4):
-        t.pinta(t.m_poly(pol((25, -1), (33, 0), (25, 1.6))), ramp(metal), 1, dither=0)
-    if f in (2, 4):
-        lam(1, 0.55, 19)
-    if f == 5:
-        for v in (5, 9):
-            t.pinta(t.m_poly(pol((27, v), (31.5, v + 2), (26, v + 3))), ramp(metal), 1, dither=0)
-    t.pinta(t.m_oval(*ax(26, 0), 2.5), ramp(0xC9A24A if i % 2 else mix(metal, 0x2A2030, 0.4)), 1, dither=0)
-    x, y = ax(26, 0)
-    t.chapa(t.m_oval(x, y, 1.2), gema)
-    t.pinta(t.m_oval(*ax(-1, 0), 1.8), ramp(metal), 1, dither=0)
-
-
-def cajado(t, i, cor):
-    metal, punho, gema = cor
-    f = i % 7
-    madeira = ramp(mix(0x7A5230, punho, 0.55))
-    t.pinta(t.m_line(spline(pol((-1, 0), (8, 0.8), (15, -0.6), (22, 0)), False), 2.8, 2.6), madeira, 1, dither=0)
-    for u in (7, 9):
-        t.chapa(t.m_line(pol((u, -1.3), (u + 0.6, 1.3)), 0.9), mix(metal, 0xFFFFFF, 0.3))
-    c = ax(27, 0)
-    mt, gm = ramp(metal), ramp(gema)
-
-    def orbe(r=4.2):
-        t.pinta(t.m_oval(*c, r), gm, 2, dither=0)
-        t.px(c[0] - 1.6, c[1] - 1.8, 0xFFFFFF)
-        t.px(c[0] - 0.6, c[1] - 2.2, 0xFFFFFF)
-
-    if f == 0:  # garra com orbe
-        for v in (-1, 1):
-            t.pinta(t.m_line(spline(pol((21, 0), (23.5, v * 5.4), (29.5, v * 5)), False), 2.6, 1.3), mt, 1, dither=0)
-        orbe(3.6)
-    elif f == 1:  # cristal
-        t.pinta(t.m_line(pol((21, -3.5), (21, 3.5)), 2.6), mt, 1, dither=0)
-        m = t.pinta(t.m_poly(pol((21.5, -2.4), (27, -4.2), (34, 0), (27, 4.2), (21.5, 2.4))), gm, 1, dither=0)
-        t.chapa(t.m_line(pol((23, -0.8), (32, 0)), 1.1) & m, 0xFFFFFF)
-    elif f == 2:  # lua crescente
-        lua = t.m_oval(*c, 6) & ~t.m_oval(*ax(30.6, 0), 4.6)
-        t.pinta(lua, mt, 1, dither=0)
-        t.pinta(t.m_oval(*ax(30, 0), 2.1), gm, 1, dither=0)
-    elif f == 3:  # anel
-        t.pinta(t.m_oval(*c, 5.8) & ~t.m_oval(*c, 3.6), mt, 1, dither=0)
-        t.pinta(t.m_oval(*c, 1.9), gm, 1, dither=0)
-    elif f == 4:  # chama
-        t.pinta(t.m_line(pol((21, -3), (21, 3)), 3), mt, 1, dither=0)
-        t.pinta(t.m_poly(spline(pol((22, -3), (26, -4.6), (33, -1.4), (29.4, 1), (31.5, 4), (25, 4.4), (22, 2.6)))), gm, 1, dither=0)
-        t.chapa(t.m_oval(*ax(25.5, 0), 1.7), 0xFFFFFF)
-    elif f == 5:  # estrela
-        p = []
-        for k in range(10):
-            a, r = k * TAU / 10 - TAU / 4, 6.4 if k % 2 == 0 else 2.9
-            p.append((c[0] + math.cos(a) * r, c[1] + math.sin(a) * r))
-        t.pinta(t.m_poly(p), mt, 1, dither=0)
-        t.pinta(t.m_oval(*c, 1.9), gm, 1, dither=0)
-    else:  # asas
-        for v in (-1, 1):
-            t.pinta(t.m_poly(spline(pol((22, v), (24, v * 7), (30.5, v * 8), (27.4, v * 4), (29, v * 2)))), mt, 1, dither=0)
-        orbe(2.9)
-
-
 def relicario(t, i, cor):
     metal, punho, gema = cor
     mt = ramp(metal)
@@ -204,33 +126,6 @@ def orbe(t, i, cor):
     t.chapa(t.m_oval(12, 9, 2.6, 1.6), 0xFFFFFF)
     for x in (8, 24):
         t.pinta(t.m_line([(x, 25), (x + (-2 if x < 16 else 2), 18)], 2.2, 1.4), pe, 1, dither=0)
-
-
-def amuleto_sagrado(t, i, cor):
-    metal, punho, gema = cor
-    t.pinta(t.m_line(spline([(12, 12), (5, 7), (9, 2), (16, 1.6), (23, 2), (27, 7), (20, 12)], False), 1.8), ramp(0xC9A24A), 1, dither=0)
-    mt, gm = ramp(metal), ramp(gema)
-    f = i % 5
-    if f == 0:
-        t.pinta(t.m_oval(16, 20, 8.6), mt, 2, dither=0)
-        t.pinta(t.m_oval(16, 20, 4.2), gm, 2, dither=0)
-    elif f == 1:
-        t.pinta(t.m_line([(16, 11), (16, 30)], 4.6), mt, 1, dither=0)
-        t.pinta(t.m_line([(8.5, 17), (23.5, 17)], 4.6), mt, 1, dither=0)
-        t.pinta(t.m_oval(16, 17, 2.8), gm, 1, dither=0)
-    elif f == 2:
-        t.pinta(t.m_poly([(16, 10), (25, 19), (16, 30), (7, 19)]), mt, 2, dither=0)
-        t.pinta(t.m_poly([(16, 14), (21, 19), (16, 25), (11, 19)]), gm, 1, dither=0)
-    elif f == 3:
-        for a in range(8):
-            q = a * TAU / 8
-            t.pinta(t.m_poly([(16 + 10.4 * math.cos(q), 20 + 10.4 * math.sin(q)), (16 + 6 * math.cos(q + 0.36), 20 + 6 * math.sin(q + 0.36)), (16 + 6 * math.cos(q - 0.36), 20 + 6 * math.sin(q - 0.36))]), mt, 1, dither=0)
-        t.pinta(t.m_oval(16, 20, 5.6), gm, 2, dither=0)
-    else:
-        for x in (-1, 1):
-            t.pinta(t.m_poly(spline([(16, 17), (16 + x * 7, 11), (16 + x * 13, 14), (16 + x * 10, 21), (16, 25)])), mt, 1, dither=0)
-        t.pinta(t.m_oval(16, 20, 4.4, 6), gm, 2, dither=0)
-    t.px(14, 18, 0xFFFFFF)
 
 
 def reliquia_chefe(t, i, cor):
@@ -289,26 +184,6 @@ def reliquia_chefe(t, i, cor):
         t.pinta(t.m_oval(16, 16, 3), gm, 1, dither=0)
 
 
-def livro(t, i, cor):
-    metal, punho, gema = cor
-    t.pinta(t.m_poly([(7, 6), (25, 4), (27, 26), (9, 29)]), ramp(0xE8DCC0), 1, dither=0)
-    m = t.pinta(t.m_poly([(5, 5), (23, 3), (25, 24), (7, 27)]), ramp(metal), 2, dither=0)
-    t.pinta(t.m_poly([(5, 5), (8.6, 4.6), (10.6, 26.6), (7, 27)]), ramp(punho), 1, dither=0)
-    for x, y in ((21.5, 5.5), (23, 21.5)):
-        t.chapa(t.m_oval(x, y, 1.6) & m, 0xE0B24A)
-    f, c = i % 5, (16.4, 14.6)
-    if f == 0:
-        t.chapa(t.m_line([(13, 12), (20, 11.4)], 1.4), gema), t.chapa(t.m_line([(13.4, 16), (20.4, 15.4)], 1.4), gema)
-    elif f == 1:
-        t.pinta(t.m_oval(*c, 3.6), ramp(gema), 1, dither=0)
-    elif f == 2:
-        t.pinta(t.m_poly([(c[0], c[1] - 5), (c[0] + 4, c[1]), (c[0], c[1] + 5), (c[0] - 4, c[1])]), ramp(gema), 1, dither=0)
-    elif f == 3:
-        t.chapa(t.m_oval(*c, 4.4, 2.8), 0xF6F0FF), t.chapa(t.m_oval(*c, 1.7), 0x2A1440)
-    else:
-        t.chapa(t.m_poly([(16.4, 9), (18, 13), (22, 14.6), (18, 16.2), (16.4, 20.4), (14.8, 16.2), (11, 14.6), (14.8, 13)]), gema)
-
-
 def anel(t, i, cor):
     metal, punho, gema = cor
     t.pinta(t.m_oval(16, 20, 9.6, 9) & ~t.m_oval(16, 20.4, 6, 5.6), ramp(metal), 1, dither=0)
@@ -326,49 +201,6 @@ def anel(t, i, cor):
     else:
         t.pinta(t.m_poly([(16, 0.8), (20.6, 7), (16, 13.4), (11.4, 7)]), gm, 1, dither=0)
     t.px(15, 6, 0xFFFFFF)
-
-
-def colar(t, i, cor):
-    metal, punho, gema = cor
-    pts = spline([(12, 20), (4, 13), (6, 4), (16, 2), (26, 4), (28, 13), (20, 20)], False)
-    if i % 2:
-        for k in range(0, len(pts), 3):
-            t.pinta(t.m_oval(*pts[k], 1.6), ramp(metal), 1, dither=0)
-    else:
-        t.pinta(t.m_line(pts, 1.8), ramp(metal), 1, dither=0)
-    gm, mt, f = ramp(gema), ramp(metal), i % 5
-    if f == 0:
-        t.pinta(t.m_poly(spline([(16, 16), (21, 24), (16, 30), (11, 24)])), gm, 2, dither=0)
-    elif f == 1:
-        t.pinta(t.m_oval(16, 23, 6), mt, 1, dither=0), t.pinta(t.m_oval(16, 23, 3.4), gm, 1, dither=0)
-    elif f == 2:
-        t.pinta(t.m_poly([(12, 18), (20, 18), (22, 23), (16, 31), (10, 23)]), gm, 2, dither=0)
-    elif f == 3:
-        t.pinta(t.m_poly(spline([(16, 20), (20, 16.6), (24, 20), (16, 30.6), (8, 20), (12, 16.6)])), gm, 2, dither=0)
-    else:
-        t.pinta(t.m_oval(16, 23, 7) & ~t.m_oval(18.6, 21, 5), mt, 1, dither=0), t.pinta(t.m_oval(18, 21.6, 2.4), gm, 1, dither=0)
-    t.px(14.6, 21, 0xFFFFFF)
-
-
-def talisma(t, i, cor):
-    metal, punho, gema = cor
-    f = i % 5
-    t.pinta(t.m_line([(16, 1), (16, 7)], 1.8), ramp(0xC03A3A), 1, dither=0)
-    corpo = [
-        [(9, 6), (23, 6), (23, 25), (16, 30), (9, 25)], [(16, 5), (26, 14), (22, 27), (10, 27), (6, 14)],
-        [(8, 8), (24, 8), (24, 26), (8, 26)], [(16, 5), (27, 17), (16, 29), (5, 17)],
-        spline([(16, 5), (25, 10), (25, 22), (16, 29), (7, 22), (7, 10)]),
-    ][f]
-    t.pinta(t.m_poly(corpo), ramp(metal), 2, dither=0)
-    c = mix(gema, 0xFFFFFF, 0.15)
-    if i % 3 == 0:
-        t.chapa(t.m_line([(16, 11), (16, 23)], 1.8), c), t.chapa(t.m_line([(12, 14), (20, 14)], 1.8), c), t.chapa(t.m_line([(12, 19), (20, 21)], 1.8), c)
-    elif i % 3 == 1:
-        t.chapa(t.m_oval(16, 17, 5) & ~t.m_oval(16, 17, 3), c), t.chapa(t.m_oval(16, 17, 1.4), c)
-    else:
-        t.chapa(t.m_line([(12, 22), (16, 11), (20, 22), (11, 15.4), (21, 15.4), (12, 22)], 1.4), c)
-    for x in (13, 19):
-        t.chapa(t.m_line([(x, 28), (x, 31)], 1.2), 0xC03A3A)
 
 
 def bracelete(t, i, cor):
@@ -480,16 +312,20 @@ def glifo(t, i, _):
 
 
 FAMILIAS = [
-    ("sword", espada, ARMAS), ("scythe", foice, ARMAS), ("staff", cajado, ARMAS),
-    ("relicario", relicario, LOJA), ("orbe", orbe, LOJA), ("amuleto", amuleto_sagrado, LOJA), ("bossrelic", reliquia_chefe, CHEFE),
-    ("book", livro, ACESSORIOS), ("ring", anel, ACESSORIOS), ("amulet", colar, ACESSORIOS), ("talisman", talisma, ACESSORIOS), ("bracelet", bracelete, ACESSORIOS),
-    ("misc", diversos, [None] * 6), ("glyph", glifo, [None] * 16),
+    ("sword", dcss.ESPADAS), ("scythe", dcss.FOICES), ("staff", dcss.CAJADOS),
+    ("relicario", relicario, LOJA), ("orbe", orbe, LOJA), ("amuleto", dcss.AMULETOS_SAGRADOS), ("bossrelic", reliquia_chefe, CHEFE),
+    ("book", dcss.LIVROS), ("ring", anel, ACESSORIOS), ("amulet", dcss.COLARES), ("talisman", dcss.TALISMAS), ("bracelet", bracelete, ACESSORIOS),
+    ("helmet", dcss.ELMOS), ("armor", dcss.ARMADURAS), ("misc", diversos, [None] * 6), ("glyph", glifo, [None] * 16),
 ]
 
 
 def main():
     cel = []
-    for nome, desenha, cores in FAMILIAS:
+    for nome, *f in FAMILIAS:
+        if len(f) == 1:  # do acervo CC0
+            cel += [dcss.icone(spec, L) for spec in f[0]]
+            continue
+        desenha, cores = f
         for i, cor in enumerate(cores):
             t = Tela(L)
             desenha(t, i, cor)
@@ -503,7 +339,7 @@ def main():
     for k, c in enumerate(cel):
         folha.paste(c, (k % COLUNAS * L, k // COLUNAS * L))
     folha.save(RAIZ / "assets/sprites/icones.png", optimize=True)
-    print(len(cel), "ícones:", ", ".join(f"{n}={len(c)}" for n, _, c in FAMILIAS))
+    print(len(cel), "ícones:", ", ".join(f"{f[0]}={len(f[-1])}" for f in FAMILIAS))
     if len(sys.argv) > 1:
         f = Image.new("RGBA", folha.size, (22, 20, 40, 255))
         f.alpha_composite(folha)

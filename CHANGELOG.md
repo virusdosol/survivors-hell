@@ -2,6 +2,17 @@
 
 ## [Não lançado]
 
+### Padronização visual
+- Todo sprite usa o mesmo tamanho de pixel do herói (1 pixel do desenho = 2 do mundo). Antes ia de 0,9 (esqueleto) a 3 (monstro de sangue).
+- 13 monstros refeitos em folha única, com contorno, pés na mesma linha e sombra igual para todos. Goblin, cogumelo, esqueleto e olho voador ganharam parado, andar, ferido e morrer.
+- A posição do herói e dos monstros agora é a dos pés; golpes, tiros, barras de vida e números de dano foram realinhados.
+- Pixel art nítida (sem borrão) nos sprites.
+- Armas, elmos, armaduras, amuletos e livros com ícones do Dungeon Crawl Stone Soup (CC0).
+- Cada portal de chefe tem seu desenho, com cadeado enquanto está trancado. Poste e portal principal no mesmo padrão.
+- Tiros viraram sprites: estrela é seu, orbe é do inimigo.
+- Imagens sem uso saíram do `jogar.html` (11,7 MB para 10,2 MB).
+- `CREDITOS.md`, `tools/padronizar_sprites.py`, `tools/icones_dcss.py`, `tools/gerar_cenario.py`.
+
 ### Chefes
 - 10 chefes com sprite próprio e animação (parado, andar, preparar, atacar, ferido, morrer). Antes a luta do portal desenhava um círculo.
 - IA nova: persegue, avisa a área do golpe no chão, golpeia e cansa (brecha com +25% de dano). 9 golpes, 3 fases, fúria após 90 s, e cada chefe com sua personalidade.

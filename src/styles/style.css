@@ -241,3 +241,4 @@
 #game-root .panel-body .shop-area.bag-grid:not(.cols-10){justify-items:center}
 /* Avisos abaixo dos contadores de moedas e abates */
 #game-root .toast-stack{top:74px}
+.coin-ico{display:inline-block;vertical-align:middle}

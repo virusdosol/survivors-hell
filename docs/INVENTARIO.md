@@ -8,49 +8,24 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `CityScene`
 - `expedition`
 
-## Texturas e spritesheets (24)
-- `arcIdle`
-- `arcRun`
-- `bloodAtk`
-- `bloodWalk`
-- `demonAtk`
-- `demonWalk`
+## Texturas e spritesheets (11)
 - `icones`
 - `knightIdle`
 - `koboldIdle`
-- `merchantImg`
 - `monSoul`
-- `orcAtk`
-- `orcWalk`
-- `portalRing`
+- `portais`
 - `portalSwirl`
-- `reaIdle`
-- `reaRun`
+- `poste`
 - `soulOrb`
 - `statueImg`
-- `tsGrass`
-- `tsStone`
-- `vanIdle`
-- `vanRun`
+- `tiros`
 - `vikingIdle`
 
-## Animações (16)
-- `a-blood`
-- `a-demon`
-- `a-orc`
-- `arc-idle`
-- `arc-run`
+## Animações (4)
 - `banker-idle`
-- `m-blood`
-- `m-brute`
-- `m-demon`
 - `merchant-idle`
 - `portal-spin`
-- `rea-idle`
-- `rea-run`
 - `trainer-idle`
-- `van-idle`
-- `van-run`
 
 ## Controles
 - `UP,DOWN,LEFT,RIGHT,SPACE`
@@ -180,7 +155,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `rare`
 - `uncommon`
 
-## Textos da interface (331)
+## Textos da interface (332)
+-  é a linha dos pés e 
 - +1 projétil com 55% do dano
 - +10% de chance de crítico
 - +4% de vida máxima por rank

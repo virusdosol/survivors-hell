@@ -15,6 +15,7 @@ Abra o arquivo `jogar.html` (fica na pasta ao lado deste zip) com duplo clique n
 - `tools/smoke_test.py` — teste de fumaça no navegador (Playwright).
 - `tools/slice_sheet.py` — recorta sheets de assets gerados e remove o fundo magenta.
 - `marca/` — ícone, logo, miniatura e fundo da tela inicial.
+- `CREDITOS.md` — origem e licença de cada arte.
 - `docs/` — prompts para gerar novos assets e capturas de tela.
 - `MAPA-DO-CODIGO.md` — resumo do código: onde fica cada sistema e as fórmulas.
 - `tools/balanceamento.js` — simulador das classes (`node tools/balanceamento.js`).

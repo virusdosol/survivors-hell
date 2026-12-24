@@ -1,6 +1,6 @@
 # Situação atual do projeto
 
-Última atualização: chefes, classes, itens e economia refeitos (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
+Última atualização: sprites padronizados e ícones novos; antes, chefes, classes, itens e economia refeitos (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
 
 ## Resumo
 
@@ -28,9 +28,8 @@ Além do teste de fumaça, `node tools/balanceamento.js` simula hordas e portais
 
 - Balanceamento medido com robô; ainda precisa de playtest humano.
 - `game.js` continua em um único arquivo, com nomes curtos de variáveis.
-- Os sprites de heróis, monstros e cidade são de terceiros (chefes e ícones novos são próprios); as licenças ainda precisam ser verificadas.
+- Origem e licença de cada arte em `CREDITOS.md`; heróis, NPCs, parte dos monstros e cidade ainda precisam de verificação.
 - O `inventario.py` lista nomes de itens gerados por template (ex.: `Arma ${tn}`).
-- Goblin, Cogumelo, Olho Voador e Esqueleto têm só a sheet de ataque; as outras animações são derivadas.
 - Só o Ceifador cria fantasmas.
 
 ## Como trabalhar
