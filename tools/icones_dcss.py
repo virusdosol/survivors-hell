@@ -136,6 +136,8 @@ def main():
     clone = pathlib.Path(sys.argv[1])
     proibidos = set(re.findall(r"[\w.-]+\.png", (clone / "TILES_UNDER_UNKNOWN_LICENSE.md").read_text()))
     usados = {arquivo(s) for l in (ESPADAS, FOICES, CAJADOS, AMULETOS_SAGRADOS, LIVROS, COLARES, TALISMAS, ELMOS, ARMADURAS, PORTAIS, TIROS) for s in l}
+    from gerar_arenas import fontes  # cenários e efeitos
+    usados |= fontes()
     faltam = []
     for u in sorted(usados):
         de = clone / ORIGEM[u[0]] / (u[2:] + ".png")

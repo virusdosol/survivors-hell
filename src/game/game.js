@@ -5801,7 +5801,9 @@ var uf = class extends l.default.Scene {
       this.load.image(`city-ground-map`, CITY_MAP.ground);
       for (let [k, p] of Object.entries(CITY_MAP.sprites)) this.load.image(`cs-${k}`, p);
       this.load.image(`poste`, `assets/city/poste.png`);
-      this.load.image(`exp-ground-art`, `assets/exp/exp-ground.png`);
+      this.load.image(`arenas`, `assets/exp/arenas.png`);
+      this.load.spritesheet(`adornos`, `assets/exp/adornos.png`, { frameWidth: 52, frameHeight: 52 });
+      this.load.spritesheet(`efeitos`, `assets/sprites/efeitos.png`, { frameWidth: 32, frameHeight: 32 });
       (this.load.spritesheet(`portalSwirl`, `assets/city/portal.png`, {
           frameWidth: 48,
           frameHeight: 48,
@@ -5821,7 +5823,7 @@ var uf = class extends l.default.Scene {
       (te(this), ne(this), re(this));
       // pixel art nítida: só os sprites; chão pintado e brilhos continuam suaves
       for (let k of this.textures.getTextureKeys())
-        /^(mon-|hero-|portais|tiros|poste|portalSwirl|statueImg|knightIdle|vikingIdle|koboldIdle|monSoul|soulOrb|icones|hud-slot)/.test(k) &&
+        /^(mon-|hero-|adornos|efeitos|portais|tiros|poste|portalSwirl|statueImg|knightIdle|vikingIdle|koboldIdle|monSoul|soulOrb|icones|hud-slot)/.test(k) &&
           this.textures.get(k).setFilter(l.default.Textures.FilterMode.NEAREST);
       let { width: e, height: t } = this.scale;
       for (let h of HERO.sheets)
@@ -6359,8 +6361,9 @@ function makeMask(scene, key, cx, cy, ox, oy, sy) {
   return { a, w, h, cx, cy, ox, oy, sy };
 }
 function maskPoint(M, x, y) {
-  const px = Math.floor(x + M.ox),
-    py = Math.floor(y * M.sy + M.oy);
+  const cel = M.cel || 1,
+    px = Math.floor((x + M.ox) / cel),
+    py = Math.floor((y * M.sy + M.oy) / cel);
   if (px < 0 || py < 0 || px >= M.w || py >= M.h) return false;
   return M.a[py * M.w + px] >= 250;
 }
@@ -6374,6 +6377,14 @@ function maskOk(M, x, y) {
 }
 function maskFit(M, x, y) {
   if (maskOk(M, x, y)) return { x, y };
+  // primeiro o ponto livre mais próximo (desliza na parede); só depois puxa para o centro
+  for (let r = 3; r <= 24; r += 3)
+    for (let k = 0; k < 16; k++) {
+      const an = (k * Math.PI) / 8,
+        u = x + r * Math.cos(an),
+        v = y + r * Math.sin(an);
+      if (maskOk(M, u, v)) return { x: u, y: v };
+    }
   let lo = 0,
     hi = 1;
   for (let k = 0; k < 16; k++) {
@@ -8061,6 +8072,113 @@ function lh(e, t) {
 function uh(e) {
   return `#${e.toString(16).padStart(6, `0`)}`;
 }
+// ---- Arenas: um tema por chefe (1 a 10) mais o campo inicial (0). Imagens de tools/gerar_arenas.py ----
+// Mapa: # muro, ~ margem, + caminho, : remendo, . chão. Muro, margem e enfeites barram a passagem.
+const ARENA_MAPA = [
+  `                  ####                  `,
+  `              ###~~~~~~###              `,
+  `           ###~~~::++:.~~~###           `,
+  `         ##~~~:::::++::::.~~~##         `,
+  `       #~~~~..:::::++::::...~~##        `,
+  `     ##~~....::::::++::::.....~~#       `,
+  `     #~~+.:::::::::++:::::.....~##      `,
+  `    #~~.:+:::::::::++:::::::::+.~#      `,
+  `    #~...:+::::::::++::::::::+..~~#     `,
+  `   #~~....:++::::::++::::::++:...~~#    `,
+  `   #~~....::++:..::++:::::++::....~~#   `,
+  `   #~.....::::+...:++::::+::::.....~~#  `,
+  `   #~.....:::::+..:++:::+:::::......~~# `,
+  `  #~~......:::..++:++:++..::::.......~# `,
+  `  #~~............++++++.......::::...~~#`,
+  `  #~...::........++++++.......:::::...~#`,
+  `  #~..:::........++++++.......:::::...~#`,
+  ` #~~...::........++++++.......:::::::.~#`,
+  ` #~~...:::......++:++.++...::.....:::~~#`,
+  `  #~...:::.....+..:++:..+..:::.....::~# `,
+  `  #~...:::....+...:++:...+.:::.....:~~# `,
+  `  #~...:::::++....:++:....++:.....:~~#  `,
+  `  #~~..::::++:....:++:.....++.....:~#   `,
+  `   #~.::::+:::.....++......::+....~~#   `,
+  `   #~~:::+::::.....++......::.+..~~#    `,
+  `    #~~:+::::......++..::::::..~~~#     `,
+  `     #~~::.........++.:::::::~~~##      `,
+  `      #~~~~........++.:::::~~~##        `,
+  `        ###~~~~~~..++.:::~~~##          `,
+  `            ####~~~~~~~~~###            `,
+  `                 ########               `,
+  `                                        `,
+];
+const ARENA_CEL = 64,
+  ARENA_COLS = 40,
+  ARENA_LINS = 32,
+  ARENA_NOMES = [`Campos Sombrios`, `Ruínas de Ferro`, `Praia Afogada`, `Salão dos Ecos`, `Geleira Partida`, `Ninho da Tempestade`, `Bosque das Estações`, `Fornalha Eterna`, `Deserto de Sal`, `Cripta Dourada`, `Fim das Estrelas`],
+  // ordem dos cenários nas hordas: troca a cada 7, depois do chefe de horda
+  HORDA_TEMAS = [0, 6, 2, 8, 7, 4, 5, 1, 3, 9, 10];
+const temaDaHorda = (w) => HORDA_TEMAS[Math.floor((Math.max(1, w) - 1) / HORDE.every) % HORDA_TEMAS.length];
+const sorteio = (x, y, k) => {
+  let h = Math.imul(x * 374761393 + y * 668265263 + k * 2147483647, 1274126177);
+  return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
+};
+const arenaCel = (x, y) => ARENA_MAPA[y]?.[x] ?? ` `;
+const arenaCentro = (x, y) => ({ x: (x + 0.5 - ARENA_COLS / 2) * ARENA_CEL, sy: (y + 0.5 - ARENA_LINS / 2) * ARENA_CEL });
+// Enfeites ficam encostados na margem, um a cada 6 células, sempre nos mesmos lugares.
+const ARENA_ENFEITES = (() => {
+  let borda = [];
+  for (let y = 0; y < ARENA_LINS; y++)
+    for (let x = 0; x < ARENA_COLS; x++)
+      if (`.:`.includes(arenaCel(x, y)) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => arenaCel(x + a, y + b) === `~`)) borda.push([x, y]);
+  return borda.sort((a, b) => Math.atan2(a[1] - 16, a[0] - 20) - Math.atan2(b[1] - 16, b[0] - 20)).filter((_, i) => i % 6 === 2);
+})();
+function arenaMask() {
+  let a = new Uint8Array(ARENA_COLS * ARENA_LINS);
+  for (let i = 0; i < a.length; i++) a[i] = `.:+`.includes(arenaCel(i % ARENA_COLS, Math.floor(i / ARENA_COLS))) ? 255 : 0;
+  for (let [x, y] of ARENA_ENFEITES) a[y * ARENA_COLS + x] = 0;
+  return { a, w: ARENA_COLS, h: ARENA_LINS, cel: ARENA_CEL, cx: 0, cy: 0, ox: (ARENA_COLS * ARENA_CEL) / 2, oy: (ARENA_LINS * ARENA_CEL) / 2, sy: 0.8 };
+}
+// Monta o chão do tema numa textura de 32 pixels por célula (exibida em escala 2).
+function arenaTextura(scene, tema, chefe) {
+  let key = `chao-${tema}${chefe ? `-chefe` : ``}`;
+  if (scene.textures.exists(key)) return key;
+  let tex = scene.textures.createCanvas(key, ARENA_COLS * 32, ARENA_LINS * 32),
+    c = tex.getContext(),
+    src = scene.textures.get(`arenas`).getSourceImage(),
+    // [primeira coluna, quantas variações]
+    cols = { ".": [0, 6], ":": [6, 3], "+": [9, 3], "~": [12, 2], "#": [14, 2] };
+  c.imageSmoothingEnabled = !1;
+  for (let y = 0; y < ARENA_LINS; y++)
+    for (let x = 0; x < ARENA_COLS; x++) {
+      let t = arenaCel(x, y);
+      if (t === ` `) continue;
+      if (chefe && t === `+`) t = `.`;
+      if (chefe && `.:`.includes(t)) {
+        // luta de portal: praça no centro e um anel de pedra marcando o limite da arena
+        let q = arenaCentro(x, y),
+          d = Math.hypot(q.x, q.sy / 0.8);
+        d < 130 || Math.abs(d - PORTAL_ARENA_R - 60) < 46 ? (t = `+`) : d < PORTAL_ARENA_R && (t = sorteio(x >> 1, y >> 1, tema) < 0.2 ? `:` : `.`);
+      }
+      let [c0, n] = cols[t],
+        v = Math.floor(sorteio(x, y, tema + 7) * n);
+      c.drawImage(src, (c0 + v) * 32, tema * 32, 32, 32, x * 32, y * 32, 32, 32);
+      // relevo: sombra do muro e beira da margem
+      let cima = arenaCel(x, y - 1);
+      if (t !== `#` && cima === `#`) {
+        c.fillStyle = `rgba(8,5,14,.5)`;
+        c.fillRect(x * 32, y * 32, 32, 5);
+        c.fillStyle = `rgba(8,5,14,.25)`;
+        c.fillRect(x * 32, y * 32 + 5, 32, 5);
+      }
+      if (t === `~`) {
+        c.fillStyle = `rgba(8,5,14,.6)`;
+        `.:+`.includes(cima) && c.fillRect(x * 32, y * 32, 32, 3);
+        `.:+`.includes(arenaCel(x, y + 1)) && c.fillRect(x * 32, y * 32 + 31, 32, 1);
+        `.:+`.includes(arenaCel(x - 1, y)) && c.fillRect(x * 32, y * 32, 1, 32);
+        `.:+`.includes(arenaCel(x + 1, y)) && c.fillRect(x * 32 + 31, y * 32, 1, 32);
+      }
+    }
+  tex.refresh();
+  tex.setFilter(l.default.Textures.FilterMode.NEAREST);
+  return key;
+}
 var dh = class extends l.default.Scene {
     sceneData;
     director;
@@ -8132,13 +8250,17 @@ var dh = class extends l.default.Scene {
       (this.worldLayer.add(e),
         e.setDepth(-1e6),
         this.drawGround(),
-        (this.gfx = this.add.graphics().setDepth(-5e5)),
-        this.worldLayer.add(this.gfx));
+        // sombras, avisos e golpes são desenhados com metade da resolução e ampliados: ficam no pixel dos sprites
+        (this.gfx = this.make.graphics({}, !1).setScale(1 / PIXEL)),
+        (this.gfxTela = null),
+        this.events.once(`shutdown`, () => this.gfx.destroy()));
       let t = an(this, this.sceneData.classId);
       ((this.playerSprite = this.add.sprite(0, 0, t.key, 0).setOrigin(t.originX, t.originY).setVisible(!1)),
         this.worldLayer.add(this.playerSprite));
       this.enemyImgs = [];
       this.shotImgs = [];
+      this.fxImgs = [];
+      this.nfx = 0;
       this.allyImgs = [];
       this.allyGlowImgs = [];
       this.soulGroundImgs = [];
@@ -8262,7 +8384,11 @@ var dh = class extends l.default.Scene {
           this.banner(ev.text, `#f6d27a`, 2000);
           break;
         case `wave-start`:
-          this.sceneData.boss || this.banner(`Horda ${ev.wave}`, `#f6d27a`, 1000);
+          if (this.sceneData.boss) break;
+          let tema = temaDaHorda(ev.wave),
+            novo = tema !== this.tema;
+          this.trocaArena(tema);
+          this.banner(novo ? `Horda ${ev.wave}\n${ARENA_NOMES[tema]}` : `Horda ${ev.wave}`, `#f6d27a`, novo ? 2200 : 1000);
       }
     }
     // Faixa de aviso no terço de cima da tela.
@@ -8488,7 +8614,7 @@ var dh = class extends l.default.Scene {
       this.hudF = this.add.text(0, 0, `F`, { ...ah, fontSize: `10px`, fontStyle: `bold`, color: `#ffffff` }).setOrigin(0.5);
       this.bossName = this.add.text(0, 0, ``, { ...ah, fontSize: `15px`, fontStyle: `bold`, color: `#ffd9c2` }).setOrigin(0.5);
       this.bossMove = this.add.text(0, 0, ``, { ...ah, fontSize: `13px`, fontStyle: `bold` }).setOrigin(0.5);
-      this.bannerTxt = this.add.text(0, 0, ``, { ...ah, fontSize: `30px`, fontStyle: `bold`, strokeThickness: 5 }).setOrigin(0.5).setVisible(!1);
+      this.bannerTxt = this.add.text(0, 0, ``, { ...ah, align: `center`, fontSize: `30px`, fontStyle: `bold`, strokeThickness: 5 }).setOrigin(0.5).setVisible(!1);
       this.uiLayer.add([this.hudCoinIcon, this.hudF, this.bossName, this.bossMove, this.bannerTxt]);
       // toque: botões para o que no teclado é Q, F e E
       if (this.sys.game.device.input.touch && !this.sys.game.device.os.desktop)
@@ -8740,16 +8866,51 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       return o;
     }
     drawGround() {
-      try {
-        ARENA_MASK = makeMask(this, `exp-ground-art`, 0, 0, 1300, 1040, 0.8);
-      } catch (err) {
-        ARENA_MASK = null;
-        console.error(err);
-      }
-      let ts = this.add.image(-1300, -1040, `exp-ground-art`).setOrigin(0, 0).setDepth(-1e6);
-      this.worldLayer.add(ts);
-      // portal: o chão pega a cor do chefe
-      this.sceneData.boss && ts.setTint(mixHex(0xffffff, this.sceneData.boss.palette.accent, 0.35));
+      ARENA_MASK = arenaMask();
+      this.chao = null;
+      this.enfeites = [];
+      // chão de partidas anteriores não fica ocupando memória
+      for (let k of this.textures.getTextureKeys()) k.startsWith(`chao-`) && this.textures.remove(k);
+      this.trocaArena(this.sceneData.boss ? this.sceneData.boss.portal : temaDaHorda(this.sceneData.startWave ?? 1));
+    }
+    // Põe o cenário do tema; se já havia outro, o novo aparece por cima aos poucos.
+    trocaArena(tema) {
+      if (this.tema === tema && this.chao) return;
+      let velho = this.chao,
+        saem = this.enfeites,
+        chefe = !!this.sceneData.boss;
+      this.tema = tema;
+      this.chao = this.add
+        .image(0, 0, arenaTextura(this, tema, chefe))
+        .setScale(PIXEL)
+        .setDepth(velho ? velho.depth + 1 : -1e6);
+      this.worldLayer.add(this.chao);
+      let poe = (x, sy, i) => {
+        let im = this.add.sprite(x, sy, `adornos`, tema * 3 + (i % 3)).setOrigin(0.5, 50 / 52).setScale(PIXEL).setDepth(sy);
+        this.worldLayer.add(im);
+        return im;
+      };
+      this.enfeites = ARENA_ENFEITES.map(([x, y], i) => {
+        let q = arenaCentro(x, y);
+        return poe(q.x, q.sy + 24, i);
+      });
+      if (chefe)
+        for (let i = 0; i < 10; i++) {
+          let a = ((i + 0.5) / 10) * Math.PI * 2,
+            r = PORTAL_ARENA_R + 75;
+          this.enfeites.push(poe(Math.cos(a) * r, Math.sin(a) * r * th + 20, i));
+        }
+      if (!velho) return;
+      let sai = velho.texture.key;
+      this.chao.setAlpha(0);
+      for (let im of this.enfeites) im.setAlpha(0);
+      this.tweens.add({ targets: [this.chao, ...this.enfeites], alpha: 1, duration: 900 });
+      this.tweens.add({ targets: saem, alpha: 0, duration: 700 });
+      this.time.delayedCall(950, () => {
+        velho.destroy();
+        for (let im of saem) im.destroy();
+        this.textures.remove(sai);
+      });
     }
     updateCamera() {
       let e = ch(this.sim.player.x, this.sim.player.y);
@@ -8764,10 +8925,37 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
     onResize = () => {
       (this.uiCam.setSize(this.scale.width, this.scale.height), this.applyZoom());
     };
+    // Passa o desenho do quadro para a camada ampliada, alinhada à câmera.
+    pintaGfx() {
+      let z = this.cameras.main.zoom,
+        w = Math.ceil(this.scale.width / z / PIXEL) + 24,
+        h = Math.ceil(this.scale.height / z / PIXEL) + 24,
+        x = Math.floor(this.camX / PIXEL - w / 2),
+        y = Math.floor(this.camY / PIXEL - h / 2),
+        r = this.gfxTela;
+      if (!r || r.width !== w || r.height !== h) {
+        // a janela mudou de tamanho: recria (o resize da RenderTexture não aumenta a área desenhada)
+        r && r.destroy();
+        r = this.gfxTela = this.add.renderTexture(0, 0, w, h).setOrigin(0, 0).setScale(PIXEL).setDepth(-5e5);
+        r.texture.setFilter(l.default.Textures.FilterMode.NEAREST);
+        this.worldLayer.add(r);
+      }
+      r.setPosition(x * PIXEL, y * PIXEL);
+      r.clear();
+      r.draw(this.gfx, -x, -y);
+    }
+    // Sprite de efeito do quadro atual (reaproveitado).
+    fx(quadro, x, y, depth, esc = PIXEL, cor = 0xffffff, alpha = 1) {
+      if (this.nfx >= 140) return;
+      let im = this.fxImgs[this.nfx] || (this.fxImgs[this.nfx] = this.makeSprite(`efeitos`));
+      this.nfx++;
+      im.setVisible(!0).setFrame(quadro).setPosition(x, y).setScale(esc).setTint(cor).setAlpha(alpha).setDepth(depth);
+    }
     drawWorld() {
       let e = this.sim,
         t = this.gfx;
       t.clear();
+      this.nfx = 0;
       this.drawHazards(t);
       for (let i = 0; i < e.corpses.length; i++) {
         let c = e.corpses[i],
@@ -8892,6 +9080,11 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           .setScale(sx, sy)
           .setTint(m.frozen > 0 || m.chill > 0 ? 0x9fdcff : m.flash > 0 ? 0xff9a9a : m.burn > 0 ? 0xffb070 : m.isBoss ? (a.enraged ? 0xffb0a0 : 0xffffff) : m.horde ? 0xff7a7a : heatTint(e.wave))
           .setDepth(q.sy);
+        if (m.burn > 0 || m.frozen > 0) {
+          let alto = (ma.voa + ma.alt * 0.45) * PIXEL * q.s,
+            f = Math.floor(now / 90 + m.x) % 3;
+          m.frozen > 0 ? this.fx(7 + (Math.floor(now / 160) & 1), q.sx, q.sy - alto, q.sy + 0.1) : this.fx(4 + Math.abs(f), q.sx + Math.sin(now / 110 + m.y) * 5, q.sy - alto, q.sy + 0.1);
+        }
         if (m.isBoss) return;
         if (m.windup > 0) {
           let k = 1 - m.windup / m.windupMax,
@@ -8989,7 +9182,10 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       let ns = 0;
       for (let t of e.projectiles) t.active && this.drawProjectile(t, ns++);
       for (; ns < this.shotImgs.length; ns++) this.shotImgs[ns].visible && this.shotImgs[ns].setVisible(!1);
-      (this.drawPlayer(), this.worldLayer.sort(`depth`));
+      this.drawPlayer();
+      for (let i = this.nfx; i < this.fxImgs.length; i++) this.fxImgs[i].visible && this.fxImgs[i].setVisible(!1);
+      this.pintaGfx();
+      this.worldLayer.sort(`depth`);
 
       for (let t of e.effects) t.kind !== `damage` && this.drawEffect(t);
       this.syncDamageTexts(e.effects);
@@ -9125,8 +9321,19 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
         t.lineStyle(6, e.color, 0.4 * n).strokePoints(pts);
         t.lineStyle(2, 0xffffff, n).strokePoints(pts);
       } else if (e.kind === `burst`) {
-        let i = 1 + (1 - n) * 0.8;
-        (t.fillStyle(e.color, 0.6 * n), t.fillCircle(r.sx, r.sy - GOLPE_ALT * r.s, e.radius * i));
+        // explosão: nuvens que se espalham do centro até o alcance
+        let p = 1 - n,
+          fr = p < 0.2 ? 0 : p < 0.45 ? 1 : p < 0.75 ? 2 : 3,
+          y = r.sy - GOLPE_ALT * r.s,
+          al = Math.min(1, n * 3) * 0.85,
+          k = e.radius < 36 ? 0 : Math.min(9, Math.round(e.radius / 13)),
+          d = e.radius * (0.35 + 0.5 * p);
+        this.fx(fr, r.sx, y, r.sy + 1, PIXEL, e.color, al);
+        for (let i = 0; i < k; i++) {
+          let a = (i / k) * Math.PI * 2 + e.x;
+          this.fx((fr + i) % 3 === 2 ? fr : Math.max(0, fr - 1), r.sx + Math.cos(a) * d, y + Math.sin(a) * d * th, r.sy + 1 + Math.sin(a) * d * th, PIXEL, e.color, al);
+        }
+        k && t.lineStyle(4, e.color, 0.5 * n).strokeEllipse(r.sx, y, e.radius * 2 * (0.5 + 0.5 * p), e.radius * 2 * th * (0.5 + 0.5 * p), 40);
       }
     }
     syncDamageTexts(e) {

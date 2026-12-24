@@ -2,6 +2,12 @@
 
 Última atualização: sprites padronizados e ícones novos; antes, chefes, classes, itens e economia refeitos (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
 
+## Parada de 24/12/2026
+
+- **Pronto:** sprites padronizados, ícones novos, 11 cenários de arena, efeitos em pixel art.
+- **Falta:** sprites dos .zips da pasta Downloads do dono (ainda não recebidos); conferir as licenças pendentes do `CREDITOS.md`; teste com gente jogando; a cidade ainda usa o chão com pixel menor que o dos sprites.
+- **Primeiro passo ao voltar:** jogar as hordas 1 a 15 e um portal, para sentir os cenários e as bordas que agora barram a passagem.
+
 ## Resumo
 
 Jogo bullet heaven em Phaser 3, com cidade 2.5D, expedições em hordas, chefes e três classes.

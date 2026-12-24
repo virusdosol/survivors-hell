@@ -15,6 +15,7 @@ Procure pelo **nome do símbolo**; a tabela do fim traz as linhas atuais e é re
 | `assets/sprites/icones.png` | **Gerado** por `tools/gerar_icones.py`: 289 ícones de 32×32 (todos os itens e símbolos) |
 | `assets/monsters/padrao/*.png` | **Gerado** por `tools/padronizar_sprites.py`: uma folha por monstro. O script também reescreve o bloco `<padrao>` do `game.js` |
 | `assets/city/portais.png`, `portal.png`, `poste.png`, `assets/sprites/tiros.png` | **Gerado** por `tools/gerar_cenario.py` |
+| `assets/exp/arenas.png`, `adornos.png`, `assets/sprites/efeitos.png` | **Gerado** por `tools/gerar_arenas.py`: ladrilhos e enfeites de cada tema, nuvem, fogo e gelo. `exp-ground.png` é só fonte |
 | `assets/fontes/` | Artes originais (CC0) que os geradores leem. O jogo não carrega nada daqui |
 | `tools/icones_dcss.py` | Diz qual desenho do Dungeon Crawl vira qual item e recusa os de licença incerta |
 | `CREDITOS.md` | Origem e licença de cada arte |
@@ -74,6 +75,7 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 | `BOSS_MOVES`, `BOSS_KIT` | Golpes de chefe (aviso, brecha, dano) e a personalidade de cada chefe (peso dos golpes, distância, velocidade) |
 | `ITEM_POW`, `ITEM_COST`, `ITEM_PRICE`, `ITEM_W` | Curva única de poder e de preço dos itens |
 | `MON_ANIMS`, `PIXEL`, `TIRO_ALT`, `GOLPE_ALT` | Folha e animações de cada monstro; escala única; altura dos tiros e golpes |
+| `ARENA_MAPA`, `HORDA_TEMAS`, `ARENA_NOMES`, `ARENA_ENFEITES` | Mapa da arena por célula, ordem dos cenários nas hordas, nomes e lugares dos enfeites |
 | `ICONE_FAMILIAS`, `GLYPH` | Onde cada família de ícone começa em `icones.png` |
 | `ea` | **Catálogo de todos os itens** (`id → {name, slot, rarity, stats, stackMax…}`), montado de `ci`, `li`, `ui`, drops e loja |
 | `ip`, `rp` | Monstros da horda (vida, velocidade, dano) e lista de tipos |
@@ -97,7 +99,7 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 | `da` | Menus HTML | `showInventory`, `showBank`, `showShop` |
 | `dm` | Simulação da horda **e** do portal | `step`, `recalc`/`setBase` (atributos), `beginWave`, `beginPortalFight`, `updateBoss` → `bossPick` → `bossAct` → `bossActing` (IA), `addHazard`/`tickHazards` (áreas no chão), `useRelic`, `useAbility`, `fireWeapon`, `damageEnemy`, `procEffect`, `damagePlayer`, `tickSouls`, `tickAllies` |
 | `eh` | Liga `dm` à cena e ao bus | `start`, `update`, `publish`, `result` |
-| `dh` | Desenho e HUD da expedição e do portal | `drawWorld`, `sombra`, `drawProjectile`, `drawHazards`, `drawBossBar`, `updateHud`, `onSimEvent`, `buildLevelOverlay` |
+| `dh` | Desenho e HUD da expedição e do portal | `trocaArena`, `drawWorld`, `pintaGfx` (camada em baixa resolução), `fx` (sprites de efeito), `sombra`, `drawProjectile`, `drawHazards`, `drawBossBar`, `updateHud`, `onSimEvent`, `buildLevelOverlay` |
 
 **Funções soltas:** `ef()` atributos finais · `lo()` atributo → stat · `dd()` soma do equipamento · `tc()` soma das skills · `up()` configuração da horda · `cp()` XP por nível da run · `lc/uc/dc/el/tl/il()` inventário · `iconCell()` célula do ícone de um item · `icUrl()/icEl()/icoEl()` imagem · `itemBox()` célula de menu com dica e menu · `attachItemTip()/fillItemTip()` dica do item · `sellValue()` valor de venda · `openItemMenu()` menu do clique direito · `ch()/lh()` mundo ↔ tela · `maskOk()/arenaFit()` limite do mapa.
 
@@ -130,6 +132,8 @@ Em 66% e 33% da vida entra em `roar`: troca de fase, chama servos e recebe só 3
 - **Skill nova:** nó em `ar`, chave em `rr`, e **aplicar a chave** em `ef()`/`dm`, senão ela não faz nada.
 - **Golpe de chefe novo:** entrada em `BOSS_MOVES`, peso em `BOSS_KIT`, aviso em `bossPick()` e efeito em `bossAct()`/`bossActing()`.
 - **Tamanho de sprite:** 1 pixel do desenho = `PIXEL` (2) do mundo, sempre. Não use escala por monstro; redesenhe no gerador. A posição de herói e monstro é a dos pés (`footY`).
+- **Cenário novo:** linha em `TEMAS` de `tools/gerar_arenas.py`, depois `ARENA_NOMES` e `HORDA_TEMAS`. Tema de portal = número do portal.
+- **Desenho vetorial na arena:** use `this.gfx`; ele é ampliado por `pintaGfx`. Linhas com menos de 2 de espessura somem.
 - **Ícone ou chefe novo:** edite o gerador em `tools/`, rode-o e confira a imagem.
 - **Mexeu em número de combate:** rode `node tools/balanceamento.js` antes e depois.
 - **Monstro novo:** entrada em `tools/padronizar_sprites.py` e rodar (preenche `MON_ANIMS`), depois `ip`, `HORDE_SKINS` e `WAVE_COMBOS`. A carga é automática.
@@ -158,13 +162,13 @@ Depois registre em `CHANGELOG.md`.
 | Grupo | Símbolo: linha |
 |---|---|
 | Base e save | `f`: 102 · `p`: 158 · `_`: 196 · `b`: 259 |
-| Cidade | `CITY_MAP`: 286 · `V`: 681 · `se`: 861 · `en`: 1267 · `tn`: 1431 · `rn`: 1527 · `np`: 5904 |
+| Cidade | `CITY_MAP`: 286 · `V`: 681 · `se`: 861 · `en`: 1267 · `tn`: 1431 · `rn`: 1527 · `np`: 5906 |
 | Classes, skills e atributos | `tr`: 1637 · `nr`: 1638 · `rr`: 1710 · `ar`: 1723 · `sd`: 5165 · `lo`: 4070 · `dd`: 5212 · `ef`: 5225 · `tc`: 4324 · `is`: 4108 · `nc`: 4333 |
 | Itens e loja | `or`: 2118 · `sr`: 2119 · `shopGen`: 2165 · `ITEM_POW`: 135 · `ITEM_COST`: 136 · `ITEM_PRICE`: 137 · `ITEM_W`: 138 · `itemPrice`: 150 · `sellValue`: 2215 · `ea`: 2536 · `al`: 4570 · `ul`: 4779 · `lc`: 4463 · `el`: 4496 · `tl`: 4507 · `il`: 4518 |
 | Ícones e dicas | `ICONE_FAMILIAS`: 2916 · `icone`: 2922 · `iconCell`: 2937 · `icUrl`: 2967 · `icEl`: 3108 · `icoEl`: 2971 · `na`: 3120 · `itemBox`: 3185 · `attachItemTip`: 3096 · `fillItemTip`: 3043 · `openItemMenu`: 3216 |
 | Menus e sessão | `da`: 3346 · `od`: 5076 · `sf`: 5282 |
-| Chefes | `ii`: 2341 · `ni`: 2223 · `ri`: 2257 · `cu`: 4980 · `bossGold`: 4931 · `BOSS_MOVES`: 6432 · `BOSS_KIT`: 6444 · `portalBossHp`: 6458 · `portalBossDamage`: 6459 · `CHEFE_SHEETS`: 2739 |
-| Horda | `ip`: 6153 · `rp`: 6152 · `op`: 6222 · `sp`: 6232 · `HORDE`: 2763 · `POWER_KINDS`: 2776 · `SOUL_PRICE`: 2803 · `WAVE_COMBOS`: 6250 · `up`: 6265 · `cp`: 6244 · `em`: 6298 · `RUN_UPS`: 6317 · `tm`: 6319 · `ghostBonus`: 6461 · `ghostShare`: 6463 · `dm`: 6464 · `eh`: 7935 · `dh`: 8064 |
+| Chefes | `ii`: 2341 · `ni`: 2223 · `ri`: 2257 · `cu`: 4980 · `bossGold`: 4931 · `BOSS_MOVES`: 6443 · `BOSS_KIT`: 6455 · `portalBossHp`: 6469 · `portalBossDamage`: 6470 · `CHEFE_SHEETS`: 2739 |
+| Horda | `ip`: 6155 · `rp`: 6154 · `op`: 6224 · `sp`: 6234 · `HORDE`: 2763 · `POWER_KINDS`: 2776 · `SOUL_PRICE`: 2803 · `WAVE_COMBOS`: 6252 · `up`: 6267 · `cp`: 6246 · `em`: 6300 · `RUN_UPS`: 6319 · `tm`: 6321 · `ghostBonus`: 6472 · `ghostShare`: 6474 · `dm`: 6475 · `eh`: 7946 · `dh`: 8182 |
 | Sprites | `HORDE_SKINS`: 2691 · `MON_ANIMS`: 2714 · `HERO`: 2866 · `heroUpdate`: 2900 · `uf`: 5787 |
 
 <!-- LINHAS:FIM -->

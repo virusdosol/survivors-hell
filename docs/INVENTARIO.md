@@ -8,7 +8,10 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `CityScene`
 - `expedition`
 
-## Texturas e spritesheets (11)
+## Texturas e spritesheets (14)
+- `adornos`
+- `arenas`
+- `efeitos`
 - `icones`
 - `knightIdle`
 - `koboldIdle`
@@ -155,7 +158,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `rare`
 - `uncommon`
 
-## Textos da interface (332)
+## Textos da interface (343)
 -  é a linha dos pés e 
 - +1 projétil com 55% do dano
 - +10% de chance de crítico
@@ -191,6 +194,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Bando de sombras
 - bankItems inválido
 - Bastião
+- Bosque das Estações
 - Brado de Guerra
 - Buraco de estrela
 - Buraco dourado
@@ -202,6 +206,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Cajado do Coração Apagado
 - Cajado do Fogo Eterno
 - Cajado do Murmúrio
+- Campos Sombrios
 - Canalização
 - Capuz das Estações
 - Carapaça de Névoa Salgada
@@ -242,6 +247,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Couraça
 - Couraça de Ferro Oxidado
 - Couraça Incandescente
+- Cripta Dourada
 - Crânio Coroado de Sal
 - Cura 35% da vida e cancela projéteis e ataques em curso.
 - Custo: 1 ponto
@@ -250,6 +256,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Derrotar o chefe 3
 - Derrotar o chefe 4
 - Derrotar o chefe 5
+- Deserto de Sal
 - Desistir da luta
 - Diadema das Marés
 - Domínio
@@ -289,6 +296,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Explosão de 600% do seu dano que apaga projéteis e empurra tudo.
 - Ferrugem viva
 - Fica intocável por 3 s e causa 60% mais dano.
+- Fim das Estrelas
 - Fio Afiado
 - Fluxo Constante
 - Foco Arcano
@@ -305,6 +313,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Foice do Pulso Final
 - Foice que acerta tudo ao redor e almas que lutam ao seu lado.
 - Foicinhada veloz
+- Fornalha Eterna
 - Força
 - Fragmento de Chefe
 - Fragmentos vivos
@@ -312,6 +321,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Fúria
 - Fúria Intensa
 - Gancho de Corrente Úmida
+- Geleira Partida
 - Gira a foice por 3 s, ferindo tudo ao redor, e recolhe as almas do chão. Os fantasmas mais próximos giram junto.
 - Giro Rápido
 - Goblin Saqueador
@@ -365,6 +375,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Mímico Faminto
 - Mítico
 - Navegação indisponível.
+- Ninho da Tempestade
 - Não foi possível adquirir.
 - Não foi possível comprar.
 - Não foi possível guardar o item.
@@ -399,6 +410,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Portal inválido.
 - Poça de magma
 - Poça de maré
+- Praia Afogada
 - Pressa Ancestral
 - profileLevel inválido
 - Projéteis de longo alcance que queimam, congelam e eletrocutam. Pouca vida.
@@ -434,10 +446,12 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Revoada de penas
 - Ritmo Frenético
 - runId obrigatório
+- Ruínas de Ferro
 - Rúnico
 - Safra sombria
 - Saldo bancário insuficiente.
 - Saldo excederia o limite.
+- Salão dos Ecos
 - save não é objeto
 - Sede de Sangue
 - Sede Espectral

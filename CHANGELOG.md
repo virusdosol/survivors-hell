@@ -2,6 +2,13 @@
 
 ## [Não lançado]
 
+### Arenas e efeitos
+- 11 cenários: um por chefe de portal e o campo inicial. Cada um tem chão, muro, margem e enfeites próprios (Dungeon Crawl Stone Soup, CC0).
+- Nas hordas, o cenário muda a cada 7, depois do chefe, com o nome do lugar no aviso.
+- Lava, água, muros e estátuas da borda agora barram a passagem, e o herói desliza neles em vez de ser puxado para o centro.
+- Explosões, fogo e gelo viraram sprites. Sombras, avisos de golpe e barras de vida usam o mesmo tamanho de pixel dos sprites.
+- `tools/gerar_arenas.py`; o chão antigo de 2,8 MB não vai mais no `jogar.html`.
+
 ### Padronização visual
 - Todo sprite usa o mesmo tamanho de pixel do herói (1 pixel do desenho = 2 do mundo). Antes ia de 0,9 (esqueleto) a 3 (monstro de sangue).
 - 13 monstros refeitos em folha única, com contorno, pés na mesma linha e sombra igual para todos. Goblin, cogumelo, esqueleto e olho voador ganharam parado, andar, ferido e morrer.
