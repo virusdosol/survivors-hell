@@ -210,7 +210,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `rare`
 - `uncommon`
 
-## Textos da interface (462)
+## Textos da interface (463)
 -  a linha dos pés, 
 -  até 
 - +1 projétil com 55% do dano
@@ -536,6 +536,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Os 5 slots de alma estão cheios.
 - Ossos que se erguem
 - Para instalar: Compartilhar → Adicionar à Tela de Início
+- Para instalar: menu ⋮ do Chrome → Adicionar à tela inicial → Instalar
 - Paralisa por 2 s tudo ao redor e causa 250% do seu dano.
 - Passo de colosso
 - Passo Leve

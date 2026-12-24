@@ -9,7 +9,7 @@ Abra o arquivo `jogar.html` (fica na pasta ao lado deste zip) com duplo clique n
 ## Instalar no celular
 O jogo precisa estar num site. No GitHub: **Settings → Pages → Branch `main`, pasta `/ (root)` → Save**.
 Depois, abra o endereço no celular:
-- Android (Chrome): toque em "Instalar no celular" na tela de entrada, ou menu ⋮ → Instalar app.
+- Android (Chrome): menu ⋮ → Adicionar à tela inicial → Instalar. Depois de uns 30 segundos de uso, também dá pelo botão "Instalar no celular", na tela de entrada ou na pausa da expedição.
 - iPhone (Safari): Compartilhar → Adicionar à Tela de Início.
 
 O progresso fica salvo em cada aparelho. No iPhone, o jogo instalado não enxerga o progresso feito no Safari.

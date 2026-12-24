@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Instalar no celular
+- A tela de entrada sempre ensina o caminho para instalar; antes, no Android, só aparecia algo quando o Chrome liberava o pedido, o que costuma levar uns 30 segundos.
+- O botão "Instalar no celular" também aparece na pausa da expedição.
+
 ### Portões com duas lutas
 - Cada portão tem duas lutas: a primeira dá elmo, armadura, relíquia e ouro; a segunda dá as armas das três classes e mais ouro. Depois ele fecha de vez.
 - O herói volta um passo longe do portão, para não entrar de novo sem querer. Portão, minimapa e aviso mostram em que luta ele está.

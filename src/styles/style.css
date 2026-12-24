@@ -272,7 +272,7 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
 #title-screen .entrada{position:absolute;left:0;right:0;bottom:max(3vh,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px}
 #title-screen .start{min-width:230px;min-height:54px;font:400 32px/1 Pirata,Cinzel,serif}
 #title-screen small{font-size:13px;color:var(--osso);text-shadow:var(--sombra)}
-#title-screen .instalar{font-size:13px;color:var(--osso);text-shadow:var(--sombra);opacity:.85}
+#title-screen .instalar{text-align:center;padding:0 16px;font-size:13px;color:var(--osso);text-shadow:var(--sombra);opacity:.85}
 #title-screen .instalar button{background:none;border:0;padding:8px 14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 #title-screen .instalar:empty{display:none}
 @media (max-height:480px){#title-screen .arte{--h:min(71vh,calc(100vw*.5625));top:0}#title-screen .entrada{gap:1px;bottom:max(1vh,env(safe-area-inset-bottom))}#title-screen .start{min-width:190px;min-height:42px;font-size:26px}#title-screen .instalar button{padding:6px 14px}}
@@ -353,7 +353,7 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
 .toque .caixa{gap:4px;padding:0 18px 8px}
 .toque .caixa h2{font-size:28px}
 
-@media (max-height:350px){
+@media (max-height:430px){
   .toque .menu-pausa .caixa p{display:none}
 }
 @media (max-width:700px) and (orientation:landscape){

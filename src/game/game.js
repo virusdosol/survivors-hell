@@ -8617,6 +8617,7 @@ class RunHud {
         item(`Continuar`, () => ((s.paused = !1), telaCheia()), `primary`),
         item(`Inventário`, () => ((s.paused = !1), c.abreMochila())),
         !this.chefe && item(`Voltar à cidade`, () => c.irCidade()),
+        podeInstalar() && ia(TOQUE ? `Instalar no celular` : `Instalar o jogo`, (e) => ((e?.currentTarget ?? e?.target)?.remove(), pedeInstalacao()), `ghost`),
         item(this.chefe ? `Desistir da luta` : `Encerrar expedição`, () => ((s.paused = !1), s.end(`returned`), c.finish()), `danger`),
         !this.chefe && Z(`p`, {}, `Voltar à cidade guarda a expedição neste ponto.`),
         Z(`p`, {}, TOQUE ? `Arraste à esquerda para andar. O herói ataca sozinho.` : `WASD move · Espaço esquiva · Q habilidade · F relíquia · E pega${s.classId === `reaper` ? ` · R absorve fantasmas` : ``} · H inventário`),
@@ -9754,24 +9755,35 @@ new (class {
 })().start();
 
 /* ---------- Tela cheia e instalação no celular ---------- */
-const INSTALADO = () => navigator.standalone === !0 || [`fullscreen`, `standalone`].some((m) => window.matchMedia(`(display-mode: ${m})`).matches);
+// Visto só ao abrir: depois, a tela cheia do navegador também responde `fullscreen`.
+const ABRIU_INSTALADO = navigator.standalone === !0 || [`fullscreen`, `standalone`].some((m) => window.matchMedia(`(display-mode: ${m})`).matches),
+  INSTALADO = () => ABRIU_INSTALADO;
 // Só funciona dentro de um toque. O iPhone não deixa o site pedir tela cheia: lá, só com o jogo instalado.
 function telaCheia() {
-  if (!TOQUE || INSTALADO()) return;
+  if (!TOQUE || INSTALADO() || document.fullscreenElement) return;
   document.documentElement
     .requestFullscreen?.({ navigationUI: `hide` })
     .then(() => window.screen.orientation?.lock?.(`landscape`))
     .catch(() => {});
 }
-// Linha discreta na tela de entrada: abre a instalação ou, no iPhone, ensina o caminho.
+// O Chrome só entrega o pedido de instalação depois de uns 30 s de uso; por isso ele também aparece na pausa.
+async function pedeInstalacao() {
+  let pedido = window.pedidoInstalar;
+  window.pedidoInstalar = null;
+  pedido?.prompt();
+  await pedido?.userChoice;
+}
+const podeInstalar = () => !!window.pedidoInstalar && !INSTALADO();
+// Linha discreta na tela de entrada: abre a instalação ou, enquanto o navegador não deixa, ensina o caminho.
 function linhaInstalar() {
   let el = Z(`div`, { class: `instalar` }),
-    iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === `MacIntel` && navigator.maxTouchPoints > 1),
+    ua = navigator.userAgent,
+    iphone = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === `MacIntel` && navigator.maxTouchPoints > 1),
+    // navegador de dentro de outro aplicativo (Instagram, WhatsApp...) não instala nada
+    embutido = /; wv\)|FBAN|FBAV|Instagram/.test(ua),
     pinta = () => {
-      let pedido = window.pedidoInstalar;
       if (INSTALADO() || !location.protocol.startsWith(`http`)) return;
-      if (iphone) el.textContent = `Para instalar: Compartilhar → Adicionar à Tela de Início`;
-      else if (pedido)
+      if (podeInstalar())
         el.replaceChildren(
           Z(
             `button`,
@@ -9779,14 +9791,16 @@ function linhaInstalar() {
               type: `button`,
               onclick: async (e) => {
                 e.stopPropagation();
-                pedido.prompt();
-                await pedido.userChoice;
-                ((window.pedidoInstalar = null), el.replaceChildren());
+                await pedeInstalacao();
+                el.replaceChildren();
               },
             },
             TOQUE ? `Instalar no celular` : `Instalar o jogo`,
           ),
         );
+      else if (embutido) el.textContent = `Para instalar: abra este endereço no ${iphone ? `Safari` : `Chrome`}`;
+      else if (iphone) el.textContent = `Para instalar: Compartilhar → Adicionar à Tela de Início`;
+      else if (TOQUE) el.textContent = `Para instalar: menu ⋮ do Chrome → Adicionar à tela inicial → Instalar`;
     };
   (pinta(), window.addEventListener(`instalavel`, pinta));
   return el;
