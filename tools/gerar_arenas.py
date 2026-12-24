@@ -1,9 +1,8 @@
-"""Cenários das arenas (um por chefe, mais o campo inicial) e efeitos, no padrão do jogo.
+"""Cenários das arenas (um por chefe, mais o campo inicial) no padrão do jogo.
 
 Uso: python tools/gerar_arenas.py [previa.png]   (--mapa só imprime o mapa ARENA_MAPA do game.js)
 Gera assets/exp/arenas.png    linha = tema; colunas: 0-5 chão, 6-8 remendo, 9-11 caminho, 12-13 margem, 14-15 muro (32x32)
-     assets/exp/adornos.png   linha = tema; 3 enfeites por tema (52x52, apoiados embaixo)
-     assets/sprites/efeitos.png  0-3 nuvem de explosão (clara: o jogo tinge), 4-6 fogo, 7-8 gelo (32x32)
+     assets/exp/adornos.png   linha = tema; 3 enfeites por tema (52x52, apoiados embaixo); nas duas últimas, os da cidade
 As fontes vêm de assets/fontes/dcss (copiadas por tools/icones_dcss.py, que confere a licença).
 """
 import pathlib
@@ -59,15 +58,15 @@ TEMAS = [
     (serie(FL + "demonic_red", 1, 2, 4, 5, 1, 2), serie(FL + "cage", 0, 2, 4), serie(FL + "tomb", 0, 1, 3), ["d/water/ink_full"] * 2, serie(WL + "hell0", 7, 9),
      [ST + "statue_demonic_bust", ST + "statue_hydra", ST + "statue_dragon"], 40, 0.55),
 ]
+# enfeites só da cidade: quadros 33 a 36 de adornos.png
+CIDADE = [TR + "tree1_red@8E2F2A", TR + "tree2_red@6E2436", TR + "mangrove1@5B4660", "d/blood_fountain"]
 # brilho médio de cada função no chão: 0 chão (vem do tema), depois remendo, caminho, margem e muro
 ALVO = {"remendo": 1.18, "caminho": 92, "margem": 62, "muro": 78}
-FX = ["e/effect/cloud_fire0", "e/effect/cloud_fire1", "e/effect/cloud_fire2", "e/effect/cloud_grey_smoke",
-      "e/effect/flame0", "e/effect/flame1", "e/effect/flame2", "e/effect/frost0", "e/effect/frost1"]
 
 
 def fontes():
     """Tudo que este gerador lê do Dungeon Crawl."""
-    return {dcss.arquivo(s) for t in TEMAS for l in t[:6] for s in l if s[0] != "g"} | set(FX)
+    return {dcss.arquivo(s) for t in TEMAS for l in (*t[:6], CIDADE) for s in l if s[0] != "g"}
 
 
 def abre(spec):
@@ -113,28 +112,14 @@ def arenas():
 
 
 def adornos():
-    folha = Image.new("RGBA", (52 * 3, 52 * len(TEMAS)))
-    for y, t in enumerate(TEMAS):
-        for x, spec in enumerate(t[5]):
+    linhas = [t[5] for t in TEMAS] + [CIDADE[:3], CIDADE[3:]]
+    folha = Image.new("RGBA", (52 * 3, 52 * len(linhas)))
+    for y, l in enumerate(linhas):
+        for x, spec in enumerate(l):
             a = dcss.tinge(dcss.limpa(abre(dcss.arquivo(spec))), spec)
             a = contorno(redimensiona(a, 1.5))
             folha.paste(Image.fromarray(centra(a, 52, 52)), (x * 52, y * 52))
     folha.save(RAIZ / "assets/exp/adornos.png", optimize=True)
-    return folha
-
-
-def efeitos():
-    folha = Image.new("RGBA", (32 * len(FX), 32))
-    for i, spec in enumerate(FX):
-        a = np.array(abre(spec))
-        a[a[..., 3] < 100] = 0
-        a[a[..., 3] > 0, 3] = 255
-        if i < 4:
-            v = a[..., :3].astype(float).max(-1)
-            v = 120 + 135 * (v / v.max()) ** 1.4
-            a[..., :3] = np.where(a[..., 3:] > 0, v[..., None], 0)
-        folha.paste(Image.fromarray(a), (i * 32, 0))
-    folha.save(RAIZ / "assets/sprites/efeitos.png", optimize=True)
     return folha
 
 
@@ -169,13 +154,12 @@ def main():
     if "--mapa" in sys.argv:
         print("\n".join(mapa()))
         return
-    a, d, e = arenas(), adornos(), efeitos()
-    print(a.size, d.size, e.size)
+    a, d = arenas(), adornos()
+    print(a.size, d.size)
     if len(sys.argv) > 1:
         P = Image.new("RGBA", (1000, 1190), (60, 58, 70, 255))
         P.paste(a.resize((512, 352), 0).resize((1024 * 5 // 8, 704), 0), (0, 0))
         P.alpha_composite(d.resize((d.width * 2, d.height * 2), 0), (660, 0))
-        P.alpha_composite(e.resize((e.width * 2, 64), 0), (0, 1100))
         P.paste(a, (0, 720))
         P.save(sys.argv[1])
 

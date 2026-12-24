@@ -12,14 +12,14 @@ INI, FIM = "<!-- LINHAS:INICIO -->", "<!-- LINHAS:FIM -->"
 
 GRUPOS = {
     "Base e save": "f p _ b",
-    "Cidade e labirinto": "CITY_MAP LAB_MAPA LAB P R NPCS en labTextura trevasTextura rn np HubHud",
+    "Cidade e labirinto": "CITY_MAP LAB_MAPA LAB P R NPCS en labTextura trevasTextura rn np HubHud anda livrePerto",
     "Classes, skills e atributos": "tr nr rr ar sd lo dd ef tc is nc",
     "Itens e loja": "or sr shopGen ITEM_POW ITEM_COST ITEM_PRICE ITEM_W itemPrice sellValue ea al ul lc el tl il",
-    "Ícones e dicas": "ICONE_FAMILIAS icone iconCell icUrl icEl icoEl na itemBox attachItemTip fillItemTip openItemMenu",
+    "Ícones e dicas": "ICONE_FAMILIAS icone iconCell icUrl icEl icoEl na itemBox attachItemTip fillItemTip openItemMenu ligaDica ligaAcoes",
     "Menus e sessão": "da od sf",
     "Chefes": "ii ni ri cu bossGold BOSS_MOVES GOLPE_NOME BOSS_KIT bossMarcas portalBossHp portalBossDamage CHEFE_SHEETS",
-    "Horda": "ip rp op sp HORDE ELITES DROP WAVE_COMBOS up cp em RUN_UPS tm PODERES BONUS ghostBonus ghostShare dm eh dh",
-    "Almas": "SOUL_RARITY SOUL_FORCA SOUL_ASPECTOS FUSAO_CUSTO SOUL_PRICE novaAlma soulSoma soulInfoText soulIconEl",
+    "Horda": "ip rp op sp HORDE ELITES DROP WAVE_COMBOS up cp em RUN_UPS tm PODERES BONUS ghostBonus ghostShare dm eh dh RunHud Controles TOQUE NITIDEZ",
+    "Almas": "SOUL_RARITY SOUL_FORCA SOUL_ASPECTOS FUSAO_CUSTO SOUL_PRICE novaAlma soulSoma soulInfoText soulIconEl SOUL_GOLPES SERVO_GOLPES SOUL_POWER fillSoulTip",
     "Sprites": "PIXEL PODER_FR HORDE_SKINS MON_ANIMS HERO heroUpdate uf",
 }
 

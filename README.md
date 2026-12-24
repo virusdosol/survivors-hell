@@ -23,5 +23,6 @@ Abra o arquivo `jogar.html` (fica na pasta ao lado deste zip) com duplo clique n
 
 ## Controles
 - Tela inicial: Enter, Espaço ou clique em Jogar
+- Celular: detectado sozinho. Direcional à esquerda, botões à direita e toque no item para ver as ações. No computador, `?celular=1` no endereço mostra a mesma interface.
 - Movimento: setas / WASD. Interagir e pegar itens: E. Esquiva: Espaço.
 - Habilidade da classe: Q. Relíquia de chefe: F. Absorver fantasmas (Ceifador): segurar R. Mochila: H. Pausa: Esc. Voltar à cidade sem perder a expedição: ícone da casa, no canto.

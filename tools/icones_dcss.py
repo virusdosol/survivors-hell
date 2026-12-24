@@ -77,21 +77,6 @@ PORTAIS = ["d/gateways/" + k for k in ("enter_dis1", "enter_pandemonium", "starr
 
 TIROS = ["e/effect/magic_dart0", "e/effect/magic_dart1", "e/effect/magic_dart2", "e/effect/magic_dart5"]
 
-# ícones dos poderes da expedição, na ordem de PODERES do game.js
-PODERES_IC = ["e/gui/spells/" + k for k in ("transmutation/blade_hands", "fire/ring_of_flames", "ice/freeze", "air/chain_lightning", "fire/fire_storm",
-                                             "earth/lehudibs_crystal_spear", "poison/poisonous_cloud", "conjuration/magic_dart", "air/tornado", "necromancy/regeneration",
-                                             "translocation/gravitas", "necromancy/deaths_door")]
-
-
-def quadradinho(spec):
-    """Ícone de magia: tira a moldura cinza e escurece o fundo preto para o tom do HUD."""
-    a = np.array(Image.open(FONTES / f"{spec}.png").convert("RGBA").crop((0, 0, 32, 32)))
-    a[:3] = a[-3:] = 0
-    a[:, :3] = a[:, -3:] = 0
-    preto = (a[..., 3] > 0) & (a[..., :3].max(-1) < 14)
-    a[preto] = (24, 18, 36, 255)
-    return Image.fromarray(a)
-
 
 def arquivo(spec):
     return re.split("[@#]", spec)[0]
@@ -152,7 +137,7 @@ def main():
     proibidos = set(re.findall(r"[\w.-]+\.png", (clone / "TILES_UNDER_UNKNOWN_LICENSE.md").read_text()))
     usados = {arquivo(s) for l in (ESPADAS, FOICES, CAJADOS, AMULETOS_SAGRADOS, LIVROS, COLARES, TALISMAS, ELMOS, ARMADURAS, PORTAIS, TIROS) for s in l}
     import gerar_arenas, gerar_labirinto, gerar_poderes  # cenários, efeitos, portões e poderes
-    usados |= gerar_arenas.fontes() | gerar_labirinto.fontes() | gerar_poderes.fontes() | set(PODERES_IC)
+    usados |= gerar_arenas.fontes() | gerar_labirinto.fontes() | gerar_poderes.fontes()
     faltam = []
     for u in sorted(usados):
         de = clone / ORIGEM[u[0]] / (u[2:] + ".png")

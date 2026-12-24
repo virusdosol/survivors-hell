@@ -8,10 +8,11 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `CityScene`
 - `expedition`
 
-## Texturas e spritesheets (19)
+## Texturas e spritesheets (20)
 - `adornos`
 - `almas`
 - `arenas`
+- `becos`
 - `bonus`
 - `braseiro`
 - `efeitos`
@@ -38,7 +39,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 ## Controles
 - `UP,DOWN,LEFT,RIGHT,SPACE`
 
-## Nomes de itens, melhorias e entidades (142)
+## Nomes de itens, melhorias e entidades (161)
 - ${def.name} de Campanha ${[
 - ${wn} de Campanha ${tn}
 - Afinidade Elemental
@@ -56,7 +57,9 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Barreira
 - Bastião
 - Blindado
+- Bocarra
 - Bomba Alquímica
+- Bomba Caseira
 - Bracelete
 - Brutamontes
 - Cadeia de Raios
@@ -65,13 +68,16 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Canalização
 - Carne Sombria
 - Ceifa Total
+- Ceifada
 - Ceifador
 - Ceifeiro das Estações Perdidas
+- Chuva de Estrelas
 - Chuva de Meteoros
 - Chuva de Meteoros de Cobre
 - Ciclo Reverso
 - Clareza
 - Cogumelo Venenoso
+- Colapso
 - Colheita
 - Colheita Noturna
 - Colosso de Sal e Ossos
@@ -81,6 +87,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Coração de Gravidade Invertida
 - Coroa
 - Coroa de Relâmpagos Cegos
+- Corrente de Raios
+- Corte Largo
 - Cota de Malha
 - Couraça
 - Couro Reforçado
@@ -98,6 +106,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Espada
 - Espada de Ferro
 - Espelho de Mil Ecos
+- Esporos
+- Esporões de Osso
 - Esqueleto Errante
 - Estilhaço
 - Explosivo
@@ -105,6 +115,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Febre do Ouro
 - Fenda do Vazio
 - Fio Afiado
+- Flecha Longa
 - Fluxo Constante
 - Foco Arcano
 - Foice
@@ -123,6 +134,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Guarda Firme
 - Investida
 - Lança de Cristal
+- Leque de Vidro
 - Limo Vivo
 - Livro
 - Longo Alcance
@@ -133,19 +145,25 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Maré
 - Minério de Ferro
 - Morcego Sombrio
+- Mordidas
 - Muralha
 - Muralha Viva
 - Mãe das Marés Cinzentas
 - Mímico Faminto
 - Nova Glacial
 - Nuvem Tóxica
+- Olhar Maldito
 - Olho Certeiro
 - Olho Voador
+- Onda de Maré
 - Ossos
+- Passo do Eco
 - Passo Leve
 - Passo Sombrio
 - Passos Firmes
+- Pisão de Ferro
 - Poder Ancestral
+- Poça Ácida
 - Pressa
 - Projétil Extra
 - Pulso Arcano
@@ -165,6 +183,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Singularidade Negra
 - Soldado Caído
 - Sombra Veloz
+- Sopro de Brasas
+- Sugar Sangue
 - Talismã
 - Tempestade
 - Tempestade Arcana
@@ -189,7 +209,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `rare`
 - `uncommon`
 
-## Textos da interface (430)
+## Textos da interface (457)
+-  até 
 -  é a linha dos pés e 
 - +1 projétil com 55% do dano
 - +12% de chance de efeito elemental e +10% de vida máxima.
@@ -225,7 +246,9 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Armazenamento indisponível.
 - Armazenamento indisponível: progresso será mantido só nesta sessão.
 - Arrasto de cristal
+- arremessa uma bomba que explode em área
 - As 3 almas precisam ser do mesmo nível.
+- ataca muito rápido
 - Aura de Chamas
 - Avança sem poder ser ferido, atordoa quem estiver no caminho e recebe 32% menos dano por 3 s.
 - Ação disponível só na cidade.
@@ -234,10 +257,14 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Barreira que anula um golpe e explode ao quebrar
 - Bastião
 - Bomba Alquímica
+- Bomba Caseira
 - Bosque das Estações
+- Botão direito
 - Buraco de estrela
 - Buraco dourado
 - Buraco Negro
+- Bônus para você
+- cada mordida cura você
 - Cadeia de Raios
 - Cajado de Brotos Eternos
 - Cajado de Carvalho
@@ -260,7 +287,9 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Cetro do Ouro Negro
 - Chamar fantasma
 - Chapéu
+- Chefe aliado
 - Chefe derrotado!
+- Chuva de Estrelas
 - Chuva de faíscas
 - Chuva de Meteoros
 - Chuva de Meteoros de Cobre
@@ -269,7 +298,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Cinzel, Georgia, serif
 - Ciranda de Aço
 - Classe inválida
-- Clique move o item · botão direito abre opções
 - Cogumelo Venenoso
 - Colapso: entre num círculo seguro!
 - Colheita circular
@@ -287,7 +315,9 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Coroa de Relâmpagos Cegos
 - Coroa do Vazio
 - Coroa que devora a luz
+- Corrente de Raios
 - Corte do vazio
+- Corte Largo
 - Cota de Malha
 - Couraça
 - Couraça de Ferro Oxidado
@@ -301,16 +331,18 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Círculo que cura você e protege de 25% do dano
 - Dardos Arcanos
 - Dardos mágicos que perseguem o alvo
+- deixa o chão em chamas por três segundos
+- deixa ácido no chão
 - Derrotar o chefe 1
 - Derrotar o chefe 2
 - Derrotar o chefe 3
 - Derrotar o chefe 4
 - Derrotar o chefe 5
-- Derrote o chefe
 - Descer ao labirinto
 - Deserto de Sal
 - Desistir da luta
 - Diadema das Marés
+- dispara cinco estilhaços em leque
 - Domínio
 - Doze meteoros de 180% do seu dano caem sobre os inimigos.
 - Dreno Vital
@@ -336,6 +368,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Espada Flamejante Antiga
 - Espelho de Mil Ecos
 - Espiral de espuma
+- Esporões de Osso
 - Esqueleto Errante
 - Esta alma já está no nível máximo.
 - Esta ação só pode ser feita na cidade
@@ -355,6 +388,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Explosão de 600% do seu dano que apaga projéteis e empurra tudo.
 - Explosão em toda a tela
 - Faltam moedas no banco.
+- faz três estrelas caírem sobre os mais próximos
 - Febre do Ouro
 - Fenda do Vazio
 - Fendas cruzadas
@@ -362,6 +396,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Fica intocável por 3 s e causa 60% mais dano.
 - Fim das Estrelas
 - Fio Afiado
+- Flecha Longa
 - Fluxo Constante
 - Foco Arcano
 - Fogo que nunca apaga
@@ -413,8 +448,10 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Labirinto dos Chefes
 - Lança de Cristal
 - Lança que atravessa todos em linha reta
+- lança uma onda que atravessa a fila e deixa lento
 - Lendária
 - Lendário
+- Leque de Vidro
 - Limo Vivo
 - Linha de frente. Golpes fortes em arco, muita vida e defesa.
 - Longo Alcance
@@ -459,6 +496,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Muralha Viva
 - Máscara Sem Feições
 - Mãe das Marés Cinzentas
+- Mímico
 - Mímico Faminto
 - Mítico
 - Navegação indisponível.
@@ -479,11 +517,12 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - O chefe está furioso!
 - O chefe venceu desta vez. Seu progresso permanente foi preservado.
 - O fim que pulsa
-- O poder chega ao máximo
 - O que repete tua voz
+- Olhar Maldito
 - Olho Certeiro
 - Olho do Furacão
 - Olho Voador
+- Onda de Maré
 - Onda rasteira
 - Operação recusada.
 - Orbe das Profundezas
@@ -492,11 +531,13 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Ossos que se erguem
 - Paralisa por 2 s tudo ao redor e causa 250% do seu dano.
 - Passo de colosso
+- Passo do Eco
 - Passo Leve
 - Passo Sombrio
 - Passos Firmes
 - Pertence a outra classe
 - Pisão de bigorna
+- Pisão de Ferro
 - Placas de Vidro Temperado
 - Poder Ancestral
 - Poderes e habilidades recarregam 3× mais rápido
@@ -508,6 +549,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Portal inválido.
 - Poça de magma
 - Poça de maré
+- Poça Ácida
 - Praia Afogada
 - profileLevel inválido
 - Projéteis de longo alcance que queimam, congelam e eletrocutam. Pouca vida.
@@ -575,8 +617,11 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Solo profano
 - Solo Sagrado
 - Sombra Veloz
+- Sopro de Brasas
 - Suga os inimigos para um ponto e explode
+- Sugar Sangue
 - Supernova anelar
+- surge atrás do alvo e golpeia duas vezes
 - Survivors Hell
 - Talismã
 - Tecelã de Almas
@@ -593,16 +638,18 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Tóxico
 - Um anel de fogo queima os inimigos próximos
 - Um raio salta de inimigo em inimigo
+- um raio salta por até quatro inimigos
 - Um redemoinho vaga pela arena arrastando monstros
+- uma mordida só, com o triplo do dano
 - unlockedBossPortals inválido
 - Usado no Treinador para trocar de classe.
 - Valor da compra excede o limite.
 - Valor de depósito inválido.
 - Valor de saque inválido.
+- varre em círculo e devolve vida a você
 - Vassalos de ouro
 - Vitalidade Arcana
 - Você ainda não tem 3 almas do mesmo nível guardadas.
-- Você caiu
 - Você foi marcado: corra!
 - Você já coletou todas as recompensas únicas deste chefe.
 - Você precisa de um Ticket de Troca de Classe.

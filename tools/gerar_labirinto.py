@@ -4,9 +4,10 @@ Uso: python tools/gerar_labirinto.py [previa.png]
 Gera assets/maze/ladrilhos.png  32x32: 0-5 chão, 6-7 chão do salão, 8-11 parede, 12-13 parede com nicho, 14-15 topo, 16-17 parede do salão
      assets/maze/portoes.png    96x96: 0 portão do chefe 10 aberto, 1 trancado, 2 porta do labirinto (praça)
      assets/maze/braseiro.png   40x48: 4 quadros
+     assets/maze/becos.png      48x48: 6 enfeites dos becos sem saída
      assets/bosses/totem.png    48x64: totem que protege os chefes
      assets/city/tecela.png     48x48: NPC que funde almas
-e reescreve o bloco <labirinto> do game.js (LAB_MAPA: # parede, . chão, , salão, 1-9 e X portões, S entrada, b braseiro).
+e reescreve o bloco <labirinto> do game.js (LAB_MAPA: # parede, . chão, , salão, 1-9 e X portões, S entrada, b braseiro, o ossada).
 """
 import pathlib
 import random
@@ -32,20 +33,32 @@ FINAL, PORTA = "d/gateways/enter_abyss1", "d/gateways/enter_tartarus1"
 BRASEIRO = [f"e/mon/statues/guardian-eyeclosed-flame{i}" for i in (1, 2, 3, 4)]
 NPC = "e/mon/deep_elf_death_mage"
 TOTEM = "e/mon/statues/orange_crystal_statue"
-CW, CH = 9, 6  # celas do labirinto; cada cela tem 2x2 ladrilhos de chão e 1 de parede
+# enfeites dos becos sem saída (letra o do mapa)
+BECO = [f"d/{x}" for x in ("altars/kikubaaqudgha", "vaults/sarcophagus_sealed", "statues/statue_wraith", "statues/crumbled_column_4", "statues/crumbled_column_6", "statues/statue_imp")]
+CW, CH = 17, 11  # celas do labirinto; cada cela tem 2x2 ladrilhos de chão e 1 de parede
 
 
 def fontes():
-    return set(CHAO + SALAO + PAREDE + NICHO + SALAO_P + [FINAL, PORTA, NPC, TOTEM] + BRASEIRO)
+    return set(CHAO + SALAO + PAREDE + NICHO + SALAO_P + [FINAL, PORTA, NPC, TOTEM] + BRASEIRO + BECO)
+
+
+def distancias(liga, ini):
+    dist, fila = {ini: 0}, [ini]
+    for c in fila:
+        for v in liga[c]:
+            if v not in dist:
+                dist[v] = dist[c] + 1
+                fila.append(v)
+    return dist
 
 
 def gera(seed):
-    """Árvore de caminhos por busca em profundidade; devolve o mapa ou None se não couberem os 9 portões."""
+    """Árvore de caminhos em profundidade, com voltas a mais para confundir. Devolve None se não servir."""
     r = random.Random(seed)
     ini = (CW // 2, CH - 1)
     liga, visto, pilha = {(x, y): set() for x in range(CW) for y in range(CH)}, {ini}, [ini]
     while pilha:
-        x, y = pilha[-1] if r.random() < 0.7 else r.choice(pilha)
+        x, y = pilha[-1] if r.random() < 0.8 else r.choice(pilha)
         viz = [(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (x + dx, y + dy) in liga and (x + dx, y + dy) not in visto]
         if not viz:
             pilha.remove((x, y))
@@ -53,18 +66,38 @@ def gera(seed):
         v = r.choice(viz)
         liga[(x, y)].add(v), liga[v].add((x, y))
         visto.add(v), pilha.append(v)
-    dist, fila = {ini: 0}, [ini]
-    for c in fila:
-        for v in liga[c]:
-            if v not in dist:
-                dist[v] = dist[c] + 1
-                fila.append(v)
+    dist = distancias(liga, ini)
     # o salão do chefe final fica no alto, atrás da cela de cima mais distante
     fim = max((c for c in liga if c[1] == 0 and abs(c[0] - CW // 2) <= 1), key=dist.get)
+    if dist[fim] < 38 or (ini[0], ini[1] - 1) in liga[ini]:
+        return None
+    # voltas: paredes derrubadas entre corredores que estavam longe um do outro, sem gastar becos
+    voltas = 0
+    pares = [((x, y), (x + dx, y + dy)) for x, y in liga for dx, dy in ((1, 0), (0, 1)) if (x + dx, y + dy) in liga]
+    r.shuffle(pares)
+    for a, b in pares:
+        if voltas == 14:
+            break
+        if b in liga[a] or len(liga[a]) != 2 or len(liga[b]) != 2 or fim in (a, b) or distancias(liga, a)[b] < 10:
+            continue
+        liga[a].add(b), liga[b].add(a)
+        voltas += 1
+    dist = distancias(liga, ini)
     becos = sorted((c for c in liga if len(liga[c]) == 1 and c not in (ini, fim)), key=dist.get)
     bons = [c for c in becos if (c[0], c[1] - 1) not in liga[c]]
-    if len(bons) != 9 or len(becos) != 9 or dist[fim] < 12 or dist[bons[0]] < 2:
-        return None
+    if len(bons) < 14 or not 32 <= dist[fim] <= 60:
+        return None  # a porta de saída precisa de parede atrás
+    # portões: becos cada vez mais fundos e longe uns dos outros; o que sobra é beco sem saída de verdade
+    postos = []
+    for k in range(9):
+        alvo = 7 + (dist[fim] - 1 - 7) * k / 8
+        livres = [c for c in bons if all(abs(c[0] - a) + abs(c[1] - b) > 3 for a, b in postos) and (not postos or dist[c] > dist[postos[-1]]) and dist[c] < dist[fim]]
+        if not livres:
+            return None
+        c = min(livres, key=lambda c: abs(dist[c] - alvo))
+        if abs(dist[c] - alvo) > 9:
+            return None
+        postos.append(c)
     H0 = 7  # altura do salão, com a parede
     W, H = CW * 3 + 1, CH * 3 + 1 + H0
     m = [["#"] * W for _ in range(H)]
@@ -89,25 +122,34 @@ def gera(seed):
     for x in (cx - 5, cx + 4):
         m[2][x] = "b"
         m[H0 - 2][x] = "b"
-    for k, (x, y) in enumerate(bons):
+    for k, (x, y) in enumerate(postos):
         m[y * 3 + 1 + H0][x * 3 + 2] = str(k + 1)
-    m[ini[1] * 3 + 2 + H0][ini[0] * 3 + 2] = "S"
-    # braseiros em celas de passagem, longe uns dos outros
-    postos = []
+    m[ini[1] * 3 + 1 + H0][ini[0] * 3 + 2] = "S"
+    m[ini[1] * 3 + 1 + H0][ini[0] * 3 + 1] = "."
+    # ossadas nos becos vazios e braseiros espalhados, inclusive em alguns becos, para enganar
+    vazios = [c for c in becos if c not in postos]
+    for x, y in vazios:
+        m[y * 3 + 1 + H0 + r.randrange(2)][x * 3 + 1 + r.randrange(2)] = "o"
+    luz = []
     for (x, y) in sorted(liga, key=lambda c: r.random()):
-        if len(liga[(x, y)]) >= 2 and (x, y - 1) not in liga[(x, y)] and (x, y) != fim and all(abs(x - a) + abs(y - b) > 2 for a, b in postos):
-            postos.append((x, y))
-            m[y * 3 + 1 + H0][x * 3 + 1] = "b"
-    return ["".join(l) for l in m], dist[fim], [dist[c] for c in bons]
+        if (x, y - 1) in liga[(x, y)] or (x, y) in postos or (x, y) in (ini, fim) or any(abs(x - a) + abs(y - b) <= 3 for a, b in luz):
+            continue
+        luz.append((x, y))
+        for i in range(2):
+            for j in range(2):
+                m[y * 3 + 1 + H0 + j][x * 3 + 1 + i] = "."
+        m[y * 3 + 1 + H0][x * 3 + 1] = "b"
+    return ["".join(l) for l in m], dist[fim], [dist[c] for c in postos], len(vazios), voltas
 
 
 def mapa():
-    melhor = None
-    for s in range(6000):
+    melhor, nota = None, -1
+    for s in range(12000):
         g = gera(s)
-        if g and (melhor is None or g[1] > melhor[1]):
-            melhor = g
-    print("caminho até o fim:", melhor[1], "celas; portões:", melhor[2])
+        n = g and g[3] + 2 * g[4] + g[1] / 2
+        if g and n > nota:
+            melhor, nota = g, n
+    print(f"caminho até o fim: {melhor[1]} celas; portões: {melhor[2]}; becos vazios: {melhor[3]}; voltas: {melhor[4]}")
     return melhor[0]
 
 
@@ -172,6 +214,14 @@ def braseiro():
     return folha
 
 
+def becos():
+    folha = Image.new("RGBA", (48 * len(BECO), 48))
+    for i, s in enumerate(BECO):
+        a = redimensiona(abre(s), 1.15)
+        folha.paste(Image.fromarray(centra(contorno(tinge(a, 0.35, 0.8)), 48, 48)), (i * 48, 0))
+    folha.save(RAIZ / "assets/maze/becos.png", optimize=True)
+
+
 def tecela():
     """NPC que funde almas: um desenho parado, contornado no padrão."""
     im = Image.fromarray(centra(contorno(redimensiona(abre(NPC), 1.35)), 48, 48))
@@ -187,7 +237,7 @@ def totem():
 def main():
     (RAIZ / "assets/maze").mkdir(exist_ok=True)
     l, p, b, n = ladrilhos(), portoes(), braseiro(), tecela()
-    totem()
+    totem(), becos()
     m = mapa()
     print("\n".join(m))
     js = RAIZ / "src/game/game.js"

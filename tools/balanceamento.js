@@ -9,7 +9,7 @@ s=s.slice(0,s.indexOf('var dh = class extends')).replace(/^\s*import .*$/mg,'')+
 // remove o carregador de módulos do topo
 s=s.replace(/\(function \(\) \{\n  let e = document\.createElement\(`link`\)[\s\S]*?\n\}\)\(\);\n/,'');
 const stub=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k==='prototype'?{}:stub,apply:()=>stub,construct:()=>({})});
-const w={console,Math,process,setTimeout:()=>0,Image:function(){},document:stub,localStorage:undefined,innerWidth:1280,innerHeight:720};w.window=w;w.Phaser={Scene:class{},GameObjects:{Container:class{},Graphics:class{}},Math:stub,Textures:stub,Input:stub,Scale:stub,AUTO:0};w.globalThis=w;w.addEventListener=()=>{};
+const w={location:{search:''},navigator:{userAgent:'',maxTouchPoints:0},matchMedia:()=>({matches:false}),devicePixelRatio:1,console,Math,process,setTimeout:()=>0,Image:function(){},document:stub,localStorage:undefined,innerWidth:1280,innerHeight:720};w.window=w;w.Phaser={Scene:class{},GameObjects:{Container:class{},Graphics:class{}},Math:stub,Textures:stub,Input:stub,Scale:stub,AUTO:0};w.globalThis=w;w.addEventListener=()=>{};
 w.fetch=()=>{};
 vm.createContext(w);vm.runInContext(s,w);
 const X=w.X;

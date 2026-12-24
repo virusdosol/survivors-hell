@@ -11,6 +11,7 @@ import sys
 
 from PIL import Image
 
+import gerar_poderes  # define a luz e o traço sem pontilhado
 import icones_dcss as dcss
 from pixel import Tela, mix, ramp, rot, spline
 
@@ -337,7 +338,7 @@ FAMILIAS = [
     ("relicario", relicario, LOJA), ("orbe", orbe, LOJA), ("amuleto", dcss.AMULETOS_SAGRADOS), ("bossrelic", reliquia_chefe, CHEFE),
     ("book", dcss.LIVROS), ("ring", anel, ACESSORIOS), ("amulet", dcss.COLARES), ("talisman", dcss.TALISMAS), ("bracelet", bracelete, ACESSORIOS),
     ("helmet", dcss.ELMOS), ("armor", dcss.ARMADURAS), ("misc", diversos, [None] * 6), ("glyph", glifo, [None] * 16),
-    ("poder", [dcss.quadradinho(k) for k in dcss.PODERES_IC]), ("hud", hud, [None] * 6),
+    ("poder", gerar_poderes.icones_poder()), ("hud", hud, [None] * 6),
 ]
 
 

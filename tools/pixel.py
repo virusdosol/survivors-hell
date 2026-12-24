@@ -10,6 +10,8 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 
+DITHER = 0.16  # os geradores de ícones e efeitos zeram para um traço mais limpo; os chefes usam
+LUZ = 1  # -1 acende por cima e pela esquerda (ícones, baús e poderes)
 SS = 5  # superamostragem usada só para decidir quais pixels pertencem à forma
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0 - 0.47
 
@@ -115,7 +117,8 @@ class Tela:
         return self._mask(f)
 
     # ---- pintura
-    def pinta(self, m, cores, relevo=3, contorno=True, brilho=0.0, dither=0.16, alpha=255):
+    def pinta(self, m, cores, relevo=3, contorno=True, brilho=0.0, dither=None, alpha=255):
+        dither = DITHER if dither is None else dither
         if not m.any():
             return m
         if not isinstance(cores, list):
@@ -123,7 +126,7 @@ class Tela:
         relevo = max(1, round(relevo * self.esc))
         h = blur(m.astype(np.float32), relevo)
         gy, gx = np.gradient(h)
-        luz = (-gx * 0.75 - gy * 1.0) * relevo * 1.9
+        luz = (-gx * 0.75 - gy * 1.0) * relevo * 1.9 * LUZ
         yy, xx = np.mgrid[0:self.h, 0:self.w]
         ys = np.where(m.any(1))[0]
         luz = luz - 0.22 * ((yy - ys[0]) / max(1, ys[-1] - ys[0]) - 0.45) + brilho

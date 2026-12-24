@@ -294,41 +294,56 @@ var CITY_MAP = {
   merchant: [800, 512],
   banker: [304, 768],
   tecela: [720, 768],
-  // [x, y, quadro de adornos.png]: 0-1 coluna e árvore, 6-7 estátua e fonte, 18-20 árvores
+  // [x, y, quadro de adornos.png]: 0-1 coluna e árvore, 6 estátua, 33-35 árvores, 36 fonte
   enfeites: [
-    [416, 216, 0], [608, 216, 0], [256, 336, 19], [184, 392, 18], [768, 336, 18], [848, 400, 20], [352, 248, 20], [672, 240, 19], [160, 640, 20], [416, 832, 18], [560, 864, 19], [608, 816, 20], [864, 640, 19], [464, 900, 20],
-    [408, 640, 7],
+    [416, 216, 0], [608, 216, 0], [256, 336, 34], [184, 392, 33], [768, 336, 33], [848, 400, 35], [352, 248, 35], [672, 240, 34], [160, 640, 35], [416, 832, 33], [560, 864, 34], [608, 816, 35], [864, 640, 34], [464, 900, 35],
+    [408, 640, 36],
   ],
 };
-// Labirinto dos chefes: 64 unidades do mundo por casa. # parede, . chão, , salão do chefe final, 1-9 e X portões, S entrada, b braseiro.
+// Labirinto dos chefes: 64 unidades do mundo por casa. # parede, . chão, , salão do chefe final, 1-9 e X portões, S entrada, b braseiro, o enfeite de beco sem saída.
 // <labirinto> gerado por tools/gerar_labirinto.py
 const LAB_MAPA = [
-  `############################`,
-  `############################`,
-  `########,b,,,,X,,,b,########`,
-  `########,,,,,,,,,,,,########`,
-  `########,,,,,,,,,,,,########`,
-  `########,b,,,,,,,,b,########`,
-  `################,,##########`,
-  `################,,##########`,
-  `#b..........#.....#...b....#`,
-  `#...........#.....#........#`,
-  `#..####..#..#..####..####..#`,
-  `#.....#..#.....#b......6#..#`,
-  `#.....#..#.....#........#..#`,
-  `####..#..#######..#######..#`,
-  `#.8#..#...b.......#.4#.....#`,
-  `#..#..#...........#..#.....#`,
-  `#..#..####..#######..#..####`,
-  `#..#..#.2#....7#.3...#...b.#`,
-  `#..#..#..#.....#.....#.....#`,
-  `#..#..#..##########..####..#`,
-  `#.....#..#.1....b....#.5...#`,
-  `#.....#..#...........#.....#`,
-  `#..####..####..#..#######..#`,
-  `#....9#..b..S..#......b....#`,
-  `#.....#........#...........#`,
-  `############################`,
+  `####################################################`,
+  `####################################################`,
+  `####################,b,,,,X,,,b,####################`,
+  `####################,,,,,,,,,,,,####################`,
+  `####################,,,,,,,,,,,,####################`,
+  `####################,b,,,,,,,,b,####################`,
+  `#########################,,#########################`,
+  `#########################,,#########################`,
+  `#......b..............b....#.....#.9.............b.#`,
+  `#..........................#.....#.................#`,
+  `#..##########..#############..#..####..#..#######..#`,
+  `#........#.....#.5#...........#........#........#..#`,
+  `#........#.o...#..#...........#........#........#o.#`,
+  `#..####..####..#..#..################..####..#..####`,
+  `#.....#..#...........#.......6#...b......7#o.#.....#`,
+  `#....o#..#.o.........#o.......#...........#..#.....#`,
+  `#######..##########..####..####..################..#`,
+  `#...b......4#...........#.................#b.......#`,
+  `#...........#...........#.................#........#`,
+  `#..#..#######..#######..####..####..#..#..#..####..#`,
+  `#..#o.#.....#...b.#.o#...........#..#..#.....#..#..#`,
+  `#..#..#.....#.....#..#..........o#..#..#.....#o.#..#`,
+  `#..####..#..####..#..####..#######..#..#######..#..#`,
+  `#........#....................#b....#.....#o.......#`,
+  `#........#....................#.....#.....#........#`,
+  `#######..####..#######..#..#..#..####..#..####..#..#`,
+  `#....2#...b.#....3#..#..#.o#..#.....#..#.....#.o#..#`,
+  `#.....#.....#.....#o.#..#..#..#.....#..#.....#..#..#`,
+  `#..####..#..#..####..#..####..#..#..#..####..####..#`,
+  `#........#..#.....#..#.....#.....#........#.....#.o#`,
+  `#........#o.#.....#..#.....#.....#........#.....#..#`,
+  `#..#..#######..#..#..####..#..##########..####..####`,
+  `#..#..#........#......b....#......b....#.........b.#`,
+  `#..#o.#........#...........#...........#...........#`,
+  `#..####..######################..#..#..#..#..####..#`,
+  `#...b....#................o#.....#..#..#..#..#o.#..#`,
+  `#........#.................#.....#..#.o#..#o.#..#..#`,
+  `#..#..####..####..####..####..####..####..####..#..#`,
+  `#..#........#.1......#....S#....8#.....#...b....#.o#`,
+  `#o.#........#......o.#.....#.....#...o.#........#..#`,
+  `####################################################`,
 ];
 // </labirinto>
 const LAB_CEL = 64;
@@ -347,12 +362,12 @@ var C = { parentId: `game-root`, backgroundColor: `#0d0f1a` },
   },
   E = { visibleWidth: 720, visibleHeight: 460, minZoom: 0.7, maxZoom: 2.4, followLerp: 0.12 },
   D = { radius: 52 },
-  LAB = { w: LAB_MAPA[0].length * LAB_CEL, h: LAB_MAPA.length * LAB_CEL, braseiros: [], portoes: {}, spawn: null };
+  LAB = { w: LAB_MAPA[0].length * LAB_CEL, h: LAB_MAPA.length * LAB_CEL, braseiros: [], becos: [], portoes: {}, spawn: null };
 LAB_MAPA.forEach((l, y) =>
   [...l].forEach((c, x) => {
     // o lugar fica no meio do corredor de duas casas, encostado na parede de cima
     let q = { x: x * LAB_CEL, y: y * LAB_CEL + 44 };
-    c === `b` ? LAB.braseiros.push({ x: q.x + 32, y: y * LAB_CEL + 34 }) : c === `S` ? (LAB.spawn = q) : /[1-9X]/.test(c) && (LAB.portoes[c === `X` ? 10 : +c] = q);
+    c === `b` ? LAB.braseiros.push({ x: q.x + 32, y: y * LAB_CEL + 34 }) : c === `o` ? LAB.becos.push({ x: q.x + 32, y: y * LAB_CEL + 44 }) : c === `S` ? (LAB.spawn = q) : /[1-9X]/.test(c) && (LAB.portoes[c === `X` ? 10 : +c] = q);
   }),
 );
 const PORTAO_FINAL_Y = 2 * LAB_CEL + 100; // o portão 10 é maior e fica sobre degraus
@@ -371,43 +386,11 @@ var P = [
 function F(e, t, n, r) {
   return { x: e - n / 2, y: t - r / 2, w: n, h: r };
 }
-function I(e, t, n) {
-  let r = (function (e, t, n) {
-      return { x: Math.min(Math.max(e, n.x), n.x + n.w), y: Math.min(Math.max(t, n.y), n.y + n.h) };
-    })(e.x, e.y, n),
-    i = e.x - r.x,
-    a = e.y - r.y,
-    o = i * i + a * a;
-  if (o >= t * t) return e;
-  if (o > 1e-9) {
-    let n = Math.sqrt(o),
-      r = t - n;
-    return { x: e.x + (i / n) * r, y: e.y + (a / n) * r };
-  }
-  let s = e.x - n.x,
-    c = n.x + n.w - e.x,
-    l = e.y - n.y,
-    u = n.y + n.h - e.y,
-    d = Math.min(s, c, l, u);
-  return d === s
-    ? { x: n.x - t, y: e.y }
-    : d === c
-      ? { x: n.x + n.w + t, y: e.y }
-      : d === l
-        ? { x: e.x, y: n.y - t }
-        : { x: e.x, y: n.y + n.h + t };
-}
-function L(e, t, n) {
-  return {
-    x: Math.min(Math.max(e.x, n.minX + t), n.maxX - t),
-    y: Math.min(Math.max(e.y, n.minY + t), n.maxY - t),
-  };
-}
 const POSTES = [[318, 446], [706, 446], [334, 632], [690, 632], [444, 300], [580, 300]].map(([x, y]) => ({ x, y }));
 // Obstáculos retangulares de cada lugar.
 function R(lugar) {
   if (lugar === `labirinto`)
-    return [...LAB.braseiros.map((b) => F(b.x, b.y - 6, 40, 20)), ...Object.entries(LAB.portoes).map(([n, q]) => F(q.x, q.y - 8, +n === 10 ? 170 : 72, 16)), F(LAB.spawn.x, LAB.spawn.y - 12, 72, 16)];
+    return [...LAB.braseiros.map((b) => F(b.x, b.y - 6, 40, 20)), ...LAB.becos.map((b) => F(b.x, b.y - 8, 44, 18)), ...Object.entries(LAB.portoes).map(([n, q]) => F(q.x, q.y - 8, +n === 10 ? 170 : 72, 16)), F(LAB.spawn.x, LAB.spawn.y - 12, 72, 16)];
   return [
     ...POSTES.map((p) => F(p.x, p.y - 7, 22, 14)),
     ...CITY_MAP.enfeites.map(([x, y]) => F(x, y - 10, 44, 20)),
@@ -648,6 +631,7 @@ function en(e, lugar) {
         (halo.setAlpha(0.32 * k), chao.setAlpha(0.3 * k));
       });
     });
+    LAB.becos.forEach((b, i) => a(e.add.image(b.x, b.y + 4, `becos`, (i * 5 + (i >> 2)) % 6).setOrigin(0.5, 46 / 48).setScale(PIXEL).setDepth(b.y)));
     a(e.add.image(LAB.spawn.x, LAB.spawn.y, `portoes`, 2).setOrigin(0.5, 1).setScale(1).setDepth(LAB.spawn.y));
     placa(LAB.spawn.x, LAB.spawn.y - 104, `Saída`, 9e4 + 2);
     for (let b of ii) {
@@ -790,15 +774,6 @@ function on(e, t) {
   let n = Math.hypot(e, t);
   return n < 1e-9 ? { x: 0, y: 0 } : n <= 1 ? { x: e, y: t } : { x: e / n, y: t / n };
 }
-function sn(e, t, n, r, i, a) {
-  let o = { ...e };
-  return ((o.x += t.x * n), (o = cn(o, r, i)), (o.y += t.y * n), (o = cn(o, r, i)), L(o, r, a));
-}
-function cn(e, t, n) {
-  let r = e;
-  for (let e = 0; e < 2; e += 1) for (let e of n) r = I(r, t, e);
-  return r;
-}
 var ln = class {
   activeLeft = 0;
   cooldownLeft = 0;
@@ -841,7 +816,8 @@ function un(e, t, n) {
   return r;
 }
 function dn(e, t) {
-  let n = Math.max(e / E.visibleWidth, t / E.visibleHeight);
+  // com o celular em pé, a altura não pode aproximar demais a câmera
+  let n = TOQUE && t > e ? e / 420 : Math.max(e / E.visibleWidth, t / E.visibleHeight);
   return Math.min(E.maxZoom, Math.max(E.minZoom, n));
 }
 function er(e, t, n) {
@@ -1983,7 +1959,6 @@ const monTex = (tid) => `mon-${tid}`;
 const HORDE = {
   every: 7, // chefe a cada 7 hordas
   minionsMax: 5,
-  soulMinionsMax: 3,
   minionRespawnSeconds: 5,
   // força do n-ésimo chefe de horda em relação ao monstro comum da mesma horda
   bossHpMult: (k) => 4 + 7 * k,
@@ -2030,37 +2005,64 @@ function soulSoma(list) {
   return f;
 }
 let ACTIVE_SIM = null;
+// Celular ou tablet (dedo como ponteiro principal): a interface muda para a de toque. `?celular=1` força no computador.
+const TOUCH_FORCADO = /[?&]celular=1/.test(location.search);
+const TOQUE = TOUCH_FORCADO || matchMedia(`(pointer: coarse)`).matches || (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.maxTouchPoints > 0);
 const SOUL_PRICE = { common: 150, uncommon: 550, rare: 2000, epic: 6500, legendary: 20000, mythic: 60000 };
 function soulPrice(s) {
   return SOUL_PRICE[s?.rarity] ?? 10000;
 }
 const soulColorOf = (s) => SOUL_CORES[soulLevel(s) - 1];
+// Retrato parado de um monstro ou chefe, recortado da folha dele.
+function monRetrato(skin, lado) {
+  let a = MON_ANIMS[skin]?.anims.idle,
+    cv = document.createElement(`canvas`);
+  cv.width = cv.height = lado;
+  cv.className = `ico retrato`;
+  if (!a) return cv;
+  let img = (RETRATOS[a.file] ??= loadSheet(a.file)),
+    pinta = () => {
+      let cols = Math.max(1, Math.floor(img.naturalWidth / a.fw)),
+        t = document.createElement(`canvas`);
+      ((t.width = a.fw), (t.height = a.fh));
+      let g = t.getContext(`2d`, { willReadFrequently: !0 });
+      g.drawImage(img, (a.start % cols) * a.fw, Math.floor(a.start / cols) * a.fh, a.fw, a.fh, 0, 0, a.fw, a.fh);
+      let d = g.getImageData(0, 0, a.fw, a.fh).data,
+        x0 = a.fw, y0 = a.fh, x1 = 0, y1 = 0;
+      for (let y = 0; y < a.fh; y++)
+        for (let x = 0; x < a.fw; x++) d[(y * a.fw + x) * 4 + 3] > 60 && ((x0 = Math.min(x0, x)), (x1 = Math.max(x1, x)), (y0 = Math.min(y0, y)), (y1 = Math.max(y1, y)));
+      let w = x1 - x0 + 1,
+        h = y1 - y0 + 1,
+        k = lado / Math.max(w, h),
+        c = cv.getContext(`2d`);
+      (k >= 1 && (k = Math.floor(k)), (c.imageSmoothingEnabled = k < 1));
+      c.drawImage(t, x0, y0, w, h, Math.round((lado - w * k) / 2), Math.round(lado - h * k), Math.round(w * k), Math.round(h * k));
+    };
+  img.complete && img.naturalWidth ? pinta() : img.addEventListener(`load`, pinta, { once: !0 });
+  return cv;
+}
+const RETRATOS = {};
+// Dica da alma: o chefe e o golpe dele, o monstro que ele invoca e o golpe do monstro, e o bônus.
+function fillSoulTip(t, s) {
+  let n = soulLevel(s),
+    g = SOUL_GOLPES[soulAspecto(s) - 1],
+    sv = soulServo(s),
+    m = SERVO_GOLPES[sv],
+    asp = SOUL_ASPECTOS[soulAspecto(s) - 1],
+    bloco = (im, rot, nome, golpe, txt) =>
+      Z(`div`, { class: `alma-linha` }, im, Z(`div`, {}, Z(`small`, {}, rot), Z(`strong`, {}, nome), Z(`p`, {}, golpe && Z(`em`, {}, `${golpe}: `), txt)));
+  let nome = Z(`strong`, { class: `tip-nome` }, soulNome(s));
+  nome.style.color = colorHex(soulColorOf(s));
+  t.replaceChildren(
+    nome,
+    Z(`small`, { class: `tip-sub` }, `Alma de chefe · nível ${n} · ${RARITY_LABEL[s.rarity] ?? `Comum`}`),
+    bloco(monRetrato(`chefe${soulAspecto(s)}`, 56), `Chefe aliado`, ii[soulAspecto(s) - 1].name, g.name, `${g.txt} (${Math.round(soulPower(s) * 100)}% do seu dano)`),
+    bloco(monRetrato(sv, 56), `Invoca até ${soulQtdServos(s)}`, m.nome, m.name, m.txt),
+    bloco(soulIconEl(s), `Bônus para você`, asp.name, ``, asp.txt(SOUL_FORCA[n - 1])),
+  );
+}
 function attachSoulTip(el, s) {
-  el.addEventListener(`mouseenter`, () => {
-    let t = itemTipEl();
-    t.innerHTML = ``;
-    let name = document.createElement(`strong`);
-    name.textContent = soulNome(s);
-    name.style.color = colorHex(soulColorOf(s));
-    let body = document.createElement(`div`);
-    body.style.cssText = `margin-top:6px;border-top:1px solid #333;padding-top:4px`;
-    for (let ln of soulInfoText(s).split(`\n`).slice(1)) {
-      let d = document.createElement(`div`);
-      d.textContent = ln;
-      body.append(d);
-    }
-    t.append(name, body);
-    t.style.display = `block`;
-  });
-  el.addEventListener(`mousemove`, (ev) => {
-    let t = itemTipEl();
-    t.style.left = ev.clientX + 14 + `px`;
-    t.style.top = ev.clientY + 14 + `px`;
-  });
-  el.addEventListener(`mouseleave`, () => {
-    itemTipEl().style.display = `none`;
-  });
-  return el;
+  return ligaDica(el, (t) => fillSoulTip(t, s));
 }
 function colorHex(c) {
   return `#${((c >>> 0) & 0xffffff).toString(16).padStart(6, `0`)}`;
@@ -2068,10 +2070,39 @@ function colorHex(c) {
 // Dano da alma aliada em relação ao golpe do herói, por nível.
 const SOUL_POWER = [0.35, 0.45, 0.55, 0.7, 0.85, 1.05];
 const soulPower = (s) => SOUL_POWER[soulLevel(s) - 1];
+// Golpe de cada chefe quando luta ao seu lado, na ordem de `ii`. cd = recarga, alc = distância para golpear. O efeito está em `golpeAlma`.
+const SOUL_GOLPES = [
+  { name: `Pisão de Ferro`, cd: 2, alc: 60, txt: `pisa forte e atordoa todos em volta` },
+  { name: `Onda de Maré`, cd: 1.9, alc: 250, txt: `lança uma onda que atravessa a fila e deixa lento` },
+  { name: `Passo do Eco`, cd: 1.5, alc: 420, txt: `surge atrás do alvo e golpeia duas vezes` },
+  { name: `Leque de Vidro`, cd: 1.8, alc: 270, txt: `dispara cinco estilhaços em leque` },
+  { name: `Corrente de Raios`, cd: 2, alc: 320, txt: `um raio salta por até quatro inimigos` },
+  { name: `Ceifada`, cd: 1.7, alc: 80, txt: `varre em círculo e devolve vida a você` },
+  { name: `Sopro de Brasas`, cd: 2.4, alc: 260, txt: `deixa o chão em chamas por três segundos` },
+  { name: `Esporões de Osso`, cd: 2.1, alc: 260, txt: `ergue uma fileira de ossos sob os inimigos` },
+  { name: `Colapso`, cd: 2.5, alc: 300, txt: `suga os inimigos para um ponto e esmaga` },
+  { name: `Chuva de Estrelas`, cd: 2.5, alc: 380, txt: `faz três estrelas caírem sobre os mais próximos` },
+];
+// Golpe de cada monstro invocado pelas almas. O efeito está em `golpeServo`.
+const SERVO_GOLPES = {
+  slime: { nome: `Limo`, name: `Poça Ácida`, cd: 2, alc: 20, txt: `deixa ácido no chão` },
+  mimic: { nome: `Mímico`, name: `Bocarra`, cd: 2.3, alc: 18, txt: `uma mordida só, com o triplo do dano` },
+  rat: { nome: `Rato`, name: `Mordidas`, cd: 0.45, alc: 16, txt: `ataca muito rápido` },
+  bat: { nome: `Morcego`, name: `Sugar Sangue`, cd: 1, alc: 18, txt: `cada mordida cura você` },
+  goblin: { nome: `Goblin`, name: `Bomba Caseira`, cd: 2.2, alc: 170, txt: `arremessa uma bomba que explode em área` },
+  mushroom: { nome: `Cogumelo`, name: `Esporos`, cd: 2.4, alc: 40, txt: `solta uma nuvem que fere e deixa lento` },
+  flyingeye: { nome: `Olho Voador`, name: `Olhar Maldito`, cd: 1.2, alc: 240, txt: `dispara um orbe que persegue` },
+  skeleton: { nome: `Esqueleto`, name: `Corte Largo`, cd: 1.4, alc: 24, txt: `acerta todos em volta` },
+  soldier: { nome: `Soldado`, name: `Flecha Longa`, cd: 1.6, alc: 280, txt: `flecha que atravessa a fila` },
+};
+// Monstro que a alma invoca. Almas antigas sem essa informação ganham um fixo, tirado do aspecto.
+const soulServo = (s) => (SERVO_GOLPES[s?.minionSkin] ? s.minionSkin : HORDE_SKINS[(soulAspecto(s) * 3) % HORDE_SKINS.length].id);
+const soulQtdServos = (s) => (soulLevel(s) >= 5 ? 4 : soulLevel(s) >= 3 ? 3 : 2);
 function soulInfoText(s) {
   if (!s) return ``;
-  let n = soulLevel(s);
-  return [soulNome(s), `Nível ${n} · ${RARITY_LABEL[s.rarity] ?? `Comum`}`, SOUL_ASPECTOS[soulAspecto(s) - 1].txt(SOUL_FORCA[n - 1]), `O aliado golpeia com ${Math.round(soulPower(s) * 100)}% do seu dano`].join(`\n`);
+  let a = soulAspecto(s) - 1,
+    m = SERVO_GOLPES[soulServo(s)];
+  return [soulNome(s), `${ii[a].name} · ${SOUL_GOLPES[a].name}`, `Invoca ${m.nome} · ${m.name}`, SOUL_ASPECTOS[a].txt(SOUL_FORCA[soulLevel(s) - 1])].join(`\n`);
 }
 function pickSkin(rng) {
   return HORDE_SKINS[Math.floor(rng.next() * HORDE_SKINS.length)].id;
@@ -2208,11 +2239,21 @@ function pickIconKey(scene, id) {
   scene.textures.get(key).setFilter(l.default.Textures.FilterMode.NEAREST);
   return key;
 }
-// Ícone da alma: a cor e a coroa vêm do nível.
+const BONUS_IMG = loadSheet(`assets/sprites/bonus.png`);
+// Quadro de uma folha de 32x32 como imagem.
+function folhaEl(img, n, cols) {
+  let i = document.createElement(`img`),
+    u = cellUrl(`folha${cols}#${n}`, { img, cell: n, size: 32, cols });
+  u && (i.src = u);
+  ((i.width = i.height = 32), (i.alt = ``), (i.className = `ico`));
+  return i;
+}
+// Ícone da alma: a cor e os chifres vêm do nível; o símbolo, do aspecto.
 const ALMAS_IMG = loadSheet(`assets/sprites/almas.png`);
+const soulFrame = (s) => (soulLevel(s) - 1) * 10 + soulAspecto(s) - 1;
 function soulIconEl(s) {
-  let n = soulLevel(s),
-    u = cellUrl(`alma#${n}`, { img: ALMAS_IMG, cell: (n - 1) * 4, size: 32, cols: 4 }),
+  let n = soulFrame(s),
+    u = cellUrl(`alma#${n}`, { img: ALMAS_IMG, cell: n, size: 32, cols: 10 }),
     i = document.createElement(`img`);
   u && (i.src = u);
   i.width = i.height = 32;
@@ -2231,7 +2272,6 @@ function itemTipEl() {
   if (!t) {
     t = document.createElement(`div`);
     t.id = `item-tip`;
-    t.style.cssText = `position:fixed;z-index:100000;pointer-events:none;display:none;background:#14141c;border:1px solid #555;border-radius:6px;padding:8px 10px;min-width:160px;max-width:260px;font-family:Georgia,serif;font-size:13px;color:#f2e6ff;box-shadow:0 4px 16px #000`;
     document.body.append(t);
   }
   return t;
@@ -2291,17 +2331,47 @@ function hideItemTip() {
   let t = document.getElementById(`item-tip`);
   t && (t.style.display = `none`);
 }
-function attachItemTip(el, itemId, o = {}) {
-  if (!ea[itemId]) return el;
+// Mostra uma dica enquanto o cursor está em cima. No toque, aparece ao segurar o dedo (ou com um toque, se `toca`).
+function ligaDica(el, enche, toca = !1) {
+  el.enche = enche;
+  if (TOQUE) {
+    let t = null,
+      abre = (ev) => {
+        let d = itemTipEl();
+        (enche(d), (d.style.display = `block`), moveTip(d, ev));
+        setTimeout(() => document.addEventListener(`pointerdown`, hideItemTip, { once: !0, capture: !0 }), 0);
+      };
+    if (toca) return el.addEventListener(`click`, abre), el;
+    el.addEventListener(`pointerdown`, (ev) => {
+      t = setTimeout(() => ((el.segurou = !0), abre(ev)), 380);
+    });
+    for (let k of [`pointerup`, `pointercancel`, `pointerleave`]) el.addEventListener(k, () => clearTimeout(t));
+    // o toque que abriu a dica não vale como clique
+    el.addEventListener(`click`, (ev) => el.segurou && ((el.segurou = !1), ev.stopImmediatePropagation()), !0);
+    el.addEventListener(`contextmenu`, (ev) => ev.preventDefault());
+    return el;
+  }
   el.addEventListener(`mouseenter`, (ev) => {
     let t = itemTipEl();
-    fillItemTip(t, itemId, o);
+    enche(t);
     t.style.display = `block`;
     moveTip(t, ev);
   });
   el.addEventListener(`mousemove`, (ev) => moveTip(itemTipEl(), ev));
   el.addEventListener(`mouseleave`, hideItemTip);
   return el;
+}
+// Clique faz a ação principal e o botão direito abre as opções. No toque, um toque abre a ficha com tudo.
+function ligaAcoes(el, titulo, click, menu) {
+  if (TOQUE) menu && el.addEventListener(`click`, (ev) => openItemMenu(ev, titulo, menu(), el.enche));
+  else {
+    click && el.addEventListener(`click`, click);
+    menu && el.addEventListener(`contextmenu`, (ev) => openItemMenu(ev, titulo, menu()));
+  }
+  return el;
+}
+function attachItemTip(el, itemId, o = {}) {
+  return ea[itemId] ? ligaDica(el, (t) => fillItemTip(t, itemId, o)) : el;
 }
 function icEl(e) {
   let u = icUrl(e);
@@ -2357,7 +2427,7 @@ function aa(e, t, n = {}) {
       Z(
         `div`,
         { class: `panel ${n.wide ? `panel-wide` : ``}` },
-        Z(`header`, { class: `panel-header` }, Z(`h2`, {}, t), r ? a : null),
+        Z(`header`, { class: `panel-header` }, Z(`i`, { class: `caveira` }), Z(`h2`, {}, t), r ? a : null),
         i,
       ),
     ),
@@ -2384,9 +2454,7 @@ function itemBox(st, o = {}) {
   let box = Z(`div`, { class: `slot slot-bare cell rar-${ea[st.itemId]?.rarity || `common`}${o.cls ? ` ${o.cls}` : ``}` }, icEl(st.itemId));
   st.quantity > 1 && box.append(Z(`small`, { class: `qty` }, `${st.quantity}`));
   attachItemTip(box, st.itemId, { qty: st.quantity, ...o.tip });
-  o.click && box.addEventListener(`click`, o.click);
-  o.menu && box.addEventListener(`contextmenu`, (ev) => openItemMenu(ev, ta(st.itemId), o.menu()));
-  return box;
+  return ligaAcoes(box, ta(st.itemId), o.click, o.menu);
 }
 const emptyBox = () => Z(`div`, { class: `slot slot-bare cell slot-empty` });
 const ITEM_ORDER = [`weapon`, `helmet`, `armor`, `relic`, `accessory`, `material`];
@@ -2411,14 +2479,15 @@ function goldLine(v) {
     Z(`span`, { class: `gold-num` }, String(v)),
   );
 }
-function openItemMenu(ev, title, opts) {
+function openItemMenu(ev, title, opts, enche) {
   ev.preventDefault();
   document.getElementById(`ctx-menu`)?.remove();
   let m = document.createElement(`div`);
   m.id = `ctx-menu`;
-  let head = document.createElement(`strong`);
-  head.textContent = title;
-  m.append(head);
+  if (enche) {
+    let info = Z(`div`, { class: `ficha-info` });
+    (enche(info), m.append(info));
+  } else m.append(Z(`strong`, {}, title));
   let onKey = (k) => k.key === `Escape` && close();
   let close = () => {
     m.remove();
@@ -2430,6 +2499,7 @@ function openItemMenu(ev, title, opts) {
     if (!o) continue;
     let b = document.createElement(`button`);
     b.textContent = o.label;
+    b.className = `btn`;
     o.color && (b.style.color = o.color);
     b.onclick = () => {
       close();
@@ -2438,6 +2508,7 @@ function openItemMenu(ev, title, opts) {
     m.append(b);
   }
   document.body.append(m);
+  if (TOQUE) return void ((m.className = `ficha`), setTimeout(() => document.addEventListener(`click`, close), 0));
   // nunca abre fora da tela
   m.style.left = `${Math.max(4, Math.min(ev.clientX, innerWidth - m.offsetWidth - 6))}px`;
   m.style.top = `${Math.max(4, Math.min(ev.clientY, innerHeight - m.offsetHeight - 6))}px`;
@@ -2699,10 +2770,13 @@ var ca = [
               `div`,
               {
                 class: `node skill-${st.status}`,
-                onclick: () => {
-                  if (!st.canBuy || !ok) return;
-                  let r = this.s.allocateSkill(x.id);
-                  (r.ok || this.notify(r.message ?? `Não foi possível adquirir.`, `warning`), render());
+                onclick: (ev) => {
+                  let pode = st.canBuy && ok,
+                    compra = () => {
+                      let r = this.s.allocateSkill(x.id);
+                      (r.ok || this.notify(r.message ?? `Não foi possível adquirir.`, `warning`), render());
+                    };
+                  TOQUE ? openItemMenu(ev, x.name, [pode && { label: `Aprender`, fn: compra }], (el) => el.append(...tip.cloneNode(!0).childNodes)) : pode && compra();
                 },
               },
               Z(`span`, { class: `rank` }, `${RN[st.rank]}/${RN[x.maxRank]}`),
@@ -2796,7 +2870,7 @@ var ca = [
                 if (i) {
                   attachItemTip(box, i.itemId, { equipped: !0 });
                   box.append(icEl(i.itemId));
-                  box.addEventListener(`contextmenu`, (ev) => openItemMenu(ev, ta(i.itemId), eqMenu(key, i.itemId)()));
+                  ligaAcoes(box, ta(i.itemId), null, eqMenu(key, i.itemId));
                 } else box.append(icoEl(`glyph`, glyph, 32, `silhouette`));
                 return box;
               };
@@ -2853,9 +2927,7 @@ var ca = [
               if (s) {
                 attachSoulTip(box, s);
                 box.append(soulIconEl(s));
-                box.addEventListener(`click`, () => run(this.s.unequipSoul(i)));
-                box.addEventListener(`contextmenu`, (ev) =>
-                  openItemMenu(ev, soulNome(s), [
+                ligaAcoes(box, soulNome(s), () => run(this.s.unequipSoul(i)), () => [
                     { label: `Guardar`, fn: () => run(this.s.unequipSoul(i)) },
                     {
                       label: `Descartar`,
@@ -2865,8 +2937,7 @@ var ca = [
                         run(this.s.dropSoul(`eq`, i));
                       },
                     },
-                  ]),
-                );
+                  ]);
               }
               eqRow.append(box);
             });
@@ -2881,9 +2952,7 @@ var ca = [
               if (s) {
                 attachSoulTip(box, s);
                 box.append(soulIconEl(s));
-                box.addEventListener(`click`, () => run(this.s.equipSoul(i)));
-                box.addEventListener(`contextmenu`, (ev) =>
-                  openItemMenu(ev, soulNome(s), [
+                ligaAcoes(box, soulNome(s), () => run(this.s.equipSoul(i)), () => [
                     { label: `Equipar`, fn: () => run(this.s.equipSoul(i)) },
                     {
                       label: `Vender (${soulPrice(s)} moedas)`,
@@ -2898,15 +2967,14 @@ var ca = [
                         run(this.s.dropSoul(`bag`, i));
                       },
                     },
-                  ]),
-                );
+                  ]);
               }
               store.append(box);
             });
             t.body.append(store);
           } else {
             let a = Z(`div`, { class: `bag-grid shop-area cols-10` });
-            t.body.append(Z(`p`, {}, `Clique para equipar · botão direito para mais opções`));
+            t.body.append(TOQUE ? `` : Z(`p`, {}, `Clique para equipar · botão direito para mais opções`));
             p.inventory.forEach((it) => {
               if (!it) return a.append(emptyBox());
               let d = ea[it.itemId],
@@ -3034,7 +3102,7 @@ var ca = [
               `div`,
               { class: `bank-head` },
               Z(`h3`, {}, `Mochila · ${p.inventory.filter(Boolean).length}/30`),
-              Z(`span`, {}, `Clique move o item · botão direito abre opções`),
+              TOQUE ? `` : Z(`span`, {}, `Clique move o item · botão direito abre opções`),
               ia(
                 `Guardar tudo`,
                 () => {
@@ -3102,7 +3170,7 @@ var ca = [
             }
             area.append(row);
           }
-          t.body.append(area, Z(`p`, {}, `Botão direito para comprar · apagado = moedas insuficientes`));
+          t.body.append(area, Z(`p`, {}, `${TOQUE ? `Toque` : `Botão direito`} para comprar · apagado = moedas insuficientes`));
         };
       n();
     }
@@ -3151,7 +3219,7 @@ var ca = [
             sai = Z(`div`, { class: `slot slot-bare cell alma-eq` });
           hideItemTip();
           if (pronto) {
-            let f = { rarity: SOUL_RARITY[nivel], aspecto: soulAspecto(bag[sel[0]]) };
+            let f = { rarity: SOUL_RARITY[nivel], aspecto: soulAspecto(bag[sel[0]]), minionSkin: soulServo(bag[sel[0]]) };
             (attachSoulTip(sai, f), sai.append(soulIconEl(f)), sai.classList.add(`rar-${f.rarity}`));
           } else sai.classList.add(`slot-empty`);
           let grade = Z(`div`, { class: `bag-grid shop-area cols-10` });
@@ -3161,7 +3229,7 @@ var ca = [
             grade.append(box);
           });
           t.body.replaceChildren(
-            Z(`p`, {}, `Junte 3 almas do mesmo nível. A nova alma sobe um nível e mantém o aspecto da primeira que você escolher.`),
+            Z(`p`, {}, `Junte 3 almas do mesmo nível. A nova alma sobe um nível e continua sendo do chefe da primeira que você escolher.${TOQUE ? ` Segure uma alma para ver os detalhes.` : ``}`),
             Z(`div`, { class: `fusao` }, vaga(0), vaga(1), vaga(2), Z(`span`, { class: `seta` }, `→`), sai),
             Z(
               `div`,
@@ -5083,6 +5151,7 @@ var uf = class extends l.default.Scene {
       this.load.image(`lab-ladrilhos`, `assets/maze/ladrilhos.png`);
       this.load.spritesheet(`portoes`, `assets/maze/portoes.png`, { frameWidth: 96, frameHeight: 96 });
       this.load.spritesheet(`braseiro`, `assets/maze/braseiro.png`, { frameWidth: 40, frameHeight: 48 });
+      this.load.spritesheet(`becos`, `assets/maze/becos.png`, { frameWidth: 48, frameHeight: 48 });
       this.load.image(`tecela`, `assets/city/tecela.png`);
       this.load.spritesheet(`poderes`, `assets/sprites/poderes.png`, { frameWidth: 32, frameHeight: 32 });
       this.load.spritesheet(`bonus`, `assets/sprites/bonus.png`, { frameWidth: 32, frameHeight: 32 });
@@ -5103,7 +5172,7 @@ var uf = class extends l.default.Scene {
       (te(this), ne(this), re(this));
       // pixel art nítida: só os sprites; chão pintado e brilhos continuam suaves
       for (let k of this.textures.getTextureKeys())
-        /^(mon-|hero-|portoes|braseiro|tecela|poderes|bonus|saque|almas|city-ground-map|adornos|efeitos|portais|tiros|poste|portalSwirl|knightIdle|vikingIdle|koboldIdle|monSoul|icones)/.test(k) &&
+        /^(mon-|hero-|portoes|braseiro|becos|tecela|poderes|bonus|saque|almas|city-ground-map|adornos|efeitos|portais|tiros|poste|portalSwirl|knightIdle|vikingIdle|koboldIdle|monSoul|icones)/.test(k) &&
           this.textures.get(k).setFilter(l.default.Textures.FilterMode.NEAREST);
       for (let h of HERO.sheets)
         this.anims.create({
@@ -5137,10 +5206,10 @@ var uf = class extends l.default.Scene {
     constructor(e) {
       ((this.bg = e.add.graphics()),
         (this.chip = e.add
-          .text(0, 0, `E`, {
+          .text(0, 0, TOQUE ? `!` : `E`, {
             fontFamily: `Cinzel, Georgia, serif`,
             fontSize: `12px`,
-            color: `#0d0f1a`,
+            color: `#ffe9d0`,
             fontStyle: `bold`,
           })
           .setOrigin(0.5)),
@@ -5155,10 +5224,14 @@ var uf = class extends l.default.Scene {
       this.label.setText(e.label);
       let n = 30 + this.label.width + 16;
       (this.bg.clear(),
-        this.bg.fillStyle(0x0b0a12, 0.82),
+        this.bg.fillStyle(0x07050b, 1),
+        this.bg.fillRect(-n / 2 - 2, -15, n + 4, 30),
+        this.bg.fillStyle(0x4c4658, 1),
         this.bg.fillRect(-n / 2, -13, n, 26),
-        this.bg.fillStyle(U.gold, 1),
-        this.bg.fillRect(-n / 2 + 5, -9, 18, 18),
+        this.bg.fillStyle(0x140e17, 1),
+        this.bg.fillRect(-n / 2 + 2, -11, n - 4, 22),
+        this.bg.fillStyle(0xa81c28, 1),
+        this.bg.fillRect(-n / 2 + 5, -8, 18, 16),
         this.chip.setPosition(-n / 2 + 14, 0),
         this.label.setPosition(-n / 2 + 8 + 22 + 8, 0),
         this.container.setPosition(t.x, t.y + 40).setVisible(!0));
@@ -5177,6 +5250,12 @@ var uf = class extends l.default.Scene {
       ((this.s = s), (this.lugar = lugar), (this.visto = HubHud.visto));
       this.el = Z(`div`, { class: `hub-hud` });
       s.ui.host.append(this.el);
+      if (TOQUE) {
+        this.controles = new Controles(s.ui.host, [
+          { id: `dash`, cls: `tq-esquiva`, nome: `Esquiva`, ico: icoEl(`glyph`, GLYPH.dash, 32), aperta: () => (this.esquiva = !0) },
+          { id: `acao`, cls: `tq-acao some`, nome: ``, ico: icoEl(`hud`, 3, 32), aperta: () => (this.age = !0) },
+        ]);
+      }
       this.off = s.store.subscribe(() => this.pinta());
       this.pinta();
     }
@@ -5184,15 +5263,15 @@ var uf = class extends l.default.Scene {
       let p = this.s.store.getProfile(),
         precisa = so(p.profileLevel, to),
         pontos = p.unspentAttributePoints + p.unspentSkillPoints,
-        barra = Z(`i`);
+        barra = Z(`i`, { class: `cheia` });
       barra.style.width = `${Math.min(100, (100 * p.profileXp) / precisa)}%`;
-      this.mapa = this.lugar === `labirinto` ? Z(`canvas`, { class: `mini`, width: LAB_MAPA[0].length * 5, height: LAB_MAPA.length * 5 }) : null;
+      this.mapa = this.lugar === `labirinto` ? Z(`canvas`, { class: `mini`, width: LAB_MAPA[0].length * 5, height: LAB_MAPA.length * 5, style: `width:${LAB_MAPA[0].length * 3}px` }) : null;
       this.el.replaceChildren(
         Z(
           `div`,
           { class: `hub-eu` },
           Z(`strong`, {}, `${nr[p.classId].name} · ${p.profileLevel}`),
-          Z(`div`, { class: `fio`, title: `${p.profileXp} / ${precisa} XP` }, barra),
+          Z(`div`, { class: `fio`, title: `${p.profileXp} / ${precisa} XP` }, Z(`div`, { class: `cano` }, barra), Z(`i`, { class: `arte` })),
           pontos ? Z(`small`, {}, `${pontos} ${pontos > 1 ? `pontos` : `ponto`} para gastar no Treinador`) : ``,
           p.pendingRun ? Z(`small`, { class: `pausa` }, `Expedição pausada · horda ${p.pendingRun.wave}`) : ``,
         ),
@@ -5236,8 +5315,13 @@ var uf = class extends l.default.Scene {
       g.fillStyle = `#fff`;
       g.fillRect(cx * 5, cy * 5, 5, 5);
     }
+    // Botão de ação do celular: aparece perto de alguém ou de um portão, com o nome da ação.
+    acao(txt) {
+      let b = this.controles?.botoes.acao;
+      b && (poeCls(b.el, `some`, !txt), poeTxt(b.el.lastChild, txt ?? ``));
+    }
     destroy() {
-      (this.off(), this.el.remove());
+      (this.off(), this.el.remove(), this.controles?.el.remove());
     }
   },
   ep = 0.1,
@@ -5259,12 +5343,16 @@ var uf = class extends l.default.Scene {
     camTarget = { x: 0, y: 0 };
     camReady = !1;
     cleanups = [];
-    joyPointer = -1;
-    joyOrigin = { x: 0, y: 0 };
-    interactButton = null;
     constructor() {
       super({ key: `CityScene` });
     }
+    // Dá para o herói pisar aqui? Limites do lugar, chão do mapa e obstáculos.
+    livre = (x, y) => {
+      let b = this.bounds,
+        r = T.radius;
+      if (x < b.minX + r || y < b.minY + r || x > b.maxX - r || y > b.maxY - r || !maskOk(CITY_MASK, x, y)) return !1;
+      return !this.solids.some((q) => Math.hypot(x - Math.min(Math.max(x, q.x), q.x + q.w), y - Math.min(Math.max(y, q.y), q.y + q.h)) < r - 0.01);
+    };
     create() {
       this.services = lf(this);
       let { world: e, store: t, bus: n, session: r, ui: i } = this.services;
@@ -5275,6 +5363,7 @@ var uf = class extends l.default.Scene {
         (this.solids = R(lugar)),
         (this.bounds = z(lugar)),
         (CITY_MASK = lugar === `labirinto` ? labMask() : makeMask(this, `city-ground-map`, 512, 512, 0, 0, 1, PIXEL)),
+        (this.pos = livrePerto(this.livre, this.pos.x, this.pos.y)),
         (this.blackBg = this.add.rectangle(512, 512, 8192, 8192, 0x07060c).setDepth(-2e6)),
         (this.art = en(this, lugar)),
         (this.hud = new HubHud(this.services, lugar)),
@@ -5297,7 +5386,6 @@ var uf = class extends l.default.Scene {
         ));
       let a = r.takePendingResult();
       (a && i.showResult(a.title, a.lines, () => void 0),
-        this.createTouchControls(),
         this.scale.on(`resize`, this.layout, this),
         this.cleanups.push(() => this.scale.off(`resize`, this.layout, this)),
         this.layout(),
@@ -5322,9 +5410,10 @@ var uf = class extends l.default.Scene {
         a = this.readMoveInput(),
         o = on(a.x, a.y);
       ((o.x !== 0 || o.y !== 0) && (this.facing = o),
-        (l.default.Input.Keyboard.JustDown(this.keys.dash) ||
+        (this.hud.esquiva || l.default.Input.Keyboard.JustDown(this.keys.dash) ||
           l.default.Input.Keyboard.JustDown(this.keys.shift)) &&
           this.dash.tryStart(o, this.facing));
+      this.hud.esquiva = !1;
       for (let e = 0; e < r; e += 1) this.simulate(i, o);
       let s = o.x !== 0 || o.y !== 0 || this.dash.isDashing();
       (this.avatar?.update({
@@ -5344,7 +5433,7 @@ var uf = class extends l.default.Scene {
         r = T.speed,
         i = this.dash.update(e);
       (i && ((n = i.direction), (r = i.speed)),
-        (this.pos = cityFit(sn(this.pos, n, r * e, T.radius, this.solids, this.bounds))));
+        (this.pos = anda(this.livre, this.pos, { x: this.pos.x + n.x * r * e, y: this.pos.y + n.y * r * e })));
     }
     // Portão selado mostra o que falta em vez de convidar para a luta.
     rotulo(a) {
@@ -5359,8 +5448,9 @@ var uf = class extends l.default.Scene {
       (t?.id !== this.nearby?.id &&
         ((this.nearby = t),
         t ? this.prompt?.show(this.rotulo(t)) : this.prompt?.hide()),
-        this.interactButton?.setVisible(t !== null),
-        t && l.default.Input.Keyboard.JustDown(this.keys.interact) && e.interact(t.id));
+        this.hud.acao(t && this.rotulo(t).label),
+        t && (this.hud.age || l.default.Input.Keyboard.JustDown(this.keys.interact)) && e.interact(t.id));
+      this.hud.age = !1;
     }
     updateCamera(e) {
       if (!this.cameras || !this.cameras.main) return;
@@ -5375,18 +5465,17 @@ var uf = class extends l.default.Scene {
       let e = this.keys,
         t = (e.right.isDown || e.arrowRight.isDown ? 1 : 0) - (e.left.isDown || e.arrowLeft.isDown ? 1 : 0),
         n = (e.down.isDown || e.arrowDown.isDown ? 1 : 0) - (e.up.isDown || e.arrowUp.isDown ? 1 : 0),
-        r = this.services.world.getMoveInput();
+        r = this.hud.controles ?? this.services.world.getMoveInput();
       return { x: Math.max(-1, Math.min(1, t + r.x)), y: Math.max(-1, Math.min(1, n + r.y)) };
     }
     layout = () => {
       let e = this.scale.width,
         t = this.scale.height,
         n = this.cameras.main;
-      n.setZoom(dn(e, t));
+      n.setZoom(dn(e / NITIDEZ, t / NITIDEZ) * NITIDEZ);
       let r = tamanhoLugar(this.lugar);
       (n.setBounds(-200, -200, r.w + 400, r.h + 400),
-        this.vignette?.setPosition(e / 2, t / 2).setDisplaySize(e, t),
-        this.interactButton?.setPosition(e - 24, t - 24));
+        this.vignette?.setPosition(e / 2, t / 2).setDisplaySize(e, t));
     };
     createKeys() {
       let e = this.input.keyboard;
@@ -5406,45 +5495,6 @@ var uf = class extends l.default.Scene {
         inv: `H`,
       });
     }
-    createTouchControls() {
-      ((this.interactButton = this.add
-        .text(0, 0, `Interagir`, {
-          fontFamily: `Cinzel, Georgia, serif`,
-          fontSize: `18px`,
-          color: `#f5e6c8`,
-          backgroundColor: `#1d1a2e`,
-          padding: { x: 16, y: 10 },
-        })
-        .setOrigin(1, 1)
-        .setScrollFactor(0)
-        .setDepth(99998)
-        .setVisible(!1)
-        .setInteractive({ useHandCursor: !0 })),
-        this.interactButton.on(`pointerdown`, () => this.interactNearby()),
-        this.input.on(`pointerdown`, this.onPointerDown, this),
-        this.input.on(`pointermove`, this.onPointerMove, this),
-        this.input.on(`pointerup`, this.onPointerUp, this),
-        this.layout());
-    }
-    interactNearby() {
-      let e = this.nearby;
-      e && this.services.world.interact(e.id);
-    }
-    onPointerDown = (e) => {
-      !e.wasTouch ||
-        this.joyPointer !== -1 ||
-        e.x > this.scale.width / 2 ||
-        ((this.joyPointer = e.id), (this.joyOrigin = { x: e.x, y: e.y }));
-    };
-    onPointerMove = (e) => {
-      if (e.id !== this.joyPointer) return;
-      let t = Math.max(-1, Math.min(1, (e.x - this.joyOrigin.x) / 60)),
-        n = Math.max(-1, Math.min(1, (e.y - this.joyOrigin.y) / 60));
-      this.services.world.setMoveInput(t, n);
-    };
-    onPointerUp = (e) => {
-      e.id === this.joyPointer && ((this.joyPointer = -1), this.services.world.setMoveInput(0, 0));
-    };
     teardown() {
       for (let e of this.cleanups) e();
       ((this.cleanups = []),
@@ -5454,12 +5504,6 @@ var uf = class extends l.default.Scene {
         (this.avatar = null),
         this.prompt?.destroy(),
         (this.prompt = null),
-        this.input.off(`pointerdown`, this.onPointerDown, this),
-        this.input.off(`pointermove`, this.onPointerMove, this),
-        this.input.off(`pointerup`, this.onPointerUp, this),
-        this.interactButton?.destroy(),
-        (this.interactButton = null),
-        (this.joyPointer = -1),
         this.services.world.setMoveInput(0, 0),
         this.vignette?.destroy(),
         (this.vignette = null),
@@ -5688,7 +5732,7 @@ const PODERES = [
 ];
 // Quadros de assets/sprites/poderes.png: [primeiro, quantos]. Séries de 8 são direções (0 = norte, sentido horário).
 // <poderes> gerado por tools/gerar_poderes.py
-const PODER_FR = { lamina: [0, 8], cristal: [8, 8], gelo: [16, 8], dardo: [24, 6], raio: [30, 4], brasa: [34, 4], veneno: [38, 3], frio: [41, 3], espectro: [44, 3], fenda: [47, 3], tornado: [50, 2], arcano: [52, 4], solar: [56, 6], estouro: [62, 4], santo: [66, 1], tempestade: [67, 2], pedra: [69, 1], acido: [70, 3] };
+const PODER_FR = { lamina: [0, 8], cristal: [8, 8], gelo: [16, 8], flecha: [24, 8], onda: [32, 8], dardo: [40, 4], brasa: [44, 4], veneno: [48, 3], frio: [51, 3], espectro: [54, 3], fenda: [57, 3], tornado: [60, 4], arcano: [64, 4], estouro: [68, 4], santo: [72, 1], pedra: [73, 1], bomba: [74, 1], osso: [75, 3], estrela: [78, 2], acido: [80, 3] };
 // </poderes>
 const PODER_IDX = Object.fromEntries(PODERES.map((p, i) => [p.id, i]));
 // Bônus momentâneos: frascos que caem no chão e valem por alguns segundos. A ordem é a de assets/sprites/bonus.png.
@@ -5736,37 +5780,38 @@ function maskOk(M, x, y) {
   }
   return true;
 }
-function maskFit(M, x, y) {
-  if (maskOk(M, x, y)) return { x, y };
-  // primeiro o ponto livre mais próximo (desliza na parede); só depois puxa para o centro
-  for (let r = 3; r <= 24; r += 3)
-    for (let k = 0; k < 16; k++) {
-      const an = (k * Math.PI) / 8,
-        u = x + r * Math.cos(an),
-        v = y + r * Math.sin(an);
-      if (maskOk(M, u, v)) return { x: u, y: v };
+// Lugar livre mais próximo de um ponto. Só serve para nascer; quem já está andando usa `anda`.
+function livrePerto(livre, x, y) {
+  if (livre(x, y)) return { x, y };
+  for (let r = 4; r <= 1400; r += r < 80 ? 4 : 16)
+    for (let k = 0; k < 24; k++) {
+      let u = x + r * Math.cos((k * Math.PI) / 12),
+        v = y + r * Math.sin((k * Math.PI) / 12);
+      if (livre(u, v)) return { x: u, y: v };
     }
-  let lo = 0,
-    hi = 1;
-  for (let k = 0; k < 16; k++) {
-    const m = (lo + hi) / 2;
-    if (maskOk(M, M.cx + (x - M.cx) * m, M.cy + (y - M.cy) * m)) lo = m;
-    else hi = m;
-  }
-  return { x: M.cx + (x - M.cx) * lo, y: M.cy + (y - M.cy) * lo };
+  return { x, y };
 }
-function cityFit(p) {
-  return CITY_MASK ? maskFit(CITY_MASK, p.x, p.y) : p;
+// Vai de `a` até `b` em passos curtos e para no que estiver no caminho. A parede nunca empurra: só impede a passagem.
+function anda(livre, a, b) {
+  let n = Math.max(1, Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) / 3)),
+    dx = (b.x - a.x) / n,
+    dy = (b.y - a.y) / n,
+    x = a.x,
+    y = a.y;
+  for (let i = 0; i < n; i++)
+    if (livre(x + dx, y + dy)) ((x += dx), (y += dy));
+    else if (dx && livre(x + dx, y)) x += dx;
+    else if (dy && livre(x, y + dy)) y += dy;
+    else break;
+  return { x, y };
 }
-function arenaPt(x, y) {
-  if (ARENA_MASK) return maskFit(ARENA_MASK, x, y);
-  const d = Math.hypot(x, y);
-  return d > ARENA_R ? { x: (x * ARENA_R) / d, y: (y * ARENA_R) / d } : { x, y };
-}
-function arenaFit(o) {
-  const q = arenaPt(o.x, o.y);
-  o.x = q.x;
-  o.y = q.y;
+const arenaLivre = (x, y) => (ARENA_MASK ? maskOk(ARENA_MASK, x, y) : Math.hypot(x, y) <= ARENA_R);
+// Mantém `o` dentro da arena, partindo do último lugar livre em que ele esteve (okX, okY).
+// `varre` confere o caminho todo, para o herói não atravessar um obstáculo num salto.
+function arenaFit(o, varre) {
+  let tem = o.okX !== undefined,
+    q = !tem ? livrePerto(arenaLivre, o.x, o.y) : !varre && arenaLivre(o.x, o.y) ? o : anda(arenaLivre, { x: o.okX, y: o.okY }, o);
+  ((o.x = q.x), (o.y = q.y), (o.okX = q.x), (o.okY = q.y));
   return o;
 }
 function sm(e) {
@@ -5842,8 +5887,8 @@ const PORTAL_ARENA_R = 520;
 // Trocas de fase, em fração da vida.
 const bossMarcas = (portal) => (portal >= 10 ? [0.8, 0.6, 0.4, 0.2] : portal >= 7 ? [0.75, 0.5, 0.25] : [0.66, 0.33]);
 // Força do chefe do portal n (1 a 10).
-const portalBossHp = (n) => 12000 * 1.48 ** (n - 1) * (n === 10 ? 0.8 : 1);
-const portalBossDamage = (n) => 36 * 1.34 ** (n - 1) * (n === 10 ? 0.9 : 1);
+const portalBossHp = (n) => 12000 * 1.48 ** (n - 1);
+const portalBossDamage = (n) => 36 * 1.34 ** (n - 1) * (n === 10 ? 1.15 : 1);
 const bossRaio = (d) => (d === 10 ? 54 : 44);
 // Almas consumidas pelo Ceifador: +1 de dano cada até 20, depois rende cada vez menos.
 const ghostBonus = (n) => (n <= 20 ? n : 20 + 1.6 * Math.sqrt(n - 20));
@@ -6025,12 +6070,11 @@ var dm = class {
       return (this.weapon.damage + ghostBonus(this.ghostForce)) * this.mods.damageMult * k;
     }
     fit(o) {
-      arenaFit(o);
       if (this.arenaR) {
         let d = Math.hypot(o.x, o.y);
         d > this.arenaR && ((o.x *= this.arenaR / d), (o.y *= this.arenaR / d));
       }
-      return o;
+      return arenaFit(o, o === this.player);
     }
     step(e, t = im) {
       if (!(this.ended || this.paused || this.levelChoice !== null) && e > 0) {
@@ -6329,6 +6373,7 @@ var dm = class {
         (i.archetype = e),
         (i.x = t),
         (i.y = n),
+        (i.okX = void 0),
         (i.hp = a.hp * r.hpMultiplier),
         (i.maxHp = i.hp),
         (i.speed = a.speed * r.speedMultiplier),
@@ -6678,6 +6723,7 @@ var dm = class {
         if (h.shape === `line` && !h.dmg) continue;
         this.addEffect({ kind: h.shape === `line` ? `fenda` : `quake`, len: h.len, w: h.w, x: h.x, y: h.y, radius: h.r, r0: h.r0, shape: h.shape, angle: h.ang, halfArc: h.half, life: 0.35, color: h.color });
         if (h.friendly) {
+          h.osso && this.addEffect({ kind: `sobe`, fr: `osso`, x: h.x, y: h.y, life: 0.5 });
           for (let m of this.enemies) m.active && this.hazardHits(h, m.x, m.y, m.radius) && this.damageEnemy(m, h.dmg, h.x, h.y);
           h.fogo && this.addZona({ tipo: `fogo`, amigo: !0, x: h.x, y: h.y, r: h.r * 0.9, t: 3, dano: h.dmg * 0.12 });
         } else {
@@ -6874,6 +6920,7 @@ var dm = class {
           (c.ghost = !1),
           (c.homing = 0),
           (c.fura = null),
+          (c.lento = 0),
           (c.spr = null),
           (c.color = color),
           (c.crit = crit),
@@ -6895,7 +6942,7 @@ var dm = class {
           for (let e of this.enemies)
             if (e.active && !n.fura?.has(e) && Math.hypot(e.x - n.x, e.y - n.y) <= e.radius + n.radius) {
               if (n.fura) {
-                (n.fura.add(e), this.damageEnemy(e, n.damage, n.x, n.y));
+                (n.fura.add(e), n.lento && (e.chill = Math.max(e.chill, n.lento)), this.damageEnemy(e, n.damage, n.x, n.y));
                 continue;
               }
               (this.damageEnemy(e, n.damage, n.x, n.y, { crit: n.crit, proc: !n.ghost }), (n.active = !1));
@@ -7205,9 +7252,8 @@ var dm = class {
       g += Math.max(-c.homing * e, Math.min(c.homing * e, sm(Math.atan2(alvo.y - c.y, alvo.x - c.x) - g)));
       ((c.vx = Math.cos(g) * v), (c.vy = Math.sin(g) * v));
     }
-    cadeiaDeRaios(saltos, dano, cor = 0x8fe0ff) {
-      let de = this.player,
-        vistos = new Set();
+    cadeiaDeRaios(saltos, dano, cor = 0x8fe0ff, de = this.player) {
+      let vistos = new Set();
       for (let i = 0; i < saltos; i++) {
         let para = null,
           bd = i === 0 ? 430 : 230;
@@ -7617,68 +7663,141 @@ var dm = class {
         nivel = 1 + (k >= 4 ? 1 : 0) + (k >= 8 ? 1 : 0) + (this.rng.next() < 0.15 * this.mods.luck ? 1 : 0);
       this.soulDrops.push({ x: e.x, y: e.y, soul: { ...novaAlma(nivel, e.design, ++this.soulSeq), minionSkin: e.minionSkin || null, wave: this.wave } });
     }
+    // Projétil de um aliado: atravessa quando `fura`, persegue quando `homing`.
+    tiroAliado(o, ang, vel, dano, r, vida, spr, extra = {}) {
+      let c = this.spawnProjectile(o.x, o.y, Math.cos(ang) * vel, Math.sin(ang) * vel, dano, r, vida, !1);
+      c && Object.assign(c, { ghost: !0, spr }, extra);
+      return c;
+    }
+    // Golpe próprio de cada chefe-aliado. `k` é o dano cheio de um golpe da alma.
+    golpeAlma(s, alvo, k) {
+      let a = soulAspecto(s.soul),
+        ang = Math.atan2(alvo.y - s.y, alvo.x - s.x),
+        cor = ii[a - 1].palette.accent;
+      switch (a) {
+        case 1:
+          this.addEffect({ kind: `quake`, shape: `circle`, x: s.x, y: s.y, r0: 0, radius: 105, life: 0.4, color: cor });
+          for (let m of this.near(s.x, s.y, 105)) (this.stun(m, 0.5), this.damageEnemy(m, k * 0.75, s.x, s.y));
+          break;
+        case 2:
+          this.tiroAliado(s, ang, 330, k * 0.8, 24, 1, `onda`, { fura: new Set(), lento: 1.6 });
+          break;
+        case 3: {
+          this.addEffect({ kind: `poder`, fr: `espectro`, x: s.x, y: s.y, radius: 30, life: 0.3, color: cor });
+          ((s.x = alvo.x + Math.cos(ang) * (alvo.radius + 34)), (s.y = alvo.y + Math.sin(ang) * (alvo.radius + 34)), this.fit(s));
+          for (let i = 0; i < 2; i++) alvo.active && this.damageEnemy(alvo, k * 0.6, s.x, s.y);
+          this.addEffect({ kind: `sweep`, x: s.x, y: s.y, angle: ang + Math.PI, halfArc: 1, radius: 70, life: 0.22, color: cor });
+          break;
+        }
+        case 4:
+          for (let i = -2; i <= 2; i++) this.tiroAliado(s, ang + i * 0.2, 430, k * 0.42, 11, 0.8, `cristal`, { fura: new Set() });
+          break;
+        case 5:
+          this.cadeiaDeRaios(4, k * 0.55, cor, s);
+          break;
+        case 6: {
+          let l = this.near(s.x, s.y, 105);
+          this.addEffect({ kind: `sweep`, x: s.x, y: s.y, angle: ang, halfArc: 0, radius: 105, life: 0.28, color: cor });
+          for (let m of l) this.damageEnemy(m, k * 0.75, s.x, s.y);
+          this.healPlayer(this.maxHp * 0.0015 * Math.min(8, l.length));
+          break;
+        }
+        case 7:
+          this.addZona({ tipo: `fogo`, amigo: !0, x: alvo.x, y: alvo.y, r: 72, t: 3, dano: k * 0.22 });
+          break;
+        case 8:
+          for (let i = 1; i <= 5; i++)
+            this.addHazard(null, { shape: `circle`, friendly: !0, osso: !0, x: s.x + Math.cos(ang) * i * 58, y: s.y + Math.sin(ang) * i * 58, r: 40, t: 0.12 * i, dmg: k * 0.7, color: cor });
+          break;
+        case 9:
+          this.addEffect({ kind: `poder`, fr: `fenda`, x: alvo.x, y: alvo.y, radius: 110, life: 0.4, color: cor });
+          for (let m of this.near(alvo.x, alvo.y, 140)) {
+            m.isBoss || m.totem || ((m.kbX -= (m.x - alvo.x) * 4), (m.kbY -= (m.y - alvo.y) * 4));
+            this.damageEnemy(m, k * 0.7, alvo.x, alvo.y);
+          }
+          break;
+        default:
+          this.near(s.x, s.y, 380)
+            .sort((m, n) => Math.hypot(m.x - s.x, m.y - s.y) - Math.hypot(n.x - s.x, n.y - s.y))
+            .slice(0, 3)
+            .forEach((m, i) => this.addHazard(null, { shape: `circle`, friendly: !0, meteoro: !0, estrela: !0, x: m.x, y: m.y, r: 62, t: 0.45 + i * 0.14, dmg: k * 0.75, color: cor }));
+      }
+    }
+    // Golpe próprio de cada monstro invocado.
+    golpeServo(m, alvo, k) {
+      let ang = Math.atan2(alvo.y - m.y, alvo.x - m.x),
+        area = (r, dano) => {
+          for (let o of this.near(m.x, m.y, r)) this.damageEnemy(o, dano, m.x, m.y);
+        };
+      switch (m.skin) {
+        case `slime`:
+          this.addZona({ tipo: `veneno`, amigo: !0, x: alvo.x, y: alvo.y, r: 40, t: 2, dano: k * 0.5 });
+          break;
+        case `mimic`:
+          this.damageEnemy(alvo, k * 3, m.x, m.y);
+          break;
+        case `rat`:
+          this.damageEnemy(alvo, k * 0.55, m.x, m.y);
+          break;
+        case `bat`:
+          (this.damageEnemy(alvo, k, m.x, m.y), this.healPlayer(this.maxHp * 0.0005));
+          break;
+        case `goblin`:
+          this.addHazard(null, { shape: `circle`, friendly: !0, meteoro: !0, bomba: !0, x: alvo.x, y: alvo.y, r: 58, t: 0.5, dmg: k * 1.3, color: 0xff8a3a });
+          break;
+        case `mushroom`:
+          this.addZona({ tipo: `veneno`, amigo: !0, x: m.x, y: m.y, r: 60, t: 1.6, dano: k * 0.45 });
+          break;
+        case `flyingeye`:
+          this.tiroAliado(m, ang, 260, k * 1.1, 8, 1.8, `dardo`, { homing: 5, alvo: null });
+          break;
+        case `skeleton`:
+          this.addEffect({ kind: `sweep`, x: m.x, y: m.y, angle: ang, halfArc: 0, radius: 62, life: 0.2, color: 0xe8e2d0 });
+          area(62, k * 0.9);
+          break;
+        default:
+          this.tiroAliado(m, ang, 460, k, 9, 0.9, `flecha`, { fura: new Set() });
+      }
+    }
+    // Anda até ficar a `alc` do alvo. Devolve true quando dá para golpear.
+    aproxima(o, alvo, alc, vel, e) {
+      let d = Math.hypot(alvo.x - o.x, alvo.y - o.y) || 1;
+      if (d <= alc) return !0;
+      let k = Math.min(1, (vel * e) / d);
+      ((o.x += (alvo.x - o.x) * k), (o.y += (alvo.y - o.y) * k));
+      return !1;
+    }
     tickSouls(e) {
       let p = this.player,
-        n = this.soulAllies.length,
         dmg = this.hitPower;
       this.soulAllies.forEach((s, i) => {
         if (!s.ready) ((s.x = p.x + 60 * (i - 2)), (s.y = p.y + 40), (s.ready = !0));
         ((s.cd = Math.max(0, s.cd - e)), (s.atkT = Math.max(0, s.atkT - e)), (s.minionT -= e));
-        let tgt = null,
-          td = 600;
-        for (let o of this.enemies) {
-          if (!o.active) continue;
-          let d = Math.hypot(o.x - s.x, o.y - s.y);
-          d < td && ((td = d), (tgt = o));
-        }
+        let g = SOUL_GOLPES[soulAspecto(s.soul) - 1],
+          tgt = this.nearestEnemy(s.x, s.y, 600);
         if (tgt) {
-          let reach = tgt.radius + 46;
-          if (td > reach) {
-            let k = (165 * e) / td;
-            ((s.x += (tgt.x - s.x) * k), (s.y += (tgt.y - s.y) * k));
-          } else if (s.cd <= 0) {
-            ((s.cd = 1.6), (s.atkT = 0.4));
-            this.damageEnemy(tgt, dmg * soulPower(s.soul), s.x, s.y);
+          if (this.aproxima(s, tgt, tgt.radius + g.alc, 165, e) && s.cd <= 0) {
+            ((s.cd = g.cd), (s.atkT = 0.4));
+            this.golpeAlma(s, tgt, dmg * soulPower(s.soul));
           }
-        } else {
-          let dp = Math.hypot(p.x - s.x, p.y - s.y);
-          if (dp > 170) {
-            let k = (165 * e) / dp;
-            ((s.x += (p.x - s.x) * k), (s.y += (p.y - s.y) * k));
-          }
-        }
+        } else this.aproxima(s, p, 170, 165, e);
         this.fit(s);
-        if (s.minionT <= 0 && this.soulMinions.filter((m) => m.owner === s).length < HORDE.soulMinionsMax) {
+        if (s.minionT <= 0 && this.soulMinions.reduce((n, m) => n + (m.owner === s ? 1 : 0), 0) < soulQtdServos(s.soul)) {
           s.minionT = HORDE.minionRespawnSeconds * (1 - 0.1 * (soulLevel(s.soul) - 1));
-          this.soulMinions.push({ x: s.x, y: s.y, skin: s.soul.minionSkin || pickSkin(this.rng), owner: s, life: 14, cd: 0, atkT: 0, tt: 0, tgt: null });
+          this.soulMinions.push({ x: s.x, y: s.y, skin: soulServo(s.soul), owner: s, life: 14, cd: 0, atkT: 0, tt: 0, tgt: null });
         }
       });
       for (let m of this.soulMinions) {
         ((m.life -= e), (m.tt -= e), (m.cd = Math.max(0, m.cd - e)), (m.atkT = Math.max(0, m.atkT - e)));
-        if (m.tt <= 0 || !m.tgt || !m.tgt.active) {
-          ((m.tt = 0.3), (m.tgt = null));
-          let bd = 600;
-          for (let o of this.enemies) {
-            if (!o.active) continue;
-            let d = Math.hypot(o.x - m.x, o.y - m.y);
-            d < bd && ((bd = d), (m.tgt = o));
-          }
-        }
+        if (m.tt <= 0 || !m.tgt || !m.tgt.active) ((m.tt = 0.3), (m.tgt = this.nearestEnemy(m.x, m.y, 600)));
         let t = m.tgt,
-          ref = t || m.owner,
-          d = Math.hypot(ref.x - m.x, ref.y - m.y) || 1;
+          g = SERVO_GOLPES[m.skin];
         if (t) {
-          if (d > t.radius + 16) {
-            let k = (130 * e) / d;
-            ((m.x += (t.x - m.x) * k), (m.y += (t.y - m.y) * k));
-          } else if (m.cd <= 0) {
-            ((m.cd = 1.1), (m.atkT = 0.35));
-            this.damageEnemy(t, dmg * 0.12, m.x, m.y);
+          if (this.aproxima(m, t, t.radius + g.alc, 130, e) && m.cd <= 0) {
+            ((m.cd = g.cd), (m.atkT = 0.35));
+            this.golpeServo(m, t, dmg * (0.1 + 0.025 * soulLevel(m.owner.soul)));
           }
-        } else if (d > 70) {
-          let k = (110 * e) / d;
-          ((m.x += (ref.x - m.x) * k), (m.y += (ref.y - m.y) * k));
-        }
+        } else this.aproxima(m, m.owner, 70, 110, e);
       }
       this.soulMinions = this.soulMinions.filter((m) => m.life > 0 && this.soulAllies.includes(m.owner));
     }
@@ -7936,7 +8055,6 @@ var dm = class {
     stroke: `#000000`,
     strokeThickness: 3,
   },
-  oh = { vanguard: 5214166, reaper: 0x9c5cc9, arcanist: 4179637 },
   sh = { vanguard: `Vanguarda`, reaper: `Ceifador`, arcanist: `Arcanista` };
 // Tom vermelho progressivo: quanto maior a wave, mais o monstro puxa para o vermelho.
 function heatTint(w) {
@@ -8065,33 +8183,360 @@ function arenaTextura(scene, tema, chefe) {
   tex.setFilter(l.default.Textures.FilterMode.NEAREST);
   return key;
 }
+// ---- HUD da expedição (HTML). `update` roda a cada quadro, então só mexe na página quando um valor muda. ----
+function poeTxt(el, v) {
+  el.__t !== v && ((el.__t = v), (el.textContent = v));
+}
+function poeEst(el, k, v) {
+  let c = (el.__e ??= {});
+  c[k] !== v && ((c[k] = v), el.style.setProperty(k, v));
+}
+function poeCls(el, k, v) {
+  let c = (el.__c ??= {});
+  c[k] !== v && ((c[k] = v), el.classList.toggle(k, v));
+}
+// Direcional e botões de toque, usados na cidade, no labirinto e na expedição.
+class Controles {
+  x = 0;
+  y = 0;
+  seguro = {};
+  // botoes: [{ id, cls, ico, nome, aperta, segura }]
+  constructor(host, botoes) {
+    this.manche = Z(`i`, { class: `manche` });
+    this.base = Z(`div`, { class: `joy` }, this.manche);
+    this.area = Z(`div`, { class: `joy-area` }, this.base);
+    let id = null,
+      o = null,
+      move = (ev) => {
+        let dx = ev.clientX - o.x,
+          dy = ev.clientY - o.y,
+          d = Math.hypot(dx, dy),
+          k = d > 46 ? 46 / d : 1;
+        ((dx *= k), (dy *= k));
+        this.manche.style.transform = `translate(${dx}px,${dy}px)`;
+        let f = d < 8 ? 0 : Math.min(1, (d - 8) / 30) / (Math.min(d, 46) || 1);
+        ((this.x = dx * f), (this.y = dy * f));
+      },
+      solta = (ev) => {
+        if (ev.pointerId !== id) return;
+        ((id = null), (this.x = this.y = 0), (this.manche.style.transform = ``), this.base.removeAttribute(`style`), this.base.classList.remove(`viva`));
+      };
+    this.area.addEventListener(`pointerdown`, (ev) => {
+      if (id !== null) return;
+      ((id = ev.pointerId), this.area.setPointerCapture(id));
+      // a base nasce debaixo do dedo
+      let r = this.area.getBoundingClientRect();
+      o = { x: ev.clientX, y: ev.clientY };
+      ((this.base.style.left = `${o.x - r.left}px`), (this.base.style.top = `${o.y - r.top}px`), (this.base.style.bottom = `auto`), this.base.classList.add(`viva`));
+      move(ev);
+    });
+    this.area.addEventListener(`pointermove`, (ev) => ev.pointerId === id && move(ev));
+    for (let t of [`pointerup`, `pointercancel`, `lostpointercapture`]) this.area.addEventListener(t, solta);
+    this.botoes = {};
+    this.el = Z(`div`, { class: `controles` }, this.area);
+    for (let b of botoes) {
+      let n = (b.el = Z(`div`, { class: `tq ${b.cls ?? ``}`, role: `button`, "aria-label": b.nome }, (b.sombra = Z(`i`, { class: `tq-sombra` })), b.ico ?? ``, Z(`small`, {}, b.nome)));
+      n.addEventListener(`pointerdown`, (ev) => {
+        (ev.preventDefault(), n.setPointerCapture(ev.pointerId), n.classList.add(`apertado`));
+        b.segura ? (this.seguro[b.id] = !0) : b.aperta();
+      });
+      for (let t of [`pointerup`, `pointercancel`, `lostpointercapture`]) n.addEventListener(t, () => (n.classList.remove(`apertado`), (this.seguro[b.id] = !1)));
+      this.botoes[b.id] = b;
+      this.el.append(n);
+    }
+    host.append(this.el);
+  }
+}
+class RunHud {
+  constructor(c) {
+    ((this.c = c), (this.chefe = !!c.sceneData.boss), (this.lag = 1), (this.bossLag = null), (this.selos = new Map()));
+    let s = c.sim,
+      i = (cls) => Z(`i`, { class: cls }),
+      d = (cls, ...n) => Z(`div`, { class: cls }, ...n),
+      cls = s.classId,
+      def = nr[cls].activeAbility,
+      rel = s.relicDef ? icone(`bossrelic`, +s.relicId.slice(6) - 1) : null,
+      icoQ = () => icoEl(CLASS_WEAPON_FAM[cls], 6, 32),
+      icoF = () => icoEl(`bossrelic`, +s.relicId.slice(6) - 1, 32),
+      fila = (k) => () => (k === `dash` ? (c.dashQueued = !0) : (c.touchQueue[k] = !0));
+    this.el = d(
+      `run-hud`,
+      (this.ferida = i(`ferida`)),
+      d(
+        `canto-esq`,
+        d(`vida`, d(`cano sangue`, (this.vLag = i(`lag`)), (this.vCheia = i(`cheia`))), d(`cano xp`, (this.xp = i(`cheia`))), i(`arte`), (this.vTxt = Z(`span`, { class: `num` }))),
+        d(
+          `linha`,
+          (this.nivel = Z(`strong`)),
+          Z(`span`, { class: `st` }, icoEl(`glyph`, GLYPH.damage, 16), (this.dano = Z(`b`))),
+          Z(`span`, { class: `st crit` }, icoEl(`glyph`, GLYPH.crit, 16), (this.crit = Z(`b`))),
+        ),
+        (this.almas = d(`selos`)),
+        (this.poderes = d(`selos poderes`)),
+      ),
+      d(
+        `topo`,
+        (this.horda = Z(`strong`, { class: `horda` })),
+        (this.tempo = Z(`span`, { class: `tempo` })),
+        (this.bBox = d(
+          `chefe`,
+          (this.bNome = Z(`strong`)),
+          d(`chefe-barra`, d(`cano`, (this.bLag = i(`lag`)), (this.bCheia = i(`cheia`)), (this.bMarcas = Z(`span`))), i(`arte`), i(`caveira`)),
+          (this.bGolpe = Z(`span`, { class: `golpe` })),
+        )),
+        (this.bonus = d(`selos bonus`)),
+      ),
+      (this.faixa = d(`faixa`)),
+      d(
+        `canto-dir`,
+        d(
+          `botoes`,
+          ...[
+            [2, `Inventário (H)`, () => c.abreMochila()],
+            ...(this.chefe ? [] : [[0, `Voltar à cidade: a expedição fica pausada aqui`, () => c.irCidade()]]),
+            [1, `Pausa (Esc)`, () => !s.levelChoice && !s.ended && (s.paused = !s.paused)],
+          ].map(([q, t, fn]) => ligaDica(Z(`button`, { class: `so-icone`, type: `button`, "aria-label": t, onclick: (ev) => (ev.currentTarget.blur(), hideItemTip(), fn()) }, icoEl(`hud`, q, 32)), (el) => el.replaceChildren(t))),
+        ),
+        this.chefe ? `` : Z(`span`, { class: `ouro` }, (this.ouro = Z(`b`)), icoEl(`misc`, 4, 24)),
+        Z(`span`, { class: `ouro abates` }, (this.abates = Z(`b`)), icoEl(`misc`, 5, 24)),
+      ),
+      (this.espirito = Z(`span`, { class: `espirito` })),
+    );
+    // habilidades: no computador, encaixes no rodapé; no toque, botões redondos à direita
+    if (TOQUE) {
+      this.controles = new Controles(this.el, [
+        { id: `dash`, cls: `tq-esquiva`, nome: `Esquiva`, ico: icoEl(`glyph`, GLYPH.dash, 32), aperta: fila(`dash`) },
+        { id: `ability`, cls: `tq-q`, nome: `Habilidade`, ico: icoQ(), aperta: fila(`ability`) },
+        ...(rel === null ? [] : [{ id: `relic`, cls: `tq-f`, nome: `Relíquia`, ico: icoF(), aperta: fila(`relic`) }]),
+        ...(cls === `reaper` ? [{ id: `consume`, cls: `tq-r`, nome: `Absorver`, ico: icoEl(`glyph`, GLYPH.soul ?? 15, 32), segura: !0 }] : []),
+        { id: `pick`, cls: `tq-e`, nome: `Pegar`, ico: icoEl(`hud`, 2, 32), aperta: fila(`pick`) },
+      ]);
+    } else {
+      this.habs = [
+        { id: `ability`, tecla: `Q`, ico: icoQ(), dica: `${def.name}\n${def.description}` },
+        ...(rel === null ? [] : [{ id: `relic`, tecla: `F`, ico: icoF(), dica: `${ta(s.relicId)}\n${ea[s.relicId]?.description ?? ``}` }]),
+        { id: `dash`, tecla: `␣`, ico: icoEl(`glyph`, GLYPH.dash, 32), dica: `Esquiva: atravessa golpes sem se ferir` },
+      ];
+      this.el.append(
+        d(
+          `habs`,
+          ...this.habs.map((h) => ligaDica((h.el = Z(`button`, { class: `hab`, type: `button`, "aria-label": h.dica, onclick: (ev) => (ev.currentTarget.blur(), fila(h.id)()) }, h.ico, (h.sombra = i(`sombra`)), Z(`kbd`, {}, h.tecla))), (t) => t.replaceChildren(h.dica))),
+        ),
+      );
+    }
+    document.body.append(this.el);
+  }
+  // Selo pequeno (poder, bônus ou alma): criado uma vez e só mostrado ou escondido depois.
+  selo(pai, id, faz, dica) {
+    let q = this.selos.get(id);
+    if (!q) {
+      q = { el: Z(`span`, { class: `selo` }), dica };
+      q.el.append(...faz(q));
+      ligaDica(q.el, (t) => (typeof q.dica === `function` ? q.dica(t) : t.replaceChildren(q.dica)), !0);
+      this.selos.set(id, q);
+      pai.append(q.el);
+    }
+    ((q.dica = dica), (q.vez = this.vez));
+    poeCls(q.el, `some`, !1);
+    return q;
+  }
+  update() {
+    let e = this.c.sim,
+      pct = (v) => `${Math.round(Math.max(0, Math.min(1, v)) * 1000) / 10}%`,
+      vida = Math.max(0, Math.min(1, e.player.hp / e.maxHp)),
+      ab = nr[e.classId].activeAbility,
+      rd = e.relicDef,
+      falta = {
+        ability: e.abilityCd / (ab.cooldownSeconds * e.mods.abilityCdMult),
+        relic: rd ? (rd.cooldown ? e.relicCd / (rd.cooldown * e.mods.abilityCdMult) : e.rebirthUsed ? 1 : 0) : 0,
+        dash: e.player.dashCooldown / (op.dashCooldown * e.mods.dashCooldownMult),
+      },
+      boss = e.boss;
+    this.vez = (this.vez ?? 0) + 1;
+    // vida, XP e números
+    this.lag = Math.max(vida, this.lag - 0.006);
+    this.c.ferida = Math.max(0, this.c.ferida - 0.03);
+    poeEst(this.vCheia, `width`, pct(vida));
+    poeEst(this.vLag, `width`, pct(this.lag));
+    poeCls(this.vCheia, `critica`, vida < 0.3);
+    poeTxt(this.vTxt, `${Math.ceil(e.player.hp)} / ${e.maxHp}`);
+    poeEst(this.xp, `width`, this.chefe ? `0%` : pct(e.runXp / cp(e.runLevel)));
+    poeTxt(this.nivel, this.chefe ? sh[e.classId] : `${sh[e.classId]} · ${e.runLevel}`);
+    poeTxt(this.dano, `${Math.round(e.hitPower)}`);
+    poeTxt(this.crit, `${Math.round((e.mods.critChance || 0) * 100)}%`);
+    poeEst(this.ferida, `opacity`, String(Math.round(Math.max(vida < 0.3 ? 0.45 + 0.15 * Math.sin(this.c.time.now / 180) : 0, this.c.ferida * 0.8) * 50) / 50));
+    // horda, moedas e abates
+    let resta = up(e.wave).durationSeconds - e.waveElapsed;
+    poeTxt(this.horda, this.chefe ? `` : `Horda ${e.wave}`);
+    poeTxt(this.tempo, this.chefe ? `` : boss ? (resta <= 0 ? `Derrote o chefe` : ``) : `${Math.max(0, resta).toFixed(0)} s`);
+    this.ouro && poeTxt(this.ouro, String(e.runCoins));
+    poeTxt(this.abates, String(e.runKills));
+    this.barraChefe(boss, pct);
+    // recargas
+    for (let h of this.habs ?? []) {
+      let f = Math.max(0, Math.min(1, falta[h.id] || 0));
+      (poeEst(h.sombra, `height`, pct(f)), poeCls(h.el, `pronta`, f <= 0));
+    }
+    if (this.controles) {
+      let b = this.controles.botoes;
+      for (let k of [`ability`, `relic`, `dash`]) if (b[k]) (poeEst(b[k].sombra, `--falta`, `${Math.round(Math.max(0, Math.min(1, falta[k] || 0)) * 60) * 6}deg`), poeCls(b[k].el, `pronta`, !(falta[k] > 0)));
+      poeCls(b.pick.el, `some`, !this.c.perto);
+      b.consume && poeCls(b.consume.el, `some`, !e.allies.length);
+    }
+    poeTxt(this.espirito, e.classId === `reaper` && (e.allies.length || e.ghostForce) ? `${e.allies.length} fantasmas${e.ghostForce ? ` · +${Math.round(ghostBonus(e.ghostForce))} de força` : ``}${e.allies.length && !TOQUE ? ` · segure R para absorver` : ``}` : ``);
+    // selos
+    for (let id in e.poderes) {
+      let nv = e.poderes[id],
+        d = PODERES[PODER_IDX[id]],
+        q = this.selo(this.poderes, `p-${id}`, (q) => [icoEl(`poder`, PODER_IDX[id], 32), (q.pinos = Z(`em`))], `${nv === PODER_MAX ? d.final : d.name} · ${nv === PODER_MAX ? `forma final` : `nível ${nv}`}\n${d.desc}`);
+      (poeEst(q.pinos, `--n`, String(nv)), poeCls(q.el, `final`, nv === PODER_MAX));
+    }
+    for (let b of BONUS) {
+      if (!(e.boons[b.id] > 0)) continue;
+      let q = this.selo(this.bonus, `b-${b.id}`, (q) => [folhaEl(BONUS_IMG, BONUS.indexOf(b), 8), (q.t = Z(`b`))], `${b.name}: ${b.text}`);
+      poeTxt(q.t, String(Math.ceil(e.boons[b.id])));
+    }
+    e.soulAllies.forEach((a, i) => {
+      if (!a.soul) return;
+      let q = this.selo(this.almas, `a-${i}-${soulFrame(a.soul)}`, (q) => [soulIconEl(a.soul), (q.t = Z(`b`))], (t) => fillSoulTip(t, a.soul));
+      poeTxt(q.t, soulAspecto(a.soul) === 6 && e.colheita ? String(e.colheita) : ``);
+    });
+    for (let q of this.selos.values()) q.vez !== this.vez && poeCls(q.el, `some`, !0);
+  }
+  // Barra do chefe: nome, vida com marcas de fase e o golpe que está vindo.
+  barraChefe(b, pct) {
+    poeCls(this.bBox, `some`, !b);
+    poeCls(this.el, `com-chefe`, !!b);
+    if (!b) return void (this.bossLag = null);
+    let k = Math.max(0, b.hp / b.maxHp),
+      a = b.ai,
+      def = oi.get(b.design);
+    this.bossLag = Math.max(k, (this.bossLag ?? 1) - 0.004);
+    poeEst(this.bCheia, `width`, pct(k));
+    poeEst(this.bLag, `width`, pct(this.bossLag));
+    poeCls(this.bBox, `furia`, !!a.enraged);
+    poeCls(this.bBox, `protegido`, this.c.sim.enemies.some((m) => m.active && m.totem));
+    let marcas = a.marcas.join();
+    this.marcas !== marcas && ((this.marcas = marcas), this.bMarcas.replaceChildren(...a.marcas.map((m) => Z(`i`, { style: `left:${m * 100}%` }))));
+    poeTxt(this.bNome, b.bossName);
+    poeTxt(this.bGolpe, a.state === `tele` ? (GOLPE_NOME[a.move] ?? def.labels[BOSS_MOVES[a.move].label]) : a.state === `rec` ? `Vulnerável!` : ``);
+    poeCls(this.bGolpe, `aberto`, a.state === `rec`);
+  }
+  // Faixa de aviso no terço de cima da tela.
+  aviso(texto, cor, ms, tam) {
+    let [a, ...b] = texto.split(`\n`);
+    this.faixa.replaceChildren(Z(`strong`, {}, a), ...b.map((x) => Z(`span`, {}, x)));
+    this.faixa.style.cssText = `color:${cor};--tam:${tam}px`;
+    this.faixa.classList.remove(`viva`);
+    void this.faixa.offsetWidth;
+    this.faixa.classList.add(`viva`);
+    clearTimeout(this.tAviso);
+    this.tAviso = setTimeout(() => this.faixa.classList.remove(`viva`), ms);
+  }
+  // ---- Menus por cima da luta
+  menu(cls, ...n) {
+    (this.fechaMenu(), hideItemTip());
+    this.el.append((this.janela = Z(`div`, { class: `menu-run ${cls}` }, ...n)));
+  }
+  fechaMenu() {
+    (this.janela?.remove(), (this.janela = null));
+  }
+  menuNivel(opcoes) {
+    let c = this.c,
+      s = c.sim,
+      livre = (fn) => () => c.time.now >= c.menuLivre && fn();
+    // um instante de folga para o clique da luta não escolher sem querer
+    c.menuLivre = c.time.now + 300;
+    this.menu(
+      `menu-nivel`,
+      Z(`h2`, {}, `Nível ${s.runLevel - s.pendingLevelUps}`),
+      Z(
+        `div`,
+        { class: `cartas` },
+        ...opcoes.map((id, i) => {
+          let ip = PODER_IDX[id],
+            poder = ip !== void 0,
+            d = poder ? PODERES[ip] : tm.find((x) => x.id === id),
+            n = s.nivelDe(id),
+            fim = poder && n === PODER_MAX - 1;
+          return Z(
+            `button`,
+            { class: `carta ${fim ? `carta-final` : poder ? `carta-poder` : ``}`, type: `button`, onclick: livre(() => c.director.chooseUpgrade(id)) },
+            poder ? icoEl(`poder`, ip, 48) : icoEl(`glyph`, GLYPH[d.glyph], 48),
+            Z(
+              `span`,
+              {},
+              Z(`strong`, {}, fim ? d.final : d.name),
+              Z(`small`, {}, fim ? `Forma final` : n ? `Nível ${n} → ${n + 1}` : poder ? `Novo poder` : `Nova passiva`),
+              Z(`em`, {}, poder && n ? (fim ? `O poder chega ao máximo` : d.up) : (d.description ?? d.desc)),
+            ),
+            TOQUE ? `` : Z(`kbd`, {}, String(i + 1)),
+          );
+        }),
+      ),
+      Z(
+        `div`,
+        { class: `row row-centro` },
+        s.trocas > 0 && ia(`Trocar (${s.trocas})`, livre(() => s.trocaOpcoes()), `ghost`),
+        ia(`Pular (+${10 + 5 * s.wave} moedas)`, livre(() => s.pulaEscolha()), `ghost`),
+      ),
+    );
+  }
+  menuPausa() {
+    let c = this.c,
+      s = c.sim,
+      item = (t, fn, k = `ghost`) => ia(t, fn, k);
+    this.menu(
+      `menu-pausa`,
+      Z(
+        `div`,
+        { class: `caixa` },
+        Z(`h2`, {}, `Pausa`),
+        item(`Continuar`, () => (s.paused = !1), `primary`),
+        item(`Inventário`, () => ((s.paused = !1), c.abreMochila())),
+        !this.chefe && item(`Voltar à cidade`, () => c.irCidade()),
+        item(this.chefe ? `Desistir da luta` : `Encerrar expedição`, () => ((s.paused = !1), s.end(`returned`), c.finish()), `danger`),
+        !this.chefe && Z(`p`, {}, `Voltar à cidade guarda a expedição neste ponto.`),
+        Z(`p`, {}, TOQUE ? `Arraste à esquerda para andar. O herói ataca sozinho.` : `WASD move · Espaço esquiva · Q habilidade · F relíquia · E pega${s.classId === `reaper` ? ` · R absorve fantasmas` : ``} · H inventário`),
+      ),
+    );
+  }
+  menuMorte() {
+    let n = this.c.sim,
+      b = this.c.sceneData.boss;
+    this.menu(
+      `menu-morte`,
+      Z(
+        `div`,
+        { class: `caixa` },
+        Z(`i`, { class: `caveira` }),
+        Z(`h2`, {}, `Você caiu`),
+        ...(b
+          ? [Z(`p`, {}, `${b.name} venceu desta vez.`), Z(`p`, {}, `Observe os avisos no chão e ataque quando ele cansar.`)]
+          : [Z(`p`, {}, `Horda ${n.wave} · Nível ${n.runLevel} · ${n.runKills} abates`), Z(`p`, {}, `${n.totalXp} XP · ${n.runCoins} moedas`)]),
+        ia(`Voltar à cidade`, () => this.c.finish(), `primary`),
+      ),
+    );
+  }
+  destroy() {
+    (clearTimeout(this.tAviso), hideItemTip(), this.el.remove());
+  }
+}
 var dh = class extends l.default.Scene {
     sceneData;
     director;
     sim;
     worldLayer;
-    uiLayer;
-    uiCam;
     gfx;
-    hudGfx;
-    hudClass;
-    hudHp;
-    hudXp;
-    hudDash;
-    hudWave;
-    hudHint;
+    hud;
     textPool = [];
     textViews = new Map();
     keys;
-    joyId = -1;
-    joyOx = 0;
-    joyOy = 0;
     dashQueued = !1;
     touchQueue = {};
     camX = 0;
     camY = 0;
     overlayKey = null;
-    overlayLayer = null;
     finished = !1;
     playerSprite = null;
     constructor() {
@@ -8101,8 +8546,6 @@ var dh = class extends l.default.Scene {
       ((this.sceneData = e),
         (this.finished = !1),
         (this.overlayKey = null),
-        (this.overlayLayer = null),
-        (this.joyId = -1),
         (this.dashQueued = !1),
         (this.textViews = new Map()),
         (this.textPool = []),
@@ -8135,8 +8578,7 @@ var dh = class extends l.default.Scene {
           relicId: this.sceneData.relicId,
           boss: this.sceneData.boss,
         })),
-        (this.worldLayer = this.add.container(0, 0)),
-        (this.uiLayer = this.add.container(0, 0).setDepth(100)));
+        (this.worldLayer = this.add.container(0, 0)));
       let e = this.add.graphics();
       (this.worldLayer.add(e),
         e.setDepth(-1e6),
@@ -8175,8 +8617,8 @@ var dh = class extends l.default.Scene {
           .setAlpha(0.5);
         (this.worldLayer.add(im), this.allyImgs.push(im));
       }
-      let cap = this.add.rectangle(0, -51, 20, 20, 0xf2c46b);
-      this.pickKeyTxt = this.add.text(0, -51, `E`, { ...ah, fontSize: `13px`, fontStyle: `bold`, color: `#15111f`, strokeThickness: 0 }).setOrigin(0.5);
+      let cap = this.add.rectangle(0, -51, 20, 18, 0xa81c28).setStrokeStyle(2, 0x07050b);
+      this.pickKeyTxt = this.add.text(0, -51, TOQUE ? `!` : `E`, { ...ah, fontSize: `13px`, fontStyle: `bold`, color: `#ffe9d0`, strokeThickness: 0 }).setOrigin(0.5);
       this.pickLabel = this.add.text(16, -51, ``, { ...ah, fontSize: `13px`, color: `#f2e6ff` }).setOrigin(0, 0.5);
       this.pickIcon = this.add.image(0, -14).setScale(1.5).setVisible(!1);
       this.pickPrompt = this.add
@@ -8190,10 +8632,13 @@ var dh = class extends l.default.Scene {
           .setVisible(!1);
         (this.worldLayer.add(e), this.textPool.push(e));
       }
-      (this.buildHud(),
-        this.cameras.main.ignore(this.uiLayer),
-        (this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height, !1, `ui`)),
-        this.uiCam.ignore(this.worldLayer));
+      this.dashGfx = this.add.graphics().setDepth(1e5);
+      this.worldLayer.add(this.dashGfx);
+      this.hud = new RunHud(this);
+      // sair da aba ou bloquear o celular pausa a luta
+      let some = () => document.hidden && !this.sim.ended && !this.sim.levelChoice && (this.sim.paused = !0);
+      document.addEventListener(`visibilitychange`, some);
+      this.events.once(`shutdown`, () => (document.removeEventListener(`visibilitychange`, some), this.hud.destroy()));
       let n = ch(this.sim.player.x, this.sim.player.y);
       ((this.camX = n.sx), (this.camY = n.sy), this.applyZoom());
       let r = this.input.keyboard;
@@ -8216,9 +8661,7 @@ var dh = class extends l.default.Scene {
           pick: `E`,
           relic: `F`,
         })),
-        this.input.addPointer(2),
         this.input.on(`pointerdown`, this.onPointerDown, this),
-        this.input.on(`pointerup`, this.onPointerUp, this),
         this.scale.on(`resize`, this.onResize, this),
         this.events.once(l.default.Scenes.Events.SHUTDOWN, this.cleanup, this));
     }
@@ -8243,7 +8686,7 @@ var dh = class extends l.default.Scene {
       for (let ev of this.director.update(t / 1e3, r)) this.onSimEvent(ev);
       (n.ended && n.endReason !== `death`
           ? this.finish()
-          : (this.syncOverlay(), this.updateCamera(), this.drawWorld(), this.updateHud()));
+          : (this.syncOverlay(), this.updateCamera(), this.drawWorld(), this.desenhaEsquiva(), this.hud.update()));
     }
     abreMochila() {
       let n = this.sim;
@@ -8296,34 +8739,18 @@ var dh = class extends l.default.Scene {
           this.banner(novo ? `Horda ${ev.wave}\n${ARENA_NOMES[tema]}` : `Horda ${ev.wave}`, `#f0dfb8`, novo ? 2000 : 900, novo ? 28 : 22);
       }
     }
-    // Faixa de aviso no terço de cima da tela.
     banner(text, color, ms, tam = 28) {
-      this.bannerTxt.setFontSize(tam).setText(text).setColor(color).setAlpha(1).setVisible(!0).setPosition(this.scale.width / 2, this.scale.height * 0.24);
-      this.tweens.killTweensOf(this.bannerTxt);
-      this.tweens.add({ targets: this.bannerTxt, alpha: 0, delay: ms, duration: 400 });
+      this.hud.aviso(text, color, ms, tam);
     }
     readInput() {
       let e = this.keys,
         t = 0,
         n = 0;
-      if (
-        (e &&
-          ((t =
-            (e.right.isDown || e.arrowRight.isDown ? 1 : 0) - (e.left.isDown || e.arrowLeft.isDown ? 1 : 0)),
-          (n = (e.down.isDown || e.arrowDown.isDown ? 1 : 0) - (e.up.isDown || e.arrowUp.isDown ? 1 : 0))),
-        this.joyId !== -1)
-      ) {
-        let e = this.input.manager.pointers.find((e) => e && e.id === this.joyId);
-        if (e && e.isDown) {
-          let r = e.x - this.joyOx,
-            i = e.y - this.joyOy,
-            a = Math.hypot(r, i);
-          if (a > 10) {
-            let e = Math.min(1, (a - 10) / 50);
-            ((t = (r / a) * e), (n = (i / a) * e));
-          } else n = t = 0;
-        } else this.joyId = -1;
-      }
+      e &&
+        ((t = (e.right.isDown || e.arrowRight.isDown ? 1 : 0) - (e.left.isDown || e.arrowLeft.isDown ? 1 : 0)),
+        (n = (e.down.isDown || e.arrowDown.isDown ? 1 : 0) - (e.up.isDown || e.arrowUp.isDown ? 1 : 0)));
+      let c = this.hud.controles;
+      c && ((t += c.x), (n += c.y));
       let r = this.dashQueued,
         q = this.touchQueue;
       this.touchQueue = {};
@@ -8338,220 +8765,15 @@ var dh = class extends l.default.Scene {
           dash: r,
           ability: !!q.ability || (!!e && l.default.Input.Keyboard.JustDown(e.ability)),
           relic: !!q.relic || (!!e && l.default.Input.Keyboard.JustDown(e.relic)),
-          consume: !!e && !!e.consume && e.consume.isDown,
+          consume: !!c?.seguro.consume || (!!e && !!e.consume && e.consume.isDown),
           pick: !!q.pick || (!!e && l.default.Input.Keyboard.JustDown(e.pick)),
         }
       );
     }
-    onPointerDown = (e, over) => {
-      // clicar num botão não pode virar esquiva
-      this.finished ||
-        over?.length ||
-        (e.x < this.scale.width / 2
-          ? ((this.joyId = e.id), (this.joyOx = e.x), (this.joyOy = e.y))
-          : (this.dashQueued = !0));
+    // Clique do mouse na arena é esquiva. No toque, quem manda são os botões da tela.
+    onPointerDown = () => {
+      this.finished || TOQUE || (this.dashQueued = !0);
     };
-    onPointerUp = (e) => {
-      e.id === this.joyId && (this.joyId = -1);
-    };
-    // HUD sem molduras: vida e XP à esquerda, horda no centro, moedas e botões à direita, habilidades embaixo.
-    buildHud() {
-      let txt = (tam, cor = `#efe6d2`, extra = {}) => this.add.text(0, 0, ``, { ...ah, fontSize: `${tam}px`, color: cor, strokeThickness: 3, ...extra }),
-        ic = (q, esc = 0.5) => this.add.image(0, 0, `icones`, q).setScale(esc),
-        forte = { fontStyle: `bold` };
-      this.hudGfx = this.add.graphics();
-      this.hudTopo = this.add.graphics();
-      ((this.hudClass = txt(13, `#efe6d2`, forte)), (this.hudHp = txt(12, `#ffffff`, { fontStyle: `bold`, strokeThickness: 2 }).setOrigin(0.5)), (this.hudWave = txt(18, `#f0dfb8`, forte).setOrigin(0.5, 0)), (this.hudTempo = txt(13, `#b9b2d0`).setOrigin(0.5, 0)));
-      ((this.hudDmg = txt(12, `#e8cf8a`)), (this.hudCrit = txt(12, `#ff9c9c`)), (this.hudGhost = txt(12, `#bfe9ff`).setOrigin(0.5)));
-      ((this.hudGoldNum = txt(15, `#f2d08a`, forte).setOrigin(1, 0.5)), (this.hudKillNum = txt(15, `#efe6d2`, forte).setOrigin(1, 0.5)));
-      ((this.hudCoinIcon = ic(icone(`misc`, 4), 0.65)), (this.hudKillIcon = ic(icone(`misc`, 5), 0.65)));
-      ((this.hudDmgIc = ic(icone(`glyph`, GLYPH.damage))), (this.hudCritIc = ic(icone(`glyph`, GLYPH.crit))));
-      ((this.bossName = txt(15, `#ffd9c2`, forte).setOrigin(0.5)), (this.bossMove = txt(13, `#ffffff`, forte).setOrigin(0.5)));
-      this.bannerTxt = txt(28, `#f0dfb8`, { ...forte, align: `center`, strokeThickness: 5 }).setOrigin(0.5).setVisible(!1);
-      this.dica = this.add.text(0, 0, ``, { ...ah, fontSize: `12px`, color: `#efe6d2`, backgroundColor: `#0b0a12e6`, padding: { x: 8, y: 5 }, strokeThickness: 0, wordWrap: { width: 260 } }).setVisible(!1).setDepth(10);
-      this.uiLayer.add([this.hudGfx, this.hudClass, this.hudWave, this.hudTempo, this.hudDmg, this.hudCrit, this.hudDmgIc, this.hudCritIc, this.hudGhost, this.hudGoldNum, this.hudKillNum, this.hudCoinIcon, this.hudKillIcon, this.bossName, this.bossMove]);
-      // habilidades: ícone, tecla e sombra que desce enquanto recarrega
-      let def = nr[this.sim.classId].activeAbility;
-      this.slots = [
-        { tecla: `Q`, fila: `ability`, quadro: () => icone(CLASS_WEAPON_FAM[this.sim.classId], 6), dica: () => `${def.name}\n${def.description}` },
-        { tecla: `F`, fila: `relic`, quadro: () => (this.sim.relicDef ? icone(`bossrelic`, +this.sim.relicId.slice(6) - 1) : null), dica: () => (ea[this.sim.relicId] ? `${ta(this.sim.relicId)}\n${ea[this.sim.relicId].description ?? ``}` : ``) },
-        { tecla: `␣`, fila: `dash`, quadro: () => icone(`glyph`, GLYPH.dash), dica: () => `Esquiva: atravessa golpes sem se ferir` },
-      ];
-      if (this.sys.game.device.input.touch && !this.sys.game.device.os.desktop) this.slots.push({ tecla: `E`, fila: `pick`, quadro: () => icone(`hud`, 2), dica: () => `` });
-      for (let s of this.slots) {
-        ((s.im = ic(0, 1)), (s.txt = txt(10, `#ffffff`, forte).setText(s.tecla).setOrigin(1, 1)), (s.zona = this.zonaDica(44, 44, s.dica)));
-        s.zona.on(`pointerdown`, () => (s.fila === `dash` ? (this.dashQueued = !0) : (this.touchQueue[s.fila] = !0)));
-        this.uiLayer.add([s.im, s.txt, s.zona]);
-      }
-      // poderes, bônus e almas ativos: ícones pequenos reaproveitados
-      this.selos = [];
-      this.botoes = [
-        [1, `Pausa (Esc)`, () => !this.sim.levelChoice && !this.sim.ended && (this.sim.paused = !this.sim.paused)],
-        ...(this.sceneData.boss ? [] : [[0, `Voltar à cidade: a expedição fica pausada aqui`, () => this.irCidade()]]),
-        [2, `Inventário (H)`, () => this.abreMochila()],
-      ].map(([q, dica, fn]) => {
-        let im = ic(icone(`hud`, q), 0.9).setAlpha(0.8),
-          zona = this.zonaDica(34, 34, () => dica);
-        (zona.on(`pointerover`, () => im.setAlpha(1).setScale(1)), zona.on(`pointerout`, () => im.setAlpha(0.8).setScale(0.9)), zona.on(`pointerdown`, fn));
-        this.uiLayer.add([im, zona]);
-        return { im, zona };
-      });
-      this.uiLayer.add([this.hudTopo, this.hudHp, this.bannerTxt, this.dica]);
-      this.dashGfx = this.add.graphics().setDepth(1e5);
-      this.worldLayer.add(this.dashGfx);
-    }
-    // Área invisível que mostra uma explicação quando o mouse passa por cima.
-    zonaDica(w, h, texto) {
-      let z = this.add.zone(0, 0, w, h).setOrigin(0.5).setInteractive({ useHandCursor: !0 });
-      z.on(`pointerover`, () => {
-        let t = texto();
-        if (!t) return;
-        let d = this.dica.setText(t).setVisible(!0),
-          W = this.scale.width,
-          H = this.scale.height;
-        d.setPosition(Math.max(8, Math.min(W - d.width - 8, z.x - d.width / 2)), z.y > H / 2 ? z.y - h / 2 - d.height - 8 : z.y + h / 2 + 8);
-      });
-      z.on(`pointerout`, () => this.dica.setVisible(!1));
-      return z;
-    }
-    // Ícone pequeno número i da fila de selos (cria na primeira vez).
-    selo(i) {
-      if (this.selos[i]) return this.selos[i];
-      let s = { im: this.add.image(0, 0, `icones`, 0), txt: this.add.text(0, 0, ``, { ...ah, fontSize: `10px`, fontStyle: `bold` }).setOrigin(0.5, 0), dica: `` };
-      s.zona = this.zonaDica(30, 30, () => s.dica);
-      this.uiLayer.addAt(s.im, 1);
-      this.uiLayer.addAt(s.zona, 2);
-      this.uiLayer.addAt(s.txt, 3);
-      return (this.selos[i] = s);
-    }
-    updateHud() {
-      let e = this.sim,
-        W = this.scale.width,
-        H = this.scale.height,
-        g = this.hudGfx,
-        X0 = 18,
-        LV = 230,
-        FUNDO = 0x0b0a12,
-        boss = e.boss,
-        chefe = this.sceneData.boss;
-      (g.clear(), this.hudTopo.clear());
-      // vermelho nas bordas quando se fere ou está quase caindo
-      let vida = Math.max(0, Math.min(1, e.player.hp / e.maxHp)),
-        perigo = vida < 0.3 ? 0.25 + 0.12 * Math.sin(this.time.now / 180) : 0,
-        al = Math.max(perigo, (this.ferida = Math.max(0, this.ferida - 0.03)) * 0.5);
-      if (al > 0.01)
-        for (let i = 0; i < 4; i++) {
-          let b = 34 - i * 8;
-          g.fillStyle(0xc01828, al * 0.3).fillRect(0, 0, W, b).fillRect(0, H - b, W, b).fillRect(0, b, b, H - 2 * b).fillRect(W - b, b, b, H - 2 * b);
-        }
-      // vida e XP
-      this.vidaLag = Math.max(vida, (this.vidaLag ?? 1) - 0.006);
-      this.hudClass.setPosition(X0, 12).setText(chefe ? sh[e.classId] : `${sh[e.classId]} · ${e.runLevel}`);
-      g.fillStyle(FUNDO, 0.7).fillRect(X0 - 2, 32, LV + 4, 18);
-      g.fillStyle(0xffe2b0, 0.8).fillRect(X0, 34, LV * this.vidaLag, 14);
-      g.fillStyle(vida < 0.3 ? 0xff3b46 : 0xd23f4a, 1).fillRect(X0, 34, LV * vida, 14);
-      g.fillStyle(0xffffff, 0.16).fillRect(X0, 34, LV * vida, 4);
-      this.hudHp.setPosition(X0 + LV / 2, 41).setText(`${Math.ceil(e.player.hp)} / ${e.maxHp}`);
-      if (!chefe) {
-        g.fillStyle(FUNDO, 0.7).fillRect(X0 - 2, 52, LV + 4, 6);
-        g.fillStyle(0x7fb4ff, 1).fillRect(X0, 53, LV * Math.min(1, e.runXp / cp(e.runLevel)), 4);
-      }
-      this.hudDmgIc.setPosition(X0 + 8, 72);
-      this.hudDmg.setPosition(X0 + 20, 65).setText(`${Math.round(e.hitPower)}`);
-      let cx = X0 + 34 + this.hudDmg.width;
-      this.hudCritIc.setPosition(cx, 72);
-      this.hudCrit.setPosition(cx + 12, 65).setText(`${Math.round((e.mods.critChance || 0) * 100)}%`);
-      // horda
-      let resta = up(e.wave).durationSeconds - e.waveElapsed;
-      this.hudWave.setPosition(W / 2, 12).setText(chefe ? `` : `Horda ${e.wave}`);
-      this.hudTempo.setPosition(W / 2, 35).setText(chefe || boss ? (boss && !chefe && resta <= 0 ? `Derrote o chefe` : ``) : `${Math.max(0, resta).toFixed(0)} s`);
-      this.drawBossBar(g, boss, W);
-      // botões, moedas e abates
-      this.botoes.forEach((b, i) => (b.im.setPosition(W - 28 - i * 38, 28), b.zona.setPosition(W - 28 - i * 38, 28)));
-      let par = (num, im, v, y) => (num.setPosition(W - 40, y).setText(`${v}`), im.setPosition(W - 24, y));
-      chefe || par(this.hudGoldNum, this.hudCoinIcon, e.runCoins, 62);
-      (this.hudGoldNum.setVisible(!chefe), this.hudCoinIcon.setVisible(!chefe));
-      par(this.hudKillNum, this.hudKillIcon, e.runKills, chefe ? 62 : 84);
-      // habilidades
-      let ab = nr[e.classId].activeAbility,
-        rd = e.relicDef,
-        falta = [
-          e.abilityCd / (ab.cooldownSeconds * e.mods.abilityCdMult),
-          rd ? (rd.cooldown ? e.relicCd / (rd.cooldown * e.mods.abilityCdMult) : e.rebirthUsed ? 1 : 0) : 0,
-          e.player.dashCooldown / (op.dashCooldown * e.mods.dashCooldownMult),
-          0,
-        ],
-        vis = this.slots.filter((s) => s.quadro() !== null),
-        sy = H - 36;
-      this.slots.forEach((s, k) => {
-        let i = vis.indexOf(s),
-          v = i >= 0,
-          x = W / 2 + (i - (vis.length - 1) / 2) * 52,
-          f = Math.max(0, Math.min(1, falta[k] || 0));
-        (s.im.setVisible(v), s.txt.setVisible(v), s.zona.setPosition(v ? x : -99, sy));
-        if (!v) return;
-        g.fillStyle(FUNDO, 0.6).fillRect(x - 22, sy - 22, 44, 44);
-        s.im.setPosition(x, sy).setFrame(s.quadro()).setAlpha(f > 0 ? 0.55 : 1);
-        this.hudTopo.fillStyle(0x05040a, 0.72).fillRect(x - 22, sy + 22 - 44 * f, 44, 44 * f);
-        f <= 0 && this.hudTopo.fillStyle(0xf2c46b, 0.9).fillRect(x - 22, sy + 20, 44, 2);
-        s.txt.setPosition(x + 20, sy + 20);
-      });
-      this.hudGhost
-        .setText(e.classId === `reaper` ? `${e.allies.length} fantasmas${e.ghostForce ? ` · +${Math.round(ghostBonus(e.ghostForce))} de força` : ``}${e.allies.length ? ` · segure R para absorver` : ``}` : ``)
-        .setPosition(W / 2, sy - 34);
-      // selos: poderes embaixo à esquerda, bônus acima das habilidades, almas sob a vida
-      let n = 0,
-        poe = (x, y, tex, q, esc, dica, texto = ``) => {
-          let s = this.selo(n++);
-          s.im.setTexture(tex, q).setPosition(x, y).setScale(esc).setVisible(!0);
-          s.zona.setPosition(x, y);
-          s.txt.setPosition(x, y + 12).setText(texto).setVisible(!!texto);
-          s.dica = dica;
-        };
-      Object.entries(e.poderes).forEach(([id, nv], i) => {
-        let d = PODERES[PODER_IDX[id]],
-          x = 34 + i * 40,
-          y = H - 38;
-        poe(x, y, `icones`, icone(`poder`, PODER_IDX[id]), 1, `${nv === PODER_MAX ? d.final : d.name} · ${nv === PODER_MAX ? `forma final` : `nível ${nv}`}\n${d.desc}`);
-        for (let k = 0; k < PODER_MAX; k++) g.fillStyle(k < nv ? (nv === PODER_MAX ? 0xff9a3d : 0xf2c46b) : 0x3a3548, 1).fillRect(x - 15 + k * 5, y + 19, 4, 3);
-      });
-      let ativos = BONUS.filter((b) => e.boons[b.id] > 0);
-      ativos.forEach((b, i) => {
-        let x = W / 2 + (i - (ativos.length - 1) / 2) * 42,
-          y = sy - (e.classId === `reaper` ? 66 : 48);
-        poe(x, y, `bonus`, BONUS.indexOf(b), 0.9, `${b.name}: ${b.text}`, `${Math.ceil(e.boons[b.id])}`);
-      });
-      e.soulAllies.forEach((a, i) => poe(X0 + 10 + i * 26, 98, `almas`, (soulLevel(a.soul) - 1) * 4, 0.8, soulInfoText(a.soul), a.soul && soulAspecto(a.soul) === 6 && e.colheita ? `${e.colheita}` : ``));
-      for (; n < this.selos.length; n++) (this.selos[n].im.setVisible(!1), this.selos[n].txt.setVisible(!1), this.selos[n].zona.setPosition(-99, -99));
-      // anel da esquiva no chão
-      let q = ch(e.player.x, e.player.y),
-        d = this.dashGfx.setDepth(q.sy - 1).clear(),
-        k = falta[2];
-      k > 0 && d.lineStyle(3, 0xffb27a, 0.55).beginPath().arc(q.sx, q.sy, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - Math.min(1, k)), !1).strokePath();
-    }
-    // Barra do chefe: nome, vida com marcas de fase e o golpe que está vindo.
-    drawBossBar(g, b, W) {
-      let v = !!b;
-      (this.bossName.setVisible(v), this.bossMove.setVisible(v));
-      if (!v) return void (this.bossLag = null);
-      let bw = Math.min(520, W * 0.5),
-        x = W / 2 - bw / 2,
-        y = this.sceneData.boss ? 36 : 74,
-        k = Math.max(0, b.hp / b.maxHp),
-        a = b.ai,
-        glow = e_glow(b);
-      // rastro claro que mostra quanto o último golpe tirou
-      this.bossLag = Math.max(k, (this.bossLag ?? 1) - 0.004);
-      g.fillStyle(0x0b0a12, 0.7).fillRect(x - 2, y - 2, bw + 4, 14);
-      g.fillStyle(0xffe9a8, 0.8).fillRect(x, y, bw * this.bossLag, 10);
-      g.fillStyle(a.enraged ? 0xff2a2a : 0xb83a5a, 1).fillRect(x, y, bw * k, 10);
-      for (let m of a.marcas) g.fillStyle(0x0b0a12, 1).fillRect(x + bw * m - 1, y, 2, 10);
-      if (this.sim.enemies.some((m) => m.active && m.totem)) g.fillStyle(0x8fd0ff, 0.45).fillRect(x, y, bw * k, 10);
-      this.bossName.setText(b.bossName).setPosition(W / 2, y - 14);
-      let def = oi.get(b.design),
-        txt = a.state === `tele` ? (GOLPE_NOME[a.move] ?? def.labels[BOSS_MOVES[a.move].label]) : a.state === `rec` ? `Vulnerável!` : ``;
-      this.bossMove.setText(txt).setColor(a.state === `rec` ? `#7fd18a` : uh(glow)).setPosition(W / 2, y + 26);
-    }
     syncOverlay() {
       let e = this.sim,
         t = null;
@@ -8565,122 +8787,13 @@ var dh = class extends l.default.Scene {
           (this.overlayKey = t),
           t !== null &&
             (t === `death`
-              ? this.buildDeathOverlay()
+              ? this.hud.menuMorte()
               : t === `pause`
-                ? this.buildPauseOverlay()
-                : e.levelChoice && this.buildLevelOverlay(e.levelChoice))));
+                ? this.hud.menuPausa()
+                : e.levelChoice && this.hud.menuNivel(e.levelChoice))));
     }
     clearOverlay() {
-      ((this.overlayLayer &&= (this.overlayLayer.destroy(!0), null)), (this.overlayKey = null));
-    }
-    newOverlayLayer() {
-      let e = this.scale.width,
-        t = this.scale.height,
-        n = this.add.container(0, 0);
-      return (
-        n.add(this.add.rectangle(0, 0, e, t, 0x07060c, 0.74).setOrigin(0)),
-        this.uiLayer.add(n),
-        (this.overlayLayer = n),
-        n
-      );
-    }
-    buildLevelOverlay(e) {
-      let W = this.scale.width,
-        H = this.scale.height,
-        s = this.sim,
-        r = this.newOverlayLayer(),
-        gap = 14,
-        w = Math.min(230, (W - 40 - gap * (e.length - 1)) / e.length),
-        h = 190,
-        x0 = W / 2 - ((w + gap) * (e.length - 1)) / 2,
-        cy = H * 0.5,
-        t = (x, y, txt, tam, cor, extra = {}) => this.add.text(x, y, txt, { ...ah, fontSize: `${tam}px`, color: cor, align: `center`, wordWrap: { width: w - 24 }, strokeThickness: 0, ...extra }).setOrigin(0.5, 0);
-      // um instante de folga para o clique da luta não escolher sem querer
-      this.menuLivre = this.time.now + 300;
-      r.add(t(W / 2, cy - h / 2 - 46, `Nível ${s.runLevel - s.pendingLevelUps}`, 22, `#f0dfb8`, { fontStyle: `bold`, wordWrap: null }));
-      e.forEach((id, i) => {
-        let ip = PODER_IDX[id],
-          poder = ip !== void 0,
-          d = poder ? PODERES[ip] : tm.find((x) => x.id === id),
-          n = s.nivelDe(id),
-          fim = poder && n === PODER_MAX - 1,
-          cor = fim ? 0xff9a3d : poder ? 0xa57cff : 0xd9a441,
-          box = this.add.container(x0 + i * (w + gap), cy),
-          bg = this.add.rectangle(0, 0, w, h, 0x15121f, 0.96).setInteractive({ useHandCursor: !0 });
-        bg.on(`pointerover`, () => bg.setFillStyle(0x241e36, 1));
-        bg.on(`pointerout`, () => bg.setFillStyle(0x15121f, 0.96));
-        bg.on(`pointerdown`, () => this.time.now >= this.menuLivre && this.director.chooseUpgrade(id));
-        box.add([
-          bg,
-          this.add.rectangle(0, -h / 2 + 1, w, 2, cor),
-          this.add.image(0, -h / 2 + 38, `icones`, poder ? icone(`poder`, ip) : icone(`glyph`, GLYPH[d.glyph])).setScale(1.5),
-          t(0, -h / 2 + 68, fim ? d.final : d.name, 16, `#f3e9d2`, { fontStyle: `bold` }),
-          t(0, -h / 2 + 91, fim ? `Forma final` : n ? `Nível ${n} → ${n + 1}` : poder ? `Novo poder` : `Nova passiva`, 11, uh(mixHex(cor, 0xffffff, 0.3))),
-          t(0, -h / 2 + 112, poder && n ? (fim ? `O poder chega ao máximo` : d.up) : d.description ?? d.desc, 13, `#c9c2dc`),
-          t(-w / 2 + 12, -h / 2 + 8, `${i + 1}`, 11, `#8d86a0`),
-        ]);
-        r.add(box);
-      });
-      let by = cy + h / 2 + 34;
-      s.trocas > 0 && r.add(this.makeButton(W / 2 - 92, by, 170, 32, `Trocar (${s.trocas})`, () => this.time.now >= this.menuLivre && s.trocaOpcoes(), 4));
-      r.add(this.makeButton(W / 2 + (s.trocas > 0 ? 92 : 0), by, 170, 32, `Pular (+${10 + 5 * s.wave} moedas)`, () => this.time.now >= this.menuLivre && s.pulaEscolha(), 5));
-    }
-    buildPauseOverlay() {
-      let W = this.scale.width,
-        H = this.scale.height,
-        n = this.newOverlayLayer(),
-        chefe = this.sceneData.boss,
-        y = H * 0.36,
-        item = (txt, fn) => n.add(this.makeButton(W / 2, (y += 44), 250, 36, txt, fn));
-      n.add(this.add.text(W / 2, y - 6, `Pausa`, { ...ah, fontSize: `26px`, fontStyle: `bold`, color: `#f0dfb8` }).setOrigin(0.5));
-      item(`Continuar`, () => (this.sim.paused = !1));
-      item(`Inventário`, () => ((this.sim.paused = !1), this.abreMochila()));
-      chefe || item(`Voltar à cidade (fica pausada)`, () => this.irCidade());
-      item(chefe ? `Desistir da luta` : `Encerrar expedição`, () => ((this.sim.paused = !1), this.sim.end(`returned`), this.finish()));
-      n.add(
-        this.add
-          .text(
-            W / 2,
-            y + 62,
-            `WASD move · Espaço esquiva · Q habilidade · F relíquia · E pega${this.sim.classId === `reaper` ? ` · R absorve fantasmas` : ``} · H inventário`,
-            { ...ah, fontSize: `12px`, color: `#a9a2c0`, align: `center`, wordWrap: { width: W * 0.8 } },
-          )
-          .setOrigin(0.5),
-      );
-    }
-    buildDeathOverlay() {
-      let e = this.scale.width,
-        t = this.scale.height,
-        n = this.sim,
-        r = this.newOverlayLayer();
-      (r.add(
-        this.add
-          .text(e / 2, t * 0.3, `Você caiu`, { ...ah, fontSize: `32px`, fontStyle: `bold`, color: `#ff7b7b` })
-          .setOrigin(0.5),
-      ),
-        r.add(
-          this.add
-            .text(
-              e / 2,
-              t * 0.4,
-              this.sceneData.boss
-                ? `${this.sceneData.boss.name} venceu desta vez.\nObserve os avisos no chão e ataque quando ele cansar.`
-                : `Horda ${n.wave} · Nível ${n.runLevel} · Abates ${n.runKills}
-XP ${n.totalXp} · Moedas ${n.runCoins}`,
-              { ...ah, fontSize: `15px`, align: `center` },
-            )
-            .setOrigin(0.5),
-        ),
-        r.add(this.makeButton(e / 2, t * 0.6, 220, 38, `Voltar à cidade`, () => this.finish())));
-    }
-    // Botão de texto simples; `tecla` mostra o atalho.
-    makeButton(e, t, n, r, i, a, tecla) {
-      let o = this.add.rectangle(0, 0, n, r, 0x15121f, 0.92).setInteractive({ useHandCursor: !0 }),
-        s = this.add.text(0, 0, tecla ? `${tecla} · ${i}` : i, { ...ah, fontSize: `14px`, color: `#e6dcc6`, strokeThickness: 0 }).setOrigin(0.5);
-      o.on(`pointerover`, () => (o.setFillStyle(0x2b2440, 1), s.setColor(`#f6d27a`)));
-      o.on(`pointerout`, () => (o.setFillStyle(0x15121f, 0.92), s.setColor(`#e6dcc6`)));
-      o.on(`pointerdown`, a);
-      return this.add.container(e, t, [o, s]);
+      (this.hud.fechaMenu(), (this.overlayKey = null));
     }
     makeSprite(key, isImage = !1) {
       let o = isImage ? this.add.image(0, 0, key) : this.add.sprite(0, 0, key, 0);
@@ -8741,11 +8854,23 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
         this.cameras.main.centerOn(this.camX, this.camY));
     }
     applyZoom() {
-      let e = Math.min(this.scale.width / nh, this.scale.height / rh);
+      // no celular a câmera chega mais perto, senão os monstros ficam minúsculos
+      let W = this.scale.width,
+        H = this.scale.height,
+        campo = this.sceneData.boss ? 1150 : 900, // o chefe é grande: precisa de mais espaço
+        e = TOQUE ? Math.max(W, H) / campo : Math.min(W / nh, H / rh);
       this.cameras.main.setZoom(e);
     }
+    // Anel da esquiva no chão enquanto ela recarrega.
+    desenhaEsquiva() {
+      let e = this.sim,
+        q = ch(e.player.x, e.player.y),
+        d = this.dashGfx.setDepth(q.sy - 1).clear(),
+        k = e.player.dashCooldown / (op.dashCooldown * e.mods.dashCooldownMult);
+      k > 0 && d.lineStyle(3, 0xffb27a, 0.55).beginPath().arc(q.sx, q.sy, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - Math.min(1, k)), !1).strokePath();
+    }
     onResize = () => {
-      (this.uiCam.setSize(this.scale.width, this.scale.height), this.applyZoom());
+      this.applyZoom();
     };
     // Passa o desenho do quadro para a camada ampliada, alinhada à câmera.
     pintaGfx() {
@@ -8929,11 +9054,12 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
         let q = ch(s.x, s.y),
           im = this.soulGroundImgs[i] || (this.soulGroundImgs[i] = this.makeSprite(`almas`));
         t.fillStyle(soulColorOf(s.soul), 0.18 + 0.1 * Math.sin(tm / 260)).fillEllipse(q.sx, q.sy, 70, 30, 32);
-        im.setVisible(!0).setFrame((soulLevel(s.soul) - 1) * 4 + (Math.floor(tm / 130) & 3)).setPosition(q.sx, q.sy - 28 + Math.sin(tm / 220 + s.x) * 3).setScale(PIXEL).setDepth(q.sy);
+        im.setVisible(!0).setFrame(soulFrame(s.soul)).setPosition(q.sx, q.sy - 28 + Math.sin(tm / 220 + s.x) * 3).setScale(PIXEL).setDepth(q.sy);
       });
       for (let i = e.soulDrops.length; i < this.soulGroundImgs.length; i++) this.soulGroundImgs[i].setVisible(!1);
       let np = e.nearestPickup();
       this.pickPrompt.setVisible(!!np);
+      this.perto = !!np;
       if (np) {
         let q = ch(np.o.x, np.o.y),
           id = np.kind === `loot` ? np.o.id : null,
@@ -9083,7 +9209,7 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       for (let i = e.allies.length; i < this.allyImgs.length; i++)
         this.allyImgs[i].visible && this.allyImgs[i].setVisible(!1);
       e.soulAllies.forEach((s, i) => {
-        let sk = MON_ANIMS[s.soul.skin] ? s.soul.skin : BOSS_SKIN,
+        let sk = `chefe${soulAspecto(s.soul)}`,
           mk = MON_ANIMS[sk],
           im = this.soulAllyImgs[i] || (this.soulAllyImgs[i] = this.makeSprite(monTex(sk))),
           q = ch(s.x, s.y),
@@ -9119,7 +9245,7 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
         this.soulMinionImgs[i].visible && this.soulMinionImgs[i].setVisible(!1);
       let ns = 0;
       for (let t of e.projectiles) t.active && this.drawProjectile(t, ns++);
-      for (; ns < this.shotImgs.length; ns++) this.shotImgs[ns].visible && this.shotImgs[ns].setVisible(!1);
+      for (; ns < this.shotImgs.length; ns++) this.shotImgs[ns]?.visible && this.shotImgs[ns].setVisible(!1);
       this.drawPlayer();
       for (let i = this.npx; i < this.poderImgs.length; i++) this.poderImgs[i].visible && this.poderImgs[i].setVisible(!1);
       for (let i = this.nfx; i < this.fxImgs.length; i++) this.fxImgs[i].visible && this.fxImgs[i].setVisible(!1);
@@ -9177,8 +9303,8 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
         if (h.meteoro) {
           // a rocha desce em diagonal até o círculo
           let y = h.t * 620;
-          this.px(`pedra`, 0, q.sx + h.t * 160, q.sy - y - 10, q.sy + 2);
-          for (let i = 0; i < 3; i++) this.px(`brasa`, Math.floor(this.time.now / 80) + i, q.sx + h.t * 160 + 8 + i * 9, q.sy - y - 30 - i * 26, q.sy + 1, PIXEL, 0.9 - i * 0.25);
+          this.px(h.bomba ? `bomba` : h.estrela ? `estrela` : `pedra`, Math.floor(this.time.now / 90), q.sx + h.t * 160, q.sy - y - 10, q.sy + 2);
+          for (let i = 0; i < (h.bomba ? 0 : 3); i++) this.px(h.estrela ? `dardo` : `brasa`, Math.floor(this.time.now / 80) + i, q.sx + h.t * 160 + 8 + i * 9, q.sy - y - 30 - i * 26, q.sy + 1, PIXEL, 0.9 - i * 0.25);
         }
         if (h.shape === `safe`) {
           g.fillStyle(0xff2a3a, 0.1 + 0.26 * k).fillEllipse(q.sx, q.sy, h.r * 2, h.r * 2 * th, 72);
@@ -9298,6 +9424,10 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           this.px(e.fr, q, r.sx + Math.cos(a) * d, y + Math.sin(a) * d * th, r.sy + 1 + Math.sin(a) * d * th, PIXEL, al);
         }
         t.lineStyle(3, 0xffffff, 0.45 * n).strokeEllipse(r.sx, r.sy, d * 2, d * 2 * th, 40);
+      } else if (e.kind === `sobe`) {
+        // esporão: sobe rápido e some
+        let p = 1 - n;
+        this.px(e.fr, p < 0.15 ? 0 : p < 0.3 ? 1 : 2, r.sx, r.sy - 26, r.sy + 1, PIXEL, Math.min(1, n * 4));
       } else if (e.kind === `bolt`) {
         let q = ch(e.x2, e.y2),
           pts = Array.from({ length: 6 }, (_, i) => lh(r.sx + ((q.sx - r.sx) * i) / 5 + (i % 5 ? (Math.random() - 0.5) * 22 : 0), r.sy - TIRO_ALT + ((q.sy - r.sy) * i) / 5 + (i % 5 ? (Math.random() - 0.5) * 22 : 0)));
@@ -9359,24 +9489,28 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
     }
     cleanup() {
       (this.input.off(`pointerdown`, this.onPointerDown, this),
-        this.input.off(`pointerup`, this.onPointerUp, this),
         this.scale.off(`resize`, this.onResize, this),
-        this.clearOverlay(),
         this.director.dispose(),
         this.textViews.clear(),
         (this.textPool = []));
     }
   };
+// Pixels do canvas por pixel da página. Telas densas ficam nítidas, com teto para não pesar no celular.
+let NITIDEZ = 1;
+function medeNitidez() {
+  NITIDEZ = Math.max(1, Math.min(devicePixelRatio || 1, 2, Math.sqrt((TOQUE ? 1.3e6 : 3.2e6) / (innerWidth * innerHeight))));
+}
+medeNitidez();
+function ajustaTela(g) {
+  (medeNitidez(), g.scale.setZoom(1 / NITIDEZ), g.scale.resize(Math.round(innerWidth * NITIDEZ), Math.round(innerHeight * NITIDEZ)));
+}
 function i_(e) {
   return {
     type: l.default.AUTO,
     parent: C.parentId,
     backgroundColor: C.backgroundColor,
-    resolution: Math.min(2, Math.max(1, window.devicePixelRatio || 1)),
-    width: window.innerWidth,
-    height: window.innerHeight,
-    scale: { mode: l.default.Scale.RESIZE },
-    render: { antialias: !0, pixelArt: !1, roundPixels: !1 },
+    scale: { mode: l.default.Scale.NONE, width: Math.round(innerWidth * NITIDEZ), height: Math.round(innerHeight * NITIDEZ), zoom: 1 / NITIDEZ },
+    render: { antialias: !0, pixelArt: !1, roundPixels: !1, powerPreference: `high-performance` },
     input: { keyboard: !0, mouse: !0, touch: { capture: !0 } },
     scene: [uf, np, dh],
     callbacks: {
@@ -9425,10 +9559,12 @@ new (class {
       ui: this.ui,
     };
     let inicia = () => (this.store.getProfile().gender ? this.bootGame(t) : this.showIntro(t));
-    Promise.race([Promise.all([400, 700].map((w) => document.fonts.load(`${w} 16px Cinzel`))), new Promise((r) => setTimeout(r, 2500))]).then(inicia, inicia);
+    Promise.race([Promise.all([`400 16px Cinzel`, `700 16px Cinzel`, `400 16px Pirata`].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]).then(inicia, inicia);
   }
   bootGame(t) {
     ((this.game = new l.default.Game(i_(t))), (window.__game = this.game), this.exposeDebugHook());
+    let espera = 0;
+    window.addEventListener(`resize`, () => (clearTimeout(espera), (espera = setTimeout(() => this.game && ajustaTela(this.game), 60))));
   }
   showIntro(t) {
     this.ui.showIntro((e) => {
@@ -9514,16 +9650,32 @@ new (class {
   setMeta(`description`, `Sobreviva ao inferno: classes, skill tree e chefes.`);
 
 
-  const screen = document.createElement(`div`);
-  screen.id = `title-screen`;
-  screen.style.backgroundImage = `url(assets/ui/title-bg.png)`;
-  screen.innerHTML = `
-    <button class="start" type="button">Jogar</button>
-    <div class="hint">ou aperte Enter</div>`;
+  if (TOQUE) document.documentElement.classList.add(`toque`);
+  // a arte com o nome do jogo aparece inteira; atrás, a mesma arte desfocada enche a tela
+  let salvo = null;
+  try {
+    salvo = JSON.parse(localStorage.getItem(`cidade-2-5d:profile`));
+    salvo = salvo?.profile ?? salvo?.data ?? salvo;
+  } catch {}
+  const screen = Z(
+    `div`,
+    { id: `title-screen` },
+    Z(`div`, { class: `fundo`, style: `background-image:url(assets/ui/logo.png)` }),
+    Z(`div`, { class: `brasas` }, ...Array.from({ length: 22 }, (_, i) => Z(`i`, { style: `left:${(i * 37 + 11) % 100}%;animation-delay:${-((i * 1.7) % 9)}s;animation-duration:${6 + (i % 5)}s;--dx:${((i * 53) % 90) - 45}px` }))),
+    Z(`h1`, { class: `arte`, style: `background-image:url(assets/ui/logo.png)` }, Z(`span`, {}, `Survivors Hell`)),
+    Z(
+      `div`,
+      { class: `entrada` },
+      Z(`button`, { class: `btn btn-primary start`, type: `button` }, salvo?.gender ? `Continuar` : `Jogar`),
+      Z(`small`, {}, salvo?.gender ? `${nr[salvo.classId]?.name ?? ``} · nível ${salvo.profileLevel ?? 1}${salvo.bestWave ? ` · recorde: horda ${salvo.bestWave}` : ``}` : TOQUE ? `Deite o celular para ver mais da arena` : `ou aperte Enter`),
+    ),
+  );
   document.body.appendChild(screen);
   const start = () => {
     if (screen.classList.contains(`out`)) return;
     screen.classList.add(`out`);
+    // no celular, tela cheia e deitada quando o navegador deixa
+    TOQUE && document.documentElement.requestFullscreen?.({ navigationUI: `hide` }).then(() => window.screen.orientation?.lock?.(`landscape`)).catch(() => {});
     setTimeout(() => screen.remove(), 500);
     window.removeEventListener(`keydown`, onKey);
   };

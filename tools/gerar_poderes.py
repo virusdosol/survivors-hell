@@ -2,9 +2,10 @@
 
 Uso: python tools/gerar_poderes.py [previa.png]
 Gera assets/sprites/poderes.png  quadros de 32x32 em 8 colunas, na ordem de PODERES (nome -> primeiro quadro em PODER_FR do game.js)
+     assets/sprites/efeitos.png  explosão, fogo e gelo sobre os monstros
      assets/sprites/bonus.png    frascos dos bônus momentâneos, na ordem de BONUS (32x32)
      assets/sprites/saque.png    baú do item no chão: linha = raridade (6), colunas = 4 quadros de brilho (32x32)
-     assets/sprites/almas.png    alma de chefe: linha = nível (6), colunas = 4 quadros (32x32)
+     assets/sprites/almas.png    alma de chefe: linha = nível (6), coluna = aspecto (10), 32x32
 As fontes vêm de assets/fontes/dcss (copiadas por tools/icones_dcss.py, que confere a licença).
 """
 import math
@@ -15,36 +16,222 @@ import numpy as np
 from PIL import Image
 
 import icones_dcss as dcss
+import pixel
 from pixel import Tela, mix, ramp, spline
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-E = "e/effect/"
+pixel.DITHER, pixel.LUZ = 0, -1
+TINTA = 0x0A0612
+T8 = [k * math.pi / 4 for k in range(8)]  # direções: 0 norte e segue no sentido horário
 
 
-def serie(base, *ns):
-    return [E + base + str(n) for n in ns]
+def gira(pts, ang):
+    c, s = math.cos(ang), math.sin(ang)
+    return [(16 + x * c - y * s, 16 + x * s + y * c) for x, y in pts]
 
 
-# direções: 0 norte e segue no sentido horário, de 45 em 45 graus
+def nuvem(cores, r, seed, lobos=6, furo=0.0):
+    """Fumaça lisa em três tons: a mesma silhueta deslocada para a luz, sem pontilhado."""
+    t, rng = Tela(32), np.random.default_rng(seed)
+    pos = [(16, 16, r * 0.62)] + [(16 + math.cos(a) * r * 0.56, 16 + math.sin(a) * r * 0.5, r * rng.uniform(0.34, 0.48))
+                                  for a in (k / lobos * math.tau + rng.uniform(-0.3, 0.3) for k in range(lobos))]
+
+    def m(dx, dy, k):
+        o = np.zeros((32, 32), bool)
+        for x, y, q in pos:
+            if q * k > 0.8:
+                o |= t.m_oval(x + dx, y + dy, q * k)
+        return o
+
+    base = m(0, 0, 1)
+    t.chapa(base, cores[0])
+    t.chapa(m(-0.8, -1.2, 0.78) & base, cores[1])
+    t.chapa(m(-1.4, -2.2, 0.46) & base, cores[2])
+    if furo:
+        t.img[t.m_oval(16.5, 16.5, r * furo)] = 0
+    return t.imagem()
+
+
+def chama(i):
+    """Língua de fogo com contorno escuro; quatro quadros."""
+    t = Tela(32)
+    q = i / 4 * math.tau
+    s = lambda k: math.sin(q + k)
+    for esc, cor in ((1, 0xC22A12), (0.7, 0xF47A1C), (0.4, 0xFFD75A)):
+        f = lambda x, y: (16 + (x - 16) * esc, 27 + (y - 27) * (esc * 0.94 + 0.04))
+        t.chapa(t.m_poly(spline([f(16 + s(0) * 2.4, 3), f(19 + s(1), 10), f(22.5 + s(2), 9), f(23, 17), f(22, 24), f(16, 28), f(10, 24), f(9, 17), f(10.5 + s(3), 12), f(13, 13)])), cor)
+    t.contorno()
+    return t.imagem()
+
+
+def machado(k):
+    t = Tela(32)
+    a = T8[k]
+    t.pinta(t.m_line(gira([(0, -9), (0, 12)], a), 3), 0x8A5A32, 1)
+    for l in (-1, 1):
+        t.pinta(t.m_poly(gira([(l * 1.5, -9), (l * 8, -13), (l * 11, -7), (l * 8, -1), (l * 1.5, -4)], a)), 0xB9C0D0, 2)
+    t.contorno()
+    return t.imagem()
+
+
+def estaca(cor, comp, larg, k):
+    """Cristal comprido em duas faces."""
+    t = Tela(32)
+    a, h, w = T8[k], comp, larg
+    t.chapa(t.m_poly(gira([(0, -h), (w, -h * 0.35), (w * 0.6, h), (-w * 0.6, h), (-w, -h * 0.35)], a)), mix(cor, 0x1A1050, 0.35))
+    t.chapa(t.m_poly(gira([(0, -h), (0.2, h), (-w * 0.6, h), (-w, -h * 0.35)], a)), mix(cor, 0xFFFFFF, 0.55))
+    t.contorno(mix(cor, TINTA, 0.8))
+    return t.imagem()
+
+
+def flecha(k):
+    t = Tela(32)
+    a = T8[k]
+    t.chapa(t.m_line(gira([(0, -9), (0, 11)], a), 1.8), 0x9A6A3C)
+    t.chapa(t.m_poly(gira([(0, -14), (4, -7), (-4, -7)], a)), 0xD6DBE6)
+    t.chapa(t.m_poly(gira([(0, 7), (4, 13), (0, 11), (-4, 13)], a)), 0xC23A3A)
+    t.contorno()
+    return t.imagem()
+
+
+def onda(k):
+    """Meia-lua de água que avança."""
+    t = Tela(32)
+    a = T8[k]
+    arco = lambda r, y: [(math.cos(q) * r, y - math.sin(q) * r * 0.8) for q in np.linspace(0.12, math.pi - 0.12, 14)]
+    t.chapa(t.m_poly(gira(arco(14, 4) + arco(12, 9)[::-1], a)), 0x2F6FB0)
+    t.chapa(t.m_poly(gira(arco(13, 3.4) + arco(12, 6)[::-1], a)), 0x7FC8F2)
+    t.chapa(t.m_line(gira(arco(13, 3), a), 1.8), 0xF2FCFF)
+    t.contorno(0x0C1A34)
+    return t.imagem()
+
+
+def estrela(cor, r, ang, pontas=4, miolo=0.3):
+    t = Tela(32)
+    for esc, c in ((1, mix(cor, 0x1A0830, 0.25)), (0.74, cor), (0.42, 0xFFFFFF)):
+        pts = []
+        for i in range(pontas * 2):
+            q = r * esc * (1 if i % 2 == 0 else miolo)
+            b = i / (pontas * 2) * math.tau
+            pts.append((math.sin(b) * q, -math.cos(b) * q))
+        t.chapa(t.m_poly(gira(pts, ang)), c)
+    t.contorno(mix(cor, TINTA, 0.8))
+    return t.imagem()
+
+
+def espectro(i):
+    """Escudo fantasma que brilha."""
+    t = Tela(32)
+    f = [(8, 7), (16, 4), (24, 7), (23.5, 17), (16, 27), (8.5, 17)]
+    t.chapa(t.m_poly(f), 0x3F9FC4)
+    t.chapa(t.m_poly([(16 + (x - 16) * 0.68, 15 + (y - 15) * 0.7) for x, y in f]), 0xA6ECF8)
+    x = 10 + i * 5
+    t.chapa(t.m_poly([(x, 5), (x + 3, 5), (x - 1, 25), (x - 4, 25)]) & t.m_poly(f), 0xF2FFFF)
+    t.contorno(0x0E2A3C)
+    return t.imagem()
+
+
+def vortice(i):
+    """Redemoinho do vazio."""
+    t = Tela(32)
+    t.chapa(t.m_oval(16, 16, 12), 0x2A0E4A)
+    for b in range(3):
+        a0 = i / 3 * math.tau / 3 + b * math.tau / 3
+        pts = [(16 + math.cos(a0 + q * 2.4) * (13 - q * 10), 16 + math.sin(a0 + q * 2.4) * (13 - q * 10)) for q in np.linspace(0, 1, 12)]
+        t.chapa(t.m_line(pts, 3.4, 1), 0x9A4CE8)
+        t.chapa(t.m_line(pts[1:7], 1.4, 0.8), 0xE0B8FF)
+    t.chapa(t.m_oval(16, 16, 3.6), 0x08040F)
+    t.contorno()
+    return t.imagem()
+
+
+def vento(i):
+    """Anel de vento visto de lado."""
+    t = Tela(32)
+    a = i / 4 * math.tau
+    arco = lambda g0, g1, rx, ry: [(16 + math.cos(g) * rx, 16 + math.sin(g) * ry) for g in np.linspace(g0, g1, 18)]
+    t.chapa(t.m_line(arco(a, a + 4.6, 13, 6), 5, 1.5), 0x6E86A8)
+    t.chapa(t.m_line(arco(a + 0.2, a + 3.6, 12.6, 5.4), 3, 1), 0xB9CBE0)
+    t.chapa(t.m_line(arco(a + 0.5, a + 2.2, 12.4, 5), 1.4, 0.8), 0xFFFFFF)
+    return t.imagem()
+
+
+def floco(i):
+    """Cristal de neve que cresce."""
+    t = Tela(32)
+    r = (8, 11, 14)[i]
+    for k in range(6):
+        a = k * math.tau / 6
+        t.chapa(t.m_line(gira([(0, 0), (0, -r)], a), 3.4, 1.6), 0x57B4EC)
+        for l in (-1, 1):
+            t.chapa(t.m_line(gira([(0, -r * 0.55), (l * r * 0.3, -r * 0.85)], a), 2, 1.2), 0x57B4EC)
+    for k in range(6):
+        t.chapa(t.m_line(gira([(0, 0), (0, -r * 0.8)], k * math.tau / 6), 1.4, 1), 0xF0FCFF)
+    t.contorno(0x12305A)
+    return t.imagem()
+
+
+def pedra():
+    t = Tela(32)
+    t.pinta(t.m_poly([(10, 8), (18, 5), (25, 11), (26, 19), (20, 26), (11, 25), (6, 17)]), 0x7A4030, 4)
+    for l in ([(11, 13), (15, 16), (14, 21)], [(15, 16), (21, 14)], [(20, 20), (18, 23)]):
+        t.chapa(t.m_line(l, 1.6), 0xFF9A3A)
+    t.contorno()
+    return t.imagem()
+
+
+def bomba():
+    t = Tela(32)
+    t.pinta(t.m_oval(15, 18, 8.5), 0x3A3648, 4)
+    t.pinta(t.m_poly([(18, 9), (22, 12), (20, 15), (16, 11)]), 0x8A8CA0, 1)
+    t.chapa(t.m_line([(20, 10), (23, 6), (26, 7)], 1.6), 0xC8A070)
+    t.chapa(t.m_oval(27, 6, 2.6), 0xFF8A2A)
+    t.chapa(t.m_oval(27, 6, 1.2), 0xFFF0A0)
+    t.contorno()
+    return t.imagem()
+
+
+def osso(i):
+    """Esporão que sobe do chão: três alturas."""
+    t = Tela(32)
+    h = (10, 18, 25)[i]
+    for x, k, w, inc in ((9, 0.62, 5, -2), (23, 0.7, 5, 2), (16, 1, 7, 0)):
+        t.pinta(t.m_poly([(x - w / 2, 30), (x - w / 3 + inc / 2, 30 - h * k * 0.6), (x + inc, 30 - h * k), (x + w / 3 + inc / 2, 30 - h * k * 0.55), (x + w / 2, 30)]), 0xDCD2B4, 2)
+    t.contorno()
+    return t.imagem()
+
+
+def santo():
+    t = Tela(32)
+    t.chapa(t.m_line([(16, 5), (16, 27)], 5), 0xE0A83C)
+    t.chapa(t.m_line([(9, 12), (23, 12)], 5), 0xE0A83C)
+    t.chapa(t.m_line([(16, 5), (16, 26)], 2.2), 0xFFF3C0)
+    t.chapa(t.m_line([(9, 12), (22, 12)], 2.2), 0xFFF3C0)
+    t.contorno(0x3A2408)
+    return t.imagem()
+
+
 PODERES = [
-    ("lamina", serie("tomahawk", *range(8))),
-    ("cristal", serie("crystal_spear", *range(8))),
-    ("gelo", serie("icicle", *range(8))),
-    ("dardo", serie("magic_dart", *range(6))),
-    ("raio", serie("zap", *range(4))),
-    ("brasa", serie("cloud_fire", 0, 1, 2) + [E + "cloud_forest_fire"]),
-    ("veneno", serie("cloud_poison", 0, 1, 2)),
-    ("frio", serie("cloud_cold", 0, 1, 2)),
-    ("espectro", serie("cloud_spectral", 0, 1, 2)),
-    ("fenda", serie("cloud_neg", 0, 1, 2)),
-    ("tornado", serie("tornado", 1, 2)),
-    ("arcano", serie("cloud_magic_trail", 0, 1, 2, 3)),
-    ("solar", serie("searing_ray", *range(6))),
-    ("estouro", serie("irradiate", *range(4))),
-    ("santo", [E + "cloud_yellow_smoke"]),
-    ("tempestade", serie("cloud_storm", 1, 2)),
-    ("pedra", [E + "rock0"]),
-    ("acido", serie("cloud_acid", 0, 1, 2)),
+    ("lamina", [machado(k) for k in range(8)]),
+    ("cristal", [estaca(0x7FE0F0, 13.5, 3.6, k) for k in range(8)]),
+    ("gelo", [estaca(0x6FB4FF, 12, 2.8, k) for k in range(8)]),
+    ("flecha", [flecha(k) for k in range(8)]),
+    ("onda", [onda(k) for k in range(8)]),
+    ("dardo", [estrela(0xC45CF0, 9, i * math.pi / 8) for i in range(4)]),
+    ("brasa", [chama(i) for i in range(4)]),
+    ("veneno", [nuvem((0x2E6B2A, 0x5BB03C, 0xB6E86A), r, 3 + i) for i, r in enumerate((10, 12, 14))]),
+    ("frio", [floco(i) for i in range(3)]),
+    ("espectro", [espectro(i) for i in range(3)]),
+    ("fenda", [vortice(i) for i in range(3)]),
+    ("tornado", [vento(i) for i in range(4)]),
+    ("arcano", [estrela(0x9A5CF0, 6 + i * 2.6, i * 0.3, 8, 0.45) for i in range(4)]),
+    ("estouro", [nuvem((0x5A1E8A, 0xC060F0, 0xFFE0FF), r, 20 + i, 7, f) for i, (r, f) in enumerate(((8, 0), (12, 0), (14, 0), (14, 0.5)))]),
+    ("santo", [santo()]),
+    ("pedra", [pedra()]),
+    ("bomba", [bomba()]),
+    ("osso", [osso(i) for i in range(3)]),
+    ("estrela", [estrela(0xC86BFF, 13, i * math.pi / 8, 5, 0.42) for i in range(2)]),
+    ("acido", [nuvem((0x9A9AA6, 0xC8C8D2, 0xFFFFFF), r, 40 + i, 5) for i, r in enumerate((8, 10, 12))]),
 ]
 P = "n/potion/"
 # furia, pressa, barreira, cura, gelo, bomba, ouro, alma
@@ -52,23 +239,72 @@ BONUS = [P + "ruby", P + "golden", P + "brilliant_blue", P + "magenta", P + "cya
 NIVEIS = [0xB9BCC8, 0x5FD35F, 0x4DA6FF, 0xA855F7, 0xFFA23A, 0xFF4F7B]  # comum a mítico: as mesmas cores dos itens
 
 
+def raio():
+    t = Tela(32)
+    f = [(19, 2), (8, 17), (14, 17), (11, 30), (25, 13), (17.5, 13), (22, 2)]
+    t.chapa(t.m_poly(f), 0x3F8FE0)
+    t.chapa(t.m_poly([(18.6, 3), (9.6, 16), (15.8, 16), (13, 26), (22, 14), (16, 14), (20.4, 3)]), 0xD8F4FF)
+    t.contorno(0x0C1A34)
+    return t.imagem()
+
+
+def varios(*pecas):
+    """Junta desenhos reduzidos num ícone só: (imagem, lado, x, y)."""
+    o = Image.new("RGBA", (32, 32))
+    for im, lado, x, y in pecas:
+        o.alpha_composite(im.resize((lado, lado), 0) if lado != 32 else im, (x, y))
+    return o
+
+
+def icones_poder():
+    """Ícones dos 12 poderes, na ordem de PODERES do game.js."""
+    veneno = Tela(32)
+    veneno.img = np.array(nuvem((0x2E6B2A, 0x5BB03C, 0xB6E86A), 15, 5))
+    for x in (11.5, 20.5):
+        veneno.chapa(veneno.m_oval(x, 15, 2.6, 3), 0x14240F)
+    veneno.chapa(veneno.m_poly([(16, 18), (17.8, 21), (14.2, 21)]), 0x14240F)
+    veneno.contorno()
+    giro = Tela(32)
+    for k, (y, l) in enumerate(((6, 13), (12, 10.5), (18, 7.5), (24, 4.5), (28.5, 2))):
+        giro.chapa(giro.m_oval(16 + (k % 2) * 1.6, y, l, 3.6), (0x6E86A8, 0x8FA6C4)[k % 2])
+        giro.chapa(giro.m_oval(15 + (k % 2) * 1.6, y - 1, l * 0.72, 1.5), 0xE8F2FF)
+    giro.contorno()
+    anel = Tela(32)
+    anel.chapa(anel.m_oval(16, 16, 13.5) & ~anel.m_oval(16, 16, 10.5), 0xF47A1C)
+    anel.chapa(anel.m_oval(16, 16, 12.6) & ~anel.m_oval(16, 16, 11.4), 0xFFD75A)
+    anel.contorno()
+    rastro = Tela(32)
+    for w, c in ((9, 0xC22A12), (6, 0xF47A1C), (3, 0xFFD75A)):
+        rastro.chapa(rastro.m_line([(28, 3), (13, 18)], 1, w * 1.7), c)
+    rastro.contorno()
+    d = estrela(0xC45CF0, 13, 0)
+    return [machado(1), varios((anel.imagem(), 32, 0, 0), (chama(1), 20, 6, 5)), floco(2), raio(),
+            varios((rastro.imagem(), 32, 0, 0), (pedra(), 24, 0, 8)), estaca(0x7FE0F0, 14.5, 5, 1), veneno.imagem(),
+            varios((d, 20, 0, 12), (d, 20, 12, 10), (d, 20, 5, 0)), giro.imagem(), santo(), vortice(0), espectro(1)]
+
+
 def fontes():
-    return {f for _, l in PODERES for f in l} | set(BONUS)
-
-
-def quadro(spec):
-    a = np.array(Image.open(dcss.FONTES / f"{spec}.png").convert("RGBA").crop((0, 0, 32, 32)))
-    a[a[..., 3] < 100] = 0
-    a[a[..., 3] > 0, 3] = 255
-    return Image.fromarray(a)
+    return set(BONUS)
 
 
 def poderes():
-    q = [quadro(f) for _, l in PODERES for f in l]
+    q = [im for _, l in PODERES for im in l]
     folha = Image.new("RGBA", (32 * 8, 32 * math.ceil(len(q) / 8)))
     for i, im in enumerate(q):
         folha.paste(im, (i % 8 * 32, i // 8 * 32))
     folha.save(RAIZ / "assets/sprites/poderes.png", optimize=True)
+    return folha
+
+
+def efeitos():
+    """0-3 explosão clara (o jogo tinge), 4-6 fogo no monstro, 7-8 gelo no monstro."""
+    claro = (0x9C9CA8, 0xD6D6DE, 0xFFFFFF)
+    l = [nuvem(claro, 9, 60, 6), nuvem(claro, 13, 61, 7), nuvem(claro, 15, 62, 8), nuvem(claro, 15, 62, 8, 0.62)]
+    l += [chama(i).resize((20, 20), 0) for i in range(3)] + [floco(1), floco(2)]
+    folha = Image.new("RGBA", (32 * len(l), 32))
+    for i, im in enumerate(l):
+        folha.paste(im, (i * 32 + (32 - im.width) // 2, (32 - im.height) // 2))
+    folha.save(RAIZ / "assets/sprites/efeitos.png", optimize=True)
     return folha
 
 
@@ -99,39 +335,64 @@ def bau(cor, i):
     return t.imagem()
 
 
-def alma(cor, n, i):
-    """Chama com rosto; quanto maior o nível, mais línguas de fogo e, no fim, uma coroa."""
+# símbolo de cada aspecto (7x7), na ordem de SOUL_ASPECTOS
+SIMBOLOS = [
+    ["#######", "#######", "#######", "#######", ".#####.", "..###..", "...#..."],  # muralha: escudo
+    ["...#...", "..###..", "..###..", ".#####.", ".#####.", ".#####.", "..###.."],  # maré: gota
+    ["#..#...", ".#..#..", "..#..#.", "...#..#", "..#..#.", ".#..#..", "#..#..."],  # eco: ondas
+    ["...#...", "..#.#..", ".##.##.", "###.###", ".##.##.", "..#.#..", "...#..."],  # estilhaço: cristal partido
+    ["...###.", "..###..", ".###...", ".#####.", "...##..", "..##...", ".##...."],  # tempestade: raio
+    [".####..", "######.", "##..##.", "#...##.", "...##..", "..##...", ".##...."],  # colheita: foice
+    ["...#...", "..##...", "..###..", ".#####.", "###.###", "##...##", ".##.##."],  # combustão: chama
+    [".#####.", "#######", "#..#..#", "#..#..#", "###.###", ".#####.", ".#.#.#."],  # ossos: caveira
+    ["..###..", ".#...#.", "#..#..#", "#.###.#", "#..#..#", ".#...#.", "..###.."],  # vazio: olho
+    ["#..#..#", "#..#..#", "##.#.##", "#######", "#######", ".......", "#######"],  # coroa
+]
+
+
+def alma(cor, n, a):
+    """Chama lisa em três tons com o símbolo do aspecto. O nível muda a cor e os adornos:
+    I chama, II e III línguas laterais, IV chifres de ferro, V de ouro, VI de ouro com brasas."""
     t = Tela(32)
-    q = i / 4 * math.tau
-    s = lambda k: math.sin(q + k) * 1.6
-    pal = ramp(cor)
-    alto = 3 - min(n, 3) * 0.4
-    t.pinta(t.m_poly(spline([(16 + s(0), alto), (20 + s(1), 10), (26, 16), (26, 23), (21, 29), (16, 30), (11, 29), (6, 23), (6, 16), (11 + s(2), 11)])), pal, 5)
-    for k in range(n):
-        lado = -1 if k % 2 else 1
-        x = 16 + lado * (8 + k // 2 * 2)
-        t.pinta(t.m_poly(spline([(x + s(k), 8 + k), (x + 3, 16 + k), (x, 21), (x - 3, 16 + k)])), pal, 2)
-    t.pinta(t.m_oval(16, 21, 6.4, 6.8), ramp(mix(cor, 0xFFFFFF, 0.55)), 3, contorno=False)
-    for x in (13.2, 18.8):
-        t.chapa(t.m_oval(x, 20.5, 1.5, 2.2), 0x1A1024)
-    t.chapa(t.m_oval(16, 25, 1.2, 1), 0x1A1024)
-    if n >= 4:
-        t.pinta(t.m_poly([(10, 14), (9, 7), (13, 10), (16, 5), (19, 10), (23, 7), (22, 14)]), ramp(0xF2C14E), 2)
+    tinta, escuro, meio, claro = mix(cor, 0x0A0612, 0.86), mix(cor, 0x1A0830, 0.5), mix(cor, 0x2A1040, 0.12), mix(cor, 0xFFFFFF, 0.7)
+    if n >= 3:
+        chifre = ramp(0x8A8CA0 if n == 3 else 0xE0A83C, 1.1)
+        for l in (-1, 1):
+            t.pinta(t.m_line(spline([(16 + l * 7, 21), (16 + l * 12.5, 18), (16 + l * 13, 9), (16 + l * 9.5, 4)], False), 5, 0.8), chifre, 2, dither=0)
+    fora = [(16, 1.5), (19, 8), (24.5, 14), (25, 22), (21, 28.5), (16, 30), (11, 28.5), (7, 22), (7.5, 14), (13, 8)]
+    corpo = t.m_poly(spline(fora))
+    if n >= 1:
+        for l in (-1, 1)[: n]:
+            corpo |= t.m_poly(spline([(16 + l * 8, 6.5 if n > 1 else 8), (16 + l * 9.5, 13), (16 + l * 8, 20), (16 + l * 4, 18), (16 + l * 6, 12)]))
+    t.chapa(corpo, meio)
+    # sombra só do lado direito e embaixo: um corte liso, sem pontilhado
+    luz = t.m_poly(spline([(x - 3.2, y - 2.2) for x, y in fora])) | t.m_oval(12, 18, 5.5, 9)
+    t.chapa(corpo & ~luz, escuro)
+    miolo = t.m_poly(spline([(16, 9), (19, 13), (22, 18), (21.5, 24), (16, 27.5), (10.5, 24), (10, 18), (13, 13)]))
+    t.chapa(miolo, claro)
+    for y, l in enumerate(SIMBOLOS[a]):
+        for x, c in enumerate(l):
+            if c == "#":
+                t.img[16 + y, 13 + x] = (*tinta, 255)
+    if n == 5:
+        for x, y in ((3, 25), (28, 25), (3, 3), (28, 3)):
+            t.chapa(t.m_poly([(x, y - 2), (x + 1.6, y), (x, y + 2), (x - 1.6, y)]), 0xFFE9A8)
     t.contorno()
     return t.imagem()
 
 
-def grade(nome, desenha):
-    folha = Image.new("RGBA", (32 * 4, 32 * 6))
+def grade(nome, desenha, cols=4):
+    folha = Image.new("RGBA", (32 * cols, 32 * 6))
     for n, cor in enumerate(NIVEIS):
-        for i in range(4):
+        for i in range(cols):
             folha.paste(desenha(cor, n, i), (i * 32, n * 32))
     folha.save(RAIZ / f"assets/sprites/{nome}.png", optimize=True)
     return folha
 
 
 def main():
-    ims = [poderes(), bonus(), grade("saque", lambda c, n, i: bau(c, i)), grade("almas", alma)]
+    ims = [poderes(), bonus(), grade("saque", lambda c, n, i: bau(c, i)), grade("almas", alma, 10)]
+    efeitos()
     n, fr = 0, []
     for nome, l in PODERES:
         fr.append(f"{nome}: [{n}, {len(l)}]")

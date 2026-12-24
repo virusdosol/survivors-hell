@@ -2,6 +2,19 @@
 
 ## [Não lançado]
 
+### Visual medieval, almas com ataque próprio e celular
+- **Parede só barra a passagem.** Antes, encostar numa quina podia arremessar o herói.
+- **Labirinto maior:** 17×11 salas, 25 becos sem saída, cada um com um enfeite, e 9 caminhos que dão voltas.
+- **Almas:** sprites novos, limpos, com o símbolo de cada chefe. Os 10 chefes aliados e os 9 tipos de monstro invocado têm ataque próprio.
+- A dica da alma mostra as três partes: o chefe e o golpe dele, o monstro que invoca e o golpe dele, e o bônus para você.
+- **HUD e menus medievais:** barra de vida com caveira, barra do chefe com as fases, molduras de ferro finas e fonte gótica nos títulos.
+- **Tela de entrada** com o nome do jogo, brasas subindo e botão "Continuar" quando há progresso salvo.
+- **Celular detectado sozinho:** direcional, botões de esquiva, habilidade, relíquia e conversa, menus em tela cheia e ficha do item com as ações. Funciona deitado e em pé.
+- O jogo pausa quando a aba fica escondida.
+- Poderes, efeitos, baús e ícones de poder redesenhados em cor chapada. Cidade com fonte de sangue e árvores no tom do jogo. Monstros, heróis, NPCs, chefes e cenários dos chefes não mudaram.
+- Chefe 10 com vida ×1,25 e dano ×1,28 em relação à versão anterior, porque os aliados ficaram mais fortes.
+- `tools/gerar_hud.py`; `tools/build.py` também embute as imagens do CSS.
+
 ### Labirinto, pausa, almas e poderes
 - **Chefes** com sprite 1,5 vez maior (o último, quase o dobro), muito mais vida e dano, e 10 golpes novos: fendas, muralha de energia, espiral, orbes, raio giratório, solo profano, marca, clones, totens e nova. O chefe 10 tem 5 fases e a arena encolhe.
 - **Labirinto** separado da cidade, com os 10 portões, escuridão, braseiros e minimapa do que já foi explorado. O portão 10 fica no fim e é maior. A entrada é a porta no centro da praça nova.
