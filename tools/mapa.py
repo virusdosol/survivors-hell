@@ -14,11 +14,11 @@ GRUPOS = {
     "Base e save": "f p _ b",
     "Cidade": "CITY_MAP V se en tn rn np",
     "Classes, skills e atributos": "tr nr rr ar sd lo dd ef tc is nc",
-    "Itens e loja": "or sr shopGen ea al ul lc el tl il",
-    "Ícones e dicas": "relicCell weaponCell helmetCell armorCell icKey icUrl icEl na attachItemTip itemHover openItemMenu",
+    "Itens e loja": "or sr shopGen ITEM_POW ITEM_COST ITEM_PRICE ITEM_W itemPrice sellValue ea al ul lc el tl il",
+    "Ícones e dicas": "ICONE_FAMILIAS icone iconCell icUrl icEl icoEl na itemBox attachItemTip fillItemTip openItemMenu",
     "Menus e sessão": "da od sf",
-    "Chefes dos portais": "ii ti ni ri cu uu du r_",
-    "Horda": "ip rp op sp HORDE POWER_KINDS SOUL_PRICE WAVE_COMBOS up cp em tm dm eh dh",
+    "Chefes": "ii ni ri cu bossGold BOSS_MOVES BOSS_KIT portalBossHp portalBossDamage CHEFE_SHEETS",
+    "Horda": "ip rp op sp HORDE POWER_KINDS SOUL_PRICE WAVE_COMBOS up cp em RUN_UPS tm ghostBonus ghostShare dm eh dh",
     "Sprites": "HORDE_SKINS MON_ANIMS HERO heroUpdate uf",
 }
 

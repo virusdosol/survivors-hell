@@ -1,0 +1,67 @@
+// Simulador de balanceamento: roda a simulação da horda e dos portais sem navegador, com um robô de reação humana.
+// Uso: node tools/balanceamento.js                 → ondas e portais das 3 classes em 3 perfis (leva cerca de 1 min)
+// O robô não absorve fantasmas; use EAT=1 para ele segurar R com o Ceifador.
+const fs=require('fs'),vm=require('vm'),path=require('path');
+let s=fs.readFileSync(path.join(__dirname,'../src/game/game.js'),'utf8');
+s=s.slice(0,s.indexOf('var dh = class extends')).replace(/^\s*import .*$/mg,'')+';globalThis.X={dm,ef,nr,ea,tc,ar,up,ii,HORDE,cp,BOSS_MOVES,itemPrice,tm,shopGen,sellValue,icUrl:0,iconCell};';
+// remove o carregador de módulos do topo
+s=s.replace(/\(function \(\) \{\n  let e = document\.createElement\(`link`\)[\s\S]*?\n\}\)\(\);\n/,'');
+const stub=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k==='prototype'?{}:stub,apply:()=>stub,construct:()=>({})});
+const w={console,Math,setTimeout:()=>0,Image:function(){},document:stub,localStorage:undefined,innerWidth:1280,innerHeight:720};w.window=w;w.Phaser={Scene:class{},GameObjects:{Container:class{},Graphics:class{}},Math:stub,Textures:stub,Input:stub,Scale:stub,AUTO:0};w.globalThis=w;w.addEventListener=()=>{};
+w.fetch=()=>{};
+vm.createContext(w);vm.runInContext(s,w);
+const X=w.X;
+const MAIN={vanguard:['strength','vitality'],reaper:['strength','agility'],arcanist:['intellect','vitality']};
+const GEAR={vanguard:['elmo','armadura','relicario','ring'],reaper:['capacete','peitoral','amuleto','bracelet'],arcanist:['coroa','couraca','orbe','amulet']};
+// perfil: nivel do perfil L, nivel de equipamento g (1..10) ou 0
+function build(cls,L,g,o={}){
+  let c=X.nr[cls],a={...c.baseAttributes};
+  if(cls==='reaper'){a.strength+=Math.ceil(L*.35);a.agility+=Math.floor(L*.3);a.vitality+=Math.floor(L*.35)}else{a[MAIN[cls][0]]+=Math.ceil(L*.6);a[MAIN[cls][1]]+=Math.floor(L*.4);}
+  let eq={};const find=(re)=>Object.keys(X.ea).find(k=>re.test(k));
+  if(g>0){const G=GEAR[cls];
+   eq.weapon=find(new RegExp(`^shop_weapon_${cls}_${g}$`));eq.helmet=find(new RegExp(`^shop_helmet_${G[0]}_${g}$`));eq.armor=find(new RegExp(`^shop_armor_${G[1]}_${g}$`));eq.relic=find(new RegExp(`^shop_relic_${G[2]}_${g}$`));
+   for(let i=1;i<=3;i++)eq['acc'+i]=find(new RegExp(`^shop_acc_\\w+_${Math.max(1,Math.ceil(g*.6))}$`));}
+  if(o.relic)eq.relic=o.relic;
+  let sk={},pts=L;for(const n of X.ar.filter(n=>n.cls===cls)){const r=Math.min(n.maxRank,Math.ceil(pts*.35));sk[n.id]=r;pts-=r;if(pts<=0)break;}
+  const m=X.tc(sk,cls);for(const[k,v]of Object.entries(c.passive.modifiers))m[k]+=v;
+  return {classId:cls,...X.ef({classId:cls,effectiveAttributes:a,equipment:Object.fromEntries(Object.entries(eq).filter(([,v])=>v).map(([k,v])=>[k,{itemId:v}])),modifiers:m}),relicId:eq.relic&&/^relic-/.test(eq.relic)?eq.relic:null,eq};
+}
+const rng=(e)=>{let t=e>>>0;return()=>{t=(t+0x6d2b79f5)>>>0;let e=t;return((e=Math.imul(e^(e>>>15),e|1)),(((e^=e+Math.imul(e^(e>>>7),e|61))^(e>>>14))>>>0)/4294967296)}};
+// jogador mediano: reage com atraso, mantém distância da arma, sai das áreas marcadas
+function play(cfg,{maxT=600,maxWave=99,skill=+(process.env.SK||.6),trace}={}){
+  const sim=new X.dm(cfg),dt=1/30,R=rng(cfg.seed||1);let t=0,ev={},dir={x:1,y:0},think=0,inp={moveX:0,moveY:0},log=[],bossT=null,bossN=0,taken=0;
+  sim.onPickup=()=>{};const want={vanguard:58,reaper:58,arcanist:230}[cfg.classId];
+  while(!sim.ended&&t<maxT){t+=dt;
+    if(sim.levelChoice){const L=sim.levelChoice.map(id=>X.tm.find(u=>u.id===id));const c=L.find(u=>u.cat==='ataque')||L[0];const surv=L.find(u=>u.cat==='sobrevivencia');sim.chooseUpgrade((R()<.35&&surv?surv:c).id);continue;}
+    if(sim.checkpointPending){trace&&trace(sim,t);if(sim.wave>=maxWave)break;sim.resolveCheckpoint('continue');continue;}
+    const p=sim.player;think-=dt;inp={moveX:inp.moveX,moveY:inp.moveY,consume:inp.consume};
+    if(think<=0){think=(.12+.1*R())*(skill<1?2.2:1);let vx=0,vy=0;
+      const boss=sim.boss;let near=null,nd=1e9;for(const m of sim.enemies)if(m.active){const d=Math.hypot(m.x-p.x,m.y-p.y);if(d<nd){nd=d;near=m}
+        if(d<want*.8){vx-=(m.x-p.x)/d*(1-d/want);vy-=(m.y-p.y)/d*(1-d/want)}}
+      const tg=boss||near;if(tg){const d=Math.hypot(tg.x-p.x,tg.y-p.y)||1,w=boss===tg?want+tg.radius*.6:want;const k=d>w?1:-.5;vx+=(tg.x-p.x)/d*k+-(tg.y-p.y)/d*.5;vy+=(tg.y-p.y)/d*k+(tg.x-p.x)/d*.5;}
+      const c=Math.hypot(p.x,p.y);if(c>(sim.arenaR||1120)*.8){vx-=p.x/c*1.5;vy-=p.y/c*1.5}
+      for(const q of sim.projectiles)if(q.active&&q.hostile){const dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);if(d<90&&R()<skill*.8){const v=Math.hypot(q.vx,q.vy);const s=Math.sign(dx*-q.vy+dy*q.vx)||1;vx+=-q.vy/v*s*1.6;vy+=q.vx/v*s*1.6;}}
+      for(const h of sim.hazards)if(!h.friendly&&h.t<h.tMax*.75){
+        if(h.shape==='line'){const ux=Math.cos(h.ang),uy=Math.sin(h.ang),dx=p.x-h.x,dy=p.y-h.y,l=dx*ux+dy*uy,s=dx*-uy+dy*ux;if(l>-20&&l<h.len+30&&Math.abs(s)<h.w+24){vx+=-uy*Math.sign(s||1)*4;vy+=ux*Math.sign(s||1)*4;if(h.t<.25&&R()<.7*skill)inp.dash=true}}
+        else if(sim.hazardHits(h,p.x,p.y,18)){const dx=p.x-h.x,dy=p.y-h.y,d=Math.hypot(dx,dy)||1,s=h.shape==='ring'&&d<(h.r+h.r0)/2?-1:1;vx+=dx/d*s*4;vy+=dy/d*s*4;const need=(h.shape==='ring'&&s<0?d-h.r0:h.r-d)+18;if(need>h.t*185&&R()<.85*skill)inp.dash=true}}
+      const v=Math.hypot(vx,vy)||1;inp.moveX=vx/v;inp.moveY=vy/v;
+      inp.ability=nd<(cfg.classId==='arcanist'?300:110)&&R()<.5;inp.relic=nd<260&&R()<.3;inp.pick=cfg.classId==='reaper'||R()<.3;inp.consume=!!process.env.EAT&&(inp.consume?sim.allies.length>5:sim.allies.length>25);
+      }
+    if(bossT===null&&sim.boss)bossT=t; if(bossT!==null&&!sim.boss){log.push(+(t-bossT).toFixed(1));bossT=null}
+    const hp=p.hp;const evs=sim.step(dt,inp);inp.dash=inp.ability=inp.relic=inp.pick=false;
+  }
+  return{t,wave:sim.wave,lvl:sim.runLevel,kills:sim.runKills,coins:sim.runCoins,xp:sim.totalXp,reason:sim.endReason||'limite',boss:log,hp:sim.player.hp/sim.maxHp,ghosts:sim.allies.length,force:sim.ghostForce,sim};
+}
+
+const {fork}=require('child_process'),md=a=>[...a].sort((x,y)=>x-y)[a.length>>1],CL=['vanguard','reaper','arcanist'];
+if(process.argv[2]==='--tarefa'){
+  const [tipo,c,L,g,n]=[process.argv[3],process.argv[4],...process.argv.slice(5).map(Number)],b=build(c,L,g),r=[],T0=Date.now();
+  if(tipo==='horda'){for(let i=0;i<5&&Date.now()-T0<12000;i++)r.push(play({...b,seed:i*77+3,startWave:1},{maxT:3000,maxWave:60}));
+    console.log(`horda     nível ${L} equip ${g} ${c.padEnd(9)} chega à ${md(r.map(x=>x.wave))} [${r.map(x=>x.wave)}] ouro ${md(r.map(x=>x.coins))} chefes ${r[0].boss.join('/')}s`);}
+  else{for(let i=0;i<12;i++)r.push(play({...b,seed:i*91+5,boss:X.ii[n-1]},{maxT:400}));const w=r.filter(x=>x.reason==='boss-victory');
+    console.log(`portal ${String(n).padStart(2)} nível ${L} equip ${g} ${c.padEnd(9)} vence ${w.length}/12 em ${w.length?md(w.map(x=>x.t|0)):'-'}s`);}
+}else{
+  const fila=[];for(const[L,g]of[[0,0],[20,5],[40,8]])for(const c of CL)fila.push(['horda',c,L,g]);
+  for(const[n,L,g]of[[1,8,2],[5,28,6],[10,55,10]])for(const c of CL)fila.push(['portal',c,L,g,n]);
+  const prox=()=>{const t=fila.shift();t&&fork(__filename,['--tarefa',...t.map(String)]).on('exit',prox)};for(let i=0;i<4;i++)prox();
+}

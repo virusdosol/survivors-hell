@@ -16,8 +16,11 @@ Abra o arquivo `jogar.html` (fica na pasta ao lado deste zip) com duplo clique n
 - `tools/slice_sheet.py` — recorta sheets de assets gerados e remove o fundo magenta.
 - `marca/` — ícone, logo, miniatura e fundo da tela inicial.
 - `docs/` — prompts para gerar novos assets e capturas de tela.
+- `MAPA-DO-CODIGO.md` — resumo do código: onde fica cada sistema e as fórmulas.
+- `tools/balanceamento.js` — simulador das classes (`node tools/balanceamento.js`).
 - `CHANGELOG.md` — histórico de mudanças.
 
 ## Controles
 - Tela inicial: Enter, Espaço ou clique em START GAME!
-- Movimento: setas / WASD. Interação: E.
+- Movimento: setas / WASD. Interagir e pegar itens: E. Esquiva: Espaço.
+- Habilidade da classe: Q. Relíquia de chefe: F. Absorver fantasmas (Ceifador): segurar R. Mochila: H. Pausa: Esc.

@@ -202,3 +202,42 @@
 #game-root .panel-body.inv-fit .acc-col .slot.slot-mini{width:36px;height:36px}
 #game-root .panel-body.inv-fit .equip-center .slot.equip-slot{width:48px;height:48px}
 #game-root .panel-body.inv-fit .equip-stats .stat-row{padding:2px 0}
+
+/* ===== Ícones e grades de itens: toda célula tem o mesmo tamanho, para nada se sobrepor ===== */
+#game-root{--cell:clamp(38px,min(5.4vw,7.2vh),52px)}
+.ico{image-rendering:pixelated;display:block;flex:none;pointer-events:none}
+#game-root .slot.cell,#game-root .bag-grid .slot.cell.slot-empty{position:relative;width:var(--cell);height:var(--cell);min-width:0;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+#game-root .slot.cell.slot-empty{cursor:default}
+#game-root .slot.cell .ico{width:80%;height:80%;object-fit:contain;transition:transform .12s ease-out}
+#game-root .slot.cell:not(.slot-empty):hover .ico{transform:scale(1.14)}
+#game-root .slot.cell .qty{position:absolute;right:1px;bottom:0;font-size:12px;font-weight:700;letter-spacing:0;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 2px #000;pointer-events:none}
+#game-root .slot.cell.off .ico,#game-root .slot.cell.poor .ico{opacity:.38}
+#game-root .slot.cell::after{content:"";position:absolute;left:22%;right:22%;bottom:1px;height:2px;border-radius:2px;background:var(--rar,transparent);opacity:.85}
+#game-root .rar-uncommon{--rar:#55dd55}
+#game-root .rar-rare{--rar:#4da6ff}
+#game-root .rar-epic{--rar:#a855f7}
+#game-root .rar-legendary{--rar:#ffa23a}
+#game-root .rar-mythic{--rar:#ff5c8a}
+#game-root .slot.cell.slot-empty::after,#game-root .slot.cell:has(.qty)::after{display:none}
+#game-root .bag-grid.cols-10{display:grid;grid-template-columns:repeat(10,var(--cell));gap:4px;justify-content:center;width:max-content;max-width:100%;margin:0 auto;padding:6px 10px}
+#game-root .silhouette{opacity:.28;filter:grayscale(1)}
+#game-root .panel-body.bank-body{padding:8px 14px 12px;overflow:hidden}
+#game-root .bank-body .tabs{margin-bottom:6px}
+#game-root .bank-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:calc(var(--cell)*10 + 56px);max-width:100%;margin:6px auto 4px;font-size:12px;color:var(--muted)}
+#game-root .bank-head h3{margin:0}
+#game-root .bank-head .btn{padding:4px 12px;font-size:12px}
+#game-root .bank-head .gold-line{margin:0}
+#game-root .cls-row{display:flex;gap:10px;justify-content:center;margin:0 0 10px}
+#game-root .cls-row .icon-btn{display:flex;align-items:center;justify-content:center;padding:0}
+#game-root .shop-rows{display:flex;flex-direction:column;gap:6px;align-items:center;padding:12px 14px;width:max-content;max-width:100%;margin:0 auto}
+#game-root .shop-row{display:grid;grid-template-columns:repeat(11,var(--cell));gap:4px}
+#game-root .lvl-card .ico{margin:0 auto 6px}
+#item-tip{pointer-events:none}
+#item-tip .up{color:#7fd18a}
+#item-tip .down{color:#ff8a8a}
+/* Abas ocupam a largura do painel e cada uma cresce conforme o texto: nada é cortado */
+#game-root .panel-body .tabs{display:flex;width:100%;box-sizing:border-box;gap:4px}
+#game-root .panel-body .tabs .btn{flex:1 1 auto;font-size:clamp(9px,1.9vw,13px);letter-spacing:.3px;padding:8px clamp(3px,.8vw,10px)}
+#game-root .panel-body .shop-area.bag-grid:not(.cols-10){justify-items:center}
+/* Avisos abaixo dos contadores de moedas e abates */
+#game-root .toast-stack{top:74px}

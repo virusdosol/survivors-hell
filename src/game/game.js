@@ -124,12 +124,34 @@ var l = c(
 // Acessórios: 5 slots pequenos (livros, joias, amuletos...) além de capacete/armadura/arma/relíquia.
 const ACC_SLOTS = [`acc1`, `acc2`, `acc3`];
 const ACC_KINDS = {
-  book: { name: `Livro`, stats: (t) => ({ int: 3 * t }), icons: [`📓`, `📒`, `📘`, `📙`, `📖`] },
-  ring: { name: `Anel`, stats: (t) => ({ agi: 3 * t }), icons: [`⚪`, `🔵`, `💍`, `💎`, `🌟`] },
-  amulet: { name: `Amuleto`, stats: (t) => ({ vit: 4 * t }), icons: [`📿`, `📿`, `🧿`, `🧿`, `🔮`] },
-  talisman: { name: `Talismã`, stats: (t) => ({ str: 3 * t }), icons: [`🍀`, `🪶`, `🧧`, `🏵️`, `☯️`] },
-  bracelet: { name: `Bracelete`, stats: (t) => ({ str: t, agi: t, int: t, vit: t }), icons: [`🔗`, `⛓️`, `🥏`, `💫`, `🌀`] },
+  book: { name: `Livro`, w: { int: 1.7 } },
+  ring: { name: `Anel`, w: { agi: 1.8 } },
+  amulet: { name: `Amuleto`, w: { vit: 1.9 } },
+  talisman: { name: `Talismã`, w: { str: 1.6 } },
+  bracelet: { name: `Bracelete`, w: { str: 0.5, agi: 0.5, int: 0.5, vit: 0.5 } },
 };
+// Curva única de poder: todo item do mesmo nível (0 a ~10) tem força parecida, venha da loja, da horda ou de chefe.
+// Os atributos crescem 25% por nível e o preço 80%: melhorar sempre compensa, mas fica cada vez mais caro.
+const ITEM_POW = (nivel) => 1.25 ** nivel;
+const ITEM_COST = (nivel) => 1.8 ** nivel;
+const ITEM_PRICE = { weapon: 180, armor: 145, helmet: 100, relic: 155, accessory: 90 };
+const ITEM_W = {
+  helmet: { elmo: { vit: 2.6, str: 1 }, capacete: { vit: 2.6, agi: 1.1 }, coroa: { vit: 2.4, int: 1.2 }, base: { vit: 3 } },
+  armor: { armadura: { vit: 5.6 }, peitoral: { vit: 4, agi: 1.6 }, couraca: { vit: 4, str: 1.4 }, base: { vit: 5 } },
+  relic: { relicario: { str: 2.4, vit: 2 }, orbe: { int: 2.8, vit: 1.8 }, amuleto: { agi: 2.8, vit: 1.8 }, base: { str: 1.5, agi: 1.5, int: 1.5, vit: 1.5 } },
+  weapon: { vanguard: { str: 6 }, reaper: { str: 3.6, agi: 3 }, arcanist: { int: 6.6 } },
+};
+const DROP_LEVEL = [0, 2, 4, 6, 8]; // drop de tier 1 a 5 equivale a estes níveis da loja
+const ACC_LEVEL = [0, 2, 4, 6, 8, 9];
+const bossLevel = (n) => 4 + 0.7 * (n - 1);
+function itemStats(w, nivel) {
+  return Object.fromEntries(Object.entries(w).map(([k, v]) => [k, Math.max(1, Math.round(v * ITEM_POW(nivel)))]));
+}
+function itemPrice(slot, nivel) {
+  let p = ITEM_PRICE[slot] * ITEM_COST(nivel),
+    r = p < 200 ? 5 : p < 2000 ? 10 : 50;
+  return Math.round(p / r) * r;
+}
 function slotFits(itemSlot, key) {
   return itemSlot === key || (itemSlot === `accessory` && ACC_SLOTS.includes(key));
 }
@@ -1618,92 +1640,71 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     vanguard: {
       id: `vanguard`,
       name: `Vanguarda`,
-      description: `Combatente de linha de frente. Arcos curtos e fortes, muita resistência.`,
+      description: `Linha de frente. Golpes fortes em arco, muita vida e defesa.`,
       accentColor: `#c8843a`,
       weaponType: `sword`,
       baseWeaponItemId: `weapon_vanguard_iron_sword`,
-      baseAttributes: { strength: 6, agility: 3, intellect: 1, vitality: 5 },
-      attack: {
-        pattern: `arc`,
-        damage: 14,
-        cooldownSeconds: 0.8,
-        range: 70,
-        arcDegrees: 120,
-        projectilesPerShot: 1,
-      },
+      baseAttributes: { strength: 6, agility: 3, intellect: 1, vitality: 7 },
       activeAbility: {
         id: `vanguard_charge`,
         name: `Investida`,
-        description: `Avança numa linha reta e atinge tudo no caminho.`,
-        cooldownSeconds: 6,
+        description: `Avança sem poder ser ferido, atordoa quem estiver no caminho e recebe 35% menos dano por 3 s.`,
+        cooldownSeconds: 7,
         durationSeconds: 0,
-        damageMultiplier: 3,
+        stunSeconds: 1.2,
+        guardSeconds: 3,
+        damageMultiplier: 3.2,
         effect: `dash-impact`,
       },
-      passive: { name: `Couraça`, description: `+10% de vida máxima.`, modifiers: { maxHpPct: 10 } },
+      passive: { name: `Couraça`, description: `+8% de vida máxima e +8 de defesa.`, modifiers: { maxHpPct: 8, defensePct: 8 } },
     },
     reaper: {
       id: `reaper`,
       name: `Ceifador`,
-      description: `Foice de arcos largos e área. Alcance intermediário, controle da multidão.`,
+      description: `Foice que acerta tudo ao redor e almas que lutam ao seu lado.`,
       accentColor: `#7b4fb8`,
       weaponType: `scythe`,
       baseWeaponItemId: `weapon_reaper_iron_scythe`,
-      baseAttributes: { strength: 4, agility: 5, intellect: 3, vitality: 3 },
-      attack: {
-        pattern: `spin`,
-        damage: 9,
-        cooldownSeconds: 0.6,
-        range: 90,
-        arcDegrees: 300,
-        projectilesPerShot: 1,
-      },
+      baseAttributes: { strength: 4, agility: 5, intellect: 2, vitality: 4 },
       activeAbility: {
         id: `reaper_spectral_whirl`,
         name: `Redemoinho Espectral`,
-        description: `Gira a foice por três segundos, atingindo tudo ao redor e coleta as almas do chão para o seu exército.`,
+        description: `Gira a foice por 3 s, ferindo tudo ao redor, e recolhe as almas do chão. Os fantasmas mais próximos giram junto.`,
         cooldownSeconds: 9,
         durationSeconds: 3,
-        damageMultiplier: 1.5,
+        damageMultiplier: 0.9,
         effect: `spectral-whirl`,
         soulHarvest: true,
       },
       passive: {
         name: `Sede Espectral`,
-        description: `+3% do dano causado vira vida.`,
-        modifiers: { lifestealPct: 3 },
+        description: `+3% do dano causado vira vida e +12 de defesa.`,
+        modifiers: { lifestealPct: 3, defensePct: 12 },
       },
     },
     arcanist: {
       id: `arcanist`,
       name: `Arcanista`,
-      description: `Projéteis mágicos de longo alcance com efeitos elementais.`,
+      description: `Projéteis de longo alcance que queimam, congelam e eletrocutam. Pouca vida.`,
       accentColor: `#4aa3df`,
       weaponType: `staff`,
       baseWeaponItemId: `weapon_arcanist_oak_staff`,
       baseAttributes: { strength: 1, agility: 3, intellect: 7, vitality: 3 },
-      attack: {
-        pattern: `projectile`,
-        damage: 7,
-        cooldownSeconds: 0.5,
-        range: 260,
-        arcDegrees: 0,
-        projectilesPerShot: 1,
-      },
       activeAbility: {
         id: `arcanist_arcane_blast`,
         name: `Explosão Arcana`,
-        description: `Libera uma explosão de área onde há mais inimigos e congela todos os monstros por 3s.`,
-        cooldownSeconds: 4,
+        description: `Explode onde há mais inimigos e congela os monstros próximos por 2 s. Chefes só ficam lentos.`,
+        cooldownSeconds: 9,
         durationSeconds: 0,
-        freezeSeconds: 3,
-        damageMultiplier: 4,
+        freezeSeconds: 2,
+        freezeRadius: 320,
+        damageMultiplier: 4.5,
         effect: `arcane-explosion`,
       },
       passive: {
         name: `Afinidade Elemental`,
-        description: `+8% de chance de efeito elemental.`,
-        modifiers: { effectChancePct: 8 },
+        description: `+12% de chance de efeito elemental.`,
+        modifiers: { effectChancePct: 12 },
       },
     },
   },
@@ -1714,7 +1715,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     cooldownReductionPct: 0,
     dashCooldownReductionPct: 0,
     defensePct: 0,
-    pickupRadiusPct: 0,
     effectChancePct: 0,
     critChancePct: 0,
     rangePct: 0,
@@ -1725,7 +1725,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `v_str`,
       name: `Golpe Pesado`,
-      icon: `⚔️`,
       description: `+6% de dano por rank`,
       branch: `ataque`,
       cls: `vanguard`,
@@ -1737,7 +1736,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `v_crit`,
       name: `Esmagador`,
-      icon: `🎯`,
       description: `+6% de chance de crítico por rank`,
       branch: `ataque`,
       cls: `vanguard`,
@@ -1749,7 +1747,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `v_rush`,
       name: `Ímpeto`,
-      icon: `💨`,
       description: `+5% de velocidade de ataque por rank`,
       branch: `ataque`,
       cls: `vanguard`,
@@ -1761,7 +1758,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `v_titan`,
       name: `Golpe Titânico`,
-      icon: `🌋`,
       description: `+10% de dano por rank`,
       branch: `ataque`,
       cls: `vanguard`,
@@ -1774,7 +1770,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `v_dash`,
       name: `Passos Firmes`,
-      icon: `🥾`,
       description: `-8% no cooldown da esquiva por rank`,
       branch: `utilidade`,
       cls: `vanguard`,
@@ -1786,7 +1781,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `v_reach`,
       name: `Alcance Largo`,
-      icon: `📏`,
       description: `+8% de alcance dos ataques por rank`,
       branch: `utilidade`,
       cls: `vanguard`,
@@ -1798,7 +1792,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `v_rec`,
       name: `Recuperação`,
-      icon: `♻️`,
       description: `-6% no cooldown da habilidade ativa por rank`,
       branch: `utilidade`,
       cls: `vanguard`,
@@ -1810,7 +1803,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `v_vet`,
       name: `Veterano`,
-      icon: `🎖️`,
       description: `-5% no cooldown da habilidade ativa por rank`,
       branch: `utilidade`,
       cls: `vanguard`,
@@ -1823,7 +1815,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `v_vit`,
       name: `Couraça`,
-      icon: `🛡️`,
       description: `+4% de vida máxima por rank`,
       branch: `sobrevivencia`,
       cls: `vanguard`,
@@ -1835,7 +1826,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `v_guard`,
       name: `Guarda Firme`,
-      icon: `🧱`,
       description: `+4% de defesa por rank`,
       branch: `sobrevivencia`,
       cls: `vanguard`,
@@ -1847,7 +1837,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `v_leech`,
       name: `Sede de Sangue`,
-      icon: `🩸`,
       description: `+2% do dano causado vira vida por rank`,
       branch: `sobrevivencia`,
       cls: `vanguard`,
@@ -1859,7 +1848,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `v_bast`,
       name: `Muralha Viva`,
-      icon: `🏰`,
       description: `+5% de vida máxima por rank`,
       branch: `sobrevivencia`,
       cls: `vanguard`,
@@ -1872,7 +1860,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `r_edge`,
       name: `Fio Afiado`,
-      icon: `🗡️`,
       description: `+6% de dano por rank`,
       branch: `ataque`,
       cls: `reaper`,
@@ -1884,7 +1871,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `r_spin`,
       name: `Giro Rápido`,
-      icon: `🌀`,
       description: `+6% de velocidade de ataque por rank`,
       branch: `ataque`,
       cls: `reaper`,
@@ -1896,8 +1882,7 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `r_spec`,
       name: `Lâmina Espectral`,
-      icon: `👻`,
-      description: `+5% de chance de efeito por rank`,
+      description: `+5% de chance de um corte espectral extra (60% do dano) por rank`,
       branch: `ataque`,
       cls: `reaper`,
       maxRank: 3,
@@ -1908,7 +1893,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `r_reap`,
       name: `Ceifa Total`,
-      icon: `💀`,
       description: `+5% de chance de crítico por rank`,
       branch: `ataque`,
       cls: `reaper`,
@@ -1921,7 +1905,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `r_soul`,
       name: `Alma Faminta`,
-      icon: `🕯️`,
       description: `-7% no cooldown da habilidade ativa por rank`,
       branch: `utilidade`,
       cls: `reaper`,
@@ -1933,7 +1916,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `r_range`,
       name: `Foice Ampla`,
-      icon: `🌙`,
       description: `+10% de alcance por rank`,
       branch: `utilidade`,
       cls: `reaper`,
@@ -1945,7 +1927,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `r_dash`,
       name: `Passo Sombrio`,
-      icon: `🌑`,
       description: `-8% no cooldown da esquiva por rank`,
       branch: `utilidade`,
       cls: `reaper`,
@@ -1957,7 +1938,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `r_wave`,
       name: `Colheita Noturna`,
-      icon: `🌕`,
       description: `-5% no cooldown da habilidade ativa por rank`,
       branch: `utilidade`,
       cls: `reaper`,
@@ -1970,7 +1950,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `r_vamp`,
       name: `Sede Espectral`,
-      icon: `🩸`,
       description: `+3% do dano causado vira vida por rank`,
       branch: `sobrevivencia`,
       cls: `reaper`,
@@ -1982,7 +1961,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `r_def`,
       name: `Véu Frio`,
-      icon: `❄️`,
       description: `+4% de defesa por rank`,
       branch: `sobrevivencia`,
       cls: `reaper`,
@@ -1994,7 +1972,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `r_hp`,
       name: `Carne Sombria`,
-      icon: `🖤`,
       description: `+4% de vida máxima por rank`,
       branch: `sobrevivencia`,
       cls: `reaper`,
@@ -2006,7 +1983,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `r_drain`,
       name: `Dreno Vital`,
-      icon: `🧛`,
       description: `+4% do dano causado vira vida por rank`,
       branch: `sobrevivencia`,
       cls: `reaper`,
@@ -2019,7 +1995,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `a_focus`,
       name: `Foco Arcano`,
-      icon: `🔮`,
       description: `+6% de dano por rank`,
       branch: `ataque`,
       cls: `arcanist`,
@@ -2031,8 +2006,7 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `a_elem`,
       name: `Elementos Vivos`,
-      icon: `✨`,
-      description: `+6% de chance de efeito por rank`,
+      description: `+6% de chance de queimar, congelar ou eletrocutar por rank`,
       branch: `ataque`,
       cls: `arcanist`,
       maxRank: 4,
@@ -2043,7 +2017,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `a_storm`,
       name: `Tempestade Arcana`,
-      icon: `⚡`,
       description: `+5% de chance de crítico por rank`,
       branch: `ataque`,
       cls: `arcanist`,
@@ -2055,7 +2028,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `a_power`,
       name: `Poder Ancestral`,
-      icon: `🌟`,
       description: `+8% de dano por rank`,
       branch: `ataque`,
       cls: `arcanist`,
@@ -2068,7 +2040,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `a_reach`,
       name: `Longo Alcance`,
-      icon: `🏹`,
       description: `+8% de alcance por rank`,
       branch: `utilidade`,
       cls: `arcanist`,
@@ -2080,7 +2051,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `a_chan`,
       name: `Canalização`,
-      icon: `🌀`,
       description: `-7% no cooldown da habilidade ativa por rank`,
       branch: `utilidade`,
       cls: `arcanist`,
@@ -2092,7 +2062,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `a_mana`,
       name: `Fluxo Constante`,
-      icon: `🌊`,
       description: `+5% de velocidade de ataque por rank`,
       branch: `utilidade`,
       cls: `arcanist`,
@@ -2104,7 +2073,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `a_pulse`,
       name: `Pulso Arcano`,
-      icon: `💫`,
       description: `-5% no cooldown da habilidade ativa por rank`,
       branch: `utilidade`,
       cls: `arcanist`,
@@ -2117,7 +2085,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `a_ward`,
       name: `Barreira`,
-      icon: `🔰`,
       description: `+3% de defesa por rank`,
       branch: `sobrevivencia`,
       cls: `arcanist`,
@@ -2129,7 +2096,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `a_hp`,
       name: `Vitalidade Arcana`,
-      icon: `💚`,
       description: `+4% de vida máxima por rank`,
       branch: `sobrevivencia`,
       cls: `arcanist`,
@@ -2141,7 +2107,6 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `a_leech`,
       name: `Sifão de Mana`,
-      icon: `🩸`,
       description: `+3% do dano causado vira vida por rank`,
       branch: `sobrevivencia`,
       cls: `arcanist`,
@@ -2153,32 +2118,32 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
   ],
   or = { sellRatio: 0.5, minSellValue: 1, maxQuantityPerTransaction: 99 },
   sr = Object.freeze([
-    { itemId: `helmet_leather`, name: `Elmo de Couro`, category: `helmet`, rarity: `common`, price: 40 },
-    { itemId: `helmet_iron`, name: `Elmo de Ferro`, category: `helmet`, rarity: `uncommon`, price: 120 },
-    { itemId: `armor_leather`, name: `Armadura de Couro`, category: `armor`, rarity: `common`, price: 50 },
-    { itemId: `armor_chain`, name: `Cota de Malha`, category: `armor`, rarity: `rare`, price: 150 },
+    { itemId: `helmet_leather`, name: `Elmo de Couro`, category: `helmet`, rarity: `common`, price: 30 },
+    { itemId: `helmet_iron`, name: `Elmo de Ferro`, category: `helmet`, rarity: `uncommon`, price: 90 },
+    { itemId: `armor_leather`, name: `Armadura de Couro`, category: `armor`, rarity: `common`, price: 40 },
+    { itemId: `armor_chain`, name: `Cota de Malha`, category: `armor`, rarity: `uncommon`, price: 160 },
     {
       itemId: `weapon_vanguard_iron_sword`,
       name: `Espada de Ferro`,
       category: `weapon`,
-      rarity: `uncommon`,
-      price: 90,
+      rarity: `common`,
+      price: 50,
       requiredClass: `vanguard`,
     },
     {
       itemId: `weapon_reaper_iron_scythe`,
       name: `Foice de Ferro`,
       category: `weapon`,
-      rarity: `uncommon`,
-      price: 90,
+      rarity: `common`,
+      price: 50,
       requiredClass: `reaper`,
     },
     {
       itemId: `weapon_arcanist_oak_staff`,
       name: `Cajado de Carvalho`,
       category: `weapon`,
-      rarity: `uncommon`,
-      price: 90,
+      rarity: `common`,
+      price: 50,
       requiredClass: `arcanist`,
     },
     {
@@ -2201,94 +2166,44 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
 function shopGen() {
   let RAR = [`common`, `common`, `uncommon`, `uncommon`, `rare`, `rare`, `epic`, `epic`, `legendary`, `mythic`],
     ADJ = [`Simples`, `Reforçado`, `Templário`, `Rúnico`, `Brasonado`, `Arcano`, `Abissal`, `Ígneo`, `Celeste`, `Imortal`],
-    price = (i) => Math.round(40 * 1.9 ** i),
-    mul = (i) => 1.5 ** i,
-    out = [];
-  let hic = [`🪖`, `⛑️`, `🎖️`, `🏅`, `👑`, `🧢`, `🎓`, `🔱`, `🌟`, `💠`],
-    aic = [`🦺`, `🥋`, `🛡️`, `🧥`, `🏰`, `🥼`, `🦾`, `⚙️`, `🔥`, `🌌`],
-    wic = {
-      vanguard: [`🗡️`, `⚔️`, `🔱`, `🪓`, `🌟`, `🔪`, `🔥`, `🦴`, `🌑`, `💫`],
-      reaper: [`🌾`, `🪝`, `🪚`, `🌘`, `🥀`, `🌪️`, `🦷`, `🌙`, `🩸`, `☠️`],
-      arcanist: [`🪄`, `🔮`, `🎋`, `🌩️`, `✨`, `🔆`, `🌋`, `🗿`, `🌠`, `🪐`],
-    },
-    ric = [`📿`, `🔮`, `🧿`, `💎`, `🪬`, `🏺`, `📜`, `🌀`, `🔯`, `☄️`];
-  for (let [fk, fname] of [
-    [`elmo`, `Elmo`],
-    [`capacete`, `Capacete`],
-    [`coroa`, `Coroa`],
-  ])
-    for (let i = 0; i < 10; i++)
-      out.push({
-        itemId: `shop_helmet_${fk}_${i + 1}`,
-        name: `${fname} ${ADJ[i]}`,
-        category: `helmet`,
-        rarity: RAR[i],
-        price: price(i),
-        icon: hic[i],
-        stats: { vit: Math.round(3 * mul(i)) },
-      });
-  for (let [fk, fname] of [
-    [`armadura`, `Armadura`],
-    [`peitoral`, `Peitoral`],
-    [`couraca`, `Couraça`],
-  ])
-    for (let i = 0; i < 10; i++)
-      out.push({
-        itemId: `shop_armor_${fk}_${i + 1}`,
-        name: `${fname} ${ADJ[i]}`,
-        category: `armor`,
-        rarity: RAR[i],
-        price: price(i),
-        icon: aic[i],
-        stats: { vit: Math.round(5 * mul(i)) },
-      });
-  for (let [cls, fname, base] of [
-    [`vanguard`, `Espada`, (m) => ({ str: Math.round(6 * m) })],
-    [`reaper`, `Foice`, (m) => ({ str: Math.round(3 * m), agi: Math.round(3 * m) })],
-    [`arcanist`, `Cajado`, (m) => ({ int: Math.round(7 * m) })],
-  ])
-    for (let i = 0; i < 10; i++)
-      out.push({
-        itemId: `shop_weapon_${cls}_${i + 1}`,
-        name: `${fname} ${ADJ[i]}`,
-        category: `weapon`,
-        rarity: RAR[i],
-        price: price(i),
-        requiredClass: cls,
-        icon: wic[cls][i],
-        stats: base(mul(i)),
-      });
-  for (let [fk, fname] of [
-    [`relicario`, `Relicário`],
-    [`orbe`, `Orbe`],
-    [`amuleto`, `Amuleto Sagrado`],
-  ])
-    for (let i = 0; i < 10; i++)
-      out.push({
-        itemId: `shop_relic_${fk}_${i + 1}`,
-        name: `${fname} ${ADJ[i]}`,
-        category: `relic`,
-        rarity: RAR[i],
-        price: price(i),
-        icon: ric[i],
-        stats: { int: Math.round(4 * mul(i)), vit: Math.round(3 * mul(i)) },
-      });
-  let ARAR = [`common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`],
-    AADJ = [`Simples`, `Reforçado`, `Arcano`, `Rúnico`, `Celeste`, `Imortal`];
+    AADJ = [`Simples`, `Templário`, `Brasonado`, `Arcano`, `Celeste`, `Imortal`],
+    ARAR = [`common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`],
+    out = [],
+    // concorda o adjetivo com o nome: Espada Arcana, Elmo Arcano
+    named = (name, adj) => `${name} ${/^(Armadura|Couraça|Espada|Foice|Pulseira)/.test(name) ? adj.replace(/o$/, `a`) : adj}`,
+    add = (category, id, name, w, extra = {}) => {
+      for (let i = 0; i < 10; i++)
+        out.push({
+          itemId: `${id}_${i + 1}`,
+          name: named(name, ADJ[i]),
+          category,
+          rarity: RAR[i],
+          price: itemPrice(category, i),
+          stats: itemStats(w, i),
+          ...extra,
+        });
+    };
+  add(`helmet`, `shop_helmet_elmo`, `Elmo`, ITEM_W.helmet.elmo);
+  add(`helmet`, `shop_helmet_capacete`, `Capuz`, ITEM_W.helmet.capacete);
+  add(`helmet`, `shop_helmet_coroa`, `Chapéu`, ITEM_W.helmet.coroa);
+  add(`armor`, `shop_armor_armadura`, `Armadura`, ITEM_W.armor.armadura);
+  add(`armor`, `shop_armor_peitoral`, `Peitoral`, ITEM_W.armor.peitoral);
+  add(`armor`, `shop_armor_couraca`, `Couraça`, ITEM_W.armor.couraca);
+  for (let [cls, name] of [[`vanguard`, `Espada`], [`reaper`, `Foice`], [`arcanist`, `Cajado`]])
+    add(`weapon`, `shop_weapon_${cls}`, name, ITEM_W.weapon[cls], { requiredClass: cls });
+  add(`relic`, `shop_relic_relicario`, `Relicário`, ITEM_W.relic.relicario);
+  add(`relic`, `shop_relic_orbe`, `Orbe`, ITEM_W.relic.orbe);
+  add(`relic`, `shop_relic_amuleto`, `Amuleto Sagrado`, ITEM_W.relic.amuleto);
   for (let [kind, def] of Object.entries(ACC_KINDS))
-    for (let i = 0; i < 6; i++) {
-      let m = mul(i),
-        st = def.stats(i + 1);
+    for (let i = 0; i < 6; i++)
       out.push({
         itemId: `shop_acc_${kind}_${i + 1}`,
-        name: `${def.name} ${AADJ[i]}`,
+        name: named(def.name, AADJ[i]),
         category: `accessory`,
         rarity: ARAR[i],
-        price: Math.round(80 * 1.9 ** i),
-        icon: def.icons[Math.min(i, def.icons.length - 1)],
-        stats: Object.fromEntries(Object.entries(st).map(([k, v]) => [k, Math.round(v * m)])),
+        price: itemPrice(`accessory`, ACC_LEVEL[i]),
+        stats: itemStats(def.w, ACC_LEVEL[i]),
       });
-    }
   return out;
 }
 function lr(e) {
@@ -2297,24 +2212,27 @@ function lr(e) {
 function ur(e) {
   return Math.max(or.minSellValue, Math.floor(e.price * or.sellRatio));
 }
+// Valor de venda de qualquer item: metade do preço da loja; drops e itens de chefe usam um valor de referência.
+function sellValue(id) {
+  let shop = lr(id);
+  if (shop) return ur(shop);
+  let v = ea[id]?.value ?? 0;
+  return v > 0 ? Math.max(1, Math.floor(v * or.sellRatio)) : 0;
+}
 var dr = `material-boss-shard`,
   ei = [`vanguard`, `reaper`, `arcanist`],
-  ti = (e) => [
-    { minHpRatio: 1, speedMul: e[0], use: [`radial`, `zone`] },
-    { minHpRatio: 0.66, speedMul: e[1], use: [`radial`, `zone`, `charge`] },
-    { minHpRatio: 0.33, speedMul: e[2], use: [`radial`, `zone`, `charge`, `summon`] },
-  ],
   ni = (e, t) => {
-    let n = `boss-${e}`;
+    let n = `boss-${e}`,
+      rar = e <= 3 ? `epic` : e <= 7 ? `legendary` : `mythic`;
     return {
-      helmet: { id: `${n}-helmet`, name: t.helmet, slot: `helmet`, rarity: `legendary`, bossId: n },
-      armor: { id: `${n}-armor`, name: t.armor, slot: `armor`, rarity: `legendary`, bossId: n },
+      helmet: { id: `${n}-helmet`, name: t.helmet, slot: `helmet`, rarity: rar, bossId: n },
+      armor: { id: `${n}-armor`, name: t.armor, slot: `armor`, rarity: rar, bossId: n },
       weapons: {
         vanguard: {
           id: `${n}-weapon-vanguard`,
           name: t.vanguard,
           slot: `weapon`,
-          rarity: `legendary`,
+          rarity: rar,
           bossId: n,
           classId: `vanguard`,
         },
@@ -2322,7 +2240,7 @@ var dr = `material-boss-shard`,
           id: `${n}-weapon-reaper`,
           name: t.reaper,
           slot: `weapon`,
-          rarity: `legendary`,
+          rarity: rar,
           bossId: n,
           classId: `reaper`,
         },
@@ -2330,7 +2248,7 @@ var dr = `material-boss-shard`,
           id: `${n}-weapon-arcanist`,
           name: t.arcanist,
           slot: `weapon`,
-          rarity: `legendary`,
+          rarity: rar,
           bossId: n,
           classId: `arcanist`,
         },
@@ -2342,49 +2260,49 @@ var dr = `material-boss-shard`,
       {
         id: `relic-1`,
         name: `Ampulheta Partida`,
-        description: `Para o tempo dos inimigos e projéteis hostis.`,
+        description: `Para o tempo de monstros e projéteis; chefes ficam muito lentos.`,
         cooldown: 26,
-        effect: { kind: `time-stop`, seconds: 4 },
+        effect: { kind: `time-stop`, seconds: 3 },
         color: 0xd9a441,
       },
       {
         id: `relic-2`,
         name: `Coroa de Relâmpagos Cegos`,
-        description: `Relâmpago salta de alvo em alvo, causando dano em cadeia.`,
-        cooldown: 6,
-        effect: { kind: `chain-lightning`, jumps: 6, damage: 40 },
+        description: `Relâmpago salta entre até 7 alvos, com 250% do seu dano.`,
+        cooldown: 8,
+        effect: { kind: `chain-lightning`, jumps: 7, power: 2.5 },
         color: 9425919,
       },
       {
         id: `relic-3`,
         name: `Manto de Ninguém`,
-        description: `Torna-se invisível: o chefe não consegue atingir você e seu dano dobra.`,
-        cooldown: 30,
-        effect: { kind: `phase-cloak`, seconds: 5, playerDamageMul: 2 },
+        description: `Fica intocável por 3 s e causa 60% mais dano.`,
+        cooldown: 26,
+        effect: { kind: `phase-cloak`, seconds: 3, damageMul: 1.6 },
         color: 0xb08cff,
       },
       {
         id: `relic-4`,
         name: `Punho do Colapso Estelar`,
-        description: `Explosão cósmica que destrói projéteis e empurra o chefe.`,
+        description: `Explosão de 600% do seu dano que apaga projéteis e empurra tudo.`,
         cooldown: 16,
-        effect: { kind: `stellar-collapse`, radius: 320, damage: 180, knockback: 260 },
+        effect: { kind: `stellar-collapse`, radius: 300, power: 6 },
         color: 0xffe08a,
       },
       {
         id: `relic-5`,
         name: `Espelho de Mil Ecos`,
-        description: `Cada disparo vira três projéteis durante alguns segundos.`,
-        cooldown: 20,
-        effect: { kind: `mirror-echo`, seconds: 8, copies: 3 },
+        description: `Por 7 s cada ataque ecoa: mais dois golpes com 40% do dano.`,
+        cooldown: 22,
+        effect: { kind: `mirror-echo`, seconds: 7, copies: 2, power: 0.4 },
         color: 8097023,
       },
       {
         id: `relic-6`,
         name: `Coração de Gravidade Invertida`,
-        description: `Lança o chefe para cima e o paralisa ao redor de você.`,
-        cooldown: 18,
-        effect: { kind: `inverted-gravity`, radius: 260, stunSeconds: 2 },
+        description: `Paralisa por 2 s tudo ao redor e causa 250% do seu dano.`,
+        cooldown: 16,
+        effect: { kind: `inverted-gravity`, radius: 260, seconds: 2, power: 2.5 },
         color: 0xa7e36b,
       },
       {
@@ -2398,23 +2316,23 @@ var dr = `material-boss-shard`,
       {
         id: `relic-8`,
         name: `Chuva de Meteoros de Cobre`,
-        description: `Invoca meteoros sobre o campo de batalha, atingindo o chefe.`,
-        cooldown: 14,
-        effect: { kind: `meteor-rain`, count: 14, damage: 60 },
+        description: `Doze meteoros de 180% do seu dano caem sobre os inimigos.`,
+        cooldown: 16,
+        effect: { kind: `meteor-rain`, count: 12, power: 1.8 },
         color: 0xd08c4a,
       },
       {
         id: `relic-9`,
         name: `Singularidade Negra`,
-        description: `Puxa projéteis e minions para você e os absorve.`,
-        cooldown: 22,
-        effect: { kind: `singularity`, seconds: 3, pullSpeed: 340 },
+        description: `Por 3 s um vórtice à sua frente puxa e fere monstros e engole projéteis.`,
+        cooldown: 20,
+        effect: { kind: `singularity`, seconds: 3, power: 0.6 },
         color: 4930938,
       },
       {
         id: `relic-10`,
         name: `Ciclo Reverso`,
-        description: `Restaura parte da vida e limpa todos os ataques em curso.`,
+        description: `Cura 35% da vida e cancela projéteis e ataques em curso.`,
         cooldown: 40,
         effect: { kind: `reverse-cycle`, healFraction: 0.35 },
         color: 0xffffff,
@@ -2425,52 +2343,11 @@ var dr = `material-boss-shard`,
     {
       id: `boss-1`,
       portal: 1,
-      requiredWave: 100,
+      requiredWave: 5,
       name: `Sentinela de Ferro Oxidado`,
       title: `Guardiã da primeira ponte`,
       palette: { body: 7031342, accent: 0xd08c4a, glow: 0xffb36b },
-      maxHp: 1600,
-      arenaRadius: 0.42,
-      bossRadius: 46,
-      patterns: {
-        radial: {
-          label: `Rajada de rebites`,
-          telegraph: 0.9,
-          cooldown: 3.2,
-          damage: 12,
-          count: 10,
-          radius: 0,
-          speed: 220,
-        },
-        zone: {
-          label: `Pisão de bigorna`,
-          telegraph: 1.1,
-          cooldown: 4,
-          damage: 22,
-          count: 0,
-          radius: 70,
-          speed: 0,
-        },
-        charge: {
-          label: `Investida de vigia`,
-          telegraph: 0.8,
-          cooldown: 5,
-          damage: 26,
-          count: 0,
-          radius: 34,
-          speed: 720,
-        },
-        summon: {
-          label: `Ferrugem viva`,
-          telegraph: 1,
-          cooldown: 9,
-          damage: 8,
-          count: 3,
-          radius: 0,
-          speed: 90,
-        },
-      },
-      phases: ti([1, 1.2, 1.4]),
+      labels: { radial: `Rajada de rebites`, zone: `Pisão de bigorna`, charge: `Investida de vigia`, summon: `Ferrugem viva` },
       relicId: `relic-1`,
       loot: ni(1, {
         helmet: `Elmo da Sentinela Oxidada`,
@@ -2483,52 +2360,11 @@ var dr = `material-boss-shard`,
     {
       id: `boss-2`,
       portal: 2,
-      requiredWave: 200,
+      requiredWave: 10,
       name: `Mãe das Marés Cinzentas`,
       title: `Voz que afoga`,
       palette: { body: 2902635, accent: 8374504, glow: 0xbfe9ff },
-      maxHp: 2e3,
-      arenaRadius: 0.42,
-      bossRadius: 50,
-      patterns: {
-        radial: {
-          label: `Espiral de espuma`,
-          telegraph: 0.8,
-          cooldown: 2.6,
-          damage: 10,
-          count: 14,
-          radius: 0,
-          speed: 200,
-        },
-        zone: {
-          label: `Poça de maré`,
-          telegraph: 1.2,
-          cooldown: 4.5,
-          damage: 26,
-          count: 0,
-          radius: 90,
-          speed: 0,
-        },
-        charge: {
-          label: `Onda rasteira`,
-          telegraph: 0.9,
-          cooldown: 5.5,
-          damage: 30,
-          count: 0,
-          radius: 40,
-          speed: 680,
-        },
-        summon: {
-          label: `Cardume de névoa`,
-          telegraph: 1,
-          cooldown: 8,
-          damage: 9,
-          count: 4,
-          radius: 0,
-          speed: 110,
-        },
-      },
-      phases: ti([1, 1.15, 1.35]),
+      labels: { radial: `Espiral de espuma`, zone: `Poça de maré`, charge: `Onda rasteira`, summon: `Cardume de névoa` },
       relicId: `relic-2`,
       loot: ni(2, {
         helmet: `Diadema das Marés`,
@@ -2541,52 +2377,11 @@ var dr = `material-boss-shard`,
     {
       id: `boss-3`,
       portal: 3,
-      requiredWave: 300,
+      requiredWave: 15,
       name: `Eco Sem Rosto`,
       title: `O que repete tua voz`,
       palette: { body: 3877455, accent: 0xb08cff, glow: 0xd9c7ff },
-      maxHp: 2400,
-      arenaRadius: 0.42,
-      bossRadius: 44,
-      patterns: {
-        radial: {
-          label: `Ressonância`,
-          telegraph: 0.7,
-          cooldown: 2.8,
-          damage: 9,
-          count: 12,
-          radius: 0,
-          speed: 240,
-        },
-        zone: {
-          label: `Eco de ruído`,
-          telegraph: 1,
-          cooldown: 3.8,
-          damage: 24,
-          count: 0,
-          radius: 64,
-          speed: 0,
-        },
-        charge: {
-          label: `Duplo mergulho`,
-          telegraph: 0.7,
-          cooldown: 4.8,
-          damage: 28,
-          count: 0,
-          radius: 32,
-          speed: 780,
-        },
-        summon: {
-          label: `Sussurros`,
-          telegraph: 0.9,
-          cooldown: 7.5,
-          damage: 7,
-          count: 4,
-          radius: 0,
-          speed: 130,
-        },
-      },
-      phases: ti([1.05, 1.25, 1.45]),
+      labels: { radial: `Ressonância`, zone: `Eco de ruído`, charge: `Duplo mergulho`, summon: `Sussurros` },
       relicId: `relic-3`,
       loot: ni(3, {
         helmet: `Máscara Sem Feições`,
@@ -2599,52 +2394,11 @@ var dr = `material-boss-shard`,
     {
       id: `boss-4`,
       portal: 4,
-      requiredWave: 400,
+      requiredWave: 20,
       name: `Titã de Vidro Quebrado`,
       title: `Colosso de estilhaços`,
       palette: { body: 2768207, accent: 0x9be3ff, glow: 0xe0f7ff },
-      maxHp: 2800,
-      arenaRadius: 0.42,
-      bossRadius: 56,
-      patterns: {
-        radial: {
-          label: `Estilhaçamento`,
-          telegraph: 0.9,
-          cooldown: 3,
-          damage: 14,
-          count: 12,
-          radius: 0,
-          speed: 210,
-        },
-        zone: {
-          label: `Queda de cacos`,
-          telegraph: 1.2,
-          cooldown: 4.2,
-          damage: 30,
-          count: 0,
-          radius: 84,
-          speed: 0,
-        },
-        charge: {
-          label: `Arrasto de cristal`,
-          telegraph: 1,
-          cooldown: 5.2,
-          damage: 34,
-          count: 0,
-          radius: 44,
-          speed: 620,
-        },
-        summon: {
-          label: `Fragmentos vivos`,
-          telegraph: 1,
-          cooldown: 8.5,
-          damage: 10,
-          count: 3,
-          radius: 0,
-          speed: 100,
-        },
-      },
-      phases: ti([0.9, 1.1, 1.3]),
+      labels: { radial: `Estilhaçamento`, zone: `Queda de cacos`, charge: `Arrasto de cristal`, summon: `Fragmentos vivos` },
       relicId: `relic-4`,
       loot: ni(4, {
         helmet: `Coroa de Estilhaços`,
@@ -2657,52 +2411,11 @@ var dr = `material-boss-shard`,
     {
       id: `boss-5`,
       portal: 5,
-      requiredWave: 500,
+      requiredWave: 25,
       name: `Rei-Corvo das Tempestades`,
       title: `Senhor das asas de raio`,
       palette: { body: 1711403, accent: 6122454, glow: 0xa7b4ff },
-      maxHp: 3200,
-      arenaRadius: 0.42,
-      bossRadius: 48,
-      patterns: {
-        radial: {
-          label: `Revoada de penas`,
-          telegraph: 0.7,
-          cooldown: 2.4,
-          damage: 11,
-          count: 16,
-          radius: 0,
-          speed: 260,
-        },
-        zone: {
-          label: `Raio no chão`,
-          telegraph: 1,
-          cooldown: 3.6,
-          damage: 30,
-          count: 0,
-          radius: 60,
-          speed: 0,
-        },
-        charge: {
-          label: `Mergulho de tempestade`,
-          telegraph: 0.7,
-          cooldown: 4.6,
-          damage: 36,
-          count: 0,
-          radius: 36,
-          speed: 900,
-        },
-        summon: {
-          label: `Bando de sombras`,
-          telegraph: 0.9,
-          cooldown: 7,
-          damage: 9,
-          count: 5,
-          radius: 0,
-          speed: 150,
-        },
-      },
-      phases: ti([1.1, 1.3, 1.5]),
+      labels: { radial: `Revoada de penas`, zone: `Raio no chão`, charge: `Mergulho de tempestade`, summon: `Bando de sombras` },
       relicId: `relic-5`,
       loot: ni(5, {
         helmet: `Coroa de Penas Elétricas`,
@@ -2715,52 +2428,11 @@ var dr = `material-boss-shard`,
     {
       id: `boss-6`,
       portal: 6,
-      requiredWave: 600,
+      requiredWave: 30,
       name: `Ceifeiro das Estações Perdidas`,
       title: `Quem colhe o tempo`,
       palette: { body: 4151866, accent: 0xb5d48a, glow: 0xe2f5b8 },
-      maxHp: 3600,
-      arenaRadius: 0.42,
-      bossRadius: 50,
-      patterns: {
-        radial: {
-          label: `Colheita circular`,
-          telegraph: 0.8,
-          cooldown: 2.8,
-          damage: 13,
-          count: 18,
-          radius: 0,
-          speed: 230,
-        },
-        zone: {
-          label: `Raiz que prende`,
-          telegraph: 1.1,
-          cooldown: 4,
-          damage: 32,
-          count: 0,
-          radius: 76,
-          speed: 0,
-        },
-        charge: {
-          label: `Foicinhada veloz`,
-          telegraph: 0.75,
-          cooldown: 4.4,
-          damage: 38,
-          count: 0,
-          radius: 42,
-          speed: 760,
-        },
-        summon: {
-          label: `Safra sombria`,
-          telegraph: 1,
-          cooldown: 7.5,
-          damage: 10,
-          count: 4,
-          radius: 0,
-          speed: 120,
-        },
-      },
-      phases: ti([1, 1.2, 1.45]),
+      labels: { radial: `Colheita circular`, zone: `Raiz que prende`, charge: `Foicinhada veloz`, summon: `Safra sombria` },
       relicId: `relic-6`,
       loot: ni(6, {
         helmet: `Capuz das Estações`,
@@ -2773,52 +2445,11 @@ var dr = `material-boss-shard`,
     {
       id: `boss-7`,
       portal: 7,
-      requiredWave: 700,
+      requiredWave: 35,
       name: `Arauto das Brasas Eternas`,
       title: `Fogo que nunca apaga`,
       palette: { body: 5906196, accent: 0xff6a2a, glow: 0xffc27a },
-      maxHp: 4e3,
-      arenaRadius: 0.42,
-      bossRadius: 52,
-      patterns: {
-        radial: {
-          label: `Chuva de faíscas`,
-          telegraph: 0.7,
-          cooldown: 2.5,
-          damage: 12,
-          count: 20,
-          radius: 0,
-          speed: 250,
-        },
-        zone: {
-          label: `Poça de magma`,
-          telegraph: 1.1,
-          cooldown: 3.8,
-          damage: 34,
-          count: 0,
-          radius: 88,
-          speed: 0,
-        },
-        charge: {
-          label: `Cometa de brasa`,
-          telegraph: 0.8,
-          cooldown: 4.8,
-          damage: 40,
-          count: 0,
-          radius: 40,
-          speed: 800,
-        },
-        summon: {
-          label: `Cinzas rastejantes`,
-          telegraph: 0.9,
-          cooldown: 7,
-          damage: 11,
-          count: 5,
-          radius: 0,
-          speed: 130,
-        },
-      },
-      phases: ti([1.1, 1.3, 1.5]),
+      labels: { radial: `Chuva de faíscas`, zone: `Poça de magma`, charge: `Cometa de brasa`, summon: `Cinzas rastejantes` },
       relicId: `relic-7`,
       loot: ni(7, {
         helmet: `Elmo de Brasa Viva`,
@@ -2831,52 +2462,11 @@ var dr = `material-boss-shard`,
     {
       id: `boss-8`,
       portal: 8,
-      requiredWave: 800,
+      requiredWave: 40,
       name: `Colosso de Sal e Ossos`,
       title: `Montanha de tudo que foi`,
       palette: { body: 9210496, accent: 0xe8e2d0, glow: 0xfffbea },
-      maxHp: 4400,
-      arenaRadius: 0.42,
-      bossRadius: 62,
-      patterns: {
-        radial: {
-          label: `Estilhaço de sal`,
-          telegraph: 1,
-          cooldown: 3.2,
-          damage: 15,
-          count: 16,
-          radius: 0,
-          speed: 200,
-        },
-        zone: {
-          label: `Desmoronamento`,
-          telegraph: 1.3,
-          cooldown: 4.4,
-          damage: 40,
-          count: 0,
-          radius: 100,
-          speed: 0,
-        },
-        charge: {
-          label: `Passo de colosso`,
-          telegraph: 1.1,
-          cooldown: 5.6,
-          damage: 42,
-          count: 0,
-          radius: 56,
-          speed: 560,
-        },
-        summon: {
-          label: `Ossos que se erguem`,
-          telegraph: 1,
-          cooldown: 8,
-          damage: 12,
-          count: 4,
-          radius: 0,
-          speed: 100,
-        },
-      },
-      phases: ti([0.9, 1.1, 1.3]),
+      labels: { radial: `Estilhaço de sal`, zone: `Desmoronamento`, charge: `Passo de colosso`, summon: `Ossos que se erguem` },
       relicId: `relic-8`,
       loot: ni(8, {
         helmet: `Crânio Coroado de Sal`,
@@ -2889,52 +2479,11 @@ var dr = `material-boss-shard`,
     {
       id: `boss-9`,
       portal: 9,
-      requiredWave: 900,
+      requiredWave: 45,
       name: `Senhor do Vazio Dourado`,
       title: `Coroa que devora a luz`,
       palette: { body: 2826512, accent: 0xd9a441, glow: 0xffe08a },
-      maxHp: 4800,
-      arenaRadius: 0.42,
-      bossRadius: 50,
-      patterns: {
-        radial: {
-          label: `Órbita de ouro`,
-          telegraph: 0.8,
-          cooldown: 2.6,
-          damage: 14,
-          count: 22,
-          radius: 0,
-          speed: 240,
-        },
-        zone: {
-          label: `Buraco dourado`,
-          telegraph: 1.1,
-          cooldown: 3.6,
-          damage: 36,
-          count: 0,
-          radius: 80,
-          speed: 0,
-        },
-        charge: {
-          label: `Corte do vazio`,
-          telegraph: 0.7,
-          cooldown: 4.4,
-          damage: 44,
-          count: 0,
-          radius: 38,
-          speed: 840,
-        },
-        summon: {
-          label: `Vassalos de ouro`,
-          telegraph: 0.9,
-          cooldown: 6.5,
-          damage: 12,
-          count: 5,
-          radius: 0,
-          speed: 140,
-        },
-      },
-      phases: ti([1.15, 1.35, 1.55]),
+      labels: { radial: `Órbita de ouro`, zone: `Buraco dourado`, charge: `Corte do vazio`, summon: `Vassalos de ouro` },
       relicId: `relic-9`,
       loot: ni(9, {
         helmet: `Coroa do Vazio`,
@@ -2947,52 +2496,11 @@ var dr = `material-boss-shard`,
     {
       id: `boss-10`,
       portal: 10,
-      requiredWave: 1e3,
+      requiredWave: 50,
       name: `Coração Coroado de Estrelas Mortas`,
       title: `O fim que pulsa`,
       palette: { body: 1773358, accent: 0xc86bff, glow: 0xffffff },
-      maxHp: 6e3,
-      arenaRadius: 0.42,
-      bossRadius: 60,
-      patterns: {
-        radial: {
-          label: `Supernova anelar`,
-          telegraph: 0.9,
-          cooldown: 2.4,
-          damage: 16,
-          count: 24,
-          radius: 0,
-          speed: 260,
-        },
-        zone: {
-          label: `Buraco de estrela`,
-          telegraph: 1.2,
-          cooldown: 3.4,
-          damage: 42,
-          count: 0,
-          radius: 92,
-          speed: 0,
-        },
-        charge: {
-          label: `Queda de cometa`,
-          telegraph: 0.8,
-          cooldown: 4.2,
-          damage: 48,
-          count: 0,
-          radius: 44,
-          speed: 880,
-        },
-        summon: {
-          label: `Estrelas órfãs`,
-          telegraph: 0.9,
-          cooldown: 6,
-          damage: 13,
-          count: 6,
-          radius: 0,
-          speed: 150,
-        },
-      },
-      phases: ti([1.1, 1.3, 1.6]),
+      labels: { radial: `Supernova anelar`, zone: `Buraco de estrela`, charge: `Queda de cometa`, summon: `Estrelas órfãs` },
       relicId: `relic-10`,
       loot: ni(10, {
         helmet: `Coroa de Estrelas Mortas`,
@@ -3005,6 +2513,7 @@ var dr = `material-boss-shard`,
   ],
   ai = new Map(ii.map((e) => [e.id, e])),
   oi = new Map(ii.map((e) => [e.portal, e])),
+  portalOfWave = (w) => ii.find((b) => b.requiredWave === w)?.portal ?? 0,
   si = ii.flatMap((e) => {
     let t = ri.get(e.relicId);
     if (!t) throw Error(`Relíquia ausente para ${e.id}: ${e.relicId}`);
@@ -3015,16 +2524,14 @@ var dr = `material-boss-shard`,
       ...ei.map((t) => e.loot.weapons[t]),
     ];
   }),
-  ci = { vanguard: { str: 14 }, reaper: { str: 8, agi: 10 }, arcanist: { int: 18 } },
-  li = { helmet: { vit: 10 }, armor: { vit: 14 }, relic: { int: 12, vit: 8 } },
   ui = {
     helmet_leather: { vit: 2 },
     helmet_iron: { vit: 4 },
     armor_leather: { vit: 3 },
-    armor_chain: { vit: 8 },
-    weapon_vanguard_iron_sword: { str: 5 },
-    weapon_reaper_iron_scythe: { str: 3, agi: 3 },
-    weapon_arcanist_oak_staff: { int: 6 },
+    armor_chain: { vit: 9 },
+    weapon_vanguard_iron_sword: { str: 4 },
+    weapon_reaper_iron_scythe: { str: 2, agi: 2 },
+    weapon_arcanist_oak_staff: { int: 4 },
   },
   di = { helmet: `helmet`, armor: `armor`, weapon: `weapon`, relic: `relic` },
   ea = (function () {
@@ -3074,7 +2581,8 @@ var dr = `material-boss-shard`,
       };
     }
     for (let t of si) {
-      let n = t.slot === `weapon` && t.classId ? ci[t.classId] : li[t.slot];
+      let lv = bossLevel(+t.bossId.slice(5)),
+        n = itemStats(t.slot === `weapon` && t.classId ? ITEM_W.weapon[t.classId] : ITEM_W[t.slot].base, lv);
       e[t.id] = {
         id: t.id,
         name: t.name,
@@ -3082,52 +2590,57 @@ var dr = `material-boss-shard`,
         type: di[t.slot],
         slot: t.slot,
         stackMax: 1,
-        stats: n ?? {},
+        stats: n,
         price: 0,
+        value: itemPrice(t.slot, lv),
         unique: !0,
         ...(t.classId ? { classRestriction: t.classId } : {}),
       };
     }
     for (let t = 1; t <= 5; t++) {
       let rar = [`common`, `uncommon`, `rare`, `epic`, `legendary`][t - 1],
-        tn = [`Comum`, `Incomum`, `Rara`, `Épica`, `Lendária`][t - 1];
+        tn = [`Comum`, `Incomum`, `Rara`, `Épica`, `Lendária`][t - 1],
+        lv = DROP_LEVEL[t - 1];
       e[`drop_helmet_${t}`] = {
         id: `drop_helmet_${t}`,
-        name: `Elmo ${tn}`,
+        name: `Elmo de Campanha ${tn}`,
         rarity: rar,
         type: `helmet`,
         slot: `helmet`,
         stackMax: 1,
-        stats: { vit: 3 * t },
+        stats: itemStats(ITEM_W.helmet.base, lv),
         price: 0,
+        value: itemPrice(`helmet`, lv) * 0.5,
         unique: !1,
       };
       e[`drop_armor_${t}`] = {
         id: `drop_armor_${t}`,
-        name: `Armadura ${tn}`,
+        name: `Armadura de Campanha ${tn}`,
         rarity: rar,
         type: `armor`,
         slot: `armor`,
         stackMax: 1,
-        stats: { vit: 4 * t },
+        stats: itemStats(ITEM_W.armor.base, lv),
         price: 0,
+        value: itemPrice(`armor`, lv) * 0.5,
         unique: !1,
       };
-      for (let [c, st] of [
-        [`vanguard`, { str: 3 * t }],
-        [`reaper`, { str: 2 * t, agi: 2 * t }],
-        [`arcanist`, { int: 4 * t }],
+      for (let [c, wn] of [
+        [`vanguard`, `Espada`],
+        [`reaper`, `Foice`],
+        [`arcanist`, `Cajado`],
       ])
         e[`drop_weapon_${c}_${t}`] = {
           id: `drop_weapon_${c}_${t}`,
-          name: `Arma ${tn}`,
+          name: `${wn} de Campanha ${tn}`,
           rarity: rar,
           type: `weapon`,
           slot: `weapon`,
           classRestriction: c,
           stackMax: 1,
-          stats: st,
+          stats: itemStats(ITEM_W.weapon[c], lv),
           price: 0,
+          value: itemPrice(`weapon`, lv) * 0.5,
           unique: !1,
         };
     }
@@ -3136,13 +2649,14 @@ var dr = `material-boss-shard`,
         let id = `drop_acc_${kind}_${t}`;
         e[id] = {
           id,
-          name: `${def.name} ${[`Comum`, `Incomum`, `Raro`, `Épico`, `Lendário`][t - 1]}`,
+          name: `${def.name} de Campanha ${[`Comum`, `Incomum`, `Raro`, `Épico`, `Lendário`][t - 1]}`,
           rarity: [`common`, `uncommon`, `rare`, `epic`, `legendary`][t - 1],
           type: `accessory`,
           slot: `accessory`,
           stackMax: 1,
-          stats: def.stats(t),
+          stats: itemStats(def.w, DROP_LEVEL[t - 1]),
           price: 0,
+          value: itemPrice(`accessory`, DROP_LEVEL[t - 1]) * 0.5,
           unique: !1,
         };
       }
@@ -3154,17 +2668,19 @@ var dr = `material-boss-shard`,
       stackMax: 99,
       stats: {},
       price: 0,
+      value: 120,
       unique: !1,
     };
     return (
       (e[dr] = {
         id: dr,
         name: `Fragmento de Chefe`,
-        rarity: `rare`,
+        rarity: `epic`,
         type: `material`,
         stackMax: 99,
         stats: {},
         price: 0,
+        value: 500,
         unique: !1,
       }),
       e
@@ -3299,15 +2815,42 @@ const MON_ANIMS = {
   }},
 };
 
+// Chefes desenhados por tools/gerar_chefes.py: uma linha de 26 quadros de 116x116 por chefe, pés em y=108.
+const CHEFE_SHEETS = [
+  `assets/bosses/chefe-1.png`,
+  `assets/bosses/chefe-2.png`,
+  `assets/bosses/chefe-3.png`,
+  `assets/bosses/chefe-4.png`,
+  `assets/bosses/chefe-5.png`,
+  `assets/bosses/chefe-6.png`,
+  `assets/bosses/chefe-7.png`,
+  `assets/bosses/chefe-8.png`,
+  `assets/bosses/chefe-9.png`,
+  `assets/bosses/chefe-10.png`,
+];
+CHEFE_SHEETS.forEach((file, i) => {
+  let q = (start, end, fps, loop = false) => ({ file, fw: 116, fh: 116, start, end, fps, loop });
+  MON_ANIMS[`chefe${i + 1}`] = {
+    size: 42,
+    footY: 108 / 116,
+    sheet: `chefe${i + 1}`,
+    anims: { idle: q(0, 3, 6, true), walk: q(4, 9, 9, true), cast: q(10, 12, 7), attack: q(13, 16, 12), hurt: q(17, 18, 12), death: q(19, 25, 8) },
+  };
+});
+// Textura de uma animação: os chefes usam uma folha só para todas.
+const monTex = (tid, an) => (MON_ANIMS[tid].sheet ? `mon-${tid}` : `mon-${tid}-${an}`);
 const HORDE = {
+  every: 7, // chefe a cada 7 hordas
   minionsMax: 5,
-  minionRespawnSeconds: 2.5,
-  bossHpMult: 100,
-  bossDamageMult: 10,
-  bossRadiusMult: 2,
-  minionHpMult: 20,
-  minionSpeedMult: 10,
-  minionDamageMult: 3,
+  soulMinionsMax: 3,
+  minionRespawnSeconds: 5,
+  bossHpMult: 14,
+  bossDamageMult: 1.5,
+  bossRadius: 32,
+  enrageSeconds: 90,
+  minionHpMult: 0.8,
+  minionSpeedMult: 1.1,
+  minionDamageMult: 0.8,
 };
 const POWER_KINDS = [
   { id: `dano`, name: `Fúria`, base: 0.12, label: `de dano` },
@@ -3336,7 +2879,7 @@ function soulColor(seq) {
   return hslInt((seq * 137.508) % 360, 0.75, 0.6);
 }
 let ACTIVE_SIM = null;
-const SOUL_PRICE = { common: 10000, uncommon: 25000, rare: 60000, legendary: 150000, mythic: 400000 };
+const SOUL_PRICE = { common: 500, uncommon: 1200, rare: 3000, legendary: 8000, mythic: 18000 };
 function soulPrice(s) {
   return SOUL_PRICE[s?.rarity] ?? 10000;
 }
@@ -3382,6 +2925,9 @@ function bonusMult(bv, kind) {
 function soulMult(soul, kind) {
   return soul && soul.bonus && soul.bonus.kind === kind ? 1 + soul.bonus.value : 1;
 }
+// Dano da alma aliada em relação ao golpe do herói, por raridade.
+const SOUL_POWER = { common: 0.5, uncommon: 0.6, rare: 0.7, legendary: 0.8, mythic: 0.95 };
+const soulPower = (s) => SOUL_POWER[s?.rarity] ?? 0.5;
 function soulInfoText(s) {
   if (!s) return ``;
   const k = POWER_KINDS.find((x) => x.id === (s.bonus && s.bonus.kind));
@@ -3442,154 +2988,112 @@ function heroUpdate(sp, dx, dy, moving, attackId, now) {
   let key = `ad-${moving ? `run` : `idle`}-${dir}`;
   if (sp.anims && sp.anims.currentAnim?.key !== key) sp.play(key, true);
 }
-const ICON_ATLAS_SRC = `assets/sprites/item-icons.png`;
-const ICON_IDX = { iron: 3, leather: 4, shard: 5 },
-  ICON_VARIANTS = { helmet: [0], armor: [1, 14, 15, 16, 17, 18, 19, 20], weapon: [2, 6, 7, 8, 9, 10, 11, 12, 13] },
-  ICON_TINT = {
-    uncommon: `rgba(85,221,85,.45)`,
-    rare: `rgba(77,166,255,.45)`,
-    legendary: `rgba(255,162,58,.45)`,
-    mythic: `rgba(192,112,255,.45)`,
-  },
-  ICON_CACHE = {},
-  ICON_IMG = new Image();
-ICON_IMG.src = ICON_ATLAS_SRC;
-const ARMOUR_SHEET_SRC = `assets/sprites/armours.png`,
-  ARMOUR_CELL = 16,
-  ARMOUR_COLS = 9,
-  ARMOUR_IMG = new Image();
-ARMOUR_IMG.src = ARMOUR_SHEET_SRC;
-const HELMET_SHEET_SRC = `assets/sprites/helmets.png`,
-  HELMET_CELL = 32,
-  HELMET_IMG = new Image();
-HELMET_IMG.src = HELMET_SHEET_SRC;
-const RELIC_SHEET_SRC = `assets/sprites/relics.png`,
-  RELIC_CELL = 32,
-  RELIC_IMG = new Image();
-RELIC_IMG.src = RELIC_SHEET_SRC;
-function relicCell(e) {
-  let m = e.match(/^shop_relic_(\w+)_(\d+)$/);
-  if (m) {
-    let i = +m[2] - 1;
-    if (m[1] === `orbe`) return 10 + (i % 6);
-    if (m[1] === `amuleto`) return 16 + (i % 4);
-    return i % 10;
+// Ícones: elmos e armaduras usam as folhas originais; o resto vem de icones.png (tools/gerar_icones.py).
+const ICONES_SRC = `assets/sprites/icones.png`,
+  ICONE_COLS = 20,
+  ICONE_FAMILIAS = [
+    [`sword`, 26], [`scythe`, 26], [`staff`, 26], [`relicario`, 10], [`orbe`, 10], [`amuleto`, 10], [`bossrelic`, 10],
+    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`misc`, 6], [`glyph`, 16],
+  ],
+  ICONE_BASE = {};
+ICONE_FAMILIAS.reduce((n, [k, q]) => ((ICONE_BASE[k] = n), n + q), 0);
+const icone = (fam, i = 0) => ICONE_BASE[fam] + i;
+const GLYPH = { damage: 0, crit: 1, haste: 2, dash: 3, range: 4, cooldown: 5, hp: 6, defense: 7, leech: 8, effect: 9, helmet: 10, armor: 11, relic: 12, acc: 13, lock: 14, soul: 15 };
+const MOD_GLYPH = {
+  damagePct: `damage`, critChancePct: `crit`, attackSpeedPct: `haste`, dashCooldownReductionPct: `dash`, rangePct: `range`,
+  cooldownReductionPct: `cooldown`, maxHpPct: `hp`, defensePct: `defense`, lifestealPct: `leech`, effectChancePct: `effect`,
+};
+const skillGlyph = (x) => MOD_GLYPH[Object.keys(x.perRank)[0]] ?? `effect`;
+const CLASS_WEAPON_FAM = { vanguard: `sword`, reaper: `scythe`, arcanist: `staff` };
+const loadSheet = (src) => {
+  let i = new Image();
+  return ((i.src = src), i);
+};
+const ICONES_IMG = loadSheet(ICONES_SRC),
+  ARMOUR_IMG = loadSheet(`assets/sprites/armours.png`),
+  HELMET_IMG = loadSheet(`assets/sprites/helmets.png`),
+  ICON_CACHE = {};
+// Célula do item: {img, cell, size, cols, hue?, tint?}. Cada item tem uma combinação própria.
+function iconCell(id) {
+  let m,
+    ico = (fam, i) => ({ img: ICONES_IMG, cell: icone(fam, i), size: 32, cols: ICONE_COLS }),
+    elmo = (cell, o = {}) => ({ img: HELMET_IMG, cell, size: 32, cols: 32, ...o }),
+    arm = (cell, o = {}) => ({ img: ARMOUR_IMG, cell, size: 16, cols: 9, ...o }),
+    boss = (n) => ii[n - 1].palette.accent;
+  if ((m = id.match(/^weapon_(\w+?)_/))) return ico(CLASS_WEAPON_FAM[m[1]], 0);
+  if ((m = id.match(/^shop_weapon_(\w+)_(\d+)$/))) return ico(CLASS_WEAPON_FAM[m[1]], +m[2]);
+  if ((m = id.match(/^drop_weapon_(\w+)_(\d)$/))) return ico(CLASS_WEAPON_FAM[m[1]], 10 + +m[2]);
+  if ((m = id.match(/^boss-(\d+)-weapon-(\w+)$/))) return ico(CLASS_WEAPON_FAM[m[2]], 15 + +m[1]);
+  if ((m = id.match(/^shop_relic_(\w+)_(\d+)$/))) return ico(m[1], +m[2] - 1);
+  if ((m = id.match(/^relic-(\d+)$/))) return ico(`bossrelic`, +m[1] - 1);
+  if ((m = id.match(/^shop_acc_(\w+)_(\d)$/))) return ico(m[1], +m[2] - 1);
+  if ((m = id.match(/^drop_acc_(\w+)_(\d)$/))) return ico(m[1], 5 + +m[2]);
+  if (id === `helmet_leather`) return elmo(28);
+  if (id === `helmet_iron`) return elmo(0);
+  if ((m = id.match(/^shop_helmet_elmo_(\d+)$/))) return elmo(+m[1]);
+  if ((m = id.match(/^shop_helmet_capacete_(\d+)$/))) return elmo(16 + ((+m[1] - 1) % 5), { hue: +m[1] > 5 ? 150 : 0 });
+  if ((m = id.match(/^shop_helmet_coroa_(\d+)$/))) return elmo([21, 22, 23, 24, 25, 26, 27, 29, 30, 31][+m[1] - 1]);
+  if ((m = id.match(/^drop_helmet_(\d)$/))) return elmo(10 + +m[1]);
+  if ((m = id.match(/^boss-(\d+)-helmet$/))) return elmo([2, 16, 21, 4, 17, 22, 8, 14, 12, 24][+m[1] - 1], { tint: boss(+m[1]) });
+  if (id === `armor_leather`) return arm(0);
+  if (id === `armor_chain`) return arm(18);
+  if ((m = id.match(/^shop_armor_(\w+)_(\d+)$/))) return arm(20 + [`armadura`, `peitoral`, `couraca`].indexOf(m[1]) * 10 + (+m[2] - 1));
+  if ((m = id.match(/^drop_armor_(\d)$/))) return arm(59 + +m[1]);
+  if ((m = id.match(/^boss-(\d+)-armor$/))) return arm(69 + +m[1], { tint: boss(+m[1]) });
+  let mi = [`material_class_ticket`, `material_iron_ore`, `material_leather_scrap`, dr].indexOf(id);
+  return mi >= 0 ? ico(`misc`, mi) : null;
+}
+// Recolore preservando luz e sombra: `tint` pinta com a cor do chefe, `hue` gira a matiz.
+function recolor(x, { hue, tint }) {
+  if (!hue && tint == null) return;
+  let d = x.getImageData(0, 0, 32, 32),
+    p = d.data,
+    c = hue ? Math.cos((hue * Math.PI) / 180) : 0,
+    s = hue ? Math.sin((hue * Math.PI) / 180) : 0;
+  for (let i = 0; i < p.length; i += 4) {
+    if (!p[i + 3]) continue;
+    let [r, g, b] = [p[i], p[i + 1], p[i + 2]];
+    if (tint != null) {
+      let k = ((r * 0.3 + g * 0.59 + b * 0.11) / 255) * 1.7;
+      [r, g, b] = [(tint >> 16) & 255, (tint >> 8) & 255, tint & 255].map((v, j) => v * k * 0.82 + p[i + j] * 0.18);
+    } else {
+      let y = 0.299 * r + 0.587 * g + 0.114 * b,
+        u = (b - y) * 0.565,
+        v = (r - y) * 0.713,
+        u2 = u * c - v * s,
+        v2 = u * s + v * c;
+      [r, g, b] = [y + 1.403 * v2, y - 0.344 * u2 - 0.714 * v2, y + 1.77 * u2];
+    }
+    p[i] = Math.max(0, Math.min(255, r));
+    p[i + 1] = Math.max(0, Math.min(255, g));
+    p[i + 2] = Math.max(0, Math.min(255, b));
   }
-  let b = e.match(/^relic-(\d+)$/);
-  if (b) return (+b[1] - 1) % 20;
-  return 0;
+  x.putImageData(d, 0, 0);
 }
-const WEAPON_SHEET_SRC = `assets/sprites/weapons.png`,
-  WEAPON_CELL = 32,
-  WEAPON_IMG = new Image();
-WEAPON_IMG.src = WEAPON_SHEET_SRC;
-const WEAPON_POOL = { vanguard: 0, reaper: 15, arcanist: 43 };
-function weaponCell(e) {
-  let cls = [`vanguard`, `reaper`, `arcanist`].find((c) => e.includes(c));
-  let base = WEAPON_POOL[cls] ?? 0;
-  let m = e.match(/^shop_weapon_\w+_(\d+)$/);
-  if (m) return base + ((+m[1] - 1) % 10);
-  let b = e.match(/^boss-(\d+)-weapon/);
-  if (b) return base + ((+b[1] - 1) % 10);
-  let d = e.match(/^drop_weapon_\w+_(\d)$/);
-  if (d) return base + ((+d[1] - 1) % 10);
-  return base;
-}
-function helmetCell(e) {
-  if (e === `helmet_leather`) return 0;
-  if (e === `helmet_iron`) return 1;
-  let m = e.match(/^shop_helmet_(\w+)_(\d+)$/);
-  if (m) {
-    let f = [`elmo`, `capacete`, `coroa`].indexOf(m[1]);
-    return 2 + Math.max(0, f) * 10 + (+m[2] - 1);
-  }
-  let d = e.match(/^drop_helmet_(\d)$/);
-  if (d) return (+d[1] + 1) % 32;
-  let b = e.match(/^boss-(\d+)-helmet$/);
-  if (b) return (+b[1] * 3) % 32;
-  return 0;
-}
-function armorCell(e) {
-  if (e === `armor_leather`) return 0;
-  if (e === `armor_chain`) return 18;
-  let m = e.match(/^shop_armor_(\w+)_(\d+)$/);
-  if (m) {
-    let f = [`armadura`, `peitoral`, `couraca`].indexOf(m[1]);
-    return 20 + Math.max(0, f) * 10 + (+m[2] - 1);
-  }
-  let d = e.match(/^drop_armor_(\d)$/);
-  if (d) return 60 + (+d[1] - 1);
-  let b = e.match(/^boss-(\d+)-armor$/);
-  if (b) return 70 + (+b[1] - 1);
-  return 0;
-}
-function icHash(s) {
-  let h = 0;
-  for (let ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0;
-  return Math.abs(h);
-}
-function icIndex(itemId, k) {
-  if (ICON_VARIANTS[k]) {
-    let v = ICON_VARIANTS[k];
-    return v[icHash(itemId) % v.length];
-  }
-  return ICON_IDX[k];
-}
-function icKey(e) {
-  if (/^shop_weapon_/.test(e)) return `weapon`;
-  if (/^shop_relic_|^relic-\d+$/.test(e)) return `relic`;
-  let m = e.match(/^boss-\d+-(helmet|armor|weapon)/);
-  if (m) return m[1];
-  if (/^helmet_|^drop_helmet_|^shop_helmet_/.test(e)) return `helmet`;
-  if (/^armor_|^drop_armor_|^shop_armor_/.test(e)) return `armor`;
-  if (/^weapon_|^drop_weapon_/.test(e)) return `weapon`;
-  return (
-    { material_iron_ore: `iron`, material_leather_scrap: `leather`, material_boss_shard: `shard` }[e] || null
-  );
-}
-function icUrl(e) {
-  let k = icKey(e);
-  if (!k) return null;
-  let armour = k === `armor`,
-    helmet = k === `helmet`,
-    relic = k === `relic`,
-    weapon = k === `weapon`,
-    src = armour ? ARMOUR_IMG : helmet ? HELMET_IMG : relic ? RELIC_IMG : weapon ? WEAPON_IMG : ICON_IMG;
-  if (!src.complete || !src.naturalWidth) return null;
-  let rar = ea[e]?.rarity || `common`,
-    key = e + `|` + rar;
+function cellUrl(key, c) {
   if (ICON_CACHE[key]) return ICON_CACHE[key];
-  let c = document.createElement(`canvas`);
-  c.width = 32;
-  c.height = 32;
-  let x = c.getContext(`2d`);
+  if (!c || !c.img.complete || !c.img.naturalWidth) return null;
+  let cv = document.createElement(`canvas`);
+  cv.width = cv.height = 32;
+  let x = cv.getContext(`2d`);
   x.imageSmoothingEnabled = !1;
-  if (helmet) {
-    x.drawImage(HELMET_IMG, helmetCell(e) * HELMET_CELL, 0, HELMET_CELL, HELMET_CELL, 0, 0, 32, 32);
-    return (ICON_CACHE[key] = c.toDataURL());
-  }
-  if (relic) {
-    x.drawImage(RELIC_IMG, relicCell(e) * RELIC_CELL, 0, RELIC_CELL, RELIC_CELL, 0, 0, 32, 32);
-    return (ICON_CACHE[key] = c.toDataURL());
-  }
-  if (weapon) {
-    x.drawImage(WEAPON_IMG, weaponCell(e) * WEAPON_CELL, 0, WEAPON_CELL, WEAPON_CELL, 0, 0, 32, 32);
-    return (ICON_CACHE[key] = c.toDataURL());
-  }
-  if (armour) {
-    let idx = armorCell(e),
-      sx = (idx % ARMOUR_COLS) * ARMOUR_CELL,
-      sy = Math.floor(idx / ARMOUR_COLS) * ARMOUR_CELL;
-    x.drawImage(ARMOUR_IMG, sx, sy, ARMOUR_CELL, ARMOUR_CELL, 0, 0, 32, 32);
-    return (ICON_CACHE[key] = c.toDataURL());
-  }
-  x.drawImage(ICON_IMG, icIndex(e, k) * 32, 0, 32, 32, 0, 0, 32, 32);
-  if (ICON_TINT[rar]) {
-    x.globalCompositeOperation = `source-atop`;
-    x.fillStyle = ICON_TINT[rar];
-    x.fillRect(0, 0, 32, 32);
-  }
-  return (ICON_CACHE[key] = c.toDataURL());
+  x.drawImage(c.img, (c.cell % c.cols) * c.size, Math.floor(c.cell / c.cols) * c.size, c.size, c.size, 0, 0, 32, 32);
+  recolor(x, c);
+  return (ICON_CACHE[key] = cv.toDataURL());
+}
+function icUrl(id) {
+  return cellUrl(id, iconCell(id));
+}
+// <img> de uma célula de icones.png (glifos, moedas, silhuetas).
+function icoEl(fam, i = 0, size = 32, cls = ``) {
+  let k = fam === `glyph` && typeof i == `string` ? GLYPH[i] : i,
+    u = cellUrl(`${fam}#${k}`, { img: ICONES_IMG, cell: icone(fam, k), size: 32, cols: ICONE_COLS }),
+    el = document.createElement(`img`);
+  u && (el.src = u);
+  el.width = el.height = size;
+  el.alt = ``;
+  el.className = `ico ${cls}`;
+  return el;
 }
 const RARITY_LABEL = { common: `Comum`, uncommon: `Incomum`, rare: `Raro`, epic: `Épico`, legendary: `Lendário`, mythic: `Mítico` },
   RARITY_COLOR = { common: `#d8d8d8`, uncommon: `#55dd55`, rare: `#4da6ff`, epic: `#a855f7`, legendary: `#ffa23a`, mythic: `#ff5c8a` };
@@ -3639,24 +3143,6 @@ function lootHex(id) {
   let r = ea[id]?.rarity || `common`;
   return parseInt((RARITY_COLOR[r] || `#ffffff`).slice(1), 16);
 }
-function drawTicketGround(g, x, y, s, tm) {
-  let w = 22 * s,
-    h = 13 * s,
-    x0 = x - w / 2,
-    y0 = y - h / 2,
-    bob = Math.sin(tm / 300) * 0.8 * s;
-  g.fillStyle(0x000000, 0.45).fillRoundedRect(x0 + 1 * s, y0 + 2.5 * s + bob, w, h, 2.5 * s);
-  g.fillStyle(0xfff1c7, 1).fillRoundedRect(x0, y0 + bob, w, h, 2.5 * s);
-  g.lineStyle(1.5 * s, 0x4da6ff, 1).strokeRoundedRect(x0, y0 + bob, w, h, 2.5 * s);
-  let cy = y + bob;
-  g.fillStyle(0x0d0f1a, 1).fillCircle(x0, cy, 2.6 * s).fillCircle(x0 + w, cy, 2.6 * s);
-  g.lineStyle(1 * s, 0x4da6ff, 0.9);
-  for (let dx = w * 0.7; dx < w - 3 * s; dx += 3 * s) g.lineBetween(x0 + dx, y0 + 2 * s + bob, x0 + dx, y0 + h - 2 * s + bob);
-  g.fillStyle(0x4da6ff, 1).fillRoundedRect(x0 + 3 * s, cy - 2.5 * s, 7 * s, 2 * s, 1 * s);
-  g.fillStyle(0x8a6420, 0.8).fillRect(x0 + 3 * s, cy + 0.5 * s, 5 * s, 1 * s);
-  let sp = 0.6 + 0.4 * Math.sin(tm / 200);
-  g.fillStyle(0xf2c46b, sp).fillPoints([lh(x0 + w * 0.82, cy - 2.6 * s), lh(x0 + w * 0.82 + 1.6 * s, cy), lh(x0 + w * 0.82, cy + 2.6 * s), lh(x0 + w * 0.82 - 1.6 * s, cy)], !0);
-}
 const STAT_LABEL = { str: `Força`, agi: `Agilidade`, int: `Inteligência`, vit: `Vitalidade` };
 const STAT_ABBR = { str: `For`, agi: `Agi`, int: `Int`, vit: `Vit` };
 function itemTipEl() {
@@ -3669,99 +3155,87 @@ function itemTipEl() {
   }
   return t;
 }
-function attachItemTip(el, itemId) {
-  let d = ea[itemId];
-  if (!d) return el;
-  el.addEventListener(`mouseenter`, () => {
-    let t = itemTipEl(),
-      rar = d.rarity || `common`;
-    t.innerHTML = ``;
-    let name = document.createElement(`strong`);
-    name.textContent = d.name;
-    name.style.color = RARITY_COLOR[rar] || `#fff`;
-    let rl = document.createElement(`div`);
-    rl.textContent = RARITY_LABEL[rar] || rar;
-    rl.style.cssText = `font-size:11px;color:${RARITY_COLOR[rar] || `#aaa`};opacity:.8`;
-    t.append(name, rl);
-    let entries = Object.entries(d.stats || {});
-    if (entries.length) {
-      let ul = document.createElement(`div`);
-      ul.style.cssText = `margin-top:6px;border-top:1px solid #333;padding-top:4px`;
-      for (let [k, v] of entries) {
-        let line = document.createElement(`div`);
-        line.textContent = `${STAT_LABEL[k] || k} +${v}`;
-        ul.append(line);
+const SLOT_LABEL = { helmet: `Elmo`, armor: `Armadura`, weapon: `Arma`, relic: `Relíquia`, accessory: `Acessório`, material: `Material` };
+let TIP_PROFILE = null; // função que devolve o perfil, para comparar com o que está equipado
+function fillItemTip(t, itemId, o = {}) {
+  let d = ea[itemId],
+    rar = d.rarity || `common`,
+    line = (txt, css = ``) => {
+      let n = document.createElement(`div`);
+      ((n.textContent = txt), (n.style.cssText = css));
+      return n;
+    };
+  t.replaceChildren(line(d.name, `font-weight:bold;color:${RARITY_COLOR[rar] || `#fff`}`));
+  t.append(line(`${SLOT_LABEL[d.slot || d.type] || ``} · ${RARITY_LABEL[rar] || rar}${d.classRestriction ? ` · ${nr[d.classRestriction].name}` : ``}`, `font-size:11px;color:#9a93b5`));
+  let p = TIP_PROFILE?.(),
+    cur = null;
+  if (p && d.slot && !o.equipped && (!d.classRestriction || d.classRestriction === p.classId)) {
+    let keys = d.slot === `accessory` ? ACC_SLOTS : [d.slot];
+    // acessório: compara com o espaço que receberia o item
+    cur = keys.some((k) => !p.equipment[k]) ? {} : ea[p.equipment[keys[0]].itemId]?.stats || {};
+  }
+  let keys = Object.keys(STAT_LABEL).filter((k) => d.stats?.[k] || cur?.[k]);
+  if (keys.length) {
+    let box = line(``, `margin-top:6px;border-top:1px solid #333;padding-top:4px`);
+    for (let k of keys) {
+      let v = d.stats?.[k] || 0,
+        row = line(`${STAT_LABEL[k]} +${v}`);
+      if (cur) {
+        let df = v - (cur[k] || 0),
+          s = document.createElement(`span`);
+        s.textContent = df === 0 ? `  =` : `  (${df > 0 ? `+` : ``}${df})`;
+        s.style.color = df > 0 ? `#7fd18a` : df < 0 ? `#ff7b7b` : `#8a83a6`;
+        row.append(s);
       }
-      t.append(ul);
+      box.append(row);
     }
-    t.style.display = `block`;
-  });
-  el.addEventListener(`mousemove`, (ev) => {
+    cur && box.append(line(`Entre parênteses: diferença para o equipado`, `font-size:10px;color:#8a83a6;margin-top:3px`));
+    t.append(box);
+  }
+  let rel = ri.get(itemId);
+  rel && t.append(line(`${rel.cooldown ? `Tecla F (recarga ${rel.cooldown}s): ` : `Passiva: `}${rel.description}`, `margin-top:6px;color:#e6b8ff;font-size:12px`));
+  if (itemId === `material_class_ticket`) t.append(line(`Usado no Treinador para trocar de classe.`, `margin-top:6px;font-size:12px`));
+  if (itemId === dr) t.append(line(`Prova de vitória contra um chefe. Vale um bom preço.`, `margin-top:6px;font-size:12px`));
+  let sv = sellValue(itemId);
+  if (o.price) t.append(line(`Preço: ${o.price} moedas`, `margin-top:6px;color:${o.poor ? `#ff7b7b` : `#f2c46b`}`));
+  else if (sv) t.append(line(`Venda: ${sv} moedas${o.qty > 1 ? ` cada` : ``}`, `margin-top:6px;color:#f2c46b`));
+}
+function moveTip(t, ev) {
+  let w = t.offsetWidth,
+    h = t.offsetHeight;
+  t.style.left = `${Math.max(4, Math.min(ev.clientX + 14, innerWidth - w - 6))}px`;
+  t.style.top = `${Math.max(4, Math.min(ev.clientY + 14, innerHeight - h - 6))}px`;
+}
+function hideItemTip() {
+  let t = document.getElementById(`item-tip`);
+  t && (t.style.display = `none`);
+}
+function attachItemTip(el, itemId, o = {}) {
+  if (!ea[itemId]) return el;
+  el.addEventListener(`mouseenter`, (ev) => {
     let t = itemTipEl();
-    t.style.left = ev.clientX + 14 + `px`;
-    t.style.top = ev.clientY + 14 + `px`;
+    fillItemTip(t, itemId, o);
+    t.style.display = `block`;
+    moveTip(t, ev);
   });
-  el.addEventListener(`mouseleave`, () => {
-    itemTipEl().style.display = `none`;
-  });
+  el.addEventListener(`mousemove`, (ev) => moveTip(itemTipEl(), ev));
+  el.addEventListener(`mouseleave`, hideItemTip);
   return el;
 }
 function icEl(e) {
   let u = icUrl(e);
-  if (u) {
-    let i = document.createElement(`img`);
-    i.src = u;
-    i.width = 32;
-    i.height = 32;
-    i.style.imageRendering = `pixelated`;
-    return i;
-  }
-  return na(e);
+  if (!u) return na(e);
+  let i = document.createElement(`img`);
+  i.src = u;
+  i.width = 32;
+  i.height = 32;
+  i.alt = ta(e);
+  i.className = `ico`;
+  return i;
 }
+// Só aparece se a folha de ícones ainda não carregou.
 function na(e) {
-  if (e === `material_class_ticket`) return `🎟️`;
-  if (e === `material_iron_ore`) return `⛏️`;
-  if (e === `material_leather_scrap`) return `🧵`;
-  if (e === `material_boss_shard`) return `💎`;
-  if (e === `helmet_leather`) return `🧢`;
-  if (e === `helmet_iron`) return `⛑️`;
-  if (e === `armor_leather`) return `🦺`;
-  if (e === `armor_chain`) return `🛡️`;
-  let m = e.match(/^boss-(\d+)-(helmet|armor|weapon-(vanguard|reaper|arcanist))$/);
-  if (m) {
-    let i = +m[1] - 1,
-      H = [`🪖`, `🌊`, `🎭`, `🪞`, `🦅`, `🍂`, `🔥`, `🦴`, `🌑`, `👑`],
-      A = [`🛡️`, `🐚`, `🧥`, `🕸️`, `⚡`, `🌾`, `🌋`, `🪨`, `🕳️`, `🌌`],
-      W = {
-        vanguard: [`🗡️`, `🔱`, `🔗`, `🪓`, `⚔️`, `🔪`, `🔥`, `🦴`, `🌑`, `🌟`],
-        reaper: [`🌾`, `🪝`, `🕷️`, `🌓`, `🥀`, `🪚`, `🌪️`, `🦷`, `🌘`, `🌙`],
-        arcanist: [`🪄`, `🫧`, `🔮`, `🎋`, `🌩️`, `🔆`, `🌋`, `🗿`, `✨`, `🌠`],
-      };
-    return m[2] === `helmet` ? H[i] : m[2] === `armor` ? A[i] : W[m[3]][i];
-  }
-  let r = e.match(/^relic-(\d+)$/);
-  if (r) return [`⏳`, `⚡`, `🌀`, `💥`, `🔁`, `🪐`, `🪶`, `☄️`, `🌪️`, `💫`][+r[1] - 1];
-  let d = ea[e];
-  if (!d) return `📦`;
-  if (d.icon) return d.icon;
-  let acm = e.match(/^drop_acc_(\w+)_(\d)$/);
-  if (acm && ACC_KINDS[acm[1]]) return ACC_KINDS[acm[1]].icons[+acm[2] - 1];
-  let t = e.match(/^drop_(helmet|armor|weapon_\w+)_(\d)$/);
-  if (t) {
-    let k = +t[2] - 1;
-    if (t[1] === `helmet`) return [`🪖`, `⛑️`, `🎖️`, `🏅`, `👑`][k];
-    if (t[1] === `armor`) return [`🦺`, `🥋`, `🛡️`, `🧥`, `🏰`][k];
-    return {
-      vanguard: [`🗡️`, `⚔️`, `🔱`, `🪓`, `🌟`],
-      reaper: [`🌾`, `🪝`, `🪚`, `🌘`, `🌙`],
-      arcanist: [`🪄`, `🔮`, `🎋`, `🌩️`, `✨`],
-    }[d.classRestriction][k];
-  }
-  if (d.type === `weapon`)
-    return { vanguard: `🗡️`, reaper: `🌾`, arcanist: `🪄` }[d.classRestriction] || `⚔️`;
-  if (d.type === `helmet`) return `🪖`;
-  if (d.type === `armor`) return `🦺`;
-  return `📦`;
+  return { weapon: `⚔️`, helmet: `🪖`, armor: `🦺`, relic: `💍`, accessory: `✦` }[ea[e]?.type] || `📦`;
 }
 function ra(e) {
   let t = ea[e];
@@ -3824,6 +3298,30 @@ function aa(e, t, n = {}) {
     c
   );
 }
+// Célula de item igual em todos os menus: ícone, quantidade no canto, dica no hover, clique e menu do botão direito.
+function itemBox(st, o = {}) {
+  let box = Z(`div`, { class: `slot slot-bare cell rar-${ea[st.itemId]?.rarity || `common`}${o.cls ? ` ${o.cls}` : ``}` }, icEl(st.itemId));
+  st.quantity > 1 && box.append(Z(`small`, { class: `qty` }, `${st.quantity}`));
+  attachItemTip(box, st.itemId, { qty: st.quantity, ...o.tip });
+  o.click && box.addEventListener(`click`, o.click);
+  o.menu && box.addEventListener(`contextmenu`, (ev) => openItemMenu(ev, ta(st.itemId), o.menu()));
+  return box;
+}
+const emptyBox = () => Z(`div`, { class: `slot slot-bare cell slot-empty` });
+const ITEM_ORDER = [`weapon`, `helmet`, `armor`, `relic`, `accessory`, `material`];
+const RARITY_ORDER = [`common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`];
+function sortItems(list) {
+  let k = (i) => {
+    let d = ea[i.itemId];
+    return [ITEM_ORDER.indexOf(d.slot || d.type), d.classRestriction || ``, 9 - RARITY_ORDER.indexOf(d.rarity), d.name];
+  };
+  return [...list].sort((a, b) => {
+    let x = k(a),
+      y = k(b);
+    for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
+    return 0;
+  });
+}
 function goldLine(v) {
   return Z(
     `p`,
@@ -3831,38 +3329,6 @@ function goldLine(v) {
     Z(`span`, { class: `coin coin-lg` }),
     Z(`span`, { class: `gold-num` }, String(v)),
   );
-}
-function itemHover(box, id) {
-  let name = ta(id),
-    price = ea[id]?.price,
-    color = RARITY_COLOR[ea[id]?.rarity] || `#eee`;
-  box.addEventListener(`mouseenter`, (ev) => shopTipShow(ev, name, price, color));
-  box.addEventListener(`mousemove`, (ev) => shopTipMove(ev));
-  box.addEventListener(`mouseleave`, shopTipHide);
-}
-function shopTipShow(ev, name, price, color = `#eee`) {
-  shopTipHide();
-  let tip = document.createElement(`div`);
-  tip.id = `shop-tip`;
-  tip.style.cssText = `position:fixed;z-index:100000;pointer-events:none;background:#1b1b22;border:1px solid #555;padding:4px 8px;color:${color};font:12px Georgia,serif;white-space:nowrap`;
-  let coin = document.createElement(`span`);
-  coin.className = `coin`;
-  let label = document.createElement(`span`);
-  label.style.color = color;
-  label.textContent = price ? `${name}  ${price} ` : name;
-  tip.append(label, ...(price ? [coin] : []));
-  document.body.append(tip);
-  shopTipMove(ev);
-}
-function shopTipMove(ev) {
-  let tip = document.getElementById(`shop-tip`);
-  if (tip) {
-    tip.style.left = `${ev.clientX + 14}px`;
-    tip.style.top = `${ev.clientY + 14}px`;
-  }
-}
-function shopTipHide() {
-  document.getElementById(`shop-tip`)?.remove();
 }
 function openItemMenu(ev, title, opts) {
   ev.preventDefault();
@@ -3880,7 +3346,9 @@ function openItemMenu(ev, title, opts) {
     document.removeEventListener(`click`, close);
     document.removeEventListener(`keydown`, onKey);
   };
+  hideItemTip();
   for (let o of opts) {
+    if (!o) continue;
     let base = o.color || `#ffffff`,
       b = document.createElement(`button`);
     b.textContent = o.label;
@@ -3900,12 +3368,15 @@ function openItemMenu(ev, title, opts) {
     m.append(b);
   }
   document.body.append(m);
+  // nunca abre fora da tela
+  m.style.left = `${Math.max(4, Math.min(ev.clientX, innerWidth - m.offsetWidth - 6))}px`;
+  m.style.top = `${Math.max(4, Math.min(ev.clientY, innerHeight - m.offsetHeight - 6))}px`;
   setTimeout(() => {
     document.addEventListener(`click`, close);
     document.addEventListener(`keydown`, onKey);
   }, 0);
 }
-function ocMini(host, text) {
+function ocMini(host, text, okLabel = `Dropar`) {
   return new Promise((resolve) => {
     let bd = document.createElement(`div`);
     bd.style.cssText = `position:fixed;inset:0;background:rgba(0,0,0,0.3);z-index:100000;display:flex;align-items:center;justify-content:center`;
@@ -3925,7 +3396,7 @@ function ocMini(host, text) {
       };
       return b;
     };
-    row.append(mk(`Cancelar`, !1, `#eee`), mk(`Dropar`, !0, `#ff5c5c`));
+    row.append(mk(`Cancelar`, !1, `#eee`), mk(okLabel, !0, `#ff5c5c`));
     box.append(p, row);
     bd.append(box);
     bd.addEventListener(`click`, (ev) => {
@@ -3970,7 +3441,10 @@ function sa(e) {
     {
       show(e, n = `info`) {
         let r = Z(`div`, { class: `toast toast-${n}` }, e);
-        (t.append(r), setTimeout(() => r.remove(), 3200));
+        t.append(r);
+        // no máximo 4 avisos na tela, para não cobrir o HUD
+        while (t.children.length > 4) t.firstChild.remove();
+        setTimeout(() => r.remove(), 3200);
       },
       destroy() {
         t.remove();
@@ -3996,6 +3470,7 @@ var ca = [
       ((this.s = e),
         (this.host = t),
         (this.notifier = sa(t)),
+        (TIP_PROFILE = () => e.getProfile()),
         this.unsubs.push(
           e.bus.on(`ui:levelup`, ({ options: o, pick: k }) => this.showLevelUp(o, k)),
           e.bus.on(`ui:inventory-request`, ({ onClose: oc }) => {
@@ -4014,7 +3489,6 @@ var ca = [
       let t = this.open(`Treinador`, { wide: !0, onClose: e }),
         tab = `classe`,
         sub = null,
-        ICON = { vanguard: `⚔️`, reaper: `💀`, arcanist: `🔮` },
         render = () => {
           let p = this.s.getProfile(),
             cls = nr[p.classId];
@@ -4067,7 +3541,7 @@ var ca = [
                         render());
                     },
                   },
-                  ICON[id],
+                  icoEl(CLASS_WEAPON_FAM[id], 3, 40),
                 ),
               );
             }
@@ -4112,7 +3586,7 @@ var ca = [
                         ((sub = id), render());
                       },
                     },
-                    ICON[id],
+                    icoEl(CLASS_WEAPON_FAM[id], 3, 40),
                   ),
                 ),
                 ia(
@@ -4187,7 +3661,7 @@ var ca = [
                 },
               },
               Z(`span`, { class: `rank` }, `${RN[st.rank]}/${RN[x.maxRank]}`),
-              Z(`span`, { class: `icon` }, x.icon),
+              Z(`span`, { class: `icon` }, icoEl(`glyph`, skillGlyph(x), 32)),
               tip,
             );
           (i > 0 && col.append(Z(`div`, { class: `arr` })), col.append(node));
@@ -4202,6 +3676,7 @@ var ca = [
         n = () => {
           let p = this.s.getProfile(),
             used = p.inventory.filter(Boolean).length;
+          hideItemTip();
           t.body.replaceChildren();
           t.body.classList.toggle(`inv-fit`, tab === `equip`);
           let ft = t.root.querySelector(`.inv-foot`);
@@ -4254,79 +3729,45 @@ var ca = [
             grid.style.gap = `10px`;
             grid.style.maxWidth = `420px`;
             grid.style.margin = `0 auto`;
-            let sil = { helmet: `🪖`, armor: `🛡️`, weapon: `⚔️`, relic: `💍` };
+            let eqMenu = (key, id) => () => [
+                {
+                  label: `Desequipar`,
+                  fn: () => {
+                    let r = this.s.unequip(key);
+                    (r.ok || this.notify(r.message ?? `Mochila e banco cheios.`, `warning`), n());
+                  },
+                },
+                {
+                  label: this.s.inRun() ? `Dropar` : `Descartar`,
+                  color: `#ff5c5c`,
+                  fn: async () => {
+                    if (!(await this.confirmDrop(id))) return;
+                    let u = this.s.unequip(key);
+                    if (!u.ok) return (this.notify(u.message ?? `Mochila e banco cheios.`, `warning`), n());
+                    this.dropItem({ itemId: id, quantity: 1 });
+                    n();
+                  },
+                },
+              ],
+              eqCell = (key, cls, glyph, label) => {
+                let i = p.equipment[key],
+                  box = Z(`div`, { class: `slot ${cls}`, title: i ? `` : label });
+                if (i) {
+                  attachItemTip(box, i.itemId, { equipped: !0 });
+                  box.append(icEl(i.itemId));
+                  box.addEventListener(`contextmenu`, (ev) => openItemMenu(ev, ta(i.itemId), eqMenu(key, i.itemId)()));
+                } else box.append(icoEl(`glyph`, glyph, 32, `silhouette`));
+                return box;
+              };
             for (let sl of ua) {
-              let i = p.equipment[sl],
-                box = Z(`div`, { class: `slot equip-slot` });
+              let box = eqCell(sl, `equip-slot`, sl === `weapon` ? `damage` : sl, la[sl]);
               box.style.gridArea = sl;
-              box.append(Z(`small`, {}, la[sl]));
-              if (i) {
-                attachItemTip(box, i.itemId);
-                box.append(Z(`span`, { class: `item-icon` }, icEl(i.itemId)));
-                box.addEventListener(`contextmenu`, (ev) =>
-                  openItemMenu(ev, ta(i.itemId), [
-                    {
-                      label: `Desequipar`,
-                      fn: () => {
-                        let r = this.s.unequip(sl);
-                        (r.ok || this.notify(r.message ?? `Mochila e banco cheios.`, `warning`), n());
-                      },
-                    },
-                    {
-                      label: `Dropar`,
-                      color: `#ff5c5c`,
-                      fn: async () => {
-                        if (!(await ocMini(this.host, `Dropar ${ta(i.itemId)}?`))) return;
-                        let u = this.s.unequip(sl);
-                        if (!u.ok) return (this.notify(u.message ?? `Mochila e banco cheios.`, `warning`), n());
-                        let d = this.s.drop(i.itemId, 1);
-                        (d.ok ? this.notify(`${ta(i.itemId)} largado no chão.`, `success`) : this.notify(d.message ?? `Falhou.`, `warning`), n());
-                      },
-                    },
-                  ]),
-                );
-              } else {
-                let s = Z(`span`, { class: `silhouette` }, sil[sl]);
-                s.style.opacity = `.35`;
-                s.style.fontSize = `28px`;
-                box.append(s);
-              }
               grid.append(box);
             }
-            let statsBox = Z(`div`, { class: `equip-stats` });
-    let accRow = Z(`div`, { class: `acc-col` }, Z(`small`, { class: `acc-title` }, `Acessórios`));
+            let statsBox = Z(`div`, { class: `equip-stats` }),
+              accRow = Z(`div`, { class: `acc-col` }, Z(`small`, { class: `acc-title` }, `Acessórios`));
             t.body.append(Z(`div`, { class: `equip-layout` }, statsBox, Z(`div`, { class: `equip-center` }, grid), accRow));
-            for (let k of ACC_SLOTS) {
-              let it = p.equipment[k],
-                mini = Z(`div`, { class: `slot slot-mini` });
-              if (it) {
-                attachItemTip(mini, it.itemId);
-                mini.append(Z(`span`, { class: `item-icon` }, icEl(it.itemId)));
-                mini.addEventListener(`contextmenu`, (ev) =>
-                  openItemMenu(ev, ta(it.itemId), [
-                    {
-                      label: `Desequipar`,
-                      fn: () => {
-                        let r = this.s.unequip(k);
-                        (r.ok || this.notify(r.message ?? `Mochila e banco cheios.`, `warning`), n());
-                      },
-                    },
-                    {
-                      label: `Dropar`,
-                      color: `#ff5c5c`,
-                      fn: async () => {
-                        if (!(await ocMini(this.host, `Dropar ${ta(it.itemId)}?`))) return;
-                        let u = this.s.unequip(k);
-                        if (!u.ok) return (this.notify(u.message ?? `Mochila e banco cheios.`, `warning`), n());
-                        let d = this.s.drop(it.itemId, 1);
-                        (d.ok ? this.notify(`${ta(it.itemId)} largado no chão.`, `success`) : this.notify(d.message ?? `Falhou.`, `warning`), n());
-                      },
-                    },
-                  ]),
-                );
-              } else mini.append(Z(`span`, { class: `silhouette` }, `✦`));
-              accRow.append(mini);
-            }
+            for (let k of ACC_SLOTS) accRow.append(eqCell(k, `slot-mini`, `acc`, `Acessório vazio`));
             let tot = {};
             for (let sl of [...ua, ...ACC_SLOTS]) {
               let i = p.equipment[sl];
@@ -4391,9 +3832,9 @@ var ca = [
             });
             t.body.append(eqRow);
             t.body.append(Z(`h3`, {}, `Almas guardadas`));
-            let store = Z(`div`, { class: `bag-grid shop-area` });
+            let store = Z(`div`, { class: `bag-grid shop-area cols-10` });
             bag.forEach((s, i) => {
-              let box = Z(`div`, { class: `slot slot-bare${s ? `` : ` slot-empty`}` });
+              let box = Z(`div`, { class: `slot slot-bare cell${s ? `` : ` slot-empty`}` });
               if (s) {
                 attachSoulTip(box, s);
                 box.append(Z(`span`, { class: `item-icon` }, soulIconEl(soulColorOf(s))));
@@ -4421,215 +3862,204 @@ var ca = [
             });
             t.body.append(store);
           } else {
-            let a = Z(`div`, { class: `bag-grid shop-area` });
+            let a = Z(`div`, { class: `bag-grid shop-area cols-10` });
+            t.body.append(Z(`p`, {}, `Clique para equipar · botão direito para mais opções`));
             p.inventory.forEach((it) => {
-              if (!it) {
-                a.append(Z(`div`, { class: `slot slot-bare slot-empty` }));
-                return;
-              }
-              let box = Z(`div`, { class: `slot slot-bare` }, Z(`span`, { class: `item-icon` }, icEl(it.itemId)));
-              if (it.quantity > 1) box.append(Z(`small`, {}, `×${it.quantity}`));
-              itemHover(box, it.itemId);
-              box.addEventListener(`contextmenu`, (ev) => {
-                ev.preventDefault();
-                document.getElementById(`ctx-menu`)?.remove();
-                let m = document.createElement(`div`);
-                m.id = `ctx-menu`;
-                m.style.cssText = `position:fixed;left:${ev.clientX}px;top:${ev.clientY}px;z-index:99999;background:#3e3529;border:1px solid #000;box-shadow:inset 1px 1px 0 #6b5f48,2px 2px 0 rgba(0,0,0,0.5);display:flex;flex-direction:column;min-width:140px;font:12px Georgia,serif`;
-                let head = document.createElement(`div`);
-                head.textContent = ta(it.itemId);
-                head.style.cssText = `padding:3px 8px;color:#ff981f;border-bottom:1px solid #000;background:#2e271d;font-weight:bold`;
-                m.append(head);
-                let add = (txt, fn, color) => {
-                  let b = document.createElement(`button`);
-                  b.textContent = txt;
-                  b.style.cssText = `padding:3px 8px;cursor:pointer;text-align:left;color:${color || `#ffffff`};background:transparent;border:0;font:inherit`;
-                  b.onmouseenter = () => {
-                    b.style.background = color === `#ff5c5c` ? `#7a2a2a` : `#6b5f48`;
-                    b.style.color = color === `#ff5c5c` ? `#ffffff` : `#ffff00`;
-                  };
-                  b.onmouseleave = () => {
-                    b.style.background = `transparent`;
-                    b.style.color = color || `#ffffff`;
-                  };
-                  b.onclick = () => {
-                    m.remove();
-                    fn();
-                  };
-                  m.append(b);
-                };
-                add(`Equipar`, () => {
-                  let r = this.s.equip(it.itemId);
-                  (r.ok || this.notify(r.message ?? `Não é possível equipar.`, `warning`), n());
-                });
-                add(`Guardar`, () => {
-                  let r = this.s.moveToBank(it.itemId, it.quantity);
-                  (r.ok || this.notify(r.message ?? `Falhou.`, `warning`), n());
-                });
-                add(
-                  `Vender`,
-                  () => {
-                    let r = this.s.sell(it.itemId, it.quantity);
-                    (r.ok || this.notify(r.message ?? `Não foi possível vender.`, `warning`), n());
-                  },
-                  `#f2c12e`,
-                );
-                add(
-                  `Dropar`,
-                  async () => {
-                    if (!(await ocMini(this.host, `Dropar ${ta(it.itemId)}?`))) return;
-                    let r = this.s.drop(it.itemId, it.quantity);
-                    (r.ok ? this.notify(`${ta(it.itemId)} largado no chão.`, `success`) : this.notify(r.message ?? `Falhou.`, `warning`), n());
-                  },
-                  `#ff5c5c`,
-                );
-                document.body.append(m);
-                let close = () => {
-                  m.remove();
-                  document.removeEventListener(`click`, close);
-                  document.removeEventListener(`keydown`, onKey);
-                };
-                let onKey = (k) => k.key === `Escape` && close();
-                setTimeout(() => {
-                  document.addEventListener(`click`, close);
-                  document.addEventListener(`keydown`, onKey);
-                }, 0);
-              });
-              a.append(box);
+              if (!it) return a.append(emptyBox());
+              let d = ea[it.itemId],
+                run = (r, fail) => {
+                  r.ok || this.notify(r.message ?? fail, `warning`);
+                  n();
+                },
+                equip = () => run(this.s.equip(it.itemId), `Não é possível equipar.`);
+              a.append(
+                itemBox(it, {
+                  cls: this.canEquip(d) ? `` : `off`,
+                  click: d.slot ? equip : null,
+                  menu: () => [
+                    this.canEquip(d) && { label: `Equipar`, fn: equip },
+                    { label: `Guardar no banco`, fn: () => run(this.s.moveToBank(it.itemId, it.quantity), `Falhou.`) },
+                    this.sellOption(it, `bag`, n),
+                    this.dropOption(it, n),
+                  ],
+                }),
+              );
             });
             t.body.append(a);
           }
         };
       n();
     }
+    canEquip(d) {
+      return !!d.slot && (!d.classRestriction || d.classRestriction === this.s.getProfile().classId);
+    }
+    confirmDrop(id) {
+      let run = this.s.inRun();
+      return ocMini(this.host, run ? `Dropar ${ta(id)} no chão?` : `Descartar ${ta(id)} para sempre?`, run ? `Dropar` : `Descartar`);
+    }
+    dropItem(it) {
+      let r = this.s.drop(it.itemId, it.quantity);
+      this.notify(r.ok ? `${ta(it.itemId)} ${this.s.inRun() ? `largado no chão` : `descartado`}.` : (r.message ?? `Falhou.`), r.ok ? `success` : `warning`);
+    }
+    dropOption(it, done) {
+      return {
+        label: this.s.inRun() ? `Dropar` : `Descartar`,
+        color: `#ff5c5c`,
+        fn: async () => {
+          if (!(await this.confirmDrop(it.itemId))) return;
+          this.dropItem(it);
+          done();
+        },
+      };
+    }
+    sellOption(it, from, done) {
+      let v = sellValue(it.itemId);
+      return (
+        v > 0 && {
+          label: `Vender${it.quantity > 1 ? ` ×${it.quantity}` : ``} (${v * it.quantity} moedas)`,
+          color: `#f2c12e`,
+          fn: async () => {
+            if (ea[it.itemId].unique && !(await ocMini(this.host, `${ta(it.itemId)} é único e não volta. Vender?`, `Vender`))) return;
+            let r = this.s.sell(it.itemId, it.quantity, from);
+            (r.ok || this.notify(r.message ?? `Não foi possível vender.`, `warning`), done());
+          },
+        }
+      );
+    }
     showBank(e) {
       let t = this.open(`Banco`, { wide: !0, onClose: e }),
-        tab = `bank`,
+        cat = `all`,
+        page = 0,
+        PER = 40,
+        CATS = [[`all`, `Tudo`], [`weapon`, `Armas`], [`helmet`, `Elmos`], [`armor`, `Armaduras`], [`relic`, `Relíquias`], [`accessory`, `Acessórios`], [`material`, `Materiais`]],
         n = () => {
-          let p = this.s.getProfile();
-          t.body.replaceChildren();
-          t.body.append(
-            goldLine(p.bankGold),
+          hideItemTip();
+          let p = this.s.getProfile(),
+            all = sortItems(p.bankItems),
+            list = all.filter((i) => cat === `all` || (ea[i.itemId].slot || ea[i.itemId].type) === cat),
+            pages = Math.max(1, Math.ceil(list.length / PER)),
+            run = (r, fail) => {
+              r.ok || this.notify(r.message ?? fail, `warning`);
+              n();
+            };
+          page = Math.min(page, pages - 1);
+          let bank = Z(`div`, { class: `bag-grid shop-area cols-10` }),
+            bag = Z(`div`, { class: `bag-grid shop-area cols-10` }),
+            view = list.slice(page * PER, page * PER + PER);
+          for (let it of view) {
+            let take = () => run(this.s.moveFromBank(it.itemId, it.quantity), `Mochila cheia.`);
+            bank.append(
+              itemBox(it, {
+                cls: this.canEquip(ea[it.itemId]) || !ea[it.itemId].slot ? `` : `off`,
+                click: take,
+                menu: () => [
+                  { label: `Retirar`, fn: take },
+                  this.canEquip(ea[it.itemId]) && { label: `Equipar`, fn: () => run(this.s.equip(it.itemId), `Não é possível equipar.`) },
+                  this.sellOption(it, `bank`, n),
+                ],
+              }),
+            );
+          }
+          for (let i = view.length; i < PER; i++) bank.append(emptyBox());
+          for (let it of p.inventory) {
+            if (!it) {
+              bag.append(emptyBox());
+              continue;
+            }
+            let put = () => run(this.s.moveToBank(it.itemId, it.quantity), `Falhou.`);
+            bag.append(
+              itemBox(it, {
+                click: put,
+                menu: () => [{ label: `Guardar`, fn: put }, this.sellOption(it, `bag`, n), this.dropOption(it, n)],
+              }),
+            );
+          }
+          t.body.classList.add(`bank-body`);
+          t.body.replaceChildren(
+            Z(`div`, { class: `tabs` }, ...CATS.map(([k, l]) => ia(l, () => ((cat = k), (page = 0), n()), cat === k ? `primary` : `ghost`))),
             Z(
               `div`,
-              { class: `row` },
+              { class: `bank-head` },
+              Z(`h3`, {}, `Banco · ${all.length} itens`),
+              pages > 1 && ia(`‹`, () => (page--, n()), `ghost`, page === 0),
+              pages > 1 && Z(`span`, {}, `${page + 1}/${pages}`),
+              pages > 1 && ia(`›`, () => (page++, n()), `ghost`, page === pages - 1),
+              goldLine(p.bankGold),
+            ),
+            bank,
+            Z(
+              `div`,
+              { class: `bank-head` },
+              Z(`h3`, {}, `Mochila · ${p.inventory.filter(Boolean).length}/30`),
+              Z(`span`, {}, `Clique move o item · botão direito abre opções`),
               ia(
-                `Banco`,
+                `Guardar tudo`,
                 () => {
-                  tab = `bank`;
+                  for (let it of p.inventory) it && this.s.moveToBank(it.itemId, it.quantity);
                   n();
                 },
-                tab === `bank` ? `primary` : `ghost`,
-              ),
-              ia(
-                `Mochila`,
-                () => {
-                  tab = `bag`;
-                  n();
-                },
-                tab === `bag` ? `primary` : `ghost`,
+                `ghost`,
+                !p.inventory.some(Boolean),
               ),
             ),
+            bag,
           );
-          let grid = Z(`div`, { class: `bag-grid shop-area` }),
-            list = tab === `bank` ? p.bankItems : p.inventory.filter(Boolean),
-            go = (fn, fail) => {
-              let r = fn();
-              (r.ok || this.notify(r.message ?? fail, `warning`), n());
-            };
-          for (let it of list) {
-            let box = Z(`div`, { class: `slot slot-bare` }, Z(`span`, { class: `item-icon` }, icEl(it.itemId)));
-            it.quantity > 1 && box.append(Z(`small`, {}, `×${it.quantity}`));
-            itemHover(box, it.itemId);
-            box.addEventListener(`contextmenu`, (ev) =>
-              openItemMenu(
-                ev,
-                ta(it.itemId),
-                tab === `bank`
-                  ? [
-                      {
-                        label: `Retirar`,
-                        fn: () => go(() => this.s.moveFromBank(it.itemId, it.quantity), `Mochila cheia.`),
-                      },
-                    ]
-                  : [
-                      {
-                        label: `Guardar`,
-                        fn: () => go(() => this.s.moveToBank(it.itemId, it.quantity), `Falhou.`),
-                      },
-                      {
-                        label: `Dropar`,
-                        color: `#ff5c5c`,
-                        fn: async () => {
-                          if (!(await ocMini(this.host, `Dropar ${ta(it.itemId)}?`))) return;
-                          go(() => this.s.drop(it.itemId, it.quantity), `Falhou.`);
-                        },
-                      },
-                    ],
-              ),
-            );
-            grid.append(box);
-          }
-          for (let i = list.length; i < 30; i++)
-            grid.append(Z(`div`, { class: `slot slot-bare slot-empty` }));
-          t.body.append(grid);
         };
       n();
     }
     showShop(e) {
       let t = this.open(`Loja`, { wide: !0, onClose: e }),
         tab = `weapon`,
+        cls = this.s.getProfile().classId,
         n = () => {
-          t.body.replaceChildren();
-          t.body.append(goldLine(this.s.getProfile().bankGold));
-          let tabs = [
-            [`weapon`, `Armas`],
-            [`helmet`, `Elmos`],
-            [`armor`, `Armaduras`],
-            [`relic`, `Relíquias`],
-            [`accessory`, `Equipáveis`],
-          ];
-          t.body.append(
-            Z(
-              `div`,
-              { class: `tabs` },
-              ...tabs.map(([k, l]) =>
-                ia(
-                  l,
-                  () => {
-                    tab = k;
-                    n();
-                  },
-                  tab === k ? `primary` : `ghost`,
+          hideItemTip();
+          let gold = this.s.getProfile().bankGold,
+            tabs = [[`weapon`, `Armas`], [`helmet`, `Elmos`], [`armor`, `Armaduras`], [`relic`, `Relíquias`], [`accessory`, `Acessórios`]],
+            fam = (id) => id.replace(/_\d+$/, ``),
+            rows = new Map();
+          t.body.replaceChildren(
+            goldLine(gold),
+            Z(`div`, { class: `tabs` }, ...tabs.map(([k, l]) => ia(l, () => ((tab = k), n()), tab === k ? `primary` : `ghost`))),
+          );
+          if (tab === `weapon`)
+            t.body.append(
+              Z(
+                `div`,
+                { class: `cls-row` },
+                ...tr.map((id) =>
+                  Z(
+                    `button`,
+                    { class: `icon-btn${cls === id ? ` on` : ``}`, title: nr[id].name, type: `button`, onclick: () => ((cls = id), n()) },
+                    icoEl(CLASS_WEAPON_FAM[id], 3, 40),
+                  ),
                 ),
               ),
-            ),
-          );
-          let grid = Z(`div`, { class: `bag-grid shop-area` });
-          for (let it of sr.filter((x) => x.category === tab)) {
-            let req = it.requiredClass ? ` · ${nr[it.requiredClass].name}` : ``,
-              box = Z(`div`, { class: `slot slot-bare` }, Z(`span`, { class: `item-icon` }, icEl(it.itemId)));
-            box.addEventListener(`mouseenter`, (ev) => shopTipShow(ev, `${it.name}${req}`, it.price));
-            box.addEventListener(`mousemove`, (ev) => shopTipMove(ev));
-            box.addEventListener(`mouseleave`, shopTipHide);
-            box.addEventListener(`contextmenu`, (ev) =>
-              openItemMenu(ev, it.name, [
-                {
-                  label: `Comprar`,
-                  fn: () => {
-                    let res = this.s.buy(it.itemId);
-                    (this.notify(
-                      res.ok ? `Comprado: ${it.name}.` : (res.message ?? `Não foi possível comprar.`),
-                      res.ok ? `success` : `warning`,
-                    ),
-                      n());
-                  },
-                },
-              ]),
             );
-            grid.append(box);
+          // uma linha por família, do mais barato ao mais caro; os itens iniciais ficam na primeira linha
+          for (let it of sr) {
+            if (it.category !== tab || (tab === `weapon` && it.requiredClass !== cls)) continue;
+            let k = it.itemId.startsWith(`shop_`) ? fam(it.itemId) : `base`;
+            rows.has(k) || rows.set(k, []);
+            rows.get(k).push(it);
           }
-          t.body.append(grid);
+          let area = Z(`div`, { class: `shop-area shop-rows` });
+          for (let list of rows.values()) {
+            let row = Z(`div`, { class: `shop-row` });
+            for (let it of list) {
+              let buy = () => {
+                let r = this.s.buy(it.itemId);
+                (r.ok || this.notify(r.message ?? `Não foi possível comprar.`, `warning`), n());
+              };
+              row.append(
+                itemBox(
+                  { itemId: it.itemId, quantity: 1 },
+                  { cls: gold < it.price ? `poor` : ``, tip: { price: it.price, poor: gold < it.price }, menu: () => [{ label: `Comprar (${it.price} moedas)`, color: `#f2c12e`, fn: buy }] },
+                ),
+              );
+            }
+            area.append(row);
+          }
+          t.body.append(area, Z(`p`, {}, `Botão direito para comprar · apagado = moedas insuficientes`));
         };
       n();
     }
@@ -4651,6 +4081,7 @@ var ca = [
                   (p.close(), pick(id));
                 },
               },
+              icoEl(`glyph`, TM_GLYPH[id] ?? `effect`, 40),
               Z(`strong`, {}, u ? u.name : id),
               Z(`span`, {}, u ? u.description : ``),
             );
@@ -4711,7 +4142,9 @@ var ca = [
           closable: t.closable,
           wide: t.wide,
           onClose: () => {
-            (n.ref && (this.openPanels = this.openPanels.filter((e) => e !== n.ref)), t.onClose?.());
+            (hideItemTip(),
+              document.getElementById(`ctx-menu`)?.remove(),
+              n.ref && (this.openPanels = this.openPanels.filter((e) => e !== n.ref)), t.onClose?.());
           },
         });
       return ((n.ref = r), this.openPanels.push(r), r);
@@ -4720,19 +4153,8 @@ var ca = [
       e.close();
     }
   },
-  eo = { base: 20, growth: 10 },
-  to = { base: 100, growth: 50 },
+  to = { base: 150, growth: 100 },
   no = { attribute: 1, skill: 1 },
-  ro = [
-    `damage_up`,
-    `attack_speed_up`,
-    `max_hp_up`,
-    `crit_up`,
-    `area_up`,
-    `projectile_up`,
-    `move_speed_up`,
-    `xp_gain_up`,
-  ],
   io = [`strength`, `agility`, `intellect`, `vitality`],
   ao = {
     basePhysicalDamage: 10,
@@ -4742,7 +4164,7 @@ var ca = [
     baseMaxHp: 100,
     hpPerVitality: 10,
     defensePerVitality: 0.5,
-    attackSpeedPerAgility: 0.01,
+    attackSpeedPerAgility: 0.012,
     critPerAgility: 0.005,
     critCap: 0.75,
   };
@@ -4785,7 +4207,7 @@ function ts(e) {
   return JSON.parse(JSON.stringify(e));
 }
 function ns() {
-  return { id: null, xp: 0, level: 1, upgrades: [], pendingChoices: [] };
+  return { id: null };
 }
 function rs() {
   return {
@@ -4815,53 +4237,22 @@ var is = class {
           ? es(`expedição já bancada`)
           : ((this.state.run = { ...ns(), id: e }),
             this.emit({ type: `runStarted`, runId: e }),
-            this.emit({ type: `runXpChanged`, xp: 0, level: 1 }),
             this.commit(),
             uo(void 0))
         : es(`já existe uma expedição ativa`)
       : es(`runId obrigatório`);
   }
-  addRunXp(e) {
-    if (this.state.run.id === null) return es(`nenhuma expedição ativa`);
-    if (!Number.isInteger(e) || e < 0) return es(`quantidade de XP inválida`);
-    let t = this.state.run,
-      n = co({ level: t.level, xp: t.xp }, e, eo);
-    if (((t.level = n.level), (t.xp = n.xp), n.levelsGained > 0)) {
-      this.emit({ type: `runLevelUp`, level: t.level, levelsGained: n.levelsGained });
-      for (let e = 0; e < n.levelsGained; e += 1) {
-        let e = this.drawUpgradeChoices();
-        (t.pendingChoices.push(e), this.emit({ type: `upgradeOffered`, choices: e }));
-      }
-    }
-    return (
-      this.emit({ type: `runXpChanged`, xp: t.xp, level: t.level }),
-      this.commit(),
-      uo({ levelsGained: n.levelsGained })
-    );
-  }
-  chooseRunUpgrade(e) {
-    if (this.state.run.id === null) return es(`nenhuma expedição ativa`);
-    let t = this.state.run.pendingChoices[0];
-    return t
-      ? t.includes(e)
-        ? (this.state.run.pendingChoices.shift(),
-          this.state.run.upgrades.push(e),
-          this.emit({ type: `upgradeChosen`, upgradeId: e }),
-          this.commit(),
-          uo(e))
-        : es(`melhoria não oferecida nesta escolha`)
-      : es(`nenhuma escolha pendente`);
-  }
-  bankRunProgress(e) {
-    if (this.state.bankedRunIds.includes(e.id)) return uo({ xpBanked: 0, levelsGained: 0, duplicate: !0 });
-    if (this.state.run.id !== e.id) return es(`expedição não está ativa`);
-    let t = this.state.run.xp;
-    this.state.bankedRunIds.push(e.id);
+  // Guarda no perfil todo o XP da expedição, uma única vez por run (vale também para run interrompida).
+  bankRunProgress({ id, xp }) {
+    if (this.state.bankedRunIds.includes(id)) return uo({ xpBanked: 0, levelsGained: 0, duplicate: !0 });
+    if (this.state.run.id !== null && this.state.run.id !== id) return es(`expedição não está ativa`);
+    let t = Math.max(0, Math.floor(xp || 0));
+    this.state.bankedRunIds = [...this.state.bankedRunIds, id].slice(-50);
     let n = this.grantProfileXp(t);
     return (
       (this.state.run = ns()),
       this.emitProfileChanges(n),
-      this.emit({ type: `runBanked`, runId: e.id, xpBanked: t, levelsGained: n }),
+      this.emit({ type: `runBanked`, runId: id, xpBanked: t, levelsGained: n }),
       this.commit(),
       uo({ xpBanked: t, levelsGained: n, duplicate: !1 })
     );
@@ -4938,15 +4329,6 @@ var is = class {
           skillPoints: t.skillPoints,
         }));
   }
-  drawUpgradeChoices() {
-    let e = [...ro],
-      t = Math.min(3, e.length);
-    for (let n = 0; n < t; n += 1) {
-      let t = n + Math.floor(this.rng() * (e.length - n));
-      [e[n], e[t]] = [e[t], e[n]];
-    }
-    return e.slice(0, t);
-  }
   emit(e) {
     for (let t of this.listeners) t(e);
   }
@@ -4974,26 +4356,6 @@ var ss = {
   PREREQUISITE_MISSING: `PREREQUISITE_MISSING`,
   INSUFFICIENT_POINTS: `INSUFFICIENT_POINTS`,
   INSUFFICIENT_GOLD: `INSUFFICIENT_GOLD`,
-};
-const TM_CAT = {
-  might: `ataque`,
-  haste: `ataque`,
-  reach: `ataque`,
-  multishot: `ataque`,
-  arcane_focus: `ataque`,
-  war_cry: `ataque`,
-  reaping_arc: `ataque`,
-  death_mark: `ataque`,
-  crit: `ataque`,
-  fury2: `ataque`,
-  cool2: `ataque`,
-  swift: `utilidade`,
-  dash: `utilidade`,
-  swift2: `utilidade`,
-  vigor: `sobrevivencia`,
-  bulwark: `sobrevivencia`,
-  vigor2: `sobrevivencia`,
-  vampire: `sobrevivencia`,
 };
 function swapProgress(o, e) {
   let pk = (x) => ({
@@ -5247,9 +4609,17 @@ function dc(e, t) {
   for (let r of e) r && r.itemId === t && (n += r.quantity);
   return n;
 }
+// Banco: material empilha até o limite; equipamento ocupa uma célula por peça.
 function el(e, t, n) {
-  let r = e.find((e) => e.itemId === t);
-  r ? (r.quantity += n) : e.push({ itemId: t, quantity: n });
+  let max = ea[t]?.stackMax ?? 99,
+    left = n;
+  for (let r of e) {
+    if (left <= 0) break;
+    if (r.itemId !== t || r.quantity >= max) continue;
+    let k = Math.min(max - r.quantity, left);
+    ((r.quantity += k), (left -= k));
+  }
+  for (; left > 0; left -= max) e.push({ itemId: t, quantity: Math.min(max, left) });
 }
 function tl(e, t, n) {
   let r = n;
@@ -5269,12 +4639,20 @@ function il(e, t, n) {
     o = [],
     s = new Set(),
     c = !1,
-    l = (e) =>
-      !ac(e) || typeof e.itemId != `string` || !ic(t, e.itemId) || !oc(e.quantity)
-        ? null
-        : { itemId: e.itemId, quantity: e.quantity, def: t[e.itemId] },
+    // item único repetido é descartado; id antigo do fragmento vira o atual
+    l = (e) => {
+      if (!ac(e)) return null;
+      let id = e.itemId === `material_boss_shard` ? dr : e.itemId;
+      if (typeof id != `string` || !ic(t, id) || !oc(e.quantity)) return null;
+      let def = t[id];
+      return def.unique && s.has(id) ? null : { itemId: id, quantity: def.unique ? 1 : e.quantity, def };
+    },
     u = (e, t, n) => {
-      (n.unique && s.has(e), el(o, e, t));
+      if (n.unique) {
+        if (s.has(e)) return;
+        s.add(e);
+      }
+      el(o, e, t);
     },
     d = (e) => {
       e.unique && s.add(e.id);
@@ -5284,7 +4662,7 @@ function il(e, t, n) {
     let t = l(e);
     if (!t) continue;
     let n = lc(a, t.itemId, t.quantity, t.def.stackMax);
-    (d(t.def), n > 0 && ((c = !0), u(t.itemId, n, t.def)));
+    n > 0 ? ((c = !0), u(t.itemId, n, t.def)) : d(t.def);
   }
   let p = cc(),
     m = ac(r.equipped) ? r.equipped : {};
@@ -5295,7 +4673,7 @@ function il(e, t, n) {
       r = !n.classRestriction || n.classRestriction === i;
     if (!slotFits(n.slot, e) || !r || (n.unique && s.has(n.id))) {
       let e = lc(a, t.itemId, t.quantity, n.stackMax);
-      e > 0 && ((c = !0), u(t.itemId, e, n));
+      e > 0 ? ((c = !0), u(t.itemId, e, n)) : d(n);
     } else
       ((p[e] = { itemId: t.itemId, quantity: 1 }), d(n), t.quantity > 1 && u(t.itemId, t.quantity - 1, n));
   }
@@ -5416,11 +4794,14 @@ var al = class {
       if (!t) return Q(`INVALID_ITEM`, `Item desconhecido: ${e}`);
       if (!t.slot) return Q(`NOT_EQUIPPABLE`, `${t.name} não pode ser equipado`);
       if (t.classRestriction && t.classRestriction !== this.state.classId)
-        return Q(`CLASS_MISMATCH`, `${t.name} exige a classe ${t.classRestriction}`);
-      let n = nl(this.state.bag);
-      if (uc(n, e, 1) !== 0) return Q(`NOT_FOUND`, `${t.name} não está na mochila`);
-      let r = rl(this.state.bank),
-        i =
+        return Q(`CLASS_MISMATCH`, `${t.name} só pode ser usado por ${nr[t.classRestriction].name}.`);
+      let n = nl(this.state.bag),
+        r = rl(this.state.bank);
+      if (uc(n, e, 1) !== 0) {
+        if (this.bankCount(e) < 1) return Q(`NOT_FOUND`, `${t.name} não está na mochila nem no banco`);
+        tl(r, e, 1);
+      }
+      let i =
           t.slot === `accessory`
             ? ACC_SLOTS.includes(target)
               ? target
@@ -5467,10 +4848,11 @@ var al = class {
       if (!n) return Q(`INVALID_ITEM`, `Item desconhecido: ${e}`);
       if (!oc(t)) return Q(`INVALID_QUANTITY`, `Quantidade deve ser inteiro positivo`);
       if (this.bankCount(e) < t) return Q(`INSUFFICIENT_QUANTITY`, `Quantidade insuficiente no banco`);
-      let r = nl(this.state.bag);
-      if (lc(r, e, t, n.stackMax) > 0) return Q(`BAG_FULL`, `Mochila cheia: nada foi movido`);
+      let r = nl(this.state.bag),
+        moved = t - lc(r, e, t, n.stackMax);
+      if (moved === 0) return Q(`BAG_FULL`, `Mochila cheia: nada foi movido`);
       let i = rl(this.state.bank);
-      return (tl(i, e, t), (this.state.bag = r), (this.state.bank = i), sc(void 0));
+      return (tl(i, e, moved), (this.state.bag = r), (this.state.bank = i), sc(moved));
     }
     onClassChanged(e) {
       if (typeof e != `string` || e.length === 0) return Q(`INVALID_CLASS`, `Classe inválida`);
@@ -5562,9 +4944,9 @@ var al = class {
     }
     sell(e, t = 1, n) {
       if (!sl(t) || t > or.maxQuantityPerTransaction) return $(`invalid-amount`, `Quantidade inválida.`);
-      let r = lr(e);
-      if (!r) return $(`not-sellable`, `Este item não pode ser vendido.`);
-      let i = ur(r) * t,
+      let v = sellValue(e);
+      if (!v) return $(`not-sellable`, `Este item não pode ser vendido.`);
+      let i = v * t,
         a = this.deps.profile.getProfile().bankGold + i;
       if (!Number.isSafeInteger(a)) return $(`overflow`, `Saldo excederia o limite.`);
       let o = this.transact(
@@ -5574,7 +4956,7 @@ var al = class {
       return o.ok
         ? (this.deps.events.emit(`economy:changed`, { bankGold: a }),
           this.deps.events.emit(`inventory:changed`, {}),
-          this.notify(`Vendido: ${r.name} por ${i} moedas.`, `success`),
+          this.notify(`Vendido: ${ta(e)}${t > 1 ? ` ×${t}` : ``} por ${i} moedas.`, `success`),
           ol({ itemId: e, quantity: t, goldReceived: i, bankGoldAfter: a }))
         : o;
     }
@@ -5659,6 +5041,11 @@ var al = class {
     let t = ei.indexOf(e);
     return [...ei.slice(t), ...ei.slice(0, t)];
   };
+for (let p of P) {
+  let b = ii.find((x) => p.id === `boss-portal-${x.portal}`);
+  b && (p.label = `Portal ${b.portal} · ${b.name} · horda ${b.requiredWave}`);
+}
+const bossGold = (portal) => Math.round((600 * 1.45 ** (portal - 1)) / 10) * 10;
 function nu(e, t, n) {
   let r = new Set(t);
   if (!r.has(dl.helmet(e))) {
@@ -5673,7 +5060,7 @@ function nu(e, t, n) {
       {
         phase: `first`,
         grants: t,
-        gold: 100 * e.portal,
+        gold: bossGold(e.portal),
         newRewardIds: eu(t.map((e) => e.rewardId).filter((e) => e !== null)),
       }
     );
@@ -5691,7 +5078,7 @@ function nu(e, t, n) {
   return {
     phase: `farm`,
     grants: [{ itemId: dr, quantity: 2, kind: `material`, rewardId: null }],
-    gold: 150 * e.portal,
+    gold: Math.round(bossGold(e.portal) * 0.6),
     newRewardIds: [],
   };
 }
@@ -5716,8 +5103,8 @@ var iu = (e) => ({ ok: !0, value: e }),
       return this.deps.profile.read().unlockedBossPortals.includes(e);
     }
     unlockMilestone(e) {
-      if (!Number.isInteger(e) || e < 100 || e % 100 != 0) return iu(null);
-      let t = e / 100;
+      let t = portalOfWave(e);
+      if (!t) return iu(null);
       if (t > 10) return iu(null);
       if (this.isPortalUnlocked(t)) return iu({ portal: t, newlyUnlocked: !1 });
       let n = this.deps.profile.read().unlockedBossPortals,
@@ -5756,8 +5143,6 @@ var iu = (e) => ({ ok: !0, value: e }),
       });
       if (!o.ok) return (this.rollback(i), au(o.code, o.message));
       this.deps.events.emit(`boss:defeated`, { bossId: n.id });
-      for (let e of i.grants)
-        this.deps.events.emit(`ui:notification`, { message: `Recompensa: ${e.itemId}`, kind: `success` });
       return (
         this.deps.telemetry?.record(`boss.victory`, {
           bossId: n.id,
@@ -5794,115 +5179,6 @@ var iu = (e) => ({ ok: !0, value: e }),
       for (let t of e) this.deps.inventory.removeItem(t.itemId, t.quantity);
     }
   },
-  lu = { radial: 1, zone: 2.5, charge: 4, summon: 6 },
-  uu = class {
-    phases;
-    patterns;
-    rng;
-    cooldowns = { ...lu };
-    telegraph = null;
-    phaseIndex = -1;
-    constructor(e, t, n = Math.random) {
-      if (((this.phases = e), (this.patterns = t), (this.rng = n), e.length === 0))
-        throw Error(`PatternScheduler precisa de ao menos uma fase`);
-    }
-    get currentPhaseIndex() {
-      return this.phaseIndex;
-    }
-    get speedMul() {
-      return this.phases[Math.max(0, this.phaseIndex)].speedMul;
-    }
-    get activeTelegraph() {
-      return this.telegraph?.kind ?? null;
-    }
-    phaseFor(e) {
-      let t = this.phases.findIndex((t) => e >= t.minHpRatio);
-      return t === -1 ? this.phases.length - 1 : t;
-    }
-    update(e, t) {
-      let n = [],
-        r = this.phaseFor(t);
-      if (
-        (r !== this.phaseIndex &&
-          ((this.phaseIndex = r), (this.telegraph = null), n.push({ type: `phase`, phaseIndex: r })),
-        e <= 0)
-      )
-        return n;
-      let i = this.phases[r];
-      if (this.telegraph) {
-        if (((this.telegraph.remaining -= e), this.telegraph.remaining <= 0)) {
-          let { kind: e } = this.telegraph;
-          ((this.telegraph = null),
-            (this.cooldowns[e] = this.patterns[e].cooldown),
-            n.push({ type: `fire`, kind: e }));
-        }
-        return n;
-      }
-      for (let t of i.use) this.cooldowns[t] -= e;
-      let a = i.use.filter((e) => this.cooldowns[e] <= 0);
-      if (a.length > 0) {
-        let e = a[Math.min(a.length - 1, Math.floor(this.rng() * a.length))],
-          t = this.patterns[e].telegraph;
-        ((this.telegraph = { kind: e, remaining: t }), n.push({ type: `telegraph`, kind: e, duration: t }));
-      }
-      return n;
-    }
-  },
-  du = class {
-    def;
-    cooldownLeft = 0;
-    rebirthSpent = !1;
-    constructor(e) {
-      this.def = e;
-    }
-    get cooldownRemaining() {
-      return this.cooldownLeft;
-    }
-    get isReady() {
-      return this.def !== null && !this.isPassive && this.cooldownLeft <= 0;
-    }
-    get isPassive() {
-      return this.def?.effect.kind === `ember-rebirth`;
-    }
-    update(e) {
-      this.cooldownLeft > 0 && (this.cooldownLeft = Math.max(0, this.cooldownLeft - e));
-    }
-    tryActivate() {
-      return this.def
-        ? this.isPassive
-          ? { ok: !1, reason: `passive` }
-          : this.cooldownLeft > 0
-            ? { ok: !1, reason: `cooldown` }
-            : ((this.cooldownLeft = this.def.cooldown), { ok: !0, effect: this.def.effect })
-        : { ok: !1, reason: `none` };
-    }
-    consumeRebirth() {
-      return !this.def || this.def.effect.kind !== `ember-rebirth` || this.rebirthSpent
-        ? null
-        : ((this.rebirthSpent = !0), this.def.effect.healFraction);
-    }
-    reset() {
-      ((this.cooldownLeft = 0), (this.rebirthSpent = !1));
-    }
-  },
-  ed = class {
-    remaining = new Map();
-    start(e, t) {
-      this.remaining.set(e, Math.max(t, this.remaining.get(e) ?? 0));
-    }
-    update(e) {
-      for (let [t, n] of this.remaining) {
-        let r = n - e;
-        r <= 0 ? this.remaining.delete(t) : this.remaining.set(t, r);
-      }
-    }
-    isActive(e) {
-      return this.remaining.has(e);
-    }
-    clear() {
-      this.remaining.clear();
-    }
-  },
   td = ii.map((e) => ({ portal: e.portal, requiredWave: e.requiredWave, bossId: e.id, name: e.name }));
 function nd(e) {
   return td.find((t) => t.portal === e);
@@ -5913,7 +5189,6 @@ var rd = () => ({ ok: !0, value: void 0 }),
     returned: { message: `Você voltou à cidade.`, kind: `info` },
     death: { message: `Você caiu. Seu progresso permanente foi preservado.`, kind: `warning` },
     "boss-victory": { message: `Chefe derrotado!`, kind: `success` },
-    "boss-death": { message: `O chefe venceu desta vez.`, kind: `warning` },
   },
   od = class {
     state = `idle`;
@@ -5925,10 +5200,7 @@ var rd = () => ({ ok: !0, value: void 0 }),
         this.unsubscribers.push(
           e.events.subscribe(`run:ended`, ({ reason: e }) => this.handleRunEnded(e)),
           e.events.subscribe(`boss:defeated`, () => this.notifyChange()),
-          e.events.subscribe(`boss:portal-unlocked`, ({ portal: t }) => {
-            (this.notifyChange(),
-              e.events.emit(`ui:notification`, { message: `Portal ${t} desbloqueado.`, kind: `success` }));
-          }),
+          e.events.subscribe(`boss:portal-unlocked`, () => this.notifyChange()),
         ));
     }
     get currentState() {
@@ -5985,7 +5257,7 @@ var rd = () => ({ ok: !0, value: void 0 }),
       let t = nd(e);
       if (!t) return id(`unknown-portal`, `Portal inválido.`);
       if (!this.isPortalUnlocked(e)) {
-        let e = `Portal bloqueado: requer wave ${t.requiredWave}.`;
+        let e = `Portal bloqueado: vença a horda ${t.requiredWave} para abrir.`;
         return (this.notify(e, `warning`), id(`locked`, e));
       }
       let n = this.deps.boss.startBoss(e);
@@ -6013,10 +5285,10 @@ var rd = () => ({ ok: !0, value: void 0 }),
       classId: `vanguard`,
       name: `Espada`,
       kind: `arc`,
-      damage: 18,
-      cooldown: 0.62,
-      range: 78,
-      arcHalfAngle: 0.95,
+      damage: 21,
+      cooldown: 0.58,
+      range: 92,
+      arcHalfAngle: 1.1,
       projectileSpeed: 0,
       projectileRadius: 0,
       color: 0xf2c46d,
@@ -6026,8 +5298,8 @@ var rd = () => ({ ok: !0, value: void 0 }),
       classId: `reaper`,
       name: `Foice`,
       kind: `sweep`,
-      damage: 10,
-      cooldown: 0.85,
+      damage: 16,
+      cooldown: 0.8,
       range: 92,
       arcHalfAngle: 0,
       projectileSpeed: 0,
@@ -6039,9 +5311,9 @@ var rd = () => ({ ok: !0, value: void 0 }),
       classId: `arcanist`,
       name: `Cajado`,
       kind: `bolt`,
-      damage: 14,
-      cooldown: 0.5,
-      range: 420,
+      damage: 15,
+      cooldown: 0.53,
+      range: 380,
       arcHalfAngle: 0,
       projectileSpeed: 360,
       projectileRadius: 6,
@@ -6051,8 +5323,9 @@ var rd = () => ({ ok: !0, value: void 0 }),
 function cd(e) {
   return sd[e] ?? sd.vanguard;
 }
-var ld = 0.5,
-  ud = 0.9;
+var ld = 0.4, // o equipamento reduz no máximo 60% do dano recebido
+  ud = 0.6, // teto de crítico fora da run
+  AS_CAP = 2.2; // teto de velocidade de ataque vinda de atributos e skills
 function dd(e) {
   let t = { strength: 0, agility: 0, intellect: 0, vitality: 0 };
   for (let n of Object.values(e)) {
@@ -6077,10 +5350,12 @@ function ef(e) {
     }),
     i = lo(nr[e.classId].baseAttributes),
     a = sd[e.classId],
+    // Ceifador: a foice usa Força e Agilidade.
+    power = (st, agi) => (a.kind === `bolt` ? st.magicDamage : st.physicalDamage + (a.kind === `sweep` ? agi * 1.5 : 0)),
     o =
-      (a.kind === `bolt` ? r.magicDamage / i.magicDamage : r.physicalDamage / i.physicalDamage) *
+      (power(r, e.effectiveAttributes.agility + n.agility) / power(i, nr[e.classId].baseAttributes.agility)) *
       (1 + t.damagePct / 100),
-    s = 1 + (r.attackSpeedBonus - i.attackSpeedBonus + t.attackSpeedPct) / 100,
+    s = Math.min(AS_CAP, 1 + r.attackSpeedBonus - i.attackSpeedBonus + t.attackSpeedPct / 100),
     c = Math.max(ld, 1 / (1 + Math.max(0, r.defense - i.defense + t.defensePct) / 100));
   return {
     maxHp: Math.round(r.maxHp * (1 + t.maxHpPct / 100)),
@@ -6090,8 +5365,11 @@ function ef(e) {
       incomingDamageMult: c,
       critChance: Math.min(ud, r.critChance + t.critChancePct / 100),
       lifesteal: t.lifestealPct || 0,
+      rangeMult: 1 + t.rangePct / 100,
+      abilityCdMult: 1 - Math.min(45, t.cooldownReductionPct) / 100,
+      dashCdMult: 1 - Math.min(40, t.dashCooldownReductionPct) / 100,
+      effectChance: Math.min(0.5, t.effectChancePct / 100),
     },
-    basicDamage: Math.round(a.damage * o),
   };
 }
 var tf = (e) => ({ ok: !0, value: e }),
@@ -6201,6 +5479,7 @@ var sf = class {
         events: { emit: (e, t) => this.bus.emit(e, t) },
       })),
         this.ensureStarterGear(t),
+        this.syncPortals(),
         (this.hub = new od({
           combat: { startExpedition: (e) => this.startExpedition(e) },
           boss: {
@@ -6217,6 +5496,7 @@ var sf = class {
           }),
           this.bus.on(`run:checkpoint`, (e) => this.saveCheckpoint(e)),
           this.bus.on(`expedition:pickup`, ({ itemId: id }) => this.pickupRunLoot(id)),
+          this.bus.on(`equipment:changed`, () => this.refreshRun()),
           this.bus.on(`expedition:soul`, ({ soul }) => this.bankSouls([soul])),
           this.bus.on(`expedition:souls`, ({ souls }) => ACTIVE_SIM && ACTIVE_SIM.setSouls(souls)),
         ));
@@ -6224,6 +5504,14 @@ var sf = class {
     pickupRunLoot(id) {
       let r = this.inv(() => this.inventory.addItem(id, 1, `loot`));
       r.ok || this.notify(r.error?.message ?? `Não foi possível guardar o item.`, `warning`);
+    }
+    // Saves antigos: abre os portais que a melhor horda já alcançou.
+    syncPortals() {
+      let p = this.store.getProfile(),
+        open = [...p.unlockedBossPortals];
+      for (let b of ii) p.bestWave >= b.requiredWave && !open.includes(b.portal) && open.push(b.portal);
+      open.length !== p.unlockedBossPortals.length &&
+        this.store.update((t) => ({ ...t, unlockedBossPortals: open.sort((a, b) => a - b) }));
     }
     saveCheckpoint(e) {
       let s = e.snapshot;
@@ -6298,10 +5586,11 @@ var sf = class {
     }
     settleRunResult(t, e, wave) {
       this.bankSouls(e.souls || []);
-      let n = rf(this.prog(() => this.progression.addRunXp(e.totalXp)));
-      n.ok || this.notify(n.message, `warning`);
-      let r = rf(this.prog(() => this.progression.bankRunProgress({ id: t })));
-      r.ok || this.notify(r.message, `warning`);
+      let r = rf(this.prog(() => this.progression.bankRunProgress({ id: t, xp: e.totalXp })));
+      r.ok
+        ? r.value.levelsGained > 0 &&
+          this.notify(`Nível ${this.store.getProfile().profileLevel}! Distribua seus pontos no Treinador.`, `success`)
+        : this.notify(r.message, `warning`);
       let i = this.economy.settleRun(t, e.runCoins);
       i.ok || this.notify(i.message, `warning`);
       this.store.update((p) => ({
@@ -6345,10 +5634,11 @@ var sf = class {
         unequipSoul: (i) => this.soulAction(`unequip`, i),
         sellSoul: (i) => this.soulSell(i),
         dropSoul: (where, i) => this.soulDrop(where, i),
-        sell: (e, t = 1) => af(this.economy.sell(e, t)),
+        inRun: () => this.mode !== `city`,
+        sell: (e, t = 1, from) => af(this.economy.sell(e, t, from)),
         drop: (e, t = 1) => {
           let r = this.inv(() => this.inventory.removeItem(e, t));
-          if (r.ok && this.mode === `expedition`) this.bus.emit(`expedition:drop`, { itemId: e, quantity: t });
+          if (r.ok && this.mode !== `city`) this.bus.emit(`expedition:drop`, { itemId: e, quantity: t });
           return af(r);
         },
         buy: (e) => this.buyAndEvent(e),
@@ -6391,7 +5681,7 @@ var sf = class {
           maxHp: r.maxHp,
           bonuses: r.bonuses,
           startWave: e,
-          souls: this.store.getProfile().soulEquipped.filter(Boolean),
+          ...this.runLoadout(),
           onEnd: (e) => this.finishExpedition(e),
         }),
         tf(void 0)
@@ -6403,7 +5693,7 @@ var sf = class {
       ((this.runId = null), (this.mode = `city`));
       (this.settleRunResult(t, e, this.runBestWave),
         this.notify(
-          `Expedição encerrada: wave ${this.runBestWave}, +${e.totalXp} XP e +${e.runCoins} moedas guardadas.`,
+          `Expedição encerrada: horda ${this.runBestWave}, +${e.totalXp} XP e +${e.runCoins} moedas guardadas.`,
           `success`,
         ),
         this.nav?.toCity());
@@ -6415,22 +5705,32 @@ var sf = class {
       if (!t.ok) return t;
       let n = t.value;
       this.mode = `boss`;
-      let r = this.store.getProfile(),
-        i = this.currentStats();
+      let i = this.currentStats();
       return (
-        this.nav.toBoss({
-          bossId: n.id,
-          classId: r.classId,
-          playerMaxHp: i.maxHp,
-          playerDamage: i.basicDamage,
-          relicId: n.relicId,
-          onFinish: (e) => this.finishBoss(n, e),
+        this.nav.toExpedition({
+          bus: this.bus,
+          classId: this.store.getProfile().classId,
+          maxHp: i.maxHp,
+          bonuses: i.bonuses,
+          ...this.runLoadout(),
+          boss: n,
+          onEnd: (e) => this.finishBoss(n, e.reason),
         }),
         tf(void 0)
       );
     }
+    runLoadout() {
+      let p = this.store.getProfile();
+      return { souls: p.soulEquipped.filter(Boolean), relicId: p.equipment.relic?.itemId ?? null };
+    }
+    // Equipamento trocado durante a luta passa a valer na hora.
+    refreshRun() {
+      if (this.mode === `city` || !ACTIVE_SIM) return;
+      let s = this.currentStats();
+      ACTIVE_SIM.setBase({ ...s, ...this.runLoadout() });
+    }
     finishBoss(e, t) {
-      if (((this.mode = `city`), this.bus.emit(`run:ended`, { reason: t }), t === `boss-victory`)) {
+      if (((this.mode = `city`), t === `boss-victory`)) {
         let t = this.store.getProfile(),
           n = rf(this.bosses.recordBossVictory(e.id, t.classId));
         if (n.ok) {
@@ -6439,7 +5739,7 @@ var sf = class {
             t.length === 0 && t.push(`Você já coletou todas as recompensas únicas deste chefe.`),
             (this.pending = { title: `${e.name} derrotado`, lines: t }));
         } else this.pending = { title: `Recompensa não concedida`, lines: [n.message] };
-      } else
+      } else if (t === `death`)
         this.pending = {
           title: `Derrota`,
           lines: [`O chefe venceu desta vez. Seu progresso permanente foi preservado.`],
@@ -6608,7 +5908,8 @@ var uf = class extends l.default.Scene {
     preload() {
       for (let [tid, mt] of Object.entries(MON_ANIMS))
         for (let [an, v] of Object.entries(mt.anims))
-          this.load.spritesheet(`mon-${tid}-${an}`, v.file, { frameWidth: v.fw, frameHeight: v.fh });
+          this.load.spritesheet(monTex(tid, an), v.file, { frameWidth: v.fw, frameHeight: v.fh });
+      this.load.spritesheet(`icones`, ICONES_SRC, { frameWidth: 32, frameHeight: 32 });
       for (let h of HERO.sheets)
         this.load.spritesheet(`hero-${h.anim}-${h.dir}`, h.file, { frameWidth: HERO.fw, frameHeight: HERO.fh });
       this.load.image(`city-ground-map`, CITY_MAP.ground);
@@ -6677,7 +5978,7 @@ var uf = class extends l.default.Scene {
         for (let [an, v] of Object.entries(mt.anims))
           this.anims.create({
             key: `mon-${tid}-${an}`,
-            frames: this.anims.generateFrameNumbers(`mon-${tid}-${an}`, { start: v.start, end: v.end }),
+            frames: this.anims.generateFrameNumbers(monTex(tid, an), { start: v.start, end: v.end }),
             frameRate: v.fps,
             repeat: v.loop ? -1 : 0,
           });
@@ -7141,7 +6442,6 @@ var uf = class extends l.default.Scene {
     dashDistance: 120,
     dashDuration: 0.16,
     dashCooldown: 1.1,
-    pickupRadius: 32,
     knockback: 140,
   },
   sp = {
@@ -7150,13 +6450,10 @@ var uf = class extends l.default.Scene {
     checkpointEvery: 10,
     maxEnemies: 400,
     maxProjectiles: 180,
-    maxCrystals: 360,
     maxEffects: 160,
     spawnRingMin: 420,
     spawnRingMax: 520,
     coinChance: 0.14,
-    magnetSpeed: 340,
-    crystalCollectRadius: 10,
     maxStepSeconds: 0.05,
   };
 function cp(e) {
@@ -7193,9 +6490,10 @@ function up(e) {
     spawnInterval: Math.max(0.18, 0.85 * 0.92 ** n),
     spawnCount: Math.min(16, 1 + Math.floor(n / 3)),
     maxAlive: Math.min(sp.maxEnemies, 6 + 2 * n),
-    hpMultiplier: 1 + 0.35 * n + 0.012 * n * n,
+    // depois da horda 13 a curva acelera, para acompanhar o equipamento da loja
+    hpMultiplier: (1 + 0.35 * n + 0.012 * n * n) * 1.09 ** Math.max(0, n - 12),
     speedMultiplier: Math.min(2.4, 1 + 0.05 * n),
-    damageMultiplier: 1 + 0.15 * n + 0.006 * n * n,
+    damageMultiplier: (1 + 0.15 * n + 0.006 * n * n) * 1.055 ** Math.max(0, n - 12),
     weights: r,
   };
 }
@@ -7219,194 +6517,43 @@ function em() {
     rangeMult: 1,
     speedMult: 1,
     maxHpBonus: 0,
-    pickupMult: 1,
     dashCooldownMult: 1,
+    abilityCdMult: 1,
     extraProjectiles: 0,
     incomingDamageMult: 1,
     critChance: 0,
     critMult: 2,
     lifesteal: 0,
+    effectChance: 0,
+    regen: 0,
   };
 }
+const RUN_BASE = { damageMult: 1, attackSpeedMult: 1, incomingDamageMult: 1, critChance: 0, lifesteal: 0, rangeMult: 1, abilityCdMult: 1, dashCdMult: 1, effectChance: 0 };
+const RUN_UPS = { dmg: 0, haste: 0, range: 0, speed: 0, hp: 0, dash: 0, ability: 0, shots: 0, guard: 0, crit: 0, leech: 0, effect: 0, regen: 0 };
+// `add` soma em RUN_UPS; `max` é quantas vezes a melhoria pode ser escolhida na run.
 var tm = [
-  {
-    id: `might`,
-    name: `Fúria`,
-    description: `+20% de dano`,
-    apply: (e) => {
-      e.damageMult *= 1.2;
-    },
-  },
-  {
-    id: `haste`,
-    name: `Pressa Ancestral`,
-    description: `−15% no tempo entre ataques`,
-    apply: (e) => {
-      e.cooldownMult *= 0.85;
-    },
-  },
-  {
-    id: `swift`,
-    name: `Passo Leve`,
-    description: `+12% de velocidade`,
-    apply: (e) => {
-      e.speedMult *= 1.12;
-    },
-  },
-  {
-    id: `vigor`,
-    name: `Vigor`,
-    description: `+20 de vida máxima (cura o mesmo valor)`,
-    apply: (e) => {
-      e.maxHpBonus += 20;
-    },
-  },
-  {
-    id: `crit`,
-    name: `Olho Certeiro`,
-    description: `+8% de chance de crítico`,
-    apply: (e) => {
-      e.critChance += 0.08;
-    },
-  },
-  {
-    id: `vigor2`,
-    name: `Couro Reforçado`,
-    description: `+30 de vida máxima`,
-    apply: (e) => {
-      e.maxHpBonus += 30;
-    },
-  },
-  {
-    id: `fury2`,
-    name: `Fúria Intensa`,
-    description: `+15% de dano`,
-    apply: (e) => {
-      e.damageMult *= 1.15;
-    },
-  },
-  {
-    id: `swift2`,
-    name: `Pés Ligeiros`,
-    description: `+10% de velocidade de movimento`,
-    apply: (e) => {
-      e.speedMult *= 1.1;
-    },
-  },
-  {
-    id: `cool2`,
-    name: `Ritmo Frenético`,
-    description: `-10% no tempo entre ataques`,
-    apply: (e) => {
-      e.cooldownMult *= 0.9;
-    },
-  },
-  {
-    id: `vampire`,
-    name: `Sede de Sangue`,
-    description: `+4% do dano causado vira vida`,
-    apply: (e) => {
-      e.lifesteal += 4;
-    },
-  },
-  {
-    id: `reach`,
-    name: `Alcance Ampliado`,
-    description: `+20% de alcance dos ataques`,
-    apply: (e) => {
-      e.rangeMult *= 1.2;
-    },
-  },
-  {
-    id: `dash`,
-    name: `Esquiva Rápida`,
-    description: `−25% no cooldown do dash`,
-    apply: (e) => {
-      e.dashCooldownMult *= 0.75;
-    },
-  },
-  {
-    id: `multishot`,
-    name: `Projétil Extra`,
-    description: `+1 projétil`,
-    classes: [`arcanist`],
-    minRunLevel: 2,
-    apply: (e) => {
-      e.extraProjectiles += 1;
-    },
-  },
-  {
-    id: `arcane_focus`,
-    name: `Foco Arcano`,
-    description: `+25% de dano e +10% de cadência`,
-    classes: [`arcanist`],
-    minRunLevel: 2,
-    apply: (e) => {
-      ((e.damageMult *= 1.25), (e.cooldownMult *= 0.9));
-    },
-  },
-  {
-    id: `war_cry`,
-    name: `Brado de Guerra`,
-    description: `+10% de dano e +25% de alcance`,
-    classes: [`vanguard`],
-    minRunLevel: 2,
-    apply: (e) => {
-      ((e.damageMult *= 1.1), (e.rangeMult *= 1.25));
-    },
-  },
-  {
-    id: `bulwark`,
-    name: `Bastião`,
-    description: `−15% de dano recebido`,
-    classes: [`vanguard`],
-    minRunLevel: 2,
-    apply: (e) => {
-      e.incomingDamageMult *= 0.85;
-    },
-  },
-  {
-    id: `reaping_arc`,
-    name: `Foice Ampla`,
-    description: `+30% de alcance da foice`,
-    classes: [`reaper`],
-    minRunLevel: 2,
-    apply: (e) => {
-      e.rangeMult *= 1.3;
-    },
-  },
-  {
-    id: `death_mark`,
-    name: `Marca da Ceifa`,
-    description: `+12% de chance de crítico`,
-    classes: [`reaper`],
-    minRunLevel: 2,
-    apply: (e) => {
-      e.critChance += 0.12;
-    },
-  },
+  { id: `might`, cat: `ataque`, glyph: `damage`, name: `Fúria`, description: `+20% de dano`, max: 5, add: { dmg: 0.2 } },
+  { id: `fury2`, cat: `ataque`, glyph: `damage`, name: `Fúria Intensa`, description: `+15% de dano`, max: 5, add: { dmg: 0.15 } },
+  { id: `haste`, cat: `ataque`, glyph: `haste`, name: `Pressa Ancestral`, description: `+18% de velocidade de ataque`, max: 4, add: { haste: 0.18 } },
+  { id: `cool2`, cat: `ataque`, glyph: `haste`, name: `Ritmo Frenético`, description: `+12% de velocidade de ataque`, max: 4, add: { haste: 0.12 } },
+  { id: `crit`, cat: `ataque`, glyph: `crit`, name: `Olho Certeiro`, description: `+8% de chance de crítico`, max: 4, add: { crit: 0.08 } },
+  { id: `reach`, cat: `ataque`, glyph: `range`, name: `Alcance Ampliado`, description: `+15% de alcance dos ataques`, max: 3, classes: [`vanguard`, `reaper`], add: { range: 0.15 } },
+  { id: `multishot`, cat: `ataque`, glyph: `damage`, name: `Projétil Extra`, description: `+1 projétil com 55% do dano`, max: 4, classes: [`arcanist`], minRunLevel: 2, add: { shots: 1 } },
+  { id: `arcane_focus`, cat: `ataque`, glyph: `effect`, name: `Foco Arcano`, description: `+10% de dano e +8% de chance de efeito elemental`, max: 3, classes: [`arcanist`], minRunLevel: 2, add: { dmg: 0.1, effect: 0.08 } },
+  { id: `war_cry`, cat: `ataque`, glyph: `damage`, name: `Brado de Guerra`, description: `+15% de dano e +10% de alcance`, max: 3, classes: [`vanguard`], minRunLevel: 2, add: { dmg: 0.15, range: 0.1 } },
+  { id: `reaping_arc`, cat: `ataque`, glyph: `range`, name: `Foice Ampla`, description: `+10% de alcance e +10% de dano`, max: 3, classes: [`reaper`], minRunLevel: 2, add: { range: 0.1, dmg: 0.1 } },
+  { id: `death_mark`, cat: `ataque`, glyph: `crit`, name: `Marca da Ceifa`, description: `+10% de chance de crítico`, max: 3, classes: [`reaper`], minRunLevel: 2, add: { crit: 0.1 } },
+  { id: `swift`, cat: `utilidade`, glyph: `dash`, name: `Passo Leve`, description: `+12% de velocidade de movimento`, max: 2, add: { speed: 0.12 } },
+  { id: `swift2`, cat: `utilidade`, glyph: `dash`, name: `Pés Ligeiros`, description: `+8% de velocidade e +15% de recarga da esquiva`, max: 3, add: { speed: 0.08, dash: 0.15 } },
+  { id: `dash`, cat: `utilidade`, glyph: `dash`, name: `Esquiva Rápida`, description: `Esquiva recarrega 30% mais rápido`, max: 3, add: { dash: 0.3 } },
+  { id: `mastery`, cat: `utilidade`, glyph: `cooldown`, name: `Domínio`, description: `Habilidade (Q) e relíquia (F) recarregam 15% mais rápido`, max: 4, add: { ability: 0.15 } },
+  { id: `vigor`, cat: `sobrevivencia`, glyph: `hp`, name: `Vigor`, description: `+15% de vida máxima (cura o mesmo valor)`, max: 4, add: { hp: 0.15 } },
+  { id: `vigor2`, cat: `sobrevivencia`, glyph: `hp`, name: `Couro Reforçado`, description: `+10% de vida máxima e −5% de dano recebido`, max: 4, add: { hp: 0.1, guard: 0.05 } },
+  { id: `vampire`, cat: `sobrevivencia`, glyph: `leech`, name: `Sede de Sangue`, description: `+2% do dano causado vira vida`, max: 3, add: { leech: 2 } },
+  { id: `regen`, cat: `sobrevivencia`, glyph: `hp`, name: `Regeneração`, description: `Recupera 0,5% da vida máxima por segundo`, max: 4, add: { regen: 0.005 } },
+  { id: `bulwark`, cat: `sobrevivencia`, glyph: `defense`, name: `Bastião`, description: `−12% de dano recebido`, max: 4, classes: [`vanguard`], minRunLevel: 2, add: { guard: 0.12 } },
 ];
-function nm(e, t, n) {
-  let r = n
-      ? tm.filter((e) =>
-          (function (e, t) {
-            return !((e.minRunLevel ?? 1) > t.runLevel || (e.classes && !e.classes.includes(t.classId)));
-          })(e, n),
-        )
-      : [...tm],
-    i = [];
-  for (; i.length < t && r.length > 0;) {
-    let t = Math.floor(e.next() * r.length);
-    i.push(...r.splice(t, 1));
-  }
-  return i;
-}
-function rm(e, t) {
-  let n = (function (e) {
-    return tm.find((t) => t.id === e);
-  })(t);
-  return n ? (n.apply(e), !0) : !1;
-}
+const TM_GLYPH = Object.fromEntries(tm.map((u) => [u.id, u.glyph]));
 var im = { moveX: 0, moveY: 0, dash: !1 },
   am = rp;
 const ARENA_R = 1120;
@@ -7495,9 +6642,40 @@ function cm() {
 function lm() {
   return { active: !1, x: 0, y: 0, vx: 0, vy: 0, damage: 0, radius: 0, life: 0, hostile: !1 };
 }
-function um() {
-  return { active: !1, x: 0, y: 0, kind: `xp`, value: 0 };
-}
+// ===== Golpes de chefe =====
+// tele = aviso (s), rec = brecha depois do golpe (s, chefe recebe +25% de dano), dmg = multiplicador do dano do chefe.
+const BOSS_MOVES = {
+  slam: { label: `zone`, tele: 0.8, rec: 1.2, dmg: 1.2, anim: `attack`, ok: (d) => d < 190 },
+  stomp: { label: `zone`, tele: 1, rec: 1, dmg: 1, anim: `attack`, ok: (d) => d < 200 },
+  charge: { label: `charge`, tele: 0.85, rec: 1.4, dmg: 1.1, anim: `cast`, ok: (d) => d > 120 },
+  blink: { label: `charge`, tele: 0.5, rec: 1.2, dmg: 1, anim: `cast`, ok: (d) => d > 90 },
+  volley: { label: `radial`, tele: 0.65, rec: 1, dmg: 0.55, anim: `cast`, ok: () => !0 },
+  fan: { label: `radial`, tele: 0.9, rec: 1.1, dmg: 0.55, anim: `cast`, ok: () => !0 },
+  rain: { label: `zone`, tele: 0.8, rec: 1.2, dmg: 0.9, anim: `cast`, ok: () => !0 },
+  pull: { label: `zone`, tele: 0.7, rec: 1.4, dmg: 1.2, anim: `cast`, ok: (d) => d < 430 },
+  summon: { label: `summon`, tele: 1, rec: 0.7, dmg: 0, anim: `cast`, ok: () => !0 },
+};
+// Personalidade de cada chefe (1 a 10): peso dos golpes, distância preferida e velocidade.
+const BOSS_KIT = [
+  { w: { slam: 3, charge: 3, stomp: 2, summon: 1 }, keep: 0, speed: 1 },
+  { w: { volley: 3, fan: 2, stomp: 1, charge: 1, summon: 1 }, keep: 170, speed: 0.95 },
+  { w: { blink: 3, fan: 2, volley: 1, summon: 1 }, keep: 130, speed: 1.05 },
+  { w: { fan: 3, slam: 2, stomp: 2, summon: 1 }, keep: 0, speed: 0.8 },
+  { w: { charge: 3, rain: 3, fan: 1, summon: 1 }, keep: 160, speed: 1.2 },
+  { w: { slam: 3, blink: 2, rain: 1, fan: 1, summon: 1 }, keep: 0, speed: 1.05 },
+  { w: { rain: 3, charge: 2, slam: 2, summon: 1 }, keep: 0, speed: 1 },
+  { w: { stomp: 3, summon: 3, slam: 2, charge: 1 }, keep: 0, speed: 0.75 },
+  { w: { pull: 3, fan: 2, blink: 1, slam: 1, summon: 1 }, keep: 120, speed: 0.95 },
+  { w: { rain: 2, fan: 2, pull: 2, volley: 1, stomp: 1, summon: 1 }, keep: 140, speed: 0.9 },
+];
+const PORTAL_ARENA_R = 520;
+// Força do chefe do portal n (1 a 10).
+const portalBossHp = (n) => 3800 * 1.37 ** (n - 1);
+const portalBossDamage = (n) => 30 * 1.29 ** (n - 1);
+// Almas consumidas pelo Ceifador: +1 de dano cada até 20, depois rende cada vez menos.
+const ghostBonus = (n) => (n <= 20 ? n : 20 + 1.6 * Math.sqrt(n - 20));
+// Dano de cada fantasma em relação à foice: 25% com poucos, diluído em exércitos grandes.
+const ghostShare = (n) => 0.25 / (1 + n / 20);
 var dm = class {
     classId;
     weapon;
@@ -7507,7 +6685,6 @@ var dm = class {
     player;
     enemies;
     projectiles;
-    crystals;
     effects = [];
     wave = 1;
     waveElapsed = 0;
@@ -7518,7 +6695,6 @@ var dm = class {
     runLevel = 1;
     runCoins = 0;
     runKills = 0;
-    bossSouls = [];
     soulDrops = [];
     soulAllies = [];
     soulMinions = [];
@@ -7532,6 +6708,15 @@ var dm = class {
     levelChoice = null;
     recentOffers = [];
     abilityCd = 0;
+    ups = { ...RUN_UPS };
+    hazards = [];
+    relicCd = 0;
+    buffs = { guard: 0, cloak: 0, echo: 0, vortex: 0, timeStop: 0 };
+    rebirthUsed = !1;
+    leechPool = 0;
+    bossOrder = [];
+    portalBoss = null;
+    arenaR = 0;
     whirls = [];
     checkpointPending = !1;
     ended = !1;
@@ -7547,14 +6732,10 @@ var dm = class {
         (this.soulAllies = (e.souls || []).slice(0, 5).map((soul) => ({ soul, x: 0, y: 0, ready: !1, cd: 0, atkT: 0, minionT: 0 }))));
       this.ghostForce = 0;
       this.bossCount = 0;
-      let t = e.bonuses;
-      (t &&
-        ((this.mods.damageMult *= t.damageMult),
-        (this.mods.cooldownMult /= t.attackSpeedMult),
-        (this.mods.incomingDamageMult *= t.incomingDamageMult),
-        (this.mods.critChance = t.critChance),
-        (this.mods.lifesteal = t.lifesteal || 0)),
-        (this.player = {
+      this.base = { ...RUN_BASE, ...(e.bonuses || {}) };
+      this.relicId = e.relicId ?? null;
+      this.recalc();
+      ((this.player = {
           x: 0,
           y: 0,
           hp: e.maxHp,
@@ -7571,13 +6752,60 @@ var dm = class {
         }),
         (this.enemies = Array.from({ length: sp.maxEnemies }, cm)),
         (this.projectiles = Array.from({ length: sp.maxProjectiles }, lm)),
-        (this.crystals = Array.from({ length: sp.maxCrystals }, um)),
-        this.beginWave(Math.max(1, e.startWave ?? 1)),
+        e.boss ? this.beginPortalFight(e.boss) : this.beginWave(Math.max(1, e.startWave ?? 1)),
         this.push({ type: `health`, current: this.player.hp, max: this.maxHp }),
         this.push({ type: `run-xp`, current: 0, needed: cp(1), level: 1 }));
     }
     get maxHp() {
       return this.baseMaxHp + this.mods.maxHpBonus;
+    }
+    trackPlayer(e, t) {
+      let p = this.player,
+        x = p.x,
+        y = p.y;
+      this.updatePlayer(e, t);
+      ((p.vx = Math.max(-260, Math.min(260, (p.x - x) / e))), (p.vy = Math.max(-260, Math.min(260, (p.y - y) / e))));
+    }
+    // Junta o que vem da cidade (base) com as melhorias da run (ups). As melhorias somam entre si e têm teto.
+    recalc() {
+      let b = this.base,
+        u = this.ups,
+        m = this.mods;
+      m.damageMult = b.damageMult * (1 + u.dmg);
+      m.cooldownMult = Math.max(0.35, 1 / (b.attackSpeedMult + u.haste));
+      m.rangeMult = Math.min(this.weapon.kind === `bolt` ? 1.4 : 1.9, b.rangeMult + u.range);
+      m.speedMult = 1 + Math.min(0.45, u.speed);
+      m.dashCooldownMult = Math.max(0.4, b.dashCdMult / (1 + u.dash));
+      m.abilityCdMult = Math.max(0.45, b.abilityCdMult / (1 + u.ability));
+      m.critChance = Math.min(0.75, b.critChance + u.crit);
+      m.lifesteal = b.lifesteal + u.leech;
+      m.incomingDamageMult = Math.max(0.25, b.incomingDamageMult * (1 - Math.min(0.5, u.guard)));
+      m.maxHpBonus = Math.round(this.baseMaxHp * u.hp);
+      m.extraProjectiles = u.shots;
+      m.effectChance = Math.min(0.6, b.effectChance + u.effect);
+      m.regen = u.regen;
+    }
+    // Trocar equipamento no meio da expedição vale na hora.
+    setBase({ maxHp, bonuses, relicId }) {
+      let k = this.player.hp / this.maxHp;
+      this.baseMaxHp = maxHp;
+      this.base = { ...RUN_BASE, ...bonuses };
+      this.relicId = relicId ?? null;
+      this.recalc();
+      this.player.hp = Math.max(1, Math.min(this.maxHp, this.maxHp * k));
+      this.push({ type: `health`, current: this.player.hp, max: this.maxHp });
+    }
+    // Dano de um golpe comum, sem crítico.
+    get hitPower() {
+      return (this.weapon.damage + ghostBonus(this.ghostForce)) * this.mods.damageMult * (this.buffs.cloak > 0 ? 1.6 : 1);
+    }
+    fit(o) {
+      arenaFit(o);
+      if (this.arenaR) {
+        let d = Math.hypot(o.x, o.y);
+        d > this.arenaR && ((o.x *= this.arenaR / d), (o.y *= this.arenaR / d));
+      }
+      return o;
     }
     step(e, t = im) {
       if (!(this.ended || this.paused || this.levelChoice !== null || this.checkpointPending) && e > 0) {
@@ -7591,22 +6819,27 @@ var dm = class {
           this.separateSouls(),
           this.consumeGhosts(n, !!t.consume),
           t.ability && this.useAbility(),
+          t.relic && this.useRelic(),
           t.pick && this.pickup(),
-          this.updatePlayer(n, t),
+          this.trackPlayer(n, t),
           this.updateWave(n),
           this.updateAttack(n),
           this.updateEnemies(n),
-          this.separateBosses(),
-          this.updateHorde(n),
-          this.updateProjectiles(n),
-          this.updateCrystals());
+          this.separateEnemies(),
+          this.updateHorde(),
+          this.tickHazards(n),
+          this.tickRelic(n),
+          this.updateProjectiles(n));
       }
       return this.drain();
     }
     chooseUpgrade(e) {
       if (!this.levelChoice || !this.levelChoice.includes(e)) return !1;
-      let t = this.maxHp;
-      if (!rm(this.mods, e)) return !1;
+      let t = this.maxHp,
+        up = tm.find((x) => x.id === e);
+      if (!up) return !1;
+      for (let [k, v] of Object.entries(up.add)) this.ups[k] += v;
+      this.recalc();
       let n = this.maxHp - t;
       return (
         n > 0 && (this.player.hp = Math.min(this.maxHp, this.player.hp + n)),
@@ -7629,8 +6862,8 @@ var dm = class {
     }
     damagePlayer(e, t, n) {
       let r = this.player;
-      if (this.ended || r.invuln > 0 || r.dashTimer > 0) return !1;
-      let i = Math.max(1, Math.round(e * this.mods.incomingDamageMult));
+      if (this.ended || this.won || r.invuln > 0 || r.dashTimer > 0 || this.buffs.cloak > 0) return !1;
+      let i = Math.max(1, Math.round(e * this.mods.incomingDamageMult * (this.buffs.guard > 0 ? 0.65 : 1)));
       ((r.hp = Math.max(0, r.hp - i)), (r.invuln = op.invulnSeconds));
       let a = Math.hypot(r.x - t, r.y - n) || 1;
       return (
@@ -7638,7 +6871,7 @@ var dm = class {
         (r.kbY += ((r.y - n) / a) * op.knockback),
         this.addEffect({ kind: `damage`, x: r.x, y: r.y - 20, life: 0.7, color: 0xff6b6b, text: `-${i}` }),
         this.push({ type: `health`, current: r.hp, max: this.maxHp }),
-        r.hp <= 0 && this.end(`death`),
+        r.hp <= 0 && (this.tryRebirth() || this.end(`death`)),
         !0
       );
     }
@@ -7664,29 +6897,6 @@ var dm = class {
     addLoot(id, x, y) {
       this.loot.length < 60 && this.loot.push({ id, x, y, w: this.wave });
     }
-    grantXp(e) {
-      this.addXp(e);
-    }
-    spawnEnemyAt(e, t, n) {
-      return this.placeEnemy(e, t, n, up(this.wave));
-    }
-    toRunState() {
-      return {
-        mode: `expedition`,
-        wave: this.wave,
-        runXp: this.runXp,
-        totalXp: this.totalXp,
-        runLevel: this.runLevel,
-        runCoins: this.runCoins,
-        runKills: this.runKills,
-        elapsedSeconds: this.elapsed,
-        temporaryUpgrades: [...this.temporaryUpgrades],
-        currentHp: this.player.hp,
-        maxHp: this.maxHp,
-        paused: this.paused,
-        bossId: null,
-      };
-    }
     push(e) {
       this.events.push(e);
     }
@@ -7695,18 +6905,9 @@ var dm = class {
       let e = this.events;
       return ((this.events = []), e);
     }
-    collectGround() {
-      for (let e of this.crystals)
-        e.active &&
-          ((e.active = !1),
-          e.kind === `xp`
-            ? ((this.totalXp += e.value), (this.runXp += e.value))
-            : (this.runCoins += e.value));
-    }
     end(e) {
       this.ended ||
-        (this.collectGround(),
-        (this.ended = !0),
+        ((this.ended = !0),
         (this.endReason = e),
         this.push({ type: `ended`, reason: e }));
     }
@@ -7717,37 +6918,63 @@ var dm = class {
         this.enemies.forEach((m) => (m.waveTag = !1)),
         (this.spawnTimer = 0.5),
         this.push({ type: `wave-start`, wave: e }),
-        e % 7 === 0 && e > 0 && this.spawnHordeBoss(e));
+        e % HORDE.every === 0 && this.spawnHordeBoss(e));
+    }
+    // Sorteia um dos 10 chefes sem repetir até todos aparecerem.
+    nextBossDesign() {
+      if (!this.bossOrder.length) {
+        this.bossOrder = ii.map((b) => b.portal);
+        for (let i = 9; i > 0; i--) {
+          let j = Math.floor(this.rng.next() * (i + 1));
+          [this.bossOrder[i], this.bossOrder[j]] = [this.bossOrder[j], this.bossOrder[i]];
+        }
+      }
+      return this.bossOrder.pop();
     }
     spawnHordeBoss(w) {
-      let k = w / 7,
-        cfg = up(w),
+      let cfg = up(w),
         ang = this.rng.next() * Math.PI * 2,
-        x = arenaPt(this.player.x + Math.cos(ang) * sp.spawnRingMax, this.player.y + Math.sin(ang) * sp.spawnRingMax).x,
-        y = arenaPt(this.player.x + Math.cos(ang) * sp.spawnRingMax, this.player.y + Math.sin(ang) * sp.spawnRingMax).y,
+        at = this.fit({ x: this.player.x + Math.cos(ang) * sp.spawnRingMin, y: this.player.y + Math.sin(ang) * sp.spawnRingMin }),
         bv = this.bossVariant(),
-        b = this.placeEnemy(`brute`, x, y, {
+        design = this.nextBossDesign(),
+        b = this.placeEnemy(`brute`, at.x, at.y, {
           ...cfg,
           hpMultiplier: cfg.hpMultiplier * HORDE.bossHpMult * bonusMult(bv, `vida`),
           damageMultiplier: cfg.damageMultiplier * HORDE.bossDamageMult * bonusMult(bv, `dano`),
-          speedMultiplier: cfg.speedMultiplier * bonusMult(bv, `vel`),
+          speedMultiplier: Math.min(2, cfg.speedMultiplier) * 1.35 * bonusMult(bv, `vel`),
         });
-      if (b) {
-        ((b.isBoss = !0),
-          (b.skin = bv.skin),
-          (b.minionSkin = bv.minionSkin),
-          (b.bonus = bv.bonus),
-          (b.bossIdx = bv.idx),
-          (this.bossCount += 1),
-          (b.radius *= HORDE.bossRadiusMult),
-          (b.maxHp = b.hp),
-          (this.hordeActive = !1),
-          (this.hordeRespawn = 0),
-          this.push({ type: `boss-spawn`, wave: w }));
-      }
+      if (!b) return;
+      this.setupBoss(b, design, `Eco: ${oi.get(design).name}`);
+      ((b.minionSkin = bv.minionSkin), (b.bonus = bv.bonus), (b.bossIdx = bv.idx), (this.bossCount += 1));
+      this.push({ type: `boss-spawn`, wave: w, name: b.bossName });
+    }
+    setupBoss(b, design, name) {
+      b.isBoss = !0;
+      b.design = design;
+      b.skin = `chefe${design}`;
+      b.bossName = name;
+      b.radius = HORDE.bossRadius;
+      b.maxHp = b.hp;
+      b.ai = { state: `roar`, t: 1.4, tMax: 1.4, phase: 0, move: null, last: null, touch: 0, life: 0, enraged: !1, dx: 0, dy: 1, shots: 0, shotT: 0 };
+      this.hordeActive = !0;
+    }
+    // Luta do portal: mesma simulação da horda, numa arena fechada e sem ondas nem subida de nível.
+    beginPortalFight(def) {
+      let n = def.portal;
+      this.portalBoss = def;
+      this.arenaR = PORTAL_ARENA_R;
+      this.wave = def.requiredWave;
+      ((this.player.x = -150), (this.player.y = 40));
+      let b = this.placeEnemy(`brute`, 150, 40, {
+        hpMultiplier: portalBossHp(n) / ip.brute.hp,
+        damageMultiplier: portalBossDamage(n) / ip.brute.damage,
+        speedMultiplier: 1.5 + 0.06 * n,
+      });
+      this.setupBoss(b, n, def.name);
+      b.minionSkin = HORDE_SKINS[(n * 3) % HORDE_SKINS.length].id;
+      this.push({ type: `boss-spawn`, wave: this.wave, name: b.bossName });
     }
     completeWave() {
-      this.collectGround();
       let e = this.wave;
       this.loot = this.loot.filter((l) => l.w >= e);
       (this.push({ type: `wave-complete`, wave: e }),
@@ -7793,26 +7020,35 @@ var dm = class {
       let s = Math.exp(-9 * e);
       ((n.kbX *= s),
         (n.kbY *= s),
-        arenaFit(n));
+        this.fit(n));
+      this.mods.regen > 0 && n.hp > 0 && n.hp < this.maxHp && this.healPlayer(this.maxHp * this.mods.regen * e);
+      this.leechPool = Math.min(this.maxHp * 0.03, this.leechPool + this.maxHp * 0.03 * e);
     }
     updateWave(e) {
+      if (this.portalBoss) {
+        this.won && (this.wonT -= e) <= 0 && this.end(`boss-victory`);
+        return;
+      }
       this.waveElapsed += e;
-      let t = up(this.wave);
+      let boss = this.boss,
+        t = up(this.wave);
+      // com chefe em campo a horda vem pela metade: a luta é com ele
+      this.wave % HORDE.every === 0 && ((t.budget = Math.ceil(t.budget / 2)), (t.maxAlive = Math.ceil(t.maxAlive / 2)));
       if (((this.spawnTimer -= e), this.spawnTimer <= 0)) {
         this.spawnTimer = t.spawnInterval;
         for (let i = 0; i < t.spawnCount && this.waveSpawned < t.budget && this.aliveEnemies < t.maxAlive; i++)
           this.spawnWaveEnemy(t) && this.waveSpawned++;
       }
       let alive = this.enemies.reduce((n, m) => n + (m.active && m.waveTag ? 1 : 0), 0);
-      (this.waveElapsed >= t.durationSeconds || (this.waveSpawned >= t.budget && alive === 0)) && this.completeWave();
+      // a horda só termina depois que o chefe cai
+      !boss && (this.waveElapsed >= t.durationSeconds || (this.waveSpawned >= t.budget && alive === 0)) && this.completeWave();
     }
     spawnWaveEnemy(e) {
       let t = this.pickArchetype(e.weights),
         n = this.rng.next() * Math.PI * 2,
         r = sp.spawnRingMin + this.rng.next() * (sp.spawnRingMax - sp.spawnRingMin),
-        i = arenaPt(this.player.x + Math.cos(n) * r, this.player.y + Math.sin(n) * r).x,
-        a = arenaPt(this.player.x + Math.cos(n) * r, this.player.y + Math.sin(n) * r).y;
-      let m = this.placeEnemy(t, i, a, e);
+        q = this.fit({ x: this.player.x + Math.cos(n) * r, y: this.player.y + Math.sin(n) * r }),
+        m = this.placeEnemy(t, q.x, q.y, e);
       return m && ((m.waveTag = !0), m);
     }
     pickArchetype(e) {
@@ -7849,53 +7085,368 @@ var dm = class {
         (i.kbY = 0),
         (i.strafeSign = this.rng.next() < 0.5 ? -1 : 1),
         (i.frozen = 0),
+        (i.chill = 0),
+        (i.burn = 0),
+        (i.burnDps = 0),
+        (i.ai = null),
+        (i.bossName = null),
         this.aliveEnemies++,
         i
       );
     }
-    updateHorde(e) {
-      let boss = this.enemies.find((m) => m.active && m.isBoss);
-      if (!boss) {
-        if (this.hordeActive) {
-          for (let m of this.enemies)
-            if (m.active && m.horde) {
-              m.active = !1;
-              this.aliveEnemies--;
-            }
-          this.hordeActive = !1;
+    get boss() {
+      return this.enemies.find((m) => m.active && m.isBoss) ?? null;
+    }
+    // Quando o chefe cai, os servos dele caem junto.
+    updateHorde() {
+      if (!this.hordeActive || this.boss) return;
+      for (let m of this.enemies)
+        if (m.active && m.horde) {
+          m.active = !1;
+          this.aliveEnemies--;
+          this.addEffect({ kind: `burst`, x: m.x, y: m.y, radius: 24, life: 0.3, color: 0xffffff });
         }
-        return;
-      }
-      this.hordeActive = !0;
-      let count = this.enemies.reduce((n, m) => n + (m.active && m.horde ? 1 : 0), 0);
-      if (count >= HORDE.minionsMax) return;
-      this.hordeRespawn = (this.hordeRespawn ?? 0) - e;
-      if (this.hordeRespawn > 0) return;
-      this.hordeRespawn = HORDE.minionRespawnSeconds;
-      this.spawnMinion(boss);
+      this.hordeActive = !1;
+      this.hazards = this.hazards.filter((h) => h.friendly);
     }
     spawnMinion(boss) {
-      let cfg = up(this.wave),
-        ang = this.rng.next() * Math.PI * 2,
-        d = 90 + this.rng.next() * 40,
-        x = arenaPt(boss.x + Math.cos(ang) * d, boss.y + Math.sin(ang) * d).x,
-        y = arenaPt(boss.x + Math.cos(ang) * d, boss.y + Math.sin(ang) * d).y,
-        m = this.placeEnemy(`brute`, x, y, {
-          ...cfg,
+      if (this.enemies.reduce((n, m) => n + (m.active && m.horde ? 1 : 0), 0) >= HORDE.minionsMax) return;
+      let cfg = up(this.wave);
+      // no portal os servos acompanham o chefe, não a horda
+      this.portalBoss && ((cfg.hpMultiplier = (boss.maxHp * 0.025) / ip.brute.hp), (cfg.damageMultiplier = (boss.damage * 0.5) / ip.brute.damage), (cfg.speedMultiplier = 1.5));
+      let ang = this.rng.next() * Math.PI * 2,
+        d = 80 + this.rng.next() * 40,
+        q = this.fit({ x: boss.x + Math.cos(ang) * d, y: boss.y + Math.sin(ang) * d }),
+        m = this.placeEnemy(`brute`, q.x, q.y, {
           hpMultiplier: cfg.hpMultiplier * HORDE.minionHpMult,
           speedMultiplier: cfg.speedMultiplier * HORDE.minionSpeedMult,
           damageMultiplier: cfg.damageMultiplier * HORDE.minionDamageMult,
         });
-      if (m) {
-        m.horde = !0;
-        m.skin = boss.minionSkin || pickSkin(this.rng);
+      m && ((m.horde = !0), (m.skin = boss.minionSkin || pickSkin(this.rng)));
+    }
+    // ===== IA dos chefes: persegue → avisa → golpeia → cansa (brecha) =====
+    updateBoss(b, e) {
+      let a = b.ai,
+        p = this.player,
+        kit = BOSS_KIT[b.design - 1],
+        dt = e * (this.buffs.timeStop > 0 ? 0.25 : b.chill > 0 ? 0.6 : 1) * (a.enraged ? 1.2 : 1),
+        dx = p.x - b.x,
+        dy = p.y - b.y,
+        d = Math.hypot(dx, dy) || 1e-4,
+        ux = dx / d,
+        uy = dy / d;
+      a.life += e;
+      a.touch = Math.max(0, a.touch - e);
+      if (!a.enraged && a.life > HORDE.enrageSeconds) {
+        a.enraged = !0;
+        this.push({ type: `boss-enrage`, name: b.bossName });
       }
+      let ph = b.hp > b.maxHp * 0.66 ? 0 : b.hp > b.maxHp * 0.33 ? 1 : 2;
+      if (ph > a.phase) {
+        // troca de fase: ruge, interrompe o golpe e chama reforços
+        a.phase = ph;
+        this.hazards = this.hazards.filter((h) => h.src !== b);
+        this.bossState(b, `roar`, 1.2);
+        for (let i = 0; i < ph + 1; i++) this.spawnMinion(b);
+        this.addEffect({ kind: `burst`, x: b.x, y: b.y, radius: 120, life: 0.5, color: this.bossGlow(b) });
+        this.push({ type: `boss-phase`, phase: ph + 1, name: b.bossName });
+        return;
+      }
+      a.t -= dt;
+      switch (a.state) {
+        case `chase`: {
+          b.face = ux < 0 ? -1 : 1;
+          // giro com inércia: dá para enganar o chefe mudando de direção
+          let turn = Math.min(1, dt * 4),
+            want = d > kit.keep + 40 ? 1 : d < kit.keep - 40 ? -0.8 : 0,
+            side = want === 0 ? b.strafeSign * 0.6 : 0;
+          a.dx += (ux * want - uy * side - a.dx) * turn;
+          a.dy += (uy * want + ux * side - a.dy) * turn;
+          if (d > b.radius + op.radius || want < 0) this.moveEnemy(b, a.dx, a.dy, b.speed * kit.speed * (1 + 0.12 * a.phase) * dt);
+          this.fit(b);
+          if (d <= b.radius + op.radius + 4 && a.touch <= 0) ((a.touch = 1), this.damagePlayer(b.damage * 0.5, b.x, b.y));
+          a.t <= 0 && this.bossPick(b, kit, d);
+          break;
+        }
+        case `tele`:
+          a.t <= 0 && this.bossAct(b, a.move);
+          break;
+        case `act`:
+          this.bossActing(b, dt, d, ux, uy);
+          break;
+        default:
+          // roar e rec terminam voltando à perseguição
+          a.t <= 0 && this.bossState(b, `chase`, a.state === `roar` ? 0.5 : 0.9 - 0.2 * a.phase);
+      }
+    }
+    bossGlow(b) {
+      return oi.get(b.design).palette.accent;
+    }
+    bossState(b, state, t) {
+      ((b.ai.state = state), (b.ai.t = t), (b.ai.tMax = t));
+      state === `tele` || state === `act` || (b.ai.move = null);
+    }
+    bossPick(b, kit, d) {
+      let a = b.ai,
+        full = this.enemies.reduce((n, m) => n + (m.active && m.horde ? 1 : 0), 0) >= HORDE.minionsMax,
+        opts = Object.entries(kit.w).filter(([k]) => k !== a.last && BOSS_MOVES[k].ok(d) && !(k === `summon` && full)),
+        n = this.rng.next() * opts.reduce((t, [, w]) => t + w, 0);
+      if (!opts.length) return;
+      let k = opts.find(([, w]) => (n -= w) <= 0)?.[0] ?? opts[0][0],
+        mv = BOSS_MOVES[k],
+        t = mv.tele * (1 - 0.1 * a.phase),
+        p = this.player,
+        ang = Math.atan2(p.y - b.y, p.x - b.x);
+      ((a.move = k), (a.last = k), (a.ang = ang), (a.shots = 0));
+      this.bossState(b, `tele`, t);
+      // o aviso no chão mostra exatamente a área do golpe
+      if (k === `slam`) this.addHazard(b, { shape: `cone`, x: b.x, y: b.y, r: 175, ang, half: 0.8, t, dmg: mv.dmg });
+      else if (k === `stomp`) this.addHazard(b, { shape: `circle`, x: b.x, y: b.y, r: 150, t, dmg: mv.dmg });
+      else if (k === `charge`) {
+        a.len = 420;
+        this.addHazard(b, { shape: `line`, x: b.x, y: b.y, ang, len: a.len, w: b.radius + 8, t, dmg: 0 });
+      } else if (k === `pull`) this.addHazard(b, { shape: `circle`, x: b.x, y: b.y, r: 160, t: t + 1.6, dmg: mv.dmg });
+    }
+    bossAct(b, k) {
+      let a = b.ai,
+        mv = BOSS_MOVES[k],
+        p = this.player,
+        glow = this.bossGlow(b);
+      if (k === `slam`) this.bossState(b, `rec`, mv.rec);
+      else if (k === `stomp`) {
+        // a partir da 2ª fase o tremor continua num anel por fora: entre no centro para escapar
+        a.phase > 0 && this.addHazard(b, { shape: `ring`, x: b.x, y: b.y, r: 270, r0: 150, t: 0.65, dmg: mv.dmg * 0.8 });
+        this.bossState(b, `rec`, mv.rec);
+      } else if (k === `charge`) this.bossState(b, `act`, a.len / 640);
+      else if (k === `blink`) {
+        this.addEffect({ kind: `burst`, x: b.x, y: b.y, radius: 60, life: 0.4, color: glow });
+        let q = this.fit({ x: p.x - p.facingX * 70, y: p.y - p.facingY * 70 });
+        ((b.x = q.x), (b.y = q.y));
+        this.addEffect({ kind: `burst`, x: b.x, y: b.y, radius: 60, life: 0.4, color: glow });
+        this.addHazard(b, { shape: `circle`, x: b.x, y: b.y, r: 120, t: 0.7, dmg: mv.dmg });
+        this.bossState(b, `act`, 0.7);
+      } else if (k === `volley`) this.bossState(b, `act`, 0.35 * (3 + a.phase));
+      else if (k === `fan`) this.bossState(b, `act`, 0.5 * (1 + a.phase));
+      else if (k === `rain`) {
+        let n = 5 + 3 * a.phase;
+        for (let i = 0; i < n; i++) {
+          let r = i === 0 ? 0 : 50 + this.rng.next() * 190,
+            g = this.rng.next() * Math.PI * 2,
+            q = this.fit({ x: p.x + Math.cos(g) * r, y: p.y + Math.sin(g) * r });
+          this.addHazard(b, { shape: `circle`, x: q.x, y: q.y, r: 58, t: 0.95 + i * 0.13, dmg: mv.dmg });
+        }
+        this.bossState(b, `act`, 0.9);
+      } else if (k === `pull`) this.bossState(b, `act`, 1.6);
+      else {
+        for (let i = 0; i < 2 + a.phase; i++) this.spawnMinion(b);
+        this.addEffect({ kind: `burst`, x: b.x, y: b.y, radius: 90, life: 0.4, color: glow });
+        this.bossState(b, `rec`, mv.rec);
+      }
+    }
+    bossActing(b, dt, d, ux, uy) {
+      let a = b.ai,
+        mv = BOSS_MOVES[a.move],
+        shoot = (ang, spd) => this.spawnProjectile(b.x + Math.cos(ang) * b.radius, b.y + Math.sin(ang) * b.radius, Math.cos(ang) * spd, Math.sin(ang) * spd, b.damage * mv.dmg, 8, 3.2, !0, this.bossGlow(b));
+      if (a.move === `charge`) {
+        this.moveEnemy(b, Math.cos(a.ang), Math.sin(a.ang), 640 * dt);
+        let x = b.x,
+          y = b.y;
+        this.fit(b);
+        d <= b.radius + op.radius + 8 && this.damagePlayer(b.damage * mv.dmg, b.x, b.y);
+        // bater na borda da arena atordoa por mais tempo
+        if (Math.hypot(x - b.x, y - b.y) > 4) {
+          this.addEffect({ kind: `burst`, x: b.x, y: b.y, radius: 70, life: 0.35, color: 0xffffff });
+          this.push({ type: `shake`, power: 0.008 });
+          return this.bossState(b, `rec`, mv.rec + 0.8);
+        }
+      } else if (a.move === `volley`) {
+        b.face = ux < 0 ? -1 : 1;
+        if (a.tMax - a.t >= a.shots * 0.35 && a.shots < 3 + a.phase) {
+          a.shots++;
+          // mira onde o jogador vai estar; ficar mudando de direção engana a mira
+          let p = this.player,
+            lead = (d / 240) * (0.45 + 0.2 * a.phase),
+            g = Math.atan2(p.y + (p.vy || 0) * lead - b.y, p.x + (p.vx || 0) * lead - b.x);
+          for (let i = -1; i <= 1; i++) shoot(g + i * 0.22, 240);
+        }
+      } else if (a.move === `fan`) {
+        if (a.tMax - a.t >= a.shots * 0.5 && a.shots < 1 + a.phase) {
+          // rajada em volta com uma brecha que muda de lugar
+          let n = 16,
+            gap = Math.floor(this.rng.next() * n),
+            off = a.shots * 0.2;
+          a.shots++;
+          for (let i = 0; i < n; i++) (i - gap + n) % n < 3 || shoot(off + (i / n) * Math.PI * 2, 185);
+        }
+      } else if (a.move === `pull`) {
+        let p = this.player,
+          k = Math.min(d, 105 * dt);
+        d < 430 && p.dashTimer <= 0 && ((p.x -= ux * k), (p.y -= uy * k));
+      }
+      a.t <= 0 && this.bossState(b, `rec`, mv.rec);
+    }
+    // ===== Áreas de perigo no chão =====
+    addHazard(src, h) {
+      this.hazards.length < 80 && this.hazards.push({ ang: 0, half: 0, len: 0, w: 0, r: 0, r0: 0, friendly: !1, ...h, src, tMax: h.t, color: src?.isBoss ? this.bossGlow(src) : (h.color ?? 0xffffff) });
+    }
+    hazardHits(h, x, y, pad) {
+      let dx = x - h.x,
+        dy = y - h.y,
+        d = Math.hypot(dx, dy);
+      if (h.shape === `ring`) return d <= h.r + pad && d >= h.r0 - pad;
+      if (h.shape === `cone`) return d <= h.r + pad && (d < 40 || Math.abs(sm(Math.atan2(dy, dx) - h.ang)) <= h.half);
+      return d <= h.r + pad;
+    }
+    tickHazards(e) {
+      if (!this.hazards.length) return;
+      let p = this.player,
+        slow = this.buffs.timeStop > 0 ? 0.25 : 1,
+        done = [];
+      for (let h of this.hazards) {
+        h.t -= h.friendly ? e : e * slow;
+        h.t <= 0 && done.push(h);
+      }
+      if (!done.length) return;
+      this.hazards = this.hazards.filter((h) => h.t > 0);
+      for (let h of done) {
+        if (h.shape === `line`) continue;
+        this.addEffect({ kind: `quake`, x: h.x, y: h.y, radius: h.r, r0: h.r0, shape: h.shape, angle: h.ang, halfArc: h.half, life: 0.35, color: h.color });
+        if (h.friendly) {
+          for (let m of this.enemies) m.active && this.hazardHits(h, m.x, m.y, m.radius) && this.damageEnemy(m, h.dmg, h.x, h.y);
+        } else {
+          h.r >= 120 && this.push({ type: `shake`, power: 0.006 });
+          h.src?.active && this.hazardHits(h, p.x, p.y, op.radius * 0.6) && this.damagePlayer(h.src.damage * h.dmg, h.x, h.y);
+        }
+      }
+    }
+    // ===== Relíquia de chefe equipada (tecla F) =====
+    get relicDef() {
+      return ri.get(this.relicId) ?? null;
+    }
+    tryRebirth() {
+      let r = this.relicDef;
+      if (this.rebirthUsed || r?.effect.kind !== `ember-rebirth`) return !1;
+      this.rebirthUsed = !0;
+      let p = this.player;
+      ((p.hp = Math.round(this.maxHp * r.effect.healFraction)), (p.invuln = 2));
+      this.addEffect({ kind: `burst`, x: p.x, y: p.y, radius: 160, life: 0.6, color: r.color });
+      this.push({ type: `health`, current: p.hp, max: this.maxHp });
+      this.push({ type: `notice`, text: `${r.name}: você renasceu!` });
+      return !0;
+    }
+    clearHostileShots(x = 0, y = 0, r = 1e9) {
+      for (let q of this.projectiles) q.active && q.hostile && Math.hypot(q.x - x, q.y - y) <= r && (q.active = !1);
+    }
+    near(x, y, r) {
+      return this.enemies.filter((m) => m.active && Math.hypot(m.x - x, m.y - y) - m.radius <= r);
+    }
+    useRelic() {
+      let r = this.relicDef,
+        p = this.player;
+      if (!r || !r.cooldown || this.relicCd > 0) return;
+      let f = r.effect,
+        pow = this.hitPower,
+        boom = (radius, life = 0.45) => this.addEffect({ kind: `burst`, x: p.x, y: p.y, radius, life, color: r.color });
+      this.relicCd = r.cooldown * this.mods.abilityCdMult;
+      switch (f.kind) {
+        case `time-stop`:
+          ((this.buffs.timeStop = f.seconds), boom(200));
+          for (let m of this.enemies) m.active && this.stun(m, f.seconds);
+          break;
+        case `chain-lightning`: {
+          let from = p,
+            seen = new Set();
+          for (let i = 0; i < f.jumps; i++) {
+            let to = null,
+              bd = i === 0 ? 420 : 240;
+            for (let m of this.enemies) {
+              if (!m.active || seen.has(m)) continue;
+              let d = Math.hypot(m.x - from.x, m.y - from.y);
+              d < bd && ((bd = d), (to = m));
+            }
+            if (!to) break;
+            seen.add(to);
+            this.addEffect({ kind: `bolt`, x: from.x, y: from.y, x2: to.x, y2: to.y, life: 0.3, color: r.color });
+            from = { x: to.x, y: to.y };
+            this.damageEnemy(to, pow * f.power, from.x, from.y);
+          }
+          break;
+        }
+        case `phase-cloak`:
+          ((this.buffs.cloak = f.seconds), boom(70));
+          break;
+        case `stellar-collapse`:
+          boom(f.radius, 0.6);
+          this.clearHostileShots(p.x, p.y, f.radius);
+          for (let m of this.near(p.x, p.y, f.radius)) {
+            m.isBoss || ((m.kbX += (m.x - p.x) * 3), (m.kbY += (m.y - p.y) * 3));
+            this.damageEnemy(m, pow * f.power, p.x, p.y);
+          }
+          this.push({ type: `shake`, power: 0.01 });
+          break;
+        case `mirror-echo`:
+          ((this.buffs.echo = f.seconds), boom(70));
+          break;
+        case `inverted-gravity`:
+          boom(f.radius);
+          for (let m of this.near(p.x, p.y, f.radius)) (this.stun(m, f.seconds), this.damageEnemy(m, pow * f.power, p.x, p.y));
+          break;
+        case `meteor-rain`:
+          for (let i = 0; i < f.count; i++) {
+            let live = this.enemies.filter((m) => m.active && Math.hypot(m.x - p.x, m.y - p.y) < 520),
+              m = this.boss && i % 2 === 0 ? this.boss : live[Math.floor(this.rng.next() * live.length)];
+            if (!m) break;
+            this.addHazard(null, { shape: `circle`, friendly: !0, x: m.x + (this.rng.next() - 0.5) * 50, y: m.y + (this.rng.next() - 0.5) * 50, r: 60, t: 0.35 + i * 0.12, dmg: pow * f.power, color: r.color });
+          }
+          break;
+        case `singularity`:
+          this.buffs.vortex = f.seconds;
+          this.vortex = this.fit({ x: p.x + p.facingX * 170, y: p.y + p.facingY * 170 });
+          this.vortex.tick = 0;
+          break;
+        case `reverse-cycle`:
+          (boom(140), this.healPlayer(this.maxHp * f.healFraction), this.clearHostileShots());
+          this.hazards = this.hazards.filter((h) => h.friendly);
+      }
+    }
+    tickRelic(e) {
+      this.relicCd = Math.max(0, this.relicCd - e);
+      for (let k of Object.keys(this.buffs)) this.buffs[k] = Math.max(0, this.buffs[k] - e);
+      if (this.buffs.vortex <= 0) return;
+      let v = this.vortex;
+      v.tick -= e;
+      this.clearHostileShots(v.x, v.y, 190);
+      let near = this.near(v.x, v.y, 230);
+      for (let m of near) m.isBoss || ((m.x += (v.x - m.x) * Math.min(1, 3 * e)), (m.y += (v.y - m.y) * Math.min(1, 3 * e)));
+      if (v.tick <= 0) {
+        v.tick = 0.5;
+        for (let m of near) this.damageEnemy(m, this.hitPower * this.relicDef.effect.power, v.x, v.y);
+        this.addEffect({ kind: `sweep`, x: v.x, y: v.y, angle: this.elapsed * 7, radius: 150, life: 0.45, color: 0xd9a441 });
+      }
+    }
+    // Atordoa monstros; chefes só ficam lentos.
+    stun(m, s) {
+      m.isBoss ? (m.chill = Math.max(m.chill, s * 0.75)) : (m.frozen = Math.max(m.frozen, s));
     }
     updateEnemies(e) {
       let t = this.player;
       for (let n of this.enemies) {
         if (!n.active) continue;
         let r = ip[n.archetype];
+        n.chill = Math.max(0, n.chill - e);
+        if (n.burn > 0) {
+          n.burn -= e;
+          n.hp -= n.burnDps * e;
+          if (n.hp <= 0) {
+            this.killEnemy(n);
+            continue;
+          }
+        }
+        if (n.isBoss) {
+          n.flash = Math.max(0, n.flash - e);
+          this.updateBoss(n, e);
+          continue;
+        }
         if (n.frozen > 0) {
           n.frozen = Math.max(0, n.frozen - e);
           n.flash = Math.max(0, n.flash - e);
@@ -7911,24 +7462,25 @@ var dm = class {
           o = t.y - n.y,
           s = Math.hypot(a, o) || 1e-4,
           c = a / s,
-          l = o / s;
+          l = o / s,
+          v = n.chill > 0 ? 0.6 : 1;
         if (n.windup > 0)
           ((n.windup = Math.max(0, n.windup - e)), n.windup === 0 && this.resolveEnemyAttack(n, r));
         else {
           if (r.kind === `melee`)
             s > r.contactRange
-              ? this.moveEnemy(n, c, l, n.speed * e)
+              ? this.moveEnemy(n, c, l, n.speed * v * e)
               : n.cooldown <= 0 && (n.windup = n.windupMax);
           else {
             let t = r.preferredRange;
             (s > t + 30
-              ? this.moveEnemy(n, c, l, n.speed * e)
+              ? this.moveEnemy(n, c, l, n.speed * v * e)
               : s < t - 30
-                ? this.moveEnemy(n, -c, -l, n.speed * e)
-                : this.moveEnemy(n, -l * n.strafeSign, c * n.strafeSign, n.speed * 0.5 * e),
+                ? this.moveEnemy(n, -c, -l, n.speed * v * e)
+                : this.moveEnemy(n, -l * n.strafeSign, c * n.strafeSign, n.speed * 0.5 * v * e),
               n.cooldown <= 0 && s <= t + 220 && (n.windup = n.windupMax));
           }
-          arenaFit(n);
+          this.fit(n);
         }
       }
     }
@@ -7947,7 +7499,7 @@ var dm = class {
         a = ((n.y - e.y) / r) * t.projectileSpeed;
       this.spawnProjectile(e.x, e.y, i, a, e.damage, t.projectileRadius, 3, !0);
     }
-    spawnProjectile(e, t, n, r, i, a, o, s) {
+    spawnProjectile(e, t, n, r, i, a, o, s, color = null, crit = !1) {
       let c = this.projectiles.find((e) => !e.active);
       return c
         ? ((c.active = !0),
@@ -7960,15 +7512,17 @@ var dm = class {
           (c.life = o),
           (c.hostile = s),
           (c.ghost = !1),
+          (c.color = color),
+          (c.crit = crit),
           !0)
         : !1;
     }
     updateProjectiles(e) {
       let t = this.player;
       for (let n of this.projectiles) {
-        if (!n.active) continue;
+        if (!n.active || (n.hostile && this.buffs.timeStop > 0)) continue;
         ((n.x += n.vx * e), (n.y += n.vy * e), (n.life -= e));
-        let r = Math.hypot(n.x, n.y) > ARENA_R + 80;
+        let r = Math.hypot(n.x, n.y) > (this.arenaR || ARENA_R) + 80;
         if (n.life <= 0 || r) n.active = !1;
         else if (n.hostile)
           Math.hypot(t.x - n.x, t.y - n.y) <= op.radius + n.radius &&
@@ -7976,7 +7530,7 @@ var dm = class {
         else
           for (let e of this.enemies)
             if (e.active && Math.hypot(e.x - n.x, e.y - n.y) <= e.radius + n.radius) {
-              (this.damageEnemy(e, n.damage, n.x, n.y), (n.active = !1));
+              (this.damageEnemy(e, n.damage, n.x, n.y, { crit: n.crit, proc: !n.ghost }), (n.active = !1));
               break;
             }
       }
@@ -7991,7 +7545,10 @@ var dm = class {
     fireWeapon() {
       let e = this.player,
         t = this.weapon,
-        n = (t.damage + this.ghostForce) * this.mods.damageMult * (this.rollCrit() ? this.mods.critMult : 1),
+        crit = this.rollCrit(),
+        n = this.hitPower * (crit ? this.mods.critMult : 1),
+        echo = this.buffs.echo > 0 ? 1.8 : 1, // Espelho de Mil Ecos
+        o = { crit, proc: !0 },
         r = t.range * this.mods.rangeMult;
       switch (t.kind) {
         case `arc`: {
@@ -8003,7 +7560,7 @@ var dm = class {
             i.active &&
               (Math.hypot(i.x - e.x, i.y - e.y) - i.radius > r ||
                 (Math.abs(sm(Math.atan2(i.y - e.y, i.x - e.x) - a)) <= t.arcHalfAngle &&
-                  this.damageEnemy(i, n, e.x, e.y)));
+                  this.damageEnemy(i, n * echo, e.x, e.y, o)));
           return (
             this.addEffect({
               kind: `arc`,
@@ -8023,7 +7580,7 @@ var dm = class {
           for (let t of this.enemies)
             t.active &&
               Math.hypot(t.x - e.x, t.y - e.y) - t.radius <= r &&
-              (this.damageEnemy(t, n, e.x, e.y), i++);
+              (this.damageEnemy(t, n * echo, e.x, e.y, o), i++);
           return (
             i !== 0 &&
             (this.addEffect({
@@ -8043,14 +7600,15 @@ var dm = class {
           let i = this.nearestEnemy(e.x, e.y, r);
           if (!i) return !1;
           let a = Math.atan2(i.y - e.y, i.x - e.x),
-            o = 1 + this.mods.extraProjectiles,
+            o = 1 + this.mods.extraProjectiles + (this.buffs.echo > 0 ? 2 : 0),
             s = (r + 40) / t.projectileSpeed,
             c = !1;
           for (let r = 0; r < o; r++) {
-            let i = a + (r - (o - 1) / 2) * 0.14,
+            // o primeiro vai reto com dano cheio; os extras abrem em leque com 55%
+            let i = a + Math.ceil(r / 2) * (r % 2 ? 1 : -1) * 0.14,
               l = Math.cos(i) * t.projectileSpeed,
               u = Math.sin(i) * t.projectileSpeed;
-            this.spawnProjectile(e.x, e.y, l, u, n, t.projectileRadius, s, !1) && (c = !0);
+            this.spawnProjectile(e.x, e.y, l, u, r ? n * 0.55 : n, t.projectileRadius, s, !1, null, crit) && (c = !0);
           }
           return (c && ((e.facingX = Math.cos(a)), (e.facingY = Math.sin(a))), c);
         }
@@ -8066,24 +7624,49 @@ var dm = class {
       }
       return r;
     }
-    damageEnemy(e, t, n, r) {
+    damageEnemy(e, t, n, r, o = {}) {
       if (!e.active) return;
+      if (e.isBoss) {
+        // cansado depois do golpe = brecha; rugindo = quase imune
+        let st = e.ai.state;
+        t *= st === `rec` ? 1.25 : st === `roar` ? 0.3 : 1;
+      }
       let i = Math.max(1, Math.round(t));
-      ((e.hp -= i),
-        (e.flash = 0.08),
-        this.mods.lifesteal > 0 && this.healPlayer((i * this.mods.lifesteal) / 100));
-      let a = Math.hypot(e.x - n, e.y - r) || 1;
-      ((e.kbX += ((e.x - n) / a) * 70),
-        (e.kbY += ((e.y - r) / a) * 70),
-        this.addEffect({
-          kind: `damage`,
-          x: e.x,
-          y: e.y - e.radius - 6,
-          life: 0.6,
-          color: 0xffe9a8,
-          text: String(i),
-        }),
-        e.hp <= 0 && this.killEnemy(e));
+      ((e.hp -= i), (e.flash = 0.08));
+      if (this.mods.lifesteal > 0 && this.leechPool > 0) {
+        let h = Math.min((i * this.mods.lifesteal) / 100, this.leechPool);
+        ((this.leechPool -= h), this.healPlayer(h));
+      }
+      if (!e.isBoss) {
+        let a = Math.hypot(e.x - n, e.y - r) || 1;
+        ((e.kbX += ((e.x - n) / a) * 70), (e.kbY += ((e.y - r) / a) * 70));
+      }
+      this.addEffect({ kind: `damage`, x: e.x, y: e.y - e.radius - 6, life: 0.6, color: o.crit ? 0xffb02e : 0xffe9a8, text: o.crit ? `${i}!` : String(i) });
+      if (e.hp <= 0) return this.killEnemy(e);
+      o.proc && this.mods.effectChance > 0 && this.rng.next() < this.mods.effectChance && this.procEffect(e, i);
+    }
+    // Efeito por chance: Arcanista queima, gela ou eletrocuta; as outras classes dão um corte espectral.
+    procEffect(e, dmg) {
+      if (this.classId !== `arcanist`) {
+        this.addEffect({ kind: `burst`, x: e.x, y: e.y, radius: 26, life: 0.25, color: 0xb36cff });
+        return this.damageEnemy(e, dmg * 0.6, e.x, e.y);
+      }
+      let k = Math.floor(this.rng.next() * 3);
+      if (k === 0) ((e.burn = 3), (e.burnDps = Math.max(e.burnDps, (dmg * 0.6) / 3)));
+      else if (k === 1) e.chill = Math.max(e.chill, e.isBoss ? 1 : 2);
+      else {
+        let to = null,
+          bd = 170;
+        for (let m of this.enemies) {
+          if (!m.active || m === e) continue;
+          let d = Math.hypot(m.x - e.x, m.y - e.y);
+          d < bd && ((bd = d), (to = m));
+        }
+        if (to) {
+          this.addEffect({ kind: `bolt`, x: e.x, y: e.y, x2: to.x, y2: to.y, life: 0.2, color: 0x8fe0ff });
+          this.damageEnemy(to, dmg * 0.5, e.x, e.y);
+        }
+      }
     }
     killEnemy(e) {
       let t = ip[e.archetype];
@@ -8099,17 +7682,17 @@ var dm = class {
           y: e.y,
           big: !!e.isBoss,
         }),
-        e.isBoss && this.dropBossSoul(e),
-        this.spawnCrystal(e.x, e.y, `xp`, t.xp * 3),
-        this.rng.next() < sp.coinChance * t.coinMultiplier)
+        e.isBoss && this.bossReward(e),
+        this.portalBoss || this.reward(e.x, e.y, `xp`, t.xp * 3),
+        !this.portalBoss && this.rng.next() < sp.coinChance * t.coinMultiplier)
       ) {
         let t = (this.rng.next() - 0.5) * 20;
-        this.spawnCrystal(e.x + t, e.y + t, `coin`, lp(this.wave) * 5);
+        this.reward(e.x + t, e.y + t, `coin`, lp(this.wave) * 5);
       }
       (this.classId === `reaper` &&
         this.corpses.length < 200 &&
         this.corpses.push({ x: e.x, y: e.y, arch: e.archetype }),
-        this.rng.next() < 0.03 * this.dropFactor() && this.grantDrop(this.dropTier(), e.x, e.y),
+        !this.portalBoss && this.rng.next() < 0.03 * this.dropFactor() && this.grantDrop(this.dropTier(), e.x, e.y),
         this.addEffect({
           kind: `burst`,
           x: e.x,
@@ -8119,7 +7702,19 @@ var dm = class {
           color: t.accent,
         }));
     }
-    spawnCrystal(e, t, n, r) {
+    bossReward(b) {
+      this.addEffect({ kind: `quake`, x: b.x, y: b.y, radius: 220, r0: 0, shape: `circle`, life: 0.7, color: this.bossGlow(b) });
+      this.push({ type: `shake`, power: 0.014 });
+      this.clearHostileShots();
+      if (this.portalBoss) return ((this.won = !0), (this.wonT = 1.8));
+      let k = this.wave / HORDE.every;
+      this.dropBossSoul(b);
+      this.grantDrop(this.dropTier(), b.x + 50, b.y);
+      this.reward(b.x, b.y - 10, `xp`, 60 * k);
+      this.reward(b.x, b.y + 14, `coin`, Math.round(15 * k ** 1.3) * 10);
+      this.push({ type: `boss-down`, name: b.bossName });
+    }
+    reward(e, t, n, r) {
       (n === `xp` ? this.addXp(r) : (this.runCoins += r),
         this.addEffect({
           kind: `damage`,
@@ -8130,65 +7725,32 @@ var dm = class {
           text: `+${r}`,
         }));
     }
-    updateCrystals() {
-      let e = this.player,
-        t = op.pickupRadius * this.mods.pickupMult;
-      for (let n of this.crystals) {
-        if (!n.active) continue;
-        let r = e.x - n.x,
-          i = e.y - n.y,
-          a = Math.hypot(r, i);
-        if (a <= t && a > 0) {
-          let e = Math.min(a, sp.magnetSpeed * 0.05);
-          ((n.x += (r / a) * e), (n.y += (i / a) * e));
-        }
-        Math.hypot(e.x - n.x, e.y - n.y) <= sp.crystalCollectRadius + op.radius * 0.5 &&
-          ((n.active = !1), n.kind === `xp` ? this.addXp(n.value) : (this.runCoins += n.value));
-      }
-    }
     addXp(e) {
       for (this.totalXp += e, this.runXp += e; this.runXp >= cp(this.runLevel);)
         ((this.runXp -= cp(this.runLevel)), this.runLevel++, this.pendingLevelUps++);
       (this.push({ type: `run-xp`, current: this.runXp, needed: cp(this.runLevel), level: this.runLevel }),
         this.pendingLevelUps > 0 && this.levelChoice === null && this.openLevelChoice());
     }
+    // Uma oferta de cada tipo (ataque, utilidade, sobrevivência), sem repetir as recentes e sem passar do limite.
     openLevelChoice() {
       this.pendingLevelUps--;
-      let ok = (u) =>
-          !(
-            (u.minRunLevel ?? 1) > this.runLevel ||
-            (u.classes && !u.classes.includes(this.classId)) ||
-            (u.id === `reach` && this.classId === `arcanist`)
-          ),
-        all = tm.filter(ok),
-        picks = [];
-      for (let cat of [`ataque`, `utilidade`, `sobrevivencia`]) {
-        let pool = all.filter((u) => TM_CAT[u.id] === cat),
-          fresh = pool.filter(
-            (u) => !this.temporaryUpgrades.includes(u.id) && !this.recentOffers.includes(u.id),
-          ),
-          src = fresh.length ? fresh : pool,
-          u = src[Math.floor(this.rng.next() * src.length)];
-        u && picks.push(u.id);
-      }
-      ((this.recentOffers = [...this.recentOffers, ...picks].slice(-9)),
-        (this.levelChoice = (() => {
-          let fam = (id) => (id === `might` || id === `fury2` ? `dano` : id === `haste` || id === `cool2` ? `cadencia` : id),
-            out = [],
-            add = (id) => {
-              if (id && out.length < 3 && !out.some((o) => fam(o) === fam(id))) out.push(id);
-            };
-          let d = all.filter((u) => u.id === `might` || u.id === `fury2`);
-          if (d.length) add(d[Math.floor(this.rng.next() * d.length)].id);
-          for (let p of picks) add(p);
-          let rest = all.filter((u) => !out.some((o) => fam(o) === fam(u.id)));
-          while (out.length < 3 && rest.length) {
-            add(rest[Math.floor(this.rng.next() * rest.length)].id);
-            rest = all.filter((u) => !out.some((o) => fam(o) === fam(u.id)));
-          }
-          return out;
-        })()),
-        this.push({ type: `level-choice`, options: picks }));
+      let taken = (id) => this.temporaryUpgrades.reduce((n, x) => n + (x === id ? 1 : 0), 0),
+        all = tm.filter(
+          (u) => (u.minRunLevel ?? 1) <= this.runLevel && (!u.classes || u.classes.includes(this.classId)) && taken(u.id) < u.max,
+        ),
+        out = [],
+        pick = (pool) => {
+          let fresh = pool.filter((u) => !this.recentOffers.includes(u.id)),
+            src = fresh.length ? fresh : pool,
+            u = src[Math.floor(this.rng.next() * src.length)];
+          u && out.push(u.id);
+        };
+      for (let cat of [`ataque`, `utilidade`, `sobrevivencia`]) pick(all.filter((u) => u.cat === cat));
+      while (out.length < 3 && all.some((u) => !out.includes(u.id))) pick(all.filter((u) => !out.includes(u.id)));
+      if (!out.length) return void (this.healPlayer(this.maxHp * 0.2), (this.pendingLevelUps = 0));
+      this.recentOffers = [...this.recentOffers, ...out].slice(-6);
+      this.levelChoice = out;
+      this.push({ type: `level-choice`, options: out });
     }
     healPlayer(e) {
       let p = this.player;
@@ -8196,47 +7758,41 @@ var dm = class {
         ((p.hp = Math.min(this.maxHp, p.hp + e)),
         this.push({ type: `health`, current: p.hp, max: this.maxHp }));
     }
-    pickup() {
+    // O alvo da tecla E é sempre o mais próximo; o aviso na tela usa esta mesma função.
+    nearestPickup() {
       let p = this.player,
         best = null,
-        bd = 40;
-      for (let l of this.loot) {
-        let d = Math.hypot(l.x - p.x, l.y - p.y);
-        d <= bd && ((bd = d), (best = l));
-      }
-      if (best) {
-        ((this.loot = this.loot.filter((l) => l !== best)),
-          this.drops.push(best.id),
-          this.onPickup && this.onPickup(best.id),
-          this.push({ type: `drop`, name: ea[best.id].name }));
+        bd = 44;
+      for (let [kind, list] of [[`loot`, this.loot], [`soul`, this.soulDrops], [`corpse`, this.corpses]])
+        for (let o of list) {
+          let d = Math.hypot(o.x - p.x, o.y - p.y);
+          d <= bd && ((bd = d), (best = { kind, o }));
+        }
+      return best;
+    }
+    pickup() {
+      let t = this.nearestPickup();
+      if (!t) return;
+      let o = t.o;
+      if (t.kind === `loot`) {
+        this.loot = this.loot.filter((l) => l !== o);
+        this.drops.push(o.id);
+        this.onPickup && this.onPickup(o.id);
+        this.push({ type: `drop`, name: ea[o.id].name });
         return;
       }
-      let sb = null,
-        sd = 40;
-      for (let s of this.soulDrops) {
-        let d = Math.hypot(s.x - p.x, s.y - p.y);
-        d <= sd && ((sd = d), (sb = s));
-      }
-      if (sb) {
-        this.soulDrops = this.soulDrops.filter((s) => s !== sb);
-        this.onSoulPick && this.onSoulPick(sb.soul);
-        this.push({ type: `soul`, name: sb.soul.name });
-        this.addEffect({ kind: `burst`, x: sb.x, y: sb.y, radius: 40, life: 0.3, color: 0xffa23a });
+      if (t.kind === `soul`) {
+        this.soulDrops = this.soulDrops.filter((s) => s !== o);
+        this.onSoulPick && this.onSoulPick(o.soul);
+        this.push({ type: `soul`, name: o.soul.name });
+        this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 40, life: 0.3, color: 0xffa23a });
         return;
       }
-      let cb = null,
-        cd = 40;
-      for (let c of this.corpses) {
-        let d = Math.hypot(c.x - p.x, c.y - p.y);
-        d <= cd && ((cd = d), (cb = c));
-      }
-      cb &&
-        ((this.corpses = this.corpses.filter((c) => c !== cb)),
-        (this.allies.length < 200
-          ? this.allies.push({ x: cb.x, y: cb.y, arch: cb.arch, cd: 0 })
-          : this.armyFull()),
-        this.push({ type: `ghost` }),
-        this.addEffect({ kind: `burst`, x: cb.x, y: cb.y, radius: 40, life: 0.3, color: 0xbfe9ff }));
+      if (this.allies.length >= 200) return this.armyFull();
+      this.corpses = this.corpses.filter((c) => c !== o);
+      this.allies.push({ x: o.x, y: o.y, arch: o.arch, cd: 0 });
+      this.push({ type: `ghost` });
+      this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 40, life: 0.3, color: 0xbfe9ff });
     }
     armyFull() {
       if (this.elapsed - (this.armyWarnAt ?? -9) < 1.5) return;
@@ -8281,8 +7837,8 @@ var dm = class {
           a.y -= uy * push;
           b.x += ux * push;
           b.y += uy * push;
-          arenaFit(a);
-          arenaFit(b);
+          this.fit(a);
+          this.fit(b);
         }
     }
     separateAllies() {
@@ -8293,8 +7849,9 @@ var dm = class {
           const a = A[i],
             b = A[j],
             dx = b.x - a.x,
-            dy = b.y - a.y,
-            d = Math.hypot(dx, dy);
+            dy = b.y - a.y;
+          if (dx >= R || dx <= -R || dy >= R || dy <= -R) continue;
+          const d = Math.sqrt(dx * dx + dy * dy);
           if (d >= R) continue;
           const ux = d > 0.001 ? dx / d : Math.cos(i * 1.7),
             uy = d > 0.001 ? dy / d : Math.sin(i * 1.7),
@@ -8305,33 +7862,26 @@ var dm = class {
           b.y += uy * push;
         }
     }
-    separateBosses() {
-      for (let k = 0; k < 3; k++) this.separateBossesOnce();
-    }
-    separateBossesOnce() {
-      const B = this.enemies.filter((m) => m.active && m.isBoss);
-      for (let i = 0; i < B.length; i++)
-        for (let j = i + 1; j < B.length; j++) {
-          const a = B[i],
-            b = B[j],
-            R = (a.radius + b.radius) * 1.2,
+    // Monstros não ficam empilhados num ponto só (desligado em multidões para não pesar).
+    separateEnemies() {
+      let A = this.enemies.filter((m) => m.active);
+      if (A.length > 140) return;
+      for (let i = 0; i < A.length; i++)
+        for (let j = i + 1; j < A.length; j++) {
+          let a = A[i],
+            b = A[j],
+            R = (a.radius + b.radius) * 0.85,
             dx = b.x - a.x,
-            dy = b.y - a.y,
-            d = Math.hypot(dx, dy);
+            dy = b.y - a.y;
+          if (Math.abs(dx) >= R || Math.abs(dy) >= R) continue;
+          let d = Math.hypot(dx, dy);
           if (d >= R) continue;
-          const ux = d > 0.001 ? dx / d : Math.cos(i * 2.1),
+          let ux = d > 0.001 ? dx / d : Math.cos(i * 2.1),
             uy = d > 0.001 ? dy / d : Math.sin(i * 2.1),
-            push = (R - d) / 2;
-          a.x -= ux * push;
-          a.y -= uy * push;
-          b.x += ux * push;
-          b.y += uy * push;
-          const qa = arenaPt(a.x, a.y),
-            qb = arenaPt(b.x, b.y);
-          a.x = qa.x;
-          a.y = qa.y;
-          b.x = qb.x;
-          b.y = qb.y;
+            // o chefe abre caminho: só o monstro sai da frente
+            wa = a.isBoss ? 0 : b.isBoss ? 1 : 0.5,
+            push = (R - d) * 0.5;
+          ((a.x -= ux * push * wa), (a.y -= uy * push * wa), (b.x += ux * push * (1 - wa)), (b.y += uy * push * (1 - wa)));
         }
     }
     consumeGhosts(e, held) {
@@ -8359,6 +7909,8 @@ var dm = class {
         (c.life = 1.4),
         (c.hostile = !1),
         (c.ghost = !0),
+        (c.color = null),
+        (c.crit = !1),
         (c.gcolor = color));
     }
     bossVariant() {
@@ -8384,7 +7936,7 @@ var dm = class {
           id: `soul-${seq}-${this.wave}`,
           name: `Alma ${SOUL_RARITY_NAME[rar]} · Horda ${this.wave}`,
           color: soulColor(seq),
-          skin: e.skin || BOSS_SKIN,
+          skin: e.skin,
           minionSkin: e.minionSkin || null,
           bonus: e.bonus || null,
           rarity: rar,
@@ -8395,7 +7947,7 @@ var dm = class {
     tickSouls(e) {
       let p = this.player,
         n = this.soulAllies.length,
-        dmg = (this.weapon.damage + this.ghostForce) * this.mods.damageMult;
+        dmg = this.hitPower;
       this.soulAllies.forEach((s, i) => {
         if (!s.ready) ((s.x = p.x + 60 * (i - 2)), (s.y = p.y + 40), (s.ready = !0));
         ((s.cd = Math.max(0, s.cd - e)), (s.atkT = Math.max(0, s.atkT - e)), (s.minionT -= e));
@@ -8413,7 +7965,7 @@ var dm = class {
             ((s.x += (tgt.x - s.x) * k), (s.y += (tgt.y - s.y) * k));
           } else if (s.cd <= 0) {
             ((s.cd = 1.6), (s.atkT = 0.4));
-            this.damageEnemy(tgt, dmg * 2 * soulMult(s.soul, `dano`), s.x, s.y);
+            this.damageEnemy(tgt, dmg * soulPower(s.soul) * soulMult(s.soul, `dano`), s.x, s.y);
           }
         } else {
           let dp = Math.hypot(p.x - s.x, p.y - s.y);
@@ -8422,8 +7974,8 @@ var dm = class {
             ((s.x += (p.x - s.x) * k), (s.y += (p.y - s.y) * k));
           }
         }
-        arenaFit(s);
-        if (s.minionT <= 0 && this.soulMinions.filter((m) => m.owner === s).length < HORDE.minionsMax) {
+        this.fit(s);
+        if (s.minionT <= 0 && this.soulMinions.filter((m) => m.owner === s).length < HORDE.soulMinionsMax) {
           s.minionT = HORDE.minionRespawnSeconds * Math.max(0.3, 1 - (s.soul.bonus && s.soul.bonus.kind === `vida` ? s.soul.bonus.value : 0));
           this.soulMinions.push({ x: s.x, y: s.y, skin: s.soul.minionSkin || pickSkin(this.rng), owner: s, life: 14, cd: 0, atkT: 0, tt: 0, tgt: null });
         }
@@ -8448,7 +8000,7 @@ var dm = class {
             ((m.x += (t.x - m.x) * k), (m.y += (t.y - m.y) * k));
           } else if (m.cd <= 0) {
             ((m.cd = 1.1), (m.atkT = 0.35));
-            this.damageEnemy(t, dmg * 0.6, m.x, m.y);
+            this.damageEnemy(t, dmg * 0.12, m.x, m.y);
           }
         } else if (d > 70) {
           let k = (110 * e) / d;
@@ -8458,6 +8010,7 @@ var dm = class {
       this.soulMinions = this.soulMinions.filter((m) => m.life > 0 && this.soulAllies.includes(m.owner));
     }
     tickAllies(e) {
+      let share = ghostShare(this.allies.length);
       for (let g of this.allies) {
         g.tt = (g.tt || 0) - e;
         if (g.tt <= 0 || !g.tgt || !g.tgt.active) {
@@ -8465,7 +8018,9 @@ var dm = class {
           let bd = 700;
           for (let o of this.enemies) {
             if (!o.active) continue;
-            let d = Math.hypot(o.x - g.x, o.y - g.y);
+            let dx = o.x - g.x,
+              dy = o.y - g.y,
+              d = Math.sqrt(dx * dx + dy * dy);
             d < bd && ((bd = d), (g.tgt = o));
           }
         }
@@ -8482,7 +8037,7 @@ var dm = class {
             ((g.x += (best.x - g.x) * k), (g.y += (best.y - g.y) * k));
           } else if (g.cd <= 0) {
             ((g.cd = this.weapon.cooldown * this.mods.cooldownMult), (g.atkT = 0.4));
-            let dmg = (this.weapon.damage + this.ghostForce) * this.mods.damageMult * (this.rollCrit() ? this.mods.critMult : 1);
+            let dmg = this.hitPower * share * (this.rollCrit() ? this.mods.critMult : 1);
             if (ranged) {
               let spd = Math.max(220, (spec.projectileSpeed || 190) * 1.35),
                 vx = ((best.x - g.x) / d) * spd,
@@ -8499,38 +8054,54 @@ var dm = class {
         }
       }
     }
-    abilityStatus() {
-      let d = nr[this.classId].activeAbility;
-      return this.abilityCd > 0 ? `${d.name} ${this.abilityCd.toFixed(1)}s` : `${d.name} PRONTA (Q)`;
-    }
     useAbility() {
-      let a = nr[this.classId].activeAbility;
+      let a = nr[this.classId].activeAbility,
+        p = this.player;
       if (this.abilityCd > 0) return;
-      this.abilityCd = a.cooldownSeconds;
-      if (a.soulHarvest) this.harvestSouls();
-      for (let o of [this.player, ...this.allies]) this.castAt(a, o);
-    }
-    castAt(a, o) {
-      let p = this.player,
-        isHero = o === p,
-        dmg = (this.weapon.damage + this.ghostForce) * this.mods.damageMult * a.damageMultiplier,
-        hit = (en, x, y) => this.damageEnemy(en, dmg * (this.rollCrit() ? this.mods.critMult : 1), x, y);
+      this.abilityCd = a.cooldownSeconds * this.mods.abilityCdMult;
+      let dmg = this.hitPower * a.damageMultiplier,
+        hit = (en, k = 1) => {
+          let c = this.rollCrit();
+          this.damageEnemy(en, dmg * k * (c ? this.mods.critMult : 1), p.x, p.y, { crit: c });
+        };
       if (a.effect === `dash-impact`) {
-        if (isHero) {
-          o.x += o.facingX * 140;
-          o.y += o.facingY * 140;
-          arenaFit(o);
+        // Investida: atravessa a horda, atordoa e levanta a guarda
+        let x0 = p.x,
+          y0 = p.y;
+        ((p.x += p.facingX * 150), (p.y += p.facingY * 150), this.fit(p));
+        let dx = p.x - x0,
+          dy = p.y - y0,
+          L = dx * dx + dy * dy || 1;
+        for (let m of this.enemies) {
+          if (!m.active) continue;
+          let k = Math.max(0, Math.min(1, ((m.x - x0) * dx + (m.y - y0) * dy) / L));
+          if (Math.hypot(m.x - x0 - dx * k, m.y - y0 - dy * k) > (k === 1 ? 115 : 70) + m.radius) continue;
+          (this.stun(m, a.stunSeconds), hit(m));
         }
-        for (let e of this.enemies)
-          e.active && Math.hypot(e.x - o.x, e.y - o.y) <= 110 + e.radius && hit(e, o.x, o.y);
-        this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 90, life: 0.3, color: this.weapon.color });
+        ((p.invuln = Math.max(p.invuln, 0.4)), (this.buffs.guard = a.guardSeconds));
+        for (let k = 0; k <= 3; k++)
+          this.addEffect({ kind: `burst`, x: x0 + (dx * k) / 3, y: y0 + (dy * k) / 3, radius: 40 + k * 18, life: 0.2 + k * 0.05, color: this.weapon.color });
       } else if (a.effect === `spectral-whirl`) {
-        this.whirls.push({ o, left: a.durationSeconds, tick: 0, dmg });
-      } else if (a.effect === `arcane-explosion`) {
-        for (let e of this.enemies) e.active && (e.frozen = Math.max(e.frozen || 0, a.freezeSeconds || 0));
-        for (let e of this.enemies)
-          e.active && Math.hypot(e.x - o.x, e.y - o.y) <= 150 + e.radius && hit(e, o.x, o.y);
-        this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 150, life: 0.35, color: this.weapon.color });
+        this.harvestSouls();
+        this.whirls.push({ o: p, left: a.durationSeconds, tick: 0, k: a.damageMultiplier, r: 115 });
+        // só os 5 fantasmas mais próximos giram, com metade do dano
+        [...this.allies]
+          .sort((g, h) => Math.hypot(g.x - p.x, g.y - p.y) - Math.hypot(h.x - p.x, h.y - p.y))
+          .slice(0, 5)
+          .forEach((o) => this.whirls.push({ o, left: a.durationSeconds, tick: 0.2, k: a.damageMultiplier * 0.25, r: 80 }));
+      } else {
+        // Explosão Arcana: procura o grupo mais denso ao alcance
+        let live = this.near(p.x, p.y, 420),
+          best = { x: p.x, y: p.y },
+          bn = 0;
+        for (let c of live.slice(0, 80)) {
+          let n = live.reduce((t, m) => t + (Math.hypot(m.x - c.x, m.y - c.y) <= 150 ? (m.isBoss ? 6 : 1) : 0), 0);
+          n > bn && ((bn = n), (best = { x: c.x, y: c.y }));
+        }
+        for (let m of this.near(p.x, p.y, a.freezeRadius)) this.stun(m, a.freezeSeconds);
+        for (let m of this.near(best.x, best.y, 150)) hit(m);
+        this.addEffect({ kind: `burst`, x: best.x, y: best.y, radius: 110, life: 0.4, color: this.weapon.color });
+        this.addEffect({ kind: `sweep`, x: p.x, y: p.y, angle: 0, radius: a.freezeRadius, life: 0.35, color: 0xbfe9ff });
       }
     }
     tickAbility(e) {
@@ -8541,15 +8112,15 @@ var dm = class {
           w.tick = 0.4;
           for (let o of this.enemies)
             o.active &&
-              Math.hypot(o.x - w.o.x, o.y - w.o.y) - o.radius <= 110 &&
-              this.damageEnemy(o, w.dmg, w.o.x, w.o.y);
+              Math.hypot(o.x - w.o.x, o.y - w.o.y) - o.radius <= w.r &&
+              this.damageEnemy(o, this.hitPower * w.k, w.o.x, w.o.y);
           this.addEffect({
             kind: `sweep`,
             x: w.o.x,
             y: w.o.y,
             angle: this.elapsed * 9,
             halfArc: 0,
-            radius: 110,
+            radius: w.r,
             life: 0.25,
             color: this.weapon.color,
           });
@@ -8581,7 +8152,7 @@ var dm = class {
     sim = null;
     constructor(e) {
       this.bus = e;
-      this.bus.on(`expedition:drop`, ({ itemId: id, quantity: q }) => {
+      this.off = this.bus.on(`expedition:drop`, ({ itemId: id, quantity: q }) => {
         if (!this.sim || this.sim.ended) return;
         for (let i = 0; i < q; i++) this.sim.addLoot(id, this.sim.player.x, this.sim.player.y);
       });
@@ -8596,6 +8167,8 @@ var dm = class {
           startWave: e.startWave,
           bonuses: e.bonuses,
           souls: e.souls,
+          relicId: e.relicId,
+          boss: e.boss,
         })),
         (this.sim.onPickup = (id) => this.bus.emit(`expedition:pickup`, { itemId: id })),
         (this.sim.onSoulPick = (soul) => this.bus.emit(`expedition:soul`, { soul })),
@@ -8621,7 +8194,6 @@ var dm = class {
       return e
         ? {
             drops: [...e.drops],
-            souls: [...e.bossSouls],
             reason: e.endReason ?? `returned`,
             wave: e.wave,
             runLevel: e.runLevel,
@@ -8634,6 +8206,7 @@ var dm = class {
         : null;
     }
     dispose() {
+      this.off?.();
       this.sim = null;
     }
     publish(e) {
@@ -8663,7 +8236,7 @@ var dm = class {
           this.bus.emit(`run:ended`, { reason: e.reason });
           break;
         case `ghost`:
-          this.bus.emit(`ui:notification`, { message: `Fantasma aliado invocado!`, kind: `success` });
+          // sem aviso: o contador FANTASMAS já mostra
           break;
         case `drop`:
           this.bus.emit(`ui:notification`, { message: `Item pego: ${e.name}`, kind: `success` });
@@ -8688,6 +8261,11 @@ function heatTint(w) {
   let f = Math.min(0.6, Math.max(0, (w - 1) * 0.02)),
     g = Math.round(255 - (255 - 59) * f);
   return (255 << 16) | (g << 8) | g;
+}
+const e_glow = (b) => oi.get(b.design).palette.accent;
+function mixHex(a, b, k) {
+  let c = (s) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k);
+  return (c(16) << 16) | (c(8) << 8) | c(0);
 }
 function ch(e, t) {
   return { sx: e, sy: t * th, s: 1 + (t / ap.halfHeight) * 0.08 };
@@ -8720,6 +8298,7 @@ var dh = class extends l.default.Scene {
     joyOx = 0;
     joyOy = 0;
     dashQueued = !1;
+    touchQueue = {};
     camX = 0;
     camY = 0;
     overlayKey = null;
@@ -8759,32 +8338,28 @@ var dh = class extends l.default.Scene {
           startWave: this.sceneData.startWave,
           bonuses: this.sceneData.bonuses,
           souls: this.sceneData.souls,
+          relicId: this.sceneData.relicId,
+          boss: this.sceneData.boss,
         })),
         (this.worldLayer = this.add.container(0, 0)),
         (this.uiLayer = this.add.container(0, 0).setDepth(100)));
       let e = this.add.graphics();
       (this.worldLayer.add(e),
         e.setDepth(-1e6),
-        this.drawGround(e),
+        this.drawGround(),
         (this.gfx = this.add.graphics().setDepth(-5e5)),
         this.worldLayer.add(this.gfx));
       let t = an(this, this.sceneData.classId);
       ((this.playerSprite = this.add.sprite(0, 0, t.key, 0).setOrigin(t.originX, t.originY).setVisible(!1)),
         this.worldLayer.add(this.playerSprite));
       this.enemyImgs = [];
-      this.bossOutline = this.add
-        .sprite(0, 0, `mon-mimicboss-idle`, 0)
-        .setVisible(!1)
-        .setOrigin(0.5, 0.5)
-        .setTint(0xb48cff)
-        .setAlpha(0.85);
-      this.worldLayer.add(this.bossOutline);
       this.allyImgs = [];
       this.allyGlowImgs = [];
       this.soulGroundImgs = [];
       this.soulAllyImgs = [];
       this.soulMinionImgs = [];
       this.corpseImgs = [];
+      this.lootImgs = [];
       for (let i = 0; i < sp.maxEnemies; i++) {
         let im = this.add.sprite(0, 0, `orcWalk`, 0).setVisible(!1).setOrigin(0.5, 0.5);
         (this.worldLayer.add(im), this.enemyImgs.push(im));
@@ -8806,9 +8381,8 @@ var dh = class extends l.default.Scene {
       this.pickKeyTxt = this.add.text(0, -51, `E`, { ...ah, fontSize: `13px`, fontStyle: `bold`, color: `#ffffff` }).setOrigin(0.5);
       this.pickLabel = this.add.text(18, -51, `pegar`, { ...ah, fontSize: `12px`, color: `#f2e6ff` }).setOrigin(0, 0.5);
       this.pickIcon = this.add.image(0, -14).setScale(1.5).setVisible(!1);
-      this.pickEmoji = this.add.text(0, -14, ``, { fontSize: `30px` }).setOrigin(0.5).setVisible(!1);
       this.pickPrompt = this.add
-        .container(0, 0, [cap, this.pickKeyTxt, this.pickLabel, this.pickIcon, this.pickEmoji])
+        .container(0, 0, [cap, this.pickKeyTxt, this.pickLabel, this.pickIcon])
         .setVisible(!1);
       this.worldLayer.add(this.pickPrompt);
       for (let e = 0; e < ih; e++) {
@@ -8842,6 +8416,7 @@ var dh = class extends l.default.Scene {
           ability: `Q`,
           consume: `R`,
           pick: `E`,
+          relic: `F`,
         })),
         this.input.addPointer(2),
         this.input.on(`pointerdown`, this.onPointerDown, this),
@@ -8874,10 +8449,41 @@ var dh = class extends l.default.Scene {
           },
         }));
       let r = this.readInput();
-      (this.director.update(t / 1e3, r),
-        n.ended && n.endReason === `returned`
+      for (let ev of this.director.update(t / 1e3, r)) this.onSimEvent(ev);
+      (n.ended && n.endReason !== `death`
           ? this.finish()
           : (this.syncOverlay(), this.updateCamera(), this.drawWorld(), this.updateHud()));
+    }
+    onSimEvent(ev) {
+      let cor = { 1: `#f2c46b`, 2: `#ff9a3d`, 3: `#ff5c5c` };
+      switch (ev.type) {
+        case `shake`:
+          this.cameras.main.shake(180, ev.power);
+          break;
+        case `boss-spawn`:
+          (this.banner(ev.name, `#ff9a9a`, 2600), this.cameras.main.shake(500, 0.006));
+          break;
+        case `boss-phase`:
+          this.banner(`Fase ${ev.phase}`, cor[ev.phase], 1400);
+          break;
+        case `boss-enrage`:
+          this.banner(`O chefe está furioso!`, `#ff5c5c`, 1800);
+          break;
+        case `boss-down`:
+          this.banner(`${ev.name} derrotado!`, `#7fd18a`, 2200);
+          break;
+        case `notice`:
+          this.banner(ev.text, `#f6d27a`, 2000);
+          break;
+        case `wave-start`:
+          this.sceneData.boss || this.banner(`Horda ${ev.wave}`, `#f6d27a`, 1000);
+      }
+    }
+    // Faixa de aviso no terço de cima da tela.
+    banner(text, color, ms) {
+      this.bannerTxt.setText(text).setColor(color).setAlpha(1).setVisible(!0).setPosition(this.scale.width / 2, this.scale.height * 0.24);
+      this.tweens.killTweensOf(this.bannerTxt);
+      this.tweens.add({ targets: this.bannerTxt, alpha: 0, delay: ms, duration: 400 });
     }
     readInput() {
       let e = this.keys,
@@ -8901,7 +8507,9 @@ var dh = class extends l.default.Scene {
           } else n = t = 0;
         } else this.joyId = -1;
       }
-      let r = this.dashQueued;
+      let r = this.dashQueued,
+        q = this.touchQueue;
+      this.touchQueue = {};
       return (
         (this.dashQueued = !1),
         e &&
@@ -8911,14 +8519,17 @@ var dh = class extends l.default.Scene {
           moveX: Math.max(-1, Math.min(1, t)),
           moveY: Math.max(-1, Math.min(1, n)),
           dash: r,
-          ability: !!e && l.default.Input.Keyboard.JustDown(e.ability),
+          ability: !!q.ability || (!!e && l.default.Input.Keyboard.JustDown(e.ability)),
+          relic: !!q.relic || (!!e && l.default.Input.Keyboard.JustDown(e.relic)),
           consume: !!e && !!e.consume && e.consume.isDown,
-          pick: !!e && l.default.Input.Keyboard.JustDown(e.pick),
+          pick: !!q.pick || (!!e && l.default.Input.Keyboard.JustDown(e.pick)),
         }
       );
     }
-    onPointerDown = (e) => {
+    onPointerDown = (e, over) => {
+      // clicar num botão não pode virar esquiva
       this.finished ||
+        over?.length ||
         (e.x < this.scale.width / 2
           ? ((this.joyId = e.id), (this.joyOx = e.x), (this.joyOy = e.y))
           : (this.dashQueued = !0));
@@ -8935,9 +8546,6 @@ var dh = class extends l.default.Scene {
         (this.hudWave = this.add
           .text(0, 14, ``, { ...ah, fontSize: `15px`, fontStyle: `bold` })
           .setOrigin(0.5, 0)),
-        (this.hudHint = this.add
-          .text(0, 0, ``, { ...ah, fontSize: `11px`, color: `#9a93b5` })
-          .setOrigin(0, 1)),
         (this.hudDmg = this.add.text(0, 0, ``, {
           ...ah,
           fontSize: `12px`,
@@ -8951,7 +8559,6 @@ var dh = class extends l.default.Scene {
           this.hudHp,
           this.hudXp,
           this.hudWave,
-          this.hudHint,
           this.hudDmg,
           this.hudGhost,
         ]));
@@ -8978,7 +8585,7 @@ var dh = class extends l.default.Scene {
         g.fillStyle(0x3ddc5c, 1).fillRect(BX, HH - 52, 360 * xp, 10));
       let i = op.dashCooldown * e.mods.dashCooldownMult,
         a = 1 - Math.min(1, e.player.dashCooldown / i);
-      let dmgNow = (e.weapon.damage + e.ghostForce) * e.mods.damageMult,
+      let dmgNow = e.hitPower,
         SIDE_H = 110,
         SIDE_Y = Math.round(HH * 0.5 - SIDE_H / 2),
         RW = 78,
@@ -8995,7 +8602,7 @@ var dh = class extends l.default.Scene {
       g.lineStyle(2, 0xff6b6b, 1).strokeCircle(RX + 18, ROW2, 6),
         g.fillStyle(0xff6b6b, 1).fillCircle(RX + 18, ROW2, 2);
       let ab = nr[e.classId].activeAbility,
-        qr = ab.cooldownSeconds > 0 ? 1 - Math.min(1, e.abilityCd / ab.cooldownSeconds) : 1;
+        qr = 1 - Math.min(1, e.abilityCd / (ab.cooldownSeconds * e.mods.abilityCdMult));
       let ready = qr >= 1,
         QX = 24,
         QW = 16,
@@ -9012,8 +8619,22 @@ var dh = class extends l.default.Scene {
         .setText(`Q`)
         .setPosition(QX + QW / 2, QY - 16)
         .setOrigin(0.5);
+      // relíquia de chefe equipada: segunda barra, tecla F
+      let rd = e.relicDef,
+        FX = QX + 36;
+      this.hudF.setVisible(!!rd).setText(rd?.cooldown ? `F` : `✦`).setPosition(FX + QW / 2, QY - 16);
+      if (rd) {
+        let k = rd.cooldown ? 1 - Math.min(1, e.relicCd / (rd.cooldown * e.mods.abilityCdMult)) : e.rebirthUsed ? 0 : 1;
+        g.fillStyle(PANEL, 0.6).fillRoundedRect(FX - 6, QY - 6, QW + 12, QH + 12, 8);
+        g.fillStyle(TRACK, 1).fillRect(FX, QY, QW, QH);
+        g.fillStyle(k >= 1 ? 0xd98cff : 0x7a4cc4, 0.9).fillRect(FX, QY + QH * (1 - k), QW, QH * k);
+        k >= 1 && g.lineStyle(2, 0xf6d27a, 0.8).strokeRoundedRect(FX - 3, QY - 3, QW + 6, QH + 6, 4);
+      }
       let o = up(e.wave),
+        boss = e.boss,
+        left = o.durationSeconds - e.waveElapsed,
         s = Math.min(1, e.waveElapsed / o.durationSeconds);
+      this.drawBossBar(g, boss, W);
       (g.fillStyle(PANEL, 0.88).fillRect(W / 2 - 170, 10, 340, 44),
         g.lineStyle(1, EDGE, 1).strokeRect(W / 2 - 170, 10, 340, 44),
         g.fillStyle(TRACK, 1).fillRect(W / 2 - 150, 42, 300, 4),
@@ -9021,11 +8642,15 @@ var dh = class extends l.default.Scene {
         this.hudClass.setText(`${sh[e.classId].toUpperCase()}  ·  NÍVEL ${e.runLevel}`).setColor(uh(ac)),
         this.hudHp.setText(`VIDA  ${Math.ceil(e.player.hp)} / ${e.maxHp}`),
         this.hudXp.setText(
-          `XP ${e.runXp}/${cp(e.runLevel)}`,
+          this.sceneData.boss ? `` : `XP ${e.runXp}/${cp(e.runLevel)}`,
         ),
         this.hudWave
           .setPosition(W / 2, 18)
-          .setText(`HORDA ${e.wave}   ·   ${Math.max(0, o.durationSeconds - e.waveElapsed).toFixed(0)}s`));
+          .setText(
+            this.sceneData.boss
+              ? `PORTAL ${this.sceneData.boss.portal}`
+              : `HORDA ${e.wave}   ·   ${boss && left <= 0 ? `DERROTE O CHEFE` : `${Math.max(0, left).toFixed(0)}s`}`,
+          ));
       (this.hudHp.setPosition(W / 2, HH - 67).setOrigin(0.5),
         this.hudXp.setPosition(W / 2, HH - 47).setOrigin(0.5),
         this.hudDmg
@@ -9037,21 +8662,53 @@ var dh = class extends l.default.Scene {
           .setPosition(RX + 30, ROW2)
           .setOrigin(0, 0.5),
         this.hudGhost
-          .setText(`FANTASMAS ${e.allies.length + e.soulAllies.length}/200`)
+          .setText(
+            e.classId === `reaper`
+              ? `FANTASMAS ${e.allies.length}/200${e.ghostForce ? `   ·   FORÇA +${Math.round(ghostBonus(e.ghostForce))} (R consome)` : e.allies.length ? `   ·   segure R para absorver` : ``}`
+              : e.soulAllies.length
+                ? `ALMAS`
+                : ``,
+          )
           .setPosition(W / 2, HH - 14)
           .setOrigin(0.5));
       this.updateHudExtras(e, W, HH, ac, a);
-      let c = this.sys.game.device.input.touch;
-      this.hudHint
-        .setPosition(16, this.scale.height - 12)
-        .setText(
-          c
-            ? ``
-            : ``,
-        );
+    }
+    // Barra do chefe: nome, vida com marcas de fase e o golpe que está vindo.
+    drawBossBar(g, b, W) {
+      let v = !!b;
+      (this.bossName.setVisible(v), this.bossMove.setVisible(v));
+      if (!v) return void (this.bossLag = null);
+      let bw = Math.min(520, W * 0.5),
+        x = W / 2 - bw / 2,
+        y = 84,
+        k = Math.max(0, b.hp / b.maxHp),
+        a = b.ai,
+        glow = e_glow(b);
+      // rastro claro que mostra quanto o último golpe tirou
+      this.bossLag = Math.max(k, (this.bossLag ?? 1) - 0.004);
+      g.fillStyle(0x0b0a18, 0.88).fillRect(x - 4, y - 4, bw + 8, 20);
+      g.fillStyle(0x1c1a33, 1).fillRect(x, y, bw, 12);
+      g.fillStyle(0xffe9a8, 0.8).fillRect(x, y, bw * this.bossLag, 12);
+      g.fillStyle(a.enraged ? 0xff2a2a : 0xc8324a, 1).fillRect(x, y, bw * k, 12);
+      g.fillStyle(0x0b0a18, 1).fillRect(x + bw * 0.33 - 1, y, 2, 12).fillRect(x + bw * 0.66 - 1, y, 2, 12);
+      this.bossName.setText(b.bossName).setPosition(W / 2, y - 14);
+      let def = oi.get(b.design),
+        txt = a.state === `tele` ? def.labels[BOSS_MOVES[a.move].label] : a.state === `rec` ? `Vulnerável!` : ``;
+      this.bossMove.setText(txt).setColor(a.state === `rec` ? `#7fd18a` : uh(glow)).setPosition(W / 2, y + 26);
     }
     buildHudExtras() {
-      this.hudKillIcon = this.add.text(0, 0, `💀`, { ...ah, fontSize: `20px` });
+      this.hudKillIcon = this.add.image(0, 0, `icones`, icone(`misc`, 5)).setScale(0.8);
+      this.hudCoinIcon = this.add.image(0, 0, `icones`, icone(`misc`, 4)).setScale(0.8);
+      this.hudF = this.add.text(0, 0, `F`, { ...ah, fontSize: `10px`, fontStyle: `bold`, color: `#ffffff` }).setOrigin(0.5);
+      this.bossName = this.add.text(0, 0, ``, { ...ah, fontSize: `15px`, fontStyle: `bold`, color: `#ffd9c2` }).setOrigin(0.5);
+      this.bossMove = this.add.text(0, 0, ``, { ...ah, fontSize: `13px`, fontStyle: `bold` }).setOrigin(0.5);
+      this.bannerTxt = this.add.text(0, 0, ``, { ...ah, fontSize: `30px`, fontStyle: `bold`, strokeThickness: 5 }).setOrigin(0.5).setVisible(!1);
+      this.uiLayer.add([this.hudCoinIcon, this.hudF, this.bossName, this.bossMove, this.bannerTxt]);
+      // toque: botões para o que no teclado é Q, F e E
+      if (this.sys.game.device.input.touch && !this.sys.game.device.os.desktop)
+        [[`Q`, `ability`], [`F`, `relic`], [`E`, `pick`]].forEach(([t, k], i) =>
+          this.uiLayer.add(this.makeButton(this.scale.width - 50 - i * 72, this.scale.height - 120, 60, 60, t, () => (this.touchQueue[k] = !0))),
+        );
       this.hudCrit = this.add.text(0, 0, ``, { ...ah, fontSize: `14px`, fontStyle: `bold` });
       this.hudGoldNum = this.add.text(0, 0, ``, { ...ah, fontSize: `22px`, fontStyle: `bold` });
       this.hudKillNum = this.add.text(0, 0, ``, { ...ah, fontSize: `22px`, fontStyle: `bold` });
@@ -9077,10 +8734,8 @@ var dh = class extends l.default.Scene {
       g2.lineStyle(2, ac, 1).strokeRoundedRect(kx, ky, bw, bh, 6);
       g2.fillStyle(0x0b0a18, 0.88).fillRoundedRect(gx, ky, bw, bh, 6);
       g2.lineStyle(2, 0xf2c46b, 1).strokeRoundedRect(gx, ky, bw, bh, 6);
-      g2.fillStyle(0xf2c46b, 1).fillCircle(gx + 22, cyc, 11);
-      g2.lineStyle(2, 0x8a6420, 1).strokeCircle(gx + 22, cyc, 11);
-      g2.lineStyle(1.5, 0xffe9a8, 1).strokeCircle(gx + 22, cyc, 6);
-      this.hudKillIcon.setPosition(kx + 8, cyc).setOrigin(0, 0.5);
+      this.hudCoinIcon.setPosition(gx + 24, cyc);
+      this.hudKillIcon.setPosition(kx + 24, cyc);
       this.hudKillNum.setPosition(kx + 42, cyc).setOrigin(0, 0.5).setText(`${e.runKills}`);
       this.hudGoldNum.setPosition(gx + 42, cyc).setOrigin(0, 0.5).setText(`${e.runCoins}`);
       let q = ch(e.player.x, e.player.y),
@@ -9169,19 +8824,22 @@ var dh = class extends l.default.Scene {
         r = this.add.container(0, 0);
       (this.uiLayer.add(r), (this.overlayLayer = r));
       let w = 230,
-        h = 150,
+        h = 170,
         gap = 18,
         total = w * e.length + gap * (e.length - 1),
         x0 = t / 2 - total / 2 + w / 2;
       e.forEach((id, i) => {
         let u = tm.find((x) => x.id === id),
           btn = this.makeButton(x0 + i * (w + gap), n * 0.62, w, h, ``, () => this.director.chooseUpgrade(id));
+        let have = this.sim.temporaryUpgrades.filter((x) => x === id).length;
         btn.add([
+          this.add.image(0, -56, `icones`, icone(`glyph`, GLYPH[u?.glyph ?? `effect`])).setScale(1.25),
+          this.add.text(0, 62, `${have + 1} de ${u?.max ?? 1}`, { ...ah, fontSize: `11px`, color: `#9a93b5` }).setOrigin(0.5),
           this.add
-            .text(0, -52, `${i + 1} · ${u?.name ?? id}`, { ...ah, fontSize: `17px`, fontStyle: `bold`, color: `#f2c46d`, wordWrap: { width: w - 20 }, align: `center` })
+            .text(0, -18, `${i + 1} · ${u?.name ?? id}`, { ...ah, fontSize: `17px`, fontStyle: `bold`, color: `#f2c46d`, wordWrap: { width: w - 20 }, align: `center` })
             .setOrigin(0.5),
           this.add
-            .text(0, 8, u?.description ?? ``, { ...ah, fontSize: `13px`, color: `#e8e0f5`, wordWrap: { width: w - 28 }, align: `center` })
+            .text(0, 24, u?.description ?? ``, { ...ah, fontSize: `13px`, color: `#e8e0f5`, wordWrap: { width: w - 28 }, align: `center` })
             .setOrigin(0.5),
         ]);
         r.add(btn);
@@ -9194,7 +8852,7 @@ var dh = class extends l.default.Scene {
         r = this.newOverlayLayer();
       (r.add(
         this.add
-          .text(e / 2, t * 0.32, `Checkpoint · Wave ${n} concluída`, {
+          .text(e / 2, t * 0.32, `Descanso · horda ${n} vencida`, {
             ...ah,
             fontSize: `24px`,
             fontStyle: `bold`,
@@ -9207,7 +8865,7 @@ var dh = class extends l.default.Scene {
               e / 2,
               t * 0.39,
               `Voltar à cidade consolida o XP e as moedas desta expedição.
-Continuar inicia a wave ${n + 1}.`,
+Continuar inicia a horda ${n + 1}.`,
               { ...ah, fontSize: `15px`, align: `center` },
             )
             .setOrigin(0.5),
@@ -9236,6 +8894,21 @@ Continuar inicia a wave ${n + 1}.`,
           this.makeButton(e / 2, t * 0.52, 240, 52, `Retomar`, () => {
             this.sim.paused = !1;
           }),
+        ),
+        n.add(
+          this.makeButton(e / 2, t * 0.62, 240, 52, this.sceneData.boss ? `Desistir da luta` : `Voltar à cidade`, () => {
+            ((this.sim.paused = !1), this.sim.end(`returned`), this.finish());
+          }),
+        ),
+        n.add(
+          this.add
+            .text(
+              e / 2,
+              t * 0.74,
+              `${this.sceneData.boss ? `` : `XP, moedas e itens desta expedição ficam com você.\n`}WASD move · Espaço esquiva · Q habilidade · F relíquia · E pega${this.sim.classId === `reaper` ? ` · R absorve fantasmas` : ``} · H mochila`,
+              { ...ah, fontSize: `13px`, color: `#b9b2d0`, align: `center`, wordWrap: { width: e * 0.8 } },
+            )
+            .setOrigin(0.5),
         ));
     }
     buildDeathOverlay() {
@@ -9253,7 +8926,9 @@ Continuar inicia a wave ${n + 1}.`,
             .text(
               e / 2,
               t * 0.4,
-              `Wave ${n.wave} · Nível ${n.runLevel} · Abates ${n.runKills}
+              this.sceneData.boss
+                ? `${this.sceneData.boss.name} venceu desta vez.\nObserve os avisos no chão e ataque quando ele cansar.`
+                : `Horda ${n.wave} · Nível ${n.runLevel} · Abates ${n.runKills}
 XP ${n.totalXp} · Moedas ${n.runCoins}`,
               { ...ah, fontSize: `15px`, align: `center` },
             )
@@ -9278,7 +8953,7 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       this.worldLayer.add(o);
       return o;
     }
-    drawGround(e) {
+    drawGround() {
       try {
         ARENA_MASK = makeMask(this, `exp-ground-art`, 0, 0, 1300, 1040, 0.8);
       } catch (err) {
@@ -9287,6 +8962,8 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       }
       let ts = this.add.image(-1300, -1040, `exp-ground-art`).setOrigin(0, 0).setDepth(-1e6);
       this.worldLayer.add(ts);
+      // portal: o chão pega a cor do chefe
+      this.sceneData.boss && ts.setTint(mixHex(0xffffff, this.sceneData.boss.palette.accent, 0.35));
     }
     updateCamera() {
       let e = ch(this.sim.player.x, this.sim.player.y);
@@ -9304,17 +8981,8 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
     drawWorld() {
       let e = this.sim,
         t = this.gfx;
-      (t.clear(), t.fillStyle(0, 0.35));
-      for (let n of e.crystals) {
-        if (!n.active) continue;
-        let e = ch(n.x, n.y);
-        t.fillEllipse(e.sx, e.sy + 4, 12 * e.s, 5 * e.s);
-      }
-      for (let n of e.enemies) {
-        if (!n.active) continue;
-        let e = ch(n.x, n.y);
-      }
-      let n = ch(e.player.x, e.player.y);
+      t.clear();
+      this.drawHazards(t);
       for (let i = 0; i < e.corpses.length; i++) {
         let c = e.corpses[i],
           q = ch(c.x, c.y),
@@ -9328,31 +8996,21 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       }
       for (let i = e.corpses.length; i < this.corpseImgs.length; i++) this.corpseImgs[i].visible && this.corpseImgs[i].setVisible(!1);
       let tm = this.time.now;
+      let nl = 0;
       for (let l of e.loot) {
         let q = ch(l.x, l.y),
           rc = lootHex(l.id),
           pulse = 0.5 + 0.5 * Math.sin(tm / 260 + l.y),
-          rar = ea[l.id].rarity,
-          bob = Math.sin(tm / 220 + l.x) * 2,
-          y = q.sy - 8 * q.s + bob;
-        t.fillStyle(0x000000, 0.35).fillEllipse(q.sx, q.sy, 22 * q.s, 8 * q.s);
-        t.lineStyle(2, rc, 0.4 + 0.4 * pulse).strokeEllipse(q.sx, q.sy, 24 * q.s, 10 * q.s);
-        if (l.id === `material_class_ticket`) {
-          drawTicketGround(t, q.sx, y, q.s, tm);
-          continue;
-        }
-        let r = 7 * q.s;
-        t.fillStyle(rc, 0.1 + 0.08 * pulse).fillCircle(q.sx, y, 14 * q.s);
-        t.fillStyle(rc, 0.22).fillCircle(q.sx, y, 9.5 * q.s);
-        t.fillStyle(0x000000, 0.55).fillPoints([lh(q.sx, y - r - 1.5), lh(q.sx + r + 1.5, y), lh(q.sx, y + r + 1.5), lh(q.sx - r - 1.5, y)], !0);
-        t.fillStyle(rc, 1).fillPoints([lh(q.sx, y - r), lh(q.sx + r, y), lh(q.sx, y + r), lh(q.sx - r, y)], !0);
-        t.fillStyle(0xffffff, 0.4).fillPoints([lh(q.sx, y - r * 0.9), lh(q.sx + r * 0.55, y - r * 0.1), lh(q.sx, y + r * 0.05), lh(q.sx - r * 0.55, y - r * 0.1)], !0);
-        t.fillStyle(0xffffff, 0.95).fillCircle(q.sx - r * 0.35, y - r * 0.5, 1.1 * q.s);
-        if (rar === `epic` || rar === `legendary` || rar === `mythic`) {
-          let sa = tm / 300 + l.x;
-          t.fillStyle(rc, 0.9).fillCircle(q.sx + Math.cos(sa) * (r + 5 * q.s), y + Math.sin(sa) * (r * 0.6 + 3 * q.s), 1.3 * q.s);
-        }
+          key = pickIconKey(this, l.id);
+        t.fillStyle(0x000000, 0.35).fillEllipse(q.sx, q.sy, 26 * q.s, 10 * q.s);
+        t.fillStyle(rc, 0.12 + 0.1 * pulse).fillEllipse(q.sx, q.sy, 44 * q.s, 20 * q.s);
+        t.lineStyle(2, rc, 0.4 + 0.4 * pulse).strokeEllipse(q.sx, q.sy, 32 * q.s, 13 * q.s);
+        if (!key) continue;
+        let im = this.lootImgs[nl] || (this.lootImgs[nl] = this.makeSprite(key, !0));
+        im.setTexture(key).setVisible(!0).setPosition(q.sx, q.sy - (16 + 2 * Math.sin(tm / 220 + l.x)) * q.s).setScale(q.s * 0.95).setDepth(q.sy);
+        nl++;
       }
+      for (let i = nl; i < this.lootImgs.length; i++) this.lootImgs[i].setVisible(!1);
       let tmS = this.time.now,
         pulseS = 0.5 + 0.5 * Math.sin(tmS / 260);
       for (let i = 0; i < e.soulDrops.length; i++) {
@@ -9366,20 +9024,8 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       }
       for (let i = e.soulDrops.length; i < this.soulGroundImgs.length; i++)
         this.soulGroundImgs[i].visible && this.soulGroundImgs[i].setVisible(!1);
-      let pk = null,
-        pd = 40;
-      for (let l of e.loot) {
-        let d = Math.hypot(l.x - e.player.x, l.y - e.player.y);
-        d <= pd && ((pd = d), (pk = { x: l.x, y: l.y, id: l.id, t: `pegar` }));
-      }
-      for (let c of e.corpses) {
-        let d = Math.hypot(c.x - e.player.x, c.y - e.player.y);
-        d <= pd && ((pd = d), (pk = { x: c.x, y: c.y, t: `Pegar` }));
-      }
-      for (let s of e.soulDrops) {
-        let d = Math.hypot(s.x - e.player.x, s.y - e.player.y);
-        d <= pd && ((pd = d), (pk = { x: s.x, y: s.y, t: `pegar`, soul: !0 }));
-      }
+      let np = e.nearestPickup(),
+        pk = np && { x: np.o.x, y: np.o.y, id: np.kind === `loot` ? np.o.id : null, soul: np.kind === `soul` };
       if (this.pickPrompt) {
         if (pk) {
           let q = ch(pk.x, pk.y),
@@ -9388,19 +9034,11 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           this.pickLabel.setText(`Pegar`);
           if (key) {
             this.pickIcon.setTexture(key).setScale(48 / this.textures.get(key).getSourceImage().width).setVisible(!0);
-            this.pickEmoji.setVisible(!1);
           } else {
             this.pickIcon.setVisible(!1);
-            pk.id ? this.pickEmoji.setText(na(pk.id)).setVisible(!0) : this.pickEmoji.setVisible(!1);
           }
         } else this.pickPrompt.setVisible(!1);
       }
-      let MK = { brute: `orcWalk`, swarmer: `bloodWalk`, shooter: `demonWalk` },
-        MA = { brute: `m-brute`, swarmer: `m-blood`, shooter: `m-demon` },
-        MKA = { brute: `orcAtk`, swarmer: `bloodAtk`, shooter: `demonAtk` },
-        MAA = { brute: `a-orc`, swarmer: `a-blood`, shooter: `a-demon` },
-        TC = { brute: 0xffffff, swarmer: 0xffffff, shooter: 0xffffff },
-        ip0 = ip;
       e.enemies.forEach((m, i) => {
         let im = this.enemyImgs[i];
         if (!im) return;
@@ -9414,48 +9052,74 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           ma = MON_ANIMS[tid],
           dxs = im.lastSx === void 0 ? 0 : q.sx - im.lastSx,
           moved = im.lastSx !== void 0 && Math.abs(dxs) + Math.abs(q.sy - im.lastSy) > 0.4,
+          a = m.ai,
           big = m.isBoss ? 5.2 : 2.5,
-          dist = m.isBoss ? 1.1 : 1,
-          norm = MON_REF / ma.size,
-          atkNow = m.windup > 0 || m.cooldown > ip0[m.archetype].attackCooldown - 0.3,
-          tint = m.frozen > 0 ? 0x9fdcff : m.flash > 0 ? 0xff8a8a : m.horde && !m.isBoss ? 0xff3b3b : m.isBoss ? 0xffffff : heatTint(e.wave);
-        if (m.flash > 0) im.hurtUntil = this.time.now + 260;
-        let st = this.time.now < (im.hurtUntil || 0) ? `hurt` : atkNow ? `attack` : moved ? `walk` : `idle`,
-          key = `mon-${tid}-${st}`;
+          k = q.s * big * (MON_REF / ma.size),
+          now = this.time.now,
+          st;
+        if (m.isBoss) {
+          // a pose segue o estado da luta, então dá para ler o golpe pelo corpo do chefe
+          let mv = a.move && BOSS_MOVES[a.move];
+          st =
+            a.state === `roar`
+              ? `cast`
+              : a.state === `tele`
+                ? mv.anim === `attack` && a.t < 0.2
+                  ? `attack`
+                  : `cast`
+                : a.state === `act`
+                  ? a.move === `charge`
+                    ? `walk`
+                    : `attack`
+                  : a.state === `rec`
+                    ? a.t > a.tMax - 0.25
+                      ? `attack`
+                      : `idle`
+                    : moved
+                      ? `walk`
+                      : `idle`;
+        } else {
+          if (m.flash > 0) im.hurtUntil = now + 260;
+          st = now < (im.hurtUntil || 0) ? `hurt` : m.windup > 0 || m.cooldown > ip[m.archetype].attackCooldown - 0.3 ? `attack` : moved ? `walk` : `idle`;
+        }
+        let key = `mon-${tid}-${st}`;
         if (im.curKey !== key) {
           im.curKey = key;
           im.play(key, !0);
         }
-        Math.abs(dxs) > 0.4 && im.setFlipX(dxs < 0);
+        m.isBoss ? im.setFlipX(m.face < 0) : Math.abs(dxs) > 0.4 && im.setFlipX(dxs < 0);
         im.lastSx = q.sx;
         im.lastSy = q.sy;
-        let fy = 0;
+        let sx = k,
+          sy = k,
+          ox = 0;
         if (m.isBoss) {
-          fy = (30 + 7 * Math.sin(this.time.now / 380)) * q.s;
-          t.fillStyle(0, 0.35).fillEllipse(q.sx, q.sy, 110 * q.s, 34 * q.s);
-          let ol = this.bossOutline;
-          ol &&
-            (ol
-              .setVisible(!0)
-              .setPosition(q.sx, q.sy - fy)
-              .setScale(q.s * big * norm * 1.12, q.s * big * norm * dist * 1.12)
-              .setDepth(q.sy - 1),
-            ol.curKey !== key && (ol.curKey = key, ol.play(key, !0)));
+          // sombra, aura da fase, tremor antes do golpe e corpo pesado quando cansa
+          t.fillStyle(0, 0.4).fillEllipse(q.sx, q.sy, 120 * q.s, 38 * q.s);
+          a.phase > 0 && t.lineStyle(3, e_glow(m), 0.35 + 0.25 * Math.sin(now / 160)).strokeEllipse(q.sx, q.sy, (126 + 14 * a.phase) * q.s, (44 + 6 * a.phase) * q.s);
+          if (a.state === `tele`) ox = Math.sin(now / 24) * 1.6 * (1 - a.t / a.tMax);
+          if (a.state === `rec`) ((sy = k * (0.96 + 0.02 * Math.sin(now / 200))), (sx = k * 1.02));
         }
         im.setVisible(!0)
-          .setPosition(q.sx, q.sy - fy)
-          .setScale(q.s * big * norm, q.s * big * norm * dist)
-          .setTint(m.isBoss ? 0xe6d4ff : tint)
+          .setOrigin(0.5, ma.footY ?? 0.5)
+          .setPosition(q.sx + ox, q.sy + (m.isBoss ? 6 * q.s : 0))
+          .setScale(sx, sy)
+          .setTint(m.frozen > 0 || m.chill > 0 ? 0x9fdcff : m.flash > 0 ? 0xff9a9a : m.burn > 0 ? 0xffb070 : m.isBoss ? (a.enraged ? 0xffb0a0 : 0xffffff) : m.horde ? 0xff7a7a : heatTint(e.wave))
           .setDepth(q.sy);
+        if (m.isBoss) return;
         if (m.windup > 0) {
           let k = 1 - m.windup / m.windupMax,
-            ip = ip0[m.archetype];
-          if (ip.kind === `melee`) {
-            let rr = (ip.contactRange + m.radius + op.radius + 6) * q.s;
+            sp = ip[m.archetype];
+          if (sp.kind === `melee`) {
+            let rr = (sp.contactRange + m.radius + op.radius + 6) * q.s;
             (t.fillStyle(0xff3b3b, 0.1 + 0.2 * k),
               t.fillEllipse(q.sx, q.sy, rr * 2, rr * 2 * th),
               t.lineStyle(2, 0xff5555, 0.6 + 0.4 * k),
               t.strokeEllipse(q.sx, q.sy, rr * 2, rr * 2 * th));
+          } else {
+            // atirador: a carga brilha antes do disparo
+            t.fillStyle(sp.accent, 0.25 + 0.35 * k).fillCircle(q.sx, q.sy - 14 * q.s, (4 + 10 * k) * q.s);
+            t.lineStyle(1.5, sp.accent, 0.2 + 0.35 * k).lineBetween(q.sx, q.sy - 12 * q.s, q.sx + (n.sx - q.sx) * 0.4, q.sy + (n.sy - q.sy) * 0.4 - 12 * q.s);
           }
         }
         if (m.hp < m.maxHp) {
@@ -9467,7 +9131,6 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
             t.fillRect(q.sx - w / 2, top, w * Math.max(0, m.hp / m.maxHp), 4));
         }
       });
-      this.bossOutline && !e.enemies.some((m) => m.active && m.isBoss) && this.bossOutline.setVisible(!1);
       for (let i = e.enemies.length; i < this.enemyImgs.length; i++)
         this.enemyImgs[i].visible && this.enemyImgs[i].setVisible(!1);
       e.allies.forEach((g, i) => {
@@ -9502,21 +9165,22 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       for (let i = e.allies.length; i < this.allyImgs.length; i++)
         this.allyImgs[i].visible && this.allyImgs[i].setVisible(!1);
       e.soulAllies.forEach((s, i) => {
-        let sk = s.soul.skin || BOSS_SKIN,
-          mk = MON_ANIMS[sk] || MON_ANIMS[BOSS_SKIN],
-          nk = MON_REF / mk.size,
-          im = this.soulAllyImgs[i] || (this.soulAllyImgs[i] = this.makeSprite(`mon-${sk}-walk`));
-        let q = ch(s.x, s.y),
-          fy = (30 + 7 * Math.sin(tmS / 380)) * q.s;
-        (t.fillStyle(0, 0.3).fillEllipse(q.sx, q.sy, 110 * q.s, 34 * q.s),
-          im
-            .setVisible(!0)
-            .play(`mon-${sk}-${s.atkT > 0 ? `attack` : `walk`}`, !0)
-            .setPosition(q.sx, q.sy - fy)
-            .setScale(q.s * 5.2 * nk, q.s * 5.2 * nk * 1.1)
-            .setTint(0xffffff)
-            .setAlpha(1)
-            .setDepth(q.sy));
+        let sk = MON_ANIMS[s.soul.skin] ? s.soul.skin : BOSS_SKIN,
+          mk = MON_ANIMS[sk],
+          im = this.soulAllyImgs[i] || (this.soulAllyImgs[i] = this.makeSprite(monTex(sk, `walk`))),
+          q = ch(s.x, s.y),
+          k = q.s * 3 * (MON_REF / mk.size),
+          dx = q.sx - (im.lastSx ?? q.sx);
+        im.lastSx = q.sx;
+        Math.abs(dx) > 0.4 && im.setFlipX(dx < 0);
+        t.fillStyle(soulColorOf(s.soul), 0.25).fillEllipse(q.sx, q.sy, 70 * q.s, 24 * q.s);
+        im.setVisible(!0)
+          .play(`mon-${sk}-${s.atkT > 0 ? `attack` : `walk`}`, !0)
+          .setOrigin(0.5, mk.footY ?? 0.6)
+          .setPosition(q.sx, q.sy)
+          .setScale(k)
+          .setAlpha(0.85)
+          .setDepth(q.sy);
       });
       for (let i = e.soulAllies.length; i < this.soulAllyImgs.length; i++)
         this.soulAllyImgs[i].visible && this.soulAllyImgs[i].setVisible(!1);
@@ -9560,90 +9224,62 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           .setDepth(t.sy)
           .setPosition(t.sx, t.sy)
           .setScale(t.s * HERO.scale * (1 + 0.025 * Math.sin(this.time.now / 260)))
-          .setAlpha(n));
+          .setAlpha(this.sim.buffs.cloak > 0 ? 0.35 : n));
+      this.sim.buffs.guard > 0 && this.gfx.lineStyle(3, 0xf2c46d, 0.7).strokeEllipse(t.sx, t.sy, 60 * t.s, 24 * t.s);
+    }
+    // Áreas de perigo: o contorno mostra o alcance e o preenchimento cresce até a hora do golpe.
+    drawHazards(g) {
+      let sim = this.sim;
+      if (sim.arenaR) {
+        let c = ch(0, 0),
+          p = 0.5 + 0.2 * Math.sin(this.time.now / 400),
+          w = (sim.arenaR + 24) * 2;
+        g.lineStyle(6, sim.portalBoss.palette.accent, p).strokeEllipse(c.sx, c.sy, w, w * th, 96);
+        g.lineStyle(2, sim.portalBoss.palette.glow, 0.8).strokeEllipse(c.sx, c.sy, w + 14, (w + 14) * th, 96);
+      }
+      for (let h of sim.hazards) {
+        let k = 1 - h.t / h.tMax,
+          c = h.friendly ? h.color : 0xff3b3b,
+          q = ch(h.x, h.y),
+          at = (r, a) => lh(q.sx + Math.cos(a) * r, q.sy + Math.sin(a) * r * th);
+        if (h.shape === `line`) {
+          let ux = Math.cos(h.ang),
+            uy = Math.sin(h.ang),
+            quad = (len) => [[0, 1], [len, 1], [len, -1], [0, -1]].map(([l, s]) => {
+                let w = ch(h.x + ux * l - uy * h.w * s, h.y + uy * l + ux * h.w * s);
+                return lh(w.sx, w.sy);
+              });
+          g.fillStyle(c, 0.14).fillPoints(quad(h.len), !0);
+          g.fillStyle(c, 0.28).fillPoints(quad(h.len * k), !0);
+          g.lineStyle(2, 0xffb0a0, 0.5 + 0.4 * k).strokePoints(quad(h.len), !0);
+        } else if (h.shape === `cone`) {
+          let fan = (r) => [lh(q.sx, q.sy), ...Array.from({ length: 13 }, (_, i) => at(r, h.ang - h.half + (i / 12) * h.half * 2))];
+          g.fillStyle(c, 0.14).fillPoints(fan(h.r), !0);
+          g.fillStyle(c, 0.28).fillPoints(fan(h.r * k), !0);
+          g.lineStyle(2, 0xffb0a0, 0.5 + 0.4 * k).strokePoints(fan(h.r), !0);
+        } else if (h.shape === `ring`) {
+          let m = (h.r + h.r0) / 2,
+            w = h.r - h.r0;
+          g.lineStyle(w * 0.9, c, 0.12 + 0.2 * k).strokeEllipse(q.sx, q.sy, m * 2, m * 2 * th, 64);
+          g.lineStyle(2, 0xffb0a0, 0.8).strokeEllipse(q.sx, q.sy, h.r0 * 2, h.r0 * 2 * th, 64).strokeEllipse(q.sx, q.sy, h.r * 2, h.r * 2 * th, 64);
+        } else {
+          g.fillStyle(c, 0.14).fillEllipse(q.sx, q.sy, h.r * 2, h.r * 2 * th, 48);
+          g.fillStyle(c, 0.28).fillEllipse(q.sx, q.sy, h.r * 2 * k, h.r * 2 * k * th, 48);
+          g.lineStyle(2, h.friendly ? c : 0xffb0a0, 0.5 + 0.4 * k).strokeEllipse(q.sx, q.sy, h.r * 2, h.r * 2 * th, 48);
+        }
+      }
     }
     weapon() {
       return cd(this.sim.classId);
-    }
-    drawEnemy(e) {
-      let t = ip[e.archetype],
-        n = ch(e.x, e.y),
-        r = n.sx,
-        i = n.sy - 10 * n.s,
-        a = e.radius * n.s,
-        o = e.flash > 0 ? 0xffffff : t.color,
-        s = this.gfx,
-        c = this.sim.player,
-        l = ch(c.x, c.y);
-      if (e.windup > 0) {
-        let a = 1 - e.windup / e.windupMax;
-        if (t.kind === `melee`) {
-          let r = (t.contactRange + e.radius + op.radius + 6) * n.s;
-          (s.fillStyle(0xff3b3b, 0.1 + 0.2 * a),
-            s.fillEllipse(n.sx, n.sy, r * 2, r * 2 * th),
-            s.lineStyle(2, 0xff5555, 0.6 + 0.4 * a),
-            s.strokeEllipse(n.sx, n.sy, r * 2, r * 2 * th));
-        } else (s.lineStyle(2, 0xff8a4a, 0.3 + 0.6 * a), s.lineBetween(r, i, l.sx, l.sy - 12 * l.s));
-      }
-      if ((s.fillStyle(o, 1), t.id === `swarmer`)) {
-        let t = Math.atan2(c.y - e.y, c.x - e.x);
-        s.fillTriangle(
-          r + Math.cos(t) * a * 1.5,
-          i + Math.sin(t) * a * 1.5,
-          r + Math.cos(t + 2.3) * a,
-          i + Math.sin(t + 2.3) * a,
-          r + Math.cos(t - 2.3) * a,
-          i + Math.sin(t - 2.3) * a,
-        );
-      } else
-        t.id === `brute`
-          ? (s.fillCircle(r, i, a),
-            s.lineStyle(3, t.accent, 1),
-            s.strokeCircle(r, i, a * 0.6),
-            s.fillStyle(0xffe36b, 1),
-            s.fillCircle(r - a * 0.3, i - a * 0.2, 2.5),
-            s.fillCircle(r + a * 0.3, i - a * 0.2, 2.5))
-          : (s.fillPoints([lh(r, i - a * 1.3), lh(r + a, i), lh(r, i + a * 0.8), lh(r - a, i)], !0),
-            s.fillStyle(t.accent, 1),
-            s.fillCircle(r, i - a * 0.1, a * 0.35));
-      (s.lineStyle(2, 0x07060f, 0.9).strokeCircle(r, i, a * 1.05),
-        s.fillStyle(0xffffff, 1),
-        s.fillCircle(r - a * 0.35, i - a * 0.25, a * 0.22),
-        s.fillCircle(r + a * 0.35, i - a * 0.25, a * 0.22),
-        s.fillStyle(0x07060f, 1),
-        s.fillCircle(r - a * 0.35, i - a * 0.22, a * 0.11),
-        s.fillCircle(r + a * 0.35, i - a * 0.22, a * 0.11));
-      if (e.hp < e.maxHp) {
-        let t = Math.max(18, a * 2.2);
-        (s.fillStyle(0, 0.6),
-          s.fillRect(r - t / 2, i - a - 10, t, 4),
-          s.fillStyle(7077770, 1),
-          s.fillRect(r - t / 2, i - a - 10, t * Math.max(0, e.hp / e.maxHp), 4));
-      }
-    }
-    drawCrystal(e) {
-      let t = ch(e.x, e.y),
-        n = this.gfx,
-        r = Math.sin(this.time.now / 180 + e.x) * 2,
-        i = t.sy - 6 * t.s + r;
-      if (e.kind === `xp`) {
-        let e = 6 * t.s;
-        (n.fillStyle(8057087, 1),
-          n.fillPoints([lh(t.sx, i - e), lh(t.sx + e * 0.7, i), lh(t.sx, i + e), lh(t.sx - e * 0.7, i)], !0));
-      } else
-        (n.fillStyle(0xf2c46d, 1),
-          n.fillCircle(t.sx, i, 5 * t.s),
-          n.lineStyle(1.5, 0xfff1c4, 1),
-          n.strokeCircle(t.sx, i, 5 * t.s));
     }
     drawProjectile(e) {
       let t = ch(e.x, e.y),
         n = t.sy - 14 * t.s,
         r = this.gfx;
       if (e.hostile)
-        (r.fillStyle(0xff6b3d, 0.35),
+        (r.fillStyle(e.color ?? 0xff6b3d, 0.45),
           r.fillCircle(t.sx, n, (e.radius + 5) * t.s),
-          r.fillStyle(0xffd0a0, 1),
+          r.fillStyle(e.color ? 0xffffff : 0xffd0a0, 1),
           r.fillCircle(t.sx, n, e.radius * t.s));
       else {
         let i = e.ghost ? (e.gcolor ?? 0x7fdcff) : this.weapon().color;
@@ -9674,7 +9310,25 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           t.beginPath(),
           t.arc(r.sx, r.sy - 12 * r.s, e.radius, e.angle, e.angle + 0.9, !1),
           t.strokePath());
-      else if (e.kind === `burst`) {
+      else if (e.kind === `quake`) {
+        // impacto: onda que abre no chão
+        let k = 1.05 - n * 0.35;
+        if (e.shape === `cone`) {
+          let pts = [lh(r.sx, r.sy), ...Array.from({ length: 13 }, (_, i) => {
+              let a = e.angle - e.halfArc + (i / 12) * e.halfArc * 2;
+              return lh(r.sx + Math.cos(a) * e.radius * k, r.sy + Math.sin(a) * e.radius * k * th);
+            })];
+          t.fillStyle(e.color, 0.55 * n).fillPoints(pts, !0);
+        } else {
+          e.shape === `ring` || t.fillStyle(e.color, 0.45 * n).fillEllipse(r.sx, r.sy, e.radius * 2 * k, e.radius * 2 * k * th, 48);
+          t.lineStyle(8 * n, 0xffffff, 0.8 * n).strokeEllipse(r.sx, r.sy, e.radius * 2 * k, e.radius * 2 * k * th, 48);
+        }
+      } else if (e.kind === `bolt`) {
+        let q = ch(e.x2, e.y2),
+          pts = Array.from({ length: 6 }, (_, i) => lh(r.sx + ((q.sx - r.sx) * i) / 5 + (i % 5 ? (Math.random() - 0.5) * 22 : 0), r.sy - 14 + ((q.sy - r.sy) * i) / 5 + (i % 5 ? (Math.random() - 0.5) * 22 : 0)));
+        t.lineStyle(6, e.color, 0.4 * n).strokePoints(pts);
+        t.lineStyle(2, 0xffffff, n).strokePoints(pts);
+      } else if (e.kind === `burst`) {
         let i = 1 + (1 - n) * 0.8;
         (t.fillStyle(e.color, 0.6 * n), t.fillCircle(r.sx, r.sy - 6 * r.s, e.radius * i));
       }
@@ -9700,12 +9354,11 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       if (!ma || !ma.anims.death) return;
       let q = ch(d.x, d.y),
         key = `mon-${d.typeId}-death`,
-        big = d.big ? 4 : 2.5,
-        norm = MON_REF / ma.size,
+        k = q.s * (d.big ? 5.2 : 2.5) * (MON_REF / ma.size),
         c = this.add
-          .sprite(q.sx, q.sy, key, 0)
-          .setOrigin(0.5, 0.5)
-          .setScale(q.s * big * norm, q.s * big * norm * (d.big ? 1.1 : 1))
+          .sprite(q.sx, q.sy, monTex(d.typeId, `death`), 0)
+          .setOrigin(0.5, ma.footY ?? 0.5)
+          .setScale(k)
           .setDepth(q.sy - 2);
       (this.worldLayer.add(c), c.play(key), c.once(`animationcomplete`, () => c.destroy()));
     }
@@ -9724,646 +9377,6 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
         this.textViews.clear(),
         (this.textPool = []));
     }
-  },
-  eg = 260,
-  tg = 12,
-  ng = 40,
-  rg = 14,
-  ig = 240,
-  ag = 620,
-  og = 0.18,
-  sg = 1.2,
-  cg = 0.45,
-  lg = 520,
-  ug = 150,
-  dg = 60,
-  e_ = { vanguard: 0xe0b060, reaper: 0xb08cff, arcanist: 7327999 },
-  t_ = (e, t, n, r) => Math.hypot(e - n, t - r),
-  n_ = (e, t, n, r, i, a) => {
-    let o = i - n,
-      s = a - r,
-      c = o * o + s * s || 1,
-      l = Math.max(0, Math.min(1, ((e - n) * o + (t - r) * s) / c));
-    return t_(e, t, n + o * l, r + s * l);
-  },
-  r_ = class extends l.default.Scene {
-    cfg;
-    boss;
-    scheduler;
-    relic;
-    timers = new ed();
-    cx = 0;
-    cy = 0;
-    arenaR = 0;
-    bossHp = 0;
-    bossX = 0;
-    bossY = 0;
-    bossStun = 0;
-    bossFlash = 0;
-    px = 0;
-    py = 0;
-    pHp = 0;
-    pMax = 0;
-    pFlash = 0;
-    dirX = 0;
-    dirY = -1;
-    dashLeft = 0;
-    dashCd = 0;
-    fireTimer = 0;
-    cloakMul = 1;
-    echoCopies = 1;
-    singularityPull = 0;
-    telegraph = null;
-    shots = [];
-    minions = [];
-    meteors = [];
-    flashes = [];
-    arenaGfx;
-    bossGfx;
-    playerGfx;
-    telegraphGfx;
-    entityGfx;
-    hudGfx;
-    phaseText;
-    warnText;
-    relicText;
-    toastText;
-    pauseText;
-    endText;
-    toastLife = 0;
-    lastRelicLabel = ``;
-    keys;
-    cursors;
-    finished = !1;
-    exitDelay = -1;
-    endReason = null;
-    paused = !1;
-    constructor() {
-      super({ key: `BossScene` });
-    }
-    init(e) {
-      this.cfg = e;
-    }
-    create() {
-      let e = ai.get(this.cfg.bossId);
-      if (!e) throw Error(`Chefe desconhecido: ${this.cfg.bossId}`);
-      ((this.boss = e),
-        this.cameras.main.setBackgroundColor(`#07070d`),
-        (this.cx = this.scale.width / 2),
-        (this.cy = this.scale.height / 2),
-        (this.arenaR = Math.min(this.scale.width, this.scale.height) * e.arenaRadius),
-        (this.bossHp = e.maxHp),
-        (this.bossX = this.cx),
-        (this.bossY = this.cy - this.arenaR * 0.45),
-        (this.pMax = this.cfg.playerMaxHp),
-        (this.pHp = this.pMax),
-        (this.px = this.cx),
-        (this.py = this.cy + this.arenaR * 0.45),
-        (this.scheduler = new uu(e.phases, e.patterns)));
-      let t = this.cfg.relicId ? (ri.get(this.cfg.relicId) ?? null) : null;
-      ((this.relic = new du(t)),
-        (this.arenaGfx = this.add.graphics()),
-        this.drawArena(),
-        (this.telegraphGfx = this.add.graphics()),
-        (this.entityGfx = this.add.graphics()),
-        (this.bossGfx = this.add.graphics()),
-        (this.playerGfx = this.add.graphics()),
-        (this.playerSpr = this.add.sprite(0, 0, `hero-idle-down`, 0).setOrigin(0.5, 0.5).setScale(0.5).setDepth(5)),
-        (this.hudGfx = this.add.graphics()),
-        this.buildHud());
-      let n = this.input.keyboard;
-      if (!n) throw Error(`Teclado indisponível para a luta de chefe`);
-      ((this.keys = n.addKeys(`W,A,S,D,SPACE,Q,ESC`)),
-        (this.cursors = n.createCursorKeys()),
-        this.events.once(l.default.Scenes.Events.SHUTDOWN, () => this.cleanup()));
-    }
-    update(e, t) {
-      if (this.finished) {
-        this.exitDelay >= 0 &&
-          ((this.exitDelay -= t / 1e3),
-          this.exitDelay < 0 && ((this.exitDelay = -1), this.cfg.onFinish(this.endReason)));
-        return;
-      }
-      if ((l.default.Input.Keyboard.JustDown(this.keys.ESC) && this.togglePause(), this.paused)) return;
-      let n = Math.min(t / 1e3, 0.05);
-      (this.relic.update(n),
-        this.timers.update(n),
-        (this.bossStun = Math.max(0, this.bossStun - n)),
-        (this.bossFlash = Math.max(0, this.bossFlash - n)),
-        (this.pFlash = Math.max(0, this.pFlash - n)),
-        l.default.Input.Keyboard.JustDown(this.keys.Q) && this.useRelic(),
-        this.updatePlayer(n));
-      let r = this.timers.isActive(`time-stop`),
-        i = r || this.bossStun > 0 ? 0 : n;
-      (this.updateBoss(i),
-        this.updatePattern(i),
-        this.updateShots(r ? 0 : n, n),
-        this.updateMinions(r ? 0 : n),
-        this.updateMeteors(n),
-        this.updatePlayerFire(n),
-        this.updateFlashes(n),
-        this.toastLife > 0 &&
-          ((this.toastLife -= n), this.toastText.setAlpha(Math.max(0, Math.min(1, this.toastLife)))),
-        this.drawBoss(),
-        this.drawPlayer(),
-        this.drawTelegraph(),
-        this.drawEntities(),
-        this.drawHud());
-    }
-    drawArena() {
-      let e = this.arenaGfx;
-      (e.clear(), e.fillStyle(1184543, 1).fillCircle(this.cx, this.cy, this.arenaR));
-      for (let t = 1; t <= 4; t++)
-        e.fillStyle(this.boss.palette.glow, 0.035 * t).fillCircle(
-          this.cx,
-          this.cy,
-          this.arenaR * (1 - t * 0.18),
-        );
-      e.lineStyle(3, this.boss.palette.accent, 0.7).strokeCircle(this.cx, this.cy, this.arenaR);
-    }
-    buildHud() {
-      let e = { fontFamily: `Cinzel, Georgia, serif`, fontSize: `16px`, color: `#f3e7d3` };
-      (this.add
-        .text(this.cx, 16, `${this.boss.name} — ${this.boss.title}`, { ...e, fontSize: `20px` })
-        .setOrigin(0.5, 0),
-        (this.phaseText = this.add.text(16, 48, ``, e)),
-        (this.warnText = this.add
-          .text(this.cx, this.cy, ``, { ...e, fontSize: `22px`, color: `#ffd27a` })
-          .setOrigin(0.5)
-          .setDepth(50)),
-        (this.relicText = this.add.text(16, this.scale.height - 36, ``, e)),
-        (this.toastText = this.add
-          .text(this.cx, this.scale.height - 80, ``, e)
-          .setOrigin(0.5)
-          .setAlpha(0)),
-        (this.pauseText = this.add
-          .text(this.cx, this.cy, `PAUSADO`, { ...e, fontSize: `24px` })
-          .setOrigin(0.5)
-          .setVisible(!1)
-          .setDepth(60)),
-        (this.endText = this.add
-          .text(this.cx, this.cy, ``, { ...e, fontSize: `40px` })
-          .setOrigin(0.5)
-          .setVisible(!1)
-          .setDepth(60)),
-        this.add
-          .text(
-            this.scale.width - 16,
-            this.scale.height - 36,
-            ``,
-            { ...e, fontSize: `13px`, color: `#8a8fa8` },
-          )
-          .setOrigin(1, 0));
-    }
-    updatePlayer(e) {
-      let t = 0,
-        n = 0,
-        r = this.keys,
-        i = this.cursors;
-      ((r.A.isDown || i.left.isDown) && --t,
-        (r.D.isDown || i.right.isDown) && (t += 1),
-        (r.W.isDown || i.up.isDown) && --n,
-        (r.S.isDown || i.down.isDown) && (n += 1));
-      let a = this.input.activePointer;
-      if (t === 0 && n === 0 && a.isDown) {
-        let e = t_(a.x, a.y, this.px, this.py);
-        e > 8 && ((t = (a.x - this.px) / e), (n = (a.y - this.py) / e));
-      }
-      let o = Math.hypot(t, n);
-      (o > 0 && ((t /= o), (n /= o), (this.dirX = t), (this.dirY = n)),
-        l.default.Input.Keyboard.JustDown(r.SPACE) &&
-          this.dashCd <= 0 &&
-          this.dashLeft <= 0 &&
-          ((this.dashLeft = og), (this.dashCd = sg)),
-        (this.dashLeft = Math.max(0, this.dashLeft - e)),
-        (this.dashCd = Math.max(0, this.dashCd - e)));
-      let s = this.dashLeft > 0,
-        c = s ? ag : ig,
-        u = o > 0 || s;
-      ((this.px += (o > 0 ? t : this.dirX) * c * e * +!!u),
-        (this.py += (o > 0 ? n : this.dirY) * c * e * +!!u));
-      let d = t_(this.px, this.py, this.cx, this.cy),
-        f = this.arenaR - rg;
-      d > f &&
-        ((this.px = this.cx + ((this.px - this.cx) / d) * f),
-        (this.py = this.cy + ((this.py - this.cy) / d) * f));
-    }
-    canBeHit() {
-      return !this.timers.isActive(`cloak`) && this.dashLeft <= 0;
-    }
-    damagePlayer(e) {
-      if (
-        this.finished ||
-        e <= 0 ||
-        !this.canBeHit() ||
-        ((this.pHp = Math.max(0, this.pHp - e)), (this.pFlash = 0.15), this.pHp > 0)
-      )
-        return;
-      let t = this.relic.consumeRebirth();
-      t === null
-        ? this.finish(`boss-death`)
-        : ((this.pHp = Math.max(1, Math.round(this.pMax * t))),
-          this.toast(`Fênix de Brasa Antiga: você renasceu!`),
-          this.spawnFlash((e, t) => {
-            e.lineStyle(6, 0xff6a2a, 1 - t).strokeCircle(this.px, this.py, 30 + t * 160);
-          }, 0.6));
-    }
-    useRelic() {
-      let e = this.relic.tryActivate();
-      e.ok
-        ? this.applyRelic(e.effect)
-        : e.reason === `cooldown` &&
-          this.toast(`Relíquia recarregando: ${this.relic.cooldownRemaining.toFixed(1)}s`);
-    }
-    applyRelic(e) {
-      let t = this.relic.def?.name ?? `Relíquia`;
-      switch ((this.toast(t), e.kind)) {
-        case `time-stop`:
-          (this.timers.start(`time-stop`, e.seconds),
-            this.spawnFlash((e, t) => {
-              e.fillStyle(0xd9a441, 0.25 * (1 - t)).fillRect(0, 0, this.scale.width, this.scale.height);
-            }, 0.6));
-          break;
-        case `chain-lightning`:
-          (this.damageBoss(e.damage * e.jumps), this.spawnLightning());
-          break;
-        case `phase-cloak`:
-          (this.timers.start(`cloak`, e.seconds), (this.cloakMul = e.playerDamageMul));
-          break;
-        case `stellar-collapse`:
-          ((this.shots = this.shots.filter((t) => !t.hostile || t_(t.x, t.y, this.px, this.py) > e.radius)),
-            t_(this.bossX, this.bossY, this.px, this.py) <= e.radius &&
-              (this.damageBoss(e.damage), this.knockBoss(e.knockback)),
-            this.spawnFlash((t, n) => {
-              t.lineStyle(8, 0xffe08a, 1 - n).strokeCircle(this.px, this.py, e.radius * n);
-            }, 0.5));
-          break;
-        case `mirror-echo`:
-          (this.timers.start(`echo`, e.seconds), (this.echoCopies = e.copies));
-          break;
-        case `inverted-gravity`:
-          t_(this.bossX, this.bossY, this.px, this.py) <= e.radius &&
-            ((this.bossStun = e.stunSeconds),
-            (this.bossY = Math.max(this.cy - this.arenaR + this.boss.bossRadius, this.bossY - 90)),
-            (this.bossFlash = e.stunSeconds));
-          break;
-        case `meteor-rain`:
-          for (let t = 0; t < e.count && this.meteors.length < ng; t++) {
-            let n = Math.random() * Math.PI * 2,
-              r = Math.sqrt(Math.random()) * this.arenaR * 0.85;
-            this.meteors.push({
-              x: this.cx + Math.cos(n) * r,
-              y: this.cy + Math.sin(n) * r,
-              remaining: 0.9 + t * 0.07,
-              damage: e.damage,
-            });
-          }
-          break;
-        case `singularity`:
-          (this.timers.start(`singularity`, e.seconds), (this.singularityPull = e.pullSpeed));
-          break;
-        case `reverse-cycle`:
-          ((this.pHp = Math.min(this.pMax, this.pHp + this.pMax * e.healFraction)),
-            (this.shots = this.shots.filter((e) => !e.hostile)),
-            (this.minions = []),
-            (this.telegraph = null),
-            this.warnText.setText(``));
-      }
-    }
-    toast(e) {
-      (this.toastText.setText(e).setAlpha(1), (this.toastLife = 1.6));
-    }
-    updateBoss(e) {
-      if (e <= 0) return;
-      let t = this.px - this.bossX,
-        n = this.py - this.bossY,
-        r = Math.hypot(t, n);
-      if (r > ug) {
-        let i = dg * this.scheduler.speedMul * e;
-        ((this.bossX += (t / r) * Math.min(i, r - ug)), (this.bossY += (n / r) * Math.min(i, r - ug)));
-      }
-      let i = t_(this.bossX, this.bossY, this.cx, this.cy),
-        a = this.arenaR - this.boss.bossRadius;
-      i > a &&
-        ((this.bossX = this.cx + ((this.bossX - this.cx) / i) * a),
-        (this.bossY = this.cy + ((this.bossY - this.cy) / i) * a));
-    }
-    knockBoss(e) {
-      let t = t_(this.bossX, this.bossY, this.px, this.py) || 1;
-      ((this.bossX += ((this.bossX - this.px) / t) * e * 0.25),
-        (this.bossY += ((this.bossY - this.py) / t) * e * 0.25));
-    }
-    damageBoss(e) {
-      this.finished ||
-        e <= 0 ||
-        ((this.bossHp = Math.max(0, this.bossHp - e)),
-        (this.bossFlash = 0.08),
-        this.bossHp <= 0 && this.finish(`boss-victory`));
-    }
-    updatePattern(e) {
-      let t = this.scheduler.update(e, this.bossHp / this.boss.maxHp);
-      for (let e of t)
-        e.type === `phase`
-          ? (this.phaseText.setText(`Fase ${e.phaseIndex + 1}/${this.boss.phases.length}`),
-            this.toast(`${this.boss.name} muda de fase!`),
-            (this.bossFlash = 0.3))
-          : e.type === `telegraph`
-            ? this.startTelegraph(e.kind)
-            : this.resolveTelegraph();
-      this.telegraph && (this.telegraph.elapsed += e);
-    }
-    startTelegraph(e) {
-      let t = this.boss.patterns[e],
-        n = Math.atan2(this.py - this.bossY, this.px - this.bossX),
-        r = t_(this.bossX, this.bossY, this.px, this.py) + 120;
-      ((this.telegraph = {
-        kind: e,
-        duration: t.telegraph,
-        elapsed: 0,
-        x: e === `zone` ? this.px : this.bossX,
-        y: e === `zone` ? this.py : this.bossY,
-        ax: this.bossX + Math.cos(n) * r,
-        ay: this.bossY + Math.sin(n) * r,
-        radius: t.radius,
-      }),
-        this.warnText.setText(t.label));
-    }
-    resolveTelegraph() {
-      let e = this.telegraph;
-      if (((this.telegraph = null), this.warnText.setText(``), !e)) return;
-      let t = this.boss.patterns[e.kind];
-      switch (e.kind) {
-        case `radial`: {
-          let e = Math.random() * Math.PI * 2;
-          for (let n = 0; n < t.count; n++) {
-            let r = e + (n / t.count) * Math.PI * 2;
-            this.spawnShot(
-              this.bossX,
-              this.bossY,
-              Math.cos(r) * t.speed,
-              Math.sin(r) * t.speed,
-              t.damage,
-              !0,
-            );
-          }
-          break;
-        }
-        case `zone`:
-          (t_(this.px, this.py, e.x, e.y) <= e.radius && this.damagePlayer(t.damage),
-            this.spawnFlash((t, n) => {
-              t.fillStyle(this.boss.palette.accent, 0.35 * (1 - n)).fillCircle(e.x, e.y, e.radius);
-            }, 0.35));
-          break;
-        case `charge`:
-          (n_(this.px, this.py, e.x, e.y, e.ax, e.ay) <= t.radius + rg && this.damagePlayer(t.damage),
-            this.spawnFlash((n, r) => {
-              n.lineStyle(t.radius * 2 * (1 - r * 0.5), this.boss.palette.glow, 0.8 * (1 - r)).lineBetween(
-                e.x,
-                e.y,
-                e.ax,
-                e.ay,
-              );
-            }, 0.3));
-          break;
-        case `summon`:
-          for (let e = 0; e < t.count && this.minions.length < tg; e++)
-            this.minions.push({ x: this.bossX, y: this.bossY, life: 14 });
-      }
-    }
-    spawnShot(e, t, n, r, i, a) {
-      let o = a ? eg : eg * 2;
-      this.shots.length >= o || this.shots.push({ x: e, y: t, vx: n, vy: r, life: 4, damage: i, hostile: a });
-    }
-    updateShots(e, t) {
-      let n = this.timers.isActive(`singularity`),
-        r = [];
-      for (let i of this.shots)
-        if (i.hostile) {
-          if (e > 0) {
-            if (n) {
-              let t = t_(i.x, i.y, this.px, this.py) || 1;
-              ((i.x += ((this.px - i.x) / t) * this.singularityPull * e),
-                (i.y += ((this.py - i.y) / t) * this.singularityPull * e));
-            } else ((i.x += i.vx * e), (i.y += i.vy * e));
-          }
-          ((i.life -= e),
-            t_(i.x, i.y, this.px, this.py) <= 18
-              ? n || this.damagePlayer(i.damage)
-              : i.life > 0 &&
-                i.x > this.cx - this.arenaR * 1.5 &&
-                i.x < this.cx + this.arenaR * 1.5 &&
-                i.y > this.cy - this.arenaR * 1.5 &&
-                i.y < this.cy + this.arenaR * 1.5 &&
-                r.push(i));
-        } else {
-          if (
-            ((i.x += i.vx * t),
-            (i.y += i.vy * t),
-            (i.life -= t),
-            i.life > 0 && t_(i.x, i.y, this.bossX, this.bossY) <= this.boss.bossRadius)
-          ) {
-            this.damageBoss(i.damage * (this.timers.isActive(`cloak`) ? this.cloakMul : 1));
-            continue;
-          }
-          i.life > 0 && r.push(i);
-        }
-      this.shots = r;
-    }
-    updateMinions(e) {
-      if (e <= 0 || this.minions.length === 0) return;
-      let t = this.timers.isActive(`singularity`),
-        n = this.boss.patterns.summon,
-        r = [];
-      for (let i of this.minions) {
-        let a = t_(i.x, i.y, this.px, this.py) || 1,
-          o = t ? this.singularityPull : n.speed;
-        ((i.x += ((this.px - i.x) / a) * o * e),
-          (i.y += ((this.py - i.y) / a) * o * e),
-          (i.life -= e),
-          t_(i.x, i.y, this.px, this.py) < 22 ? t || this.damagePlayer(n.damage) : i.life > 0 && r.push(i));
-      }
-      this.minions = r;
-    }
-    updateMeteors(e) {
-      if (this.meteors.length === 0) return;
-      let t = [];
-      for (let n of this.meteors)
-        ((n.remaining -= e),
-          n.remaining > 0
-            ? t.push(n)
-            : (t_(n.x, n.y, this.bossX, this.bossY) <= 70 + this.boss.bossRadius * 0.5 &&
-                this.damageBoss(n.damage),
-              this.spawnFlash((e, t) => {
-                e.lineStyle(4, 0xd08c4a, 1 - t).strokeCircle(n.x, n.y, 70 * (0.5 + t));
-              }, 0.35)));
-      this.meteors = t;
-    }
-    updatePlayerFire(e) {
-      if (((this.fireTimer -= e), this.fireTimer > 0)) return;
-      this.fireTimer = cg;
-      let t = this.timers.isActive(`cloak`),
-        n = this.cfg.playerDamage * (t ? this.cloakMul : 1),
-        r = Math.atan2(this.bossY - this.py, this.bossX - this.px),
-        i = this.timers.isActive(`echo`) ? this.echoCopies : 1;
-      for (let e = 0; e < i; e++) {
-        let t = r + (e - (i - 1) / 2) * 0.18;
-        this.spawnShot(this.px, this.py, Math.cos(t) * lg, Math.sin(t) * lg, n, !1);
-      }
-    }
-    spawnLightning() {
-      let e = [];
-      for (let t = 0; t <= 6; t++) {
-        let n = t / 6,
-          r = t === 0 || t === 6 ? 0 : (Math.random() - 0.5) * 40;
-        e.push({ x: this.px + (this.bossX - this.px) * n + r, y: this.py + (this.bossY - this.py) * n + r });
-      }
-      this.spawnFlash((t, n) => {
-        (t.lineStyle(4, this.relic.def?.color ?? 9425919, 1 - n), t.beginPath(), t.moveTo(e[0].x, e[0].y));
-        for (let n of e.slice(1)) t.lineTo(n.x, n.y);
-        t.strokePath();
-      }, 0.3);
-    }
-    spawnFlash(e, t) {
-      let n = this.add.graphics().setDepth(20);
-      this.flashes.push({ gfx: n, life: t, maxLife: t, draw: e });
-    }
-    updateFlashes(e) {
-      let t = [];
-      for (let n of this.flashes)
-        ((n.life -= e),
-          n.life <= 0 ? n.gfx.destroy() : (n.gfx.clear(), n.draw(n.gfx, 1 - n.life / n.maxLife), t.push(n)));
-      this.flashes = t;
-    }
-    drawBoss() {
-      let e = this.bossGfx,
-        t = this.boss,
-        n = Math.max(0, this.scheduler.currentPhaseIndex),
-        r = this.bossFlash > 0 ? 0xffffff : t.palette.body;
-      (e.clear(),
-        e
-          .fillStyle(0, 0.35)
-          .fillEllipse(this.bossX, this.bossY + t.bossRadius * 0.9, t.bossRadius * 2, t.bossRadius * 0.7),
-        e.fillStyle(r, 1).fillCircle(this.bossX, this.bossY, t.bossRadius),
-        e.lineStyle(4, t.palette.accent, 1).strokeCircle(this.bossX, this.bossY, t.bossRadius),
-        e
-          .lineStyle(
-            2,
-            t.palette.glow,
-            0.5 + 0.3 * Math.sin(this.scheduler.currentPhaseIndex + performance.now() / 300),
-          )
-          .strokeCircle(this.bossX, this.bossY, t.bossRadius + 8));
-      let i = n + 3;
-      e.fillStyle(t.palette.accent, 1);
-      for (let n = 0; n < i; n++) {
-        let r = -Math.PI / 2 + (n - (i - 1) / 2) * 0.42,
-          a = this.bossX + Math.cos(r) * (t.bossRadius + 26),
-          o = this.bossY + Math.sin(r) * (t.bossRadius + 26),
-          s = this.bossX + Math.cos(r) * t.bossRadius,
-          c = this.bossY + Math.sin(r) * t.bossRadius;
-        e.fillTriangle(s - 6, c, s + 6, c, a, o);
-      }
-      e.fillStyle(t.palette.glow, 1)
-        .fillCircle(this.bossX - t.bossRadius * 0.35, this.bossY - 6, 5)
-        .fillCircle(this.bossX + t.bossRadius * 0.35, this.bossY - 6, 5);
-    }
-    drawPlayer() {
-      let e = this.playerGfx,
-        t = e_[this.cfg.classId],
-        n = this.timers.isActive(`cloak`),
-        sp = this.playerSpr,
-        dx = this.px - (this.heroLastPx ?? this.px),
-        dy = this.py - (this.heroLastPy ?? this.py),
-        moving = Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01;
-      (this.heroLastPx = this.px),
-        (this.heroLastPy = this.py),
-        0,
-        e.clear(),
-        e.fillStyle(0, 0.4).fillEllipse(this.px, this.py + rg, 28, rg * 0.8),
-        this.timers.isActive(`echo`) && e.lineStyle(2, t, 0.6).strokeCircle(this.px, this.py, 24);
-      if (sp) {
-        heroUpdate(sp, dx, dy, moving, undefined, this.time.now);
-        sp.setPosition(this.px, this.py)
-          .setAlpha(n ? 0.3 : 1)
-          .setTint(this.pFlash > 0 ? 0xff5555 : 0xffffff);
-      }
-    }
-    drawTelegraph() {
-      let e = this.telegraphGfx;
-      e.clear();
-      let t = this.telegraph;
-      if (!t) return;
-      let n = Math.min(1, t.elapsed / t.duration),
-        r = 0.25 + 0.35 * Math.abs(Math.sin(t.elapsed * 12)),
-        i = this.boss.palette.accent;
-      switch (t.kind) {
-        case `radial`:
-          e.lineStyle(3, i, r).strokeCircle(this.bossX, this.bossY, this.boss.bossRadius + 20 + n * 200);
-          break;
-        case `zone`:
-          (e.fillStyle(i, r * 0.4).fillCircle(t.x, t.y, t.radius),
-            e.lineStyle(2, i, r).strokeCircle(t.x, t.y, t.radius * n));
-          break;
-        case `charge`:
-          (e.lineStyle(this.boss.patterns.charge.radius * 2, i, r * 0.4).lineBetween(t.x, t.y, t.ax, t.ay),
-            e.lineStyle(2, i, r).lineBetween(t.x, t.y, t.ax, t.ay));
-          break;
-        case `summon`:
-          e.lineStyle(3, i, r).strokeCircle(this.bossX, this.bossY, this.boss.bossRadius + 40 * n);
-      }
-    }
-    drawEntities() {
-      let e = this.entityGfx;
-      e.clear();
-      for (let t of this.shots)
-        t.hostile
-          ? e.fillStyle(this.boss.palette.glow, 1).fillCircle(t.x, t.y, 6)
-          : e.fillStyle(e_[this.cfg.classId], 1).fillCircle(t.x, t.y, 4);
-      for (let t of this.minions)
-        (e.fillStyle(this.boss.palette.body, 1).fillCircle(t.x, t.y, 10),
-          e.lineStyle(2, this.boss.palette.accent, 1).strokeCircle(t.x, t.y, 10));
-      for (let t of this.meteors)
-        (e.lineStyle(2, 0xd08c4a, 0.6).strokeCircle(t.x, t.y, 36),
-          e.fillStyle(0xffb36b, 0.5).fillCircle(t.x, t.y, 10 + (1 - Math.min(1, t.remaining)) * 16));
-    }
-    drawHud() {
-      let e = this.hudGfx;
-      e.clear();
-      let t = Math.min(520, this.scale.width * 0.6),
-        n = this.cx - t / 2;
-      (e.fillStyle(0, 0.6).fillRect(n - 2, 44, t + 4, 14),
-        e.fillStyle(this.boss.palette.accent, 1).fillRect(n, 46, t * (this.bossHp / this.boss.maxHp), 10),
-        e.fillStyle(0, 0.6).fillRect(16, this.scale.height - 66, 224, 14),
-        e.fillStyle(8377983, 1).fillRect(18, this.scale.height - 64, 220 * (this.pHp / this.pMax), 10));
-      let r = this.relic.def
-        ? this.relic.isPassive
-          ? `${this.relic.def.name}: passiva`
-          : this.relic.cooldownRemaining > 0
-            ? `${this.relic.def.name}: ${this.relic.cooldownRemaining.toFixed(1)}s`
-            : `${this.relic.def.name}: PRONTA (Q)`
-        : `Sem relíquia`;
-      r !== this.lastRelicLabel && (this.relicText.setText(r), (this.lastRelicLabel = r));
-    }
-    togglePause() {
-      ((this.paused = !this.paused), this.pauseText.setVisible(this.paused));
-    }
-    finish(e) {
-      this.finished ||
-        ((this.finished = !0),
-        (this.telegraph = null),
-        this.warnText.setText(``),
-        this.endText.setText(e === `boss-victory` ? `VITÓRIA` : `DERROTA`).setVisible(!0),
-        (this.endReason = e),
-        (this.exitDelay = 0.9));
-    }
-    cleanup() {
-      for (let e of this.flashes) e.gfx.destroy();
-      ((this.flashes = []),
-        (this.shots = []),
-        (this.minions = []),
-        (this.meteors = []),
-        this.timers.clear(),
-        this.time.removeAllEvents());
-    }
   };
 function i_(e) {
   return {
@@ -10376,7 +9389,7 @@ function i_(e) {
     scale: { mode: l.default.Scale.RESIZE },
     render: { antialias: !0, pixelArt: !1, roundPixels: !1 },
     input: { keyboard: !0, mouse: !0, touch: { capture: !0 } },
-    scene: [uf, np, dh, r_],
+    scene: [uf, np, dh],
     callbacks: {
       preBoot: (t) => {
         t.registry.set(cf, e);
@@ -10472,20 +9485,11 @@ new (class {
           bonuses: e.bonuses,
           startWave: e.startWave,
           souls: e.souls,
+          relicId: e.relicId,
+          boss: e.boss,
           onEnd: e.onEnd,
         };
         this.switchTo(`expedition`, t);
-      },
-      toBoss: (e) => {
-        let t = {
-          bossId: e.bossId,
-          classId: e.classId,
-          playerMaxHp: e.playerMaxHp,
-          playerDamage: e.playerDamage,
-          relicId: e.relicId,
-          onFinish: e.onFinish,
-        };
-        this.switchTo(`BossScene`, t);
       },
     };
   }

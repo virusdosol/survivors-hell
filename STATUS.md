@@ -1,13 +1,13 @@
 # Situação atual do projeto
 
-Última atualização: v0.12 (acessórios equipáveis).
+Última atualização: chefes, classes, itens e economia refeitos (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
 
 ## Resumo
 
 Jogo bullet heaven em Phaser 3, com cidade 2.5D, expedições em hordas, chefes e três classes.
 O código está em `src/`; `jogar.html` é gerado por `tools/build.py` e funciona com duplo clique.
 Na v0.11 o jogo foi aberto em navegador (Chromium headless) e passou no `tools/smoke_test.py`.
-Não existe cobertura de teste além desse teste de fumaça.
+Além do teste de fumaça, `node tools/balanceamento.js` simula hordas e portais com as três classes.
 
 ## Lotes
 
@@ -22,13 +22,13 @@ Não existe cobertura de teste além desse teste de fumaça.
 
 ## Acessórios (v0.12)
 
-5 slots pequenos (`acc1`..`acc5`), item com `slot: accessory`, 5 tipos x 5 raridades (`drop_acc_<tipo>_<1..5>`). Ícones são emoji (o atlas de ícones não tem sprites de joias/livros).
+3 espaços (`acc1` a `acc3`), item com `slot: accessory`, 5 tipos. Cada um tem ícone próprio em `assets/sprites/icones.png`.
 
 ## Pontos de atenção
 
-- Balanceamento (waves, drops, vida dos fantasmas) precisa de playtest humano.
+- Balanceamento medido com robô; ainda precisa de playtest humano.
 - `game.js` continua em um único arquivo, com nomes curtos de variáveis.
-- Os sprites são de terceiros; as licenças ainda precisam ser verificadas.
+- Os sprites de heróis, monstros e cidade são de terceiros (chefes e ícones novos são próprios); as licenças ainda precisam ser verificadas.
 - O `inventario.py` lista nomes de itens gerados por template (ex.: `Arma ${tn}`).
 - Goblin, Cogumelo, Olho Voador e Esqueleto têm só a sheet de ataque; as outras animações são derivadas.
 - Só o Ceifador cria fantasmas.

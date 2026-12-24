@@ -1,6 +1,33 @@
 # Changelog
 
 ## [Não lançado]
+
+### Chefes
+- 10 chefes com sprite próprio e animação (parado, andar, preparar, atacar, ferido, morrer). Antes a luta do portal desenhava um círculo.
+- IA nova: persegue, avisa a área do golpe no chão, golpeia e cansa (brecha com +25% de dano). 9 golpes, 3 fases, fúria após 90 s, e cada chefe com sua personalidade.
+- Luta do portal usa a mesma simulação da horda: defesa, crítico, roubo de vida, efeitos e relíquia passam a valer.
+- Portais abrem nas hordas 5, 10 … 50 (eram 100 a 1000, fora de alcance). Saves antigos recebem os portais que já mereciam.
+- Barra de vida do chefe com nome, fases e golpe. A horda só termina quando o chefe cai.
+- Relíquia de chefe ativa na tecla F, também nas hordas.
+
+### Classes e atributos
+- Corrigido: agilidade quase não acelerava o ataque; alcance, recarga, esquiva e chance de efeito da árvore não faziam nada.
+- Corrigido: XP perdido ao encerrar ou recuperar a run; equipamento trocado durante a run não valia.
+- Vanguarda mais resistente e com atordoamento; Ceifador com mais dano, vida e defesa; Arcanista com tiro e explosão mais fortes. Tetos para crítico, velocidade, defesa e roubo de vida.
+- Fantasmas absorvidos: +1 de dano até 20, depois com rendimento decrescente (antes sem teto).
+- Curva dos monstros acelera depois da horda 13.
+
+### Itens e economia
+- Cada um dos 271 itens tem ícone próprio (antes itens diferentes dividiam a mesma imagem). Emojis trocados por ícones.
+- Banco e mochila na mesma tela, com abas, páginas e um equipamento por célula; pilhas antigas são separadas ao carregar.
+- Loja, drops e itens de chefe na mesma curva de poder e preço. Almas: 500, 1200, 3000, 8000 e 18000 (eram 10 mil a 400 mil).
+- Dica do item compara com o equipado e mostra preço ou valor de venda.
+
+### Outros
+- Pausa com "Voltar à cidade"; aviso dos atiradores antes do tiro; monstros não se empilham; avisos não cobrem mais o HUD.
+- `tools/balanceamento.js`, `tools/gerar_chefes.py`, `tools/gerar_icones.py`.
+
+### Anterior
 - HUD: bolinhas das almas equipadas menores (raio 6) e posicionadas ao lado do contador de fantasmas, abaixo das barras de vida e XP.
 - Almas aliadas: equipar ou desequipar durante a expedição atualiza a luta na hora. Ao desequipar, a alma some; ao reequipar, aparece perto do jogador.
 - Almas aliadas se separam entre si (72 px), em vez de empilharem no mesmo ponto.

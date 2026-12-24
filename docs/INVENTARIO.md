@@ -5,26 +5,28 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 
 ## Cenas
 - `BootScene`
-- `BossScene`
 - `CityScene`
 - `expedition`
 
-## Texturas e spritesheets (21)
+## Texturas e spritesheets (24)
 - `arcIdle`
 - `arcRun`
 - `bloodAtk`
 - `bloodWalk`
 - `demonAtk`
 - `demonWalk`
+- `icones`
 - `knightIdle`
 - `koboldIdle`
 - `merchantImg`
+- `monSoul`
 - `orcAtk`
 - `orcWalk`
 - `portalRing`
 - `portalSwirl`
 - `reaIdle`
 - `reaRun`
+- `soulOrb`
 - `statueImg`
 - `tsGrass`
 - `tsStone`
@@ -52,21 +54,21 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 
 ## Controles
 - `UP,DOWN,LEFT,RIGHT,SPACE`
-- `W,A,S,D,SPACE,Q,ESC`
 
-## Nomes de itens, melhorias e entidades (112)
-- ${def.name} ${[
+## Nomes de itens, melhorias e entidades (116)
+- ${def.name} de Campanha ${[
+- ${wn} de Campanha ${tn}
 - Afinidade Elemental
 - Alcance Ampliado
 - Alcance Largo
+- Alma ${SOUL_RARITY_NAME[rar]} · Horda ${this.wave}
 - Alma Faminta
 - Ampulheta Partida
 - Amuleto
 - Anel
 - Arauto das Brasas Eternas
 - Arcanista
-- Arma ${tn}
-- Armadura ${tn}
+- Armadura de Campanha ${tn}
 - Armadura de Couro
 - Barreira
 - Bastião
@@ -80,6 +82,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Ceifa Total
 - Ceifador
 - Ceifeiro das Estações Perdidas
+- Celeridade
 - Chuva de Meteoros de Cobre
 - Ciclo Reverso
 - Cogumelo Venenoso
@@ -92,10 +95,11 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Cota de Malha
 - Couraça
 - Couro Reforçado
+- Domínio
 - Dreno Vital
 - Eco Sem Rosto
 - Elementos Vivos
-- Elmo ${tn}
+- Elmo de Campanha ${tn}
 - Elmo de Couro
 - Elmo de Ferro
 - Esmagador
@@ -146,6 +150,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Ratazana Veloz
 - Recuperação
 - Redemoinho Espectral
+- Regeneração
 - Rei-Corvo das Tempestades
 - Retalho de Couro
 - Ritmo Frenético
@@ -170,39 +175,42 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 
 ## Raridades
 - `common`
-- `legendary`
+- `epic`
 - `mythic`
 - `rare`
 - `uncommon`
 
-## Textos da interface (320)
-- +1 projétil
-- +10% de vida máxima.
-- +12% de chance de crítico
-- +25% de dano e +10% de cadência
-- +30 de vida máxima
+## Textos da interface (331)
+- +1 projétil com 55% do dano
+- +10% de chance de crítico
 - +4% de vida máxima por rank
 - +5% de chance de crítico por rank
 - +5% de vida máxima por rank
 - +6% de chance de crítico por rank
 - +8% de chance de crítico
+- +8% de vida máxima e +8 de defesa.
+- Acessório
+- Acessório vazio
+- Acessórios
 - Afinidade Elemental
 - Alcance Ampliado
 - Alcance Largo
 - Alcançar a horda 10
 - Alcançar a horda 12
 - Alma Faminta
+- Alma não encontrada.
 - Ampulheta Partida
+- Amuleto Sagrado
 - Ao cair, renasce uma vez por expedição com metade da vida.
 - Arauto das Brasas Eternas
 - Armadura de Couro
 - Armadura de Ossos Cristalizados
 - Armadura do Coração Fóssil
+- Armazenamento de almas cheio.
 - Armazenamento indisponível.
 - Armazenamento indisponível: progresso será mantido só nesta sessão.
-- Arraste à esquerda para mover · toque à direita para esquivar
 - Arrasto de cristal
-- Avança numa linha reta e atinge tudo no caminho.
+- Avança sem poder ser ferido, atordoa quem estiver no caminho e recebe 35% menos dano por 3 s.
 - Ação disponível só na cidade.
 - Bando de sombras
 - bankItems inválido
@@ -210,7 +218,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Brado de Guerra
 - Buraco de estrela
 - Buraco dourado
-- Cada disparo vira três projéteis durante alguns segundos.
 - Cajado de Brotos Eternos
 - Cajado de Carvalho
 - Cajado de Engrenagens
@@ -230,6 +237,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Ceifeiro das Estações Perdidas
 - Cetro de Tempestade
 - Cetro do Ouro Negro
+- Chapéu
 - Chefe derrotado!
 - Chuva de faíscas
 - Chuva de Meteoros de Cobre
@@ -237,13 +245,12 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Cinzas rastejantes
 - Cinzel, Georgia, serif
 - Classe inválida
-- Clique em um acessório para guardá-lo na mochila.
+- Clique move o item · botão direito abre opções
 - Cogumelo Venenoso
 - Colheita circular
 - Colheita Noturna
 - Colosso de estilhaços
 - Colosso de Sal e Ossos
-- Combatente de linha de frente. Arcos curtos e fortes, muita resistência.
 - Cometa de brasa
 - Conjurador Sombrio
 - Coração Coroado de Estrelas Mortas
@@ -259,15 +266,18 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Couraça
 - Couraça de Ferro Oxidado
 - Couraça Incandescente
-- Couro Reforçado
 - Crânio Coroado de Sal
+- Cura 35% da vida e cancela projéteis e ataques em curso.
 - Custo: 1 ponto
 - Derrotar o chefe 1
 - Derrotar o chefe 2
 - Derrotar o chefe 3
 - Derrotar o chefe 4
 - Derrotar o chefe 5
+- Desistir da luta
 - Diadema das Marés
+- Domínio
+- Doze meteoros de 180% do seu dano caem sobre os inimigos.
 - Dreno Vital
 - Duplo mergulho
 - Eco de ruído
@@ -277,6 +287,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Elmo de Brasa Viva
 - Elmo de Couro
 - Elmo de Ferro
+- Entre parênteses: diferença para o equipado
 - equipamento inválido
 - Espada de Cristal Fraturado
 - Espada de Ferro
@@ -286,7 +297,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Espelho de Mil Ecos
 - Espiral de espuma
 - Esqueleto Errante
-- Esquiva pronta
+- Esquiva recarrega 30% mais rápido
 - Esquiva Rápida
 - Esta ação só pode ser feita na cidade
 - Este item não está à venda.
@@ -297,17 +308,17 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - EXPEDIÇÃO
 - expedição já bancada
 - expedição não está ativa
+- Explode onde há mais inimigos e congela os monstros próximos por 2 s. Chefes só ficam lentos.
 - Explosão Arcana
-- Explosão cósmica que destrói projéteis e empurra o chefe.
-- Fantasma aliado invocado!
+- Explosão de 600% do seu dano que apaga projéteis e empurra tudo.
 - Ferrugem viva
+- Fica intocável por 3 s e causa 60% mais dano.
 - Fio Afiado
 - Fluxo Constante
 - Foco Arcano
 - Fogo que nunca apaga
 - Foice Ampla
 - Foice das Quatro Estações
-- Foice de arcos largos e área. Alcance intermediário, controle da multidão.
 - Foice de Asas Partidas
 - Foice de Cinzas
 - Foice de Costela
@@ -316,37 +327,38 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Foice de Rebite
 - Foice de Silêncio
 - Foice do Pulso Final
+- Foice que acerta tudo ao redor e almas que lutam ao seu lado.
 - Foicinhada veloz
 - Força
 - Fragmento de Chefe
 - Fragmentos vivos
 - Fênix de Brasa Antiga
-- Fênix de Brasa Antiga: você renasceu!
 - Fúria
 - Fúria Intensa
 - Gancho de Corrente Úmida
-- Gira a foice por três segundos, atingindo tudo ao redor.
+- Gira a foice por 3 s, ferindo tudo ao redor, e recolhe as almas do chão. Os fantasmas mais próximos giram junto.
 - Giro Rápido
 - Goblin Saqueador
 - Golpe Pesado
 - Golpe Titânico
 - Guarda Firme
+- Guardar no banco
+- Guardar tudo
 - Guardiã da primeira ponte
 - Identificador de run inválido.
+- Inteligência
 - Inventário
 - inventário com tamanho inválido
 - Investida de vigia
-- Invoca meteoros sobre o campo de batalha, atingindo o chefe.
 - Item único só pode ser adicionado em quantidade 1
 - Itens excedentes foram enviados ao banco.
 - JSON inválido
 - Já existe uma atividade em andamento.
 - já existe uma expedição ativa
-- Lança o chefe para cima e o paralisa ao redor de você.
 - Lendária
 - Lendário
-- Libera uma explosão de área onde há mais inimigos.
 - Limo Vivo
+- Linha de frente. Golpes fortes em arco, muita vida e defesa.
 - Longo Alcance
 - Lâmina da Sentinela
 - Lâmina de Relâmpago Caído
@@ -360,7 +372,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Manto de Ninguém
 - Marca da Ceifa
 - Maça de Pedra Branca
-- melhoria não oferecida nesta escolha
 - Mergulho de tempestade
 - Minério de Ferro
 - Mochila cheia.
@@ -378,15 +389,14 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Mímico Faminto
 - Mítico
 - Navegação indisponível.
-- Nenhum bônus equipado.
-- nenhuma expedição ativa
 - Não foi possível adquirir.
 - Não foi possível comprar.
+- Não foi possível guardar o item.
 - Não foi possível salvar o progresso.
 - Não foi possível trocar a classe.
 - Não foi possível vender.
 - Não é possível equipar.
-- O chefe venceu desta vez.
+- O chefe está furioso!
 - O chefe venceu desta vez. Seu progresso permanente foi preservado.
 - O fim que pulsa
 - O que repete tua voz
@@ -395,30 +405,31 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Onda rasteira
 - Operação recusada.
 - Orbe das Profundezas
+- Os 5 slots de alma estão cheios.
 - Ossos que se erguem
-- Para o tempo dos inimigos e projéteis hostis.
+- Paralisa por 2 s tudo ao redor e causa 250% do seu dano.
 - Passo de colosso
 - Passo Leve
 - Passo Sombrio
 - Passos Firmes
-- PatternScheduler precisa de ao menos uma fase
-- PAUSADO — ESC para continuar
 - Pertence a outra classe
 - Pisão de bigorna
 - Placas de Vidro Temperado
 - Poder Ancestral
 - Pontos redistribuídos.
+- Por 3 s um vórtice à sua frente puxa e fere monstros e engole projéteis.
+- Por 7 s cada ataque ecoa: mais dois golpes com 40% do dano.
 - Portal de expedição
 - Portal inválido.
 - Poça de magma
 - Poça de maré
 - Pressa Ancestral
 - profileLevel inválido
-- Projéteis mágicos de longo alcance com efeitos elementais.
+- Projéteis de longo alcance que queimam, congelam e eletrocutam. Pouca vida.
 - Projétil Extra
+- Prova de vitória contra um chefe. Vale um bom preço.
 - Pulso Arcano
 - Punho do Colapso Estelar
-- Puxa projéteis e minions para você e os absorve.
 - Pés Ligeiros
 - quantidade de XP inválida
 - Quantidade deve ser inteiro positivo
@@ -436,15 +447,18 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Recuperação
 - Redemoinho Espectral
 - Redistribuir todos os pontos de skill?
+- Reforçado
 - Rei-Corvo das Tempestades
-- Relâmpago salta de alvo em alvo, causando dano em cadeia.
+- Relicário
+- Relâmpago salta entre até 7 alvos, com 250% do seu dano.
 - Relíquia
+- Relíquias
 - Ressonância
-- Restaura parte da vida e limpa todos os ataques em curso.
 - Retalho de Couro
 - Revoada de penas
 - Ritmo Frenético
 - runId obrigatório
+- Rúnico
 - Safra sombria
 - Saldo bancário insuficiente.
 - Saldo excederia o limite.
@@ -452,35 +466,37 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Sede de Sangue
 - Sede Espectral
 - Sem pontos.
-- Sem relíquia
 - Senhor das asas de raio
 - Senhor do Vazio Dourado
 - Sentinela de Ferro Oxidado
 - Serviços da aplicação não foram registrados.
+- Seu exército de almas está cheio.
 - Sifão de Mana
 - Singularidade Negra
 - Slot vazio
+- Slot vazio.
+- Sobreviva ao inferno: classes, skill tree e chefes.
 - Sobrevivência
 - Soldado Caído
 - Sombra Veloz
 - Subiu de nível!
 - Supernova anelar
+- Survivors Hell
 - Talismã
 - Teclado indisponível no Phaser.
-- Teclado indisponível para a luta de chefe
 - Tempestade Arcana
+- Templário
 - Ticket de Troca de Classe
 - Titã de Vidro Quebrado
-- Torna-se invisível: o chefe não consegue atingir você e seu dano dobra.
 - Treinador de classes
 - Tridente Afogado
 - unlockedBossPortals inválido
+- Usado no Treinador para trocar de classe.
 - Valor da compra excede o limite.
 - Valor de depósito inválido.
 - Valor de saque inválido.
 - Vassalos de ouro
 - Vitalidade Arcana
-- VITÓRIA
 - Você caiu
 - Você caiu. Seu progresso permanente foi preservado.
 - Você já coletou todas as recompensas únicas deste chefe.
@@ -488,11 +504,11 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Você voltou à cidade.
 - Voltar à cidade
 - Voz que afoga
+- Vulnerável!
 - Véu Frio
-- WASD/setas: mover · Espaço: esquiva · Q: relíquia · ESC: pausa
-- WASD: mover · Espaço: esquiva · Q: habilidade · E: pegar · H: mochila · Esc: pausar
 - Épica
 - Épico
+- Ígneo
 - Ímpeto
 - índice de portal fora de 1..10
 - Órbita de ouro
