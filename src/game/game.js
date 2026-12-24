@@ -287,287 +287,52 @@ var CITY_MAP = {
   W: 1024,
   H: 1024,
   ground: "assets/city/chao.png",
-  sprites: {},
-  props: [],
-  floors: {
-    1: [
-    [352, 32, 320, 32],
-    [256, 64, 96, 32],
-    [672, 64, 96, 32],
-    [224, 96, 64, 32],
-    [448, 96, 32, 32],
-    [736, 96, 64, 32],
-    [192, 128, 32, 32],
-    [544, 128, 32, 32],
-    [800, 128, 32, 32],
-    [160, 160, 32, 32],
-    [672, 160, 32, 32],
-    [832, 160, 32, 32],
-    [128, 192, 32, 32],
-    [864, 192, 32, 32],
-    [96, 224, 32, 32],
-    [224, 224, 32, 32],
-    [352, 224, 32, 32],
-    [480, 224, 32, 32],
-    [896, 224, 32, 32],
-    [64, 256, 64, 32],
-    [896, 256, 64, 32],
-    [64, 288, 32, 32],
-    [704, 288, 32, 32],
-    [928, 288, 32, 32],
-    [64, 320, 32, 32],
-    [832, 320, 32, 32],
-    [928, 320, 32, 32],
-    [32, 352, 32, 32],
-    [960, 352, 32, 32],
-    [32, 384, 32, 32],
-    [224, 384, 32, 32],
-    [768, 384, 32, 32],
-    [960, 384, 32, 32],
-    [32, 416, 32, 32],
-    [96, 416, 32, 32],
-    [960, 416, 32, 32],
-    [32, 448, 32, 32],
-    [448, 448, 128, 32],
-    [736, 448, 32, 32],
-    [960, 448, 32, 32],
-    [32, 480, 32, 32],
-    [448, 480, 128, 32],
-    [736, 480, 32, 32],
-    [832, 480, 32, 32],
-    [960, 480, 32, 32],
-    [32, 512, 32, 32],
-    [288, 512, 32, 32],
-    [448, 512, 128, 32],
-    [960, 512, 32, 32],
-    [32, 544, 32, 32],
-    [448, 544, 128, 32],
-    [960, 544, 32, 32],
-    [32, 576, 32, 32],
-    [160, 576, 32, 32],
-    [896, 576, 32, 32],
-    [960, 576, 32, 32],
-    [32, 608, 32, 32],
-    [960, 608, 32, 32],
-    [32, 640, 32, 32],
-    [800, 640, 32, 32],
-    [960, 640, 32, 32],
-    [64, 672, 32, 32],
-    [160, 672, 32, 32],
-    [928, 672, 32, 32],
-    [64, 704, 32, 32],
-    [928, 704, 32, 32],
-    [64, 736, 64, 32],
-    [896, 736, 64, 32],
-    [96, 768, 32, 32],
-    [608, 768, 32, 32],
-    [768, 768, 32, 32],
-    [896, 768, 32, 32],
-    [128, 800, 32, 32],
-    [416, 800, 32, 32],
-    [512, 800, 32, 32],
-    [864, 800, 32, 32],
-    [160, 832, 32, 32],
-    [320, 832, 32, 32],
-    [832, 832, 32, 32],
-    [192, 864, 32, 32],
-    [800, 864, 32, 32],
-    [224, 896, 64, 32],
-    [544, 896, 32, 32],
-    [736, 896, 64, 32],
-    [256, 928, 96, 32],
-    [672, 928, 96, 32],
-    [352, 960, 320, 32],
-    ],
-    2: [
-    [352, 32, 320, 32],
-    [256, 64, 96, 32],
-    [672, 64, 96, 32],
-    [224, 96, 64, 32],
-    [448, 96, 32, 32],
-    [736, 96, 64, 32],
-    [192, 128, 32, 32],
-    [544, 128, 32, 32],
-    [800, 128, 32, 32],
-    [160, 160, 32, 32],
-    [672, 160, 32, 32],
-    [832, 160, 32, 32],
-    [128, 192, 32, 32],
-    [864, 192, 32, 32],
-    [96, 224, 32, 32],
-    [224, 224, 32, 32],
-    [352, 224, 32, 32],
-    [480, 224, 32, 32],
-    [896, 224, 32, 32],
-    [64, 256, 64, 32],
-    [896, 256, 64, 32],
-    [64, 288, 32, 32],
-    [704, 288, 32, 32],
-    [928, 288, 32, 32],
-    [64, 320, 32, 32],
-    [832, 320, 32, 32],
-    [928, 320, 32, 32],
-    [32, 352, 32, 32],
-    [960, 352, 32, 32],
-    [32, 384, 32, 32],
-    [224, 384, 32, 32],
-    [768, 384, 32, 32],
-    [960, 384, 32, 32],
-    [32, 416, 32, 32],
-    [96, 416, 32, 32],
-    [960, 416, 32, 32],
-    [32, 448, 32, 32],
-    [448, 448, 128, 32],
-    [736, 448, 32, 32],
-    [960, 448, 32, 32],
-    [32, 480, 32, 32],
-    [448, 480, 128, 32],
-    [736, 480, 32, 32],
-    [832, 480, 32, 32],
-    [960, 480, 32, 32],
-    [32, 512, 32, 32],
-    [288, 512, 32, 32],
-    [448, 512, 128, 32],
-    [960, 512, 32, 32],
-    [32, 544, 32, 32],
-    [448, 544, 128, 32],
-    [960, 544, 32, 32],
-    [32, 576, 32, 32],
-    [160, 576, 32, 32],
-    [896, 576, 32, 32],
-    [960, 576, 32, 32],
-    [32, 608, 32, 32],
-    [960, 608, 32, 32],
-    [32, 640, 32, 32],
-    [800, 640, 32, 32],
-    [960, 640, 32, 32],
-    [64, 672, 32, 32],
-    [160, 672, 32, 32],
-    [928, 672, 32, 32],
-    [64, 704, 32, 32],
-    [928, 704, 32, 32],
-    [64, 736, 64, 32],
-    [896, 736, 64, 32],
-    [96, 768, 32, 32],
-    [608, 768, 32, 32],
-    [768, 768, 32, 32],
-    [896, 768, 32, 32],
-    [128, 800, 32, 32],
-    [416, 800, 32, 32],
-    [512, 800, 32, 32],
-    [864, 800, 32, 32],
-    [160, 832, 32, 32],
-    [320, 832, 32, 32],
-    [832, 832, 32, 32],
-    [192, 864, 32, 32],
-    [800, 864, 32, 32],
-    [224, 896, 64, 32],
-    [544, 896, 32, 32],
-    [736, 896, 64, 32],
-    [256, 928, 96, 32],
-    [672, 928, 96, 32],
-    [352, 960, 320, 32],
-    ],
-    3: [
-    [352, 32, 320, 32],
-    [256, 64, 96, 32],
-    [672, 64, 96, 32],
-    [224, 96, 64, 32],
-    [448, 96, 32, 32],
-    [736, 96, 64, 32],
-    [192, 128, 32, 32],
-    [544, 128, 32, 32],
-    [800, 128, 32, 32],
-    [160, 160, 32, 32],
-    [672, 160, 32, 32],
-    [832, 160, 32, 32],
-    [128, 192, 32, 32],
-    [864, 192, 32, 32],
-    [96, 224, 32, 32],
-    [224, 224, 32, 32],
-    [352, 224, 32, 32],
-    [480, 224, 32, 32],
-    [896, 224, 32, 32],
-    [64, 256, 64, 32],
-    [896, 256, 64, 32],
-    [64, 288, 32, 32],
-    [704, 288, 32, 32],
-    [928, 288, 32, 32],
-    [64, 320, 32, 32],
-    [832, 320, 32, 32],
-    [928, 320, 32, 32],
-    [32, 352, 32, 32],
-    [960, 352, 32, 32],
-    [32, 384, 32, 32],
-    [224, 384, 32, 32],
-    [768, 384, 32, 32],
-    [960, 384, 32, 32],
-    [32, 416, 32, 32],
-    [96, 416, 32, 32],
-    [960, 416, 32, 32],
-    [32, 448, 32, 32],
-    [448, 448, 128, 32],
-    [736, 448, 32, 32],
-    [960, 448, 32, 32],
-    [32, 480, 32, 32],
-    [448, 480, 128, 32],
-    [736, 480, 32, 32],
-    [832, 480, 32, 32],
-    [960, 480, 32, 32],
-    [32, 512, 32, 32],
-    [288, 512, 32, 32],
-    [448, 512, 128, 32],
-    [960, 512, 32, 32],
-    [32, 544, 32, 32],
-    [448, 544, 128, 32],
-    [960, 544, 32, 32],
-    [32, 576, 32, 32],
-    [160, 576, 32, 32],
-    [896, 576, 32, 32],
-    [960, 576, 32, 32],
-    [32, 608, 32, 32],
-    [960, 608, 32, 32],
-    [32, 640, 32, 32],
-    [800, 640, 32, 32],
-    [960, 640, 32, 32],
-    [64, 672, 32, 32],
-    [160, 672, 32, 32],
-    [928, 672, 32, 32],
-    [64, 704, 32, 32],
-    [928, 704, 32, 32],
-    [64, 736, 64, 32],
-    [896, 736, 64, 32],
-    [96, 768, 32, 32],
-    [608, 768, 32, 32],
-    [768, 768, 32, 32],
-    [896, 768, 32, 32],
-    [128, 800, 32, 32],
-    [416, 800, 32, 32],
-    [512, 800, 32, 32],
-    [864, 800, 32, 32],
-    [160, 832, 32, 32],
-    [320, 832, 32, 32],
-    [832, 832, 32, 32],
-    [192, 864, 32, 32],
-    [800, 864, 32, 32],
-    [224, 896, 64, 32],
-    [544, 896, 32, 32],
-    [736, 896, 64, 32],
-    [256, 928, 96, 32],
-    [672, 928, 96, 32],
-    [352, 960, 320, 32],
-    ],
-  },
-  stairs: [],
-  spawn: [528, 688],
-  fountain: [528, 528],
-  portal: [496, 240],
-  trainer: [240, 400],
-  merchant: [784, 400],
-  banker: [528, 816],
-  stall: [752, 480],
-  boss: [[912, 592], [784, 784], [560, 912], [336, 848], [176, 688], [112, 432], [240, 240], [464, 112], [688, 176], [848, 336]],
+  spawn: [512, 704],
+  porta: [512, 560], // porta do labirinto, no centro da praça
+  portal: [512, 192],
+  trainer: [224, 512],
+  merchant: [800, 512],
+  banker: [304, 768],
+  tecela: [720, 768],
+  // [x, y, quadro de adornos.png]: 0-1 coluna e árvore, 6-7 estátua e fonte, 18-20 árvores
+  enfeites: [
+    [416, 216, 0], [608, 216, 0], [256, 336, 19], [184, 392, 18], [768, 336, 18], [848, 400, 20], [352, 248, 20], [672, 240, 19], [160, 640, 20], [416, 832, 18], [560, 864, 19], [608, 816, 20], [864, 640, 19], [464, 900, 20],
+    [408, 640, 7],
+  ],
 };
+// Labirinto dos chefes: 64 unidades do mundo por casa. # parede, . chão, , salão do chefe final, 1-9 e X portões, S entrada, b braseiro.
+// <labirinto> gerado por tools/gerar_labirinto.py
+const LAB_MAPA = [
+  `############################`,
+  `############################`,
+  `########,b,,,,X,,,b,########`,
+  `########,,,,,,,,,,,,########`,
+  `########,,,,,,,,,,,,########`,
+  `########,b,,,,,,,,b,########`,
+  `################,,##########`,
+  `################,,##########`,
+  `#b..........#.....#...b....#`,
+  `#...........#.....#........#`,
+  `#..####..#..#..####..####..#`,
+  `#.....#..#.....#b......6#..#`,
+  `#.....#..#.....#........#..#`,
+  `####..#..#######..#######..#`,
+  `#.8#..#...b.......#.4#.....#`,
+  `#..#..#...........#..#.....#`,
+  `#..#..####..#######..#..####`,
+  `#..#..#.2#....7#.3...#...b.#`,
+  `#..#..#..#.....#.....#.....#`,
+  `#..#..#..##########..####..#`,
+  `#.....#..#.1....b....#.5...#`,
+  `#.....#..#...........#.....#`,
+  `#..####..####..#..#######..#`,
+  `#....9#..b..S..#......b....#`,
+  `#.....#........#...........#`,
+  `############################`,
+];
+// </labirinto>
+const LAB_CEL = 64;
+const PIXEL = 2; // 1 pixel do desenho = 2 unidades do mundo
 var C = { parentId: `game-root`, backgroundColor: `#0d0f1a` },
   w = { width: CITY_MAP.W, depth: CITY_MAP.H, projectionY: 1, maxRise: 40, bottomPad: 0, edgeMargin: 16 },
   T = {
@@ -582,41 +347,27 @@ var C = { parentId: `game-root`, backgroundColor: `#0d0f1a` },
   },
   E = { visibleWidth: 720, visibleHeight: 460, minZoom: 0.7, maxZoom: 2.4, followLerp: 0.12 },
   D = { radius: 52 },
-  O = CITY_MAP.floors[1].map(([x, y, w, h]) => ({ x, y, w, h })),
-  k = { x: CITY_MAP.fountain[0], y: CITY_MAP.fountain[1], radius: 40 },
-  A = [],
-  j = [300, 460, 620, 780, 940],
-  M = {
-    1: { x: CITY_MAP.boss[0][0], y: CITY_MAP.boss[0][1], standX: CITY_MAP.boss[0][0] },
-    2: { x: CITY_MAP.boss[1][0], y: CITY_MAP.boss[1][1], standX: CITY_MAP.boss[1][0] },
-    3: { x: CITY_MAP.boss[2][0], y: CITY_MAP.boss[2][1], standX: CITY_MAP.boss[2][0] },
-    4: { x: CITY_MAP.boss[3][0], y: CITY_MAP.boss[3][1], standX: CITY_MAP.boss[3][0] },
-    5: { x: CITY_MAP.boss[4][0], y: CITY_MAP.boss[4][1], standX: CITY_MAP.boss[4][0] },
-    6: { x: CITY_MAP.boss[5][0], y: CITY_MAP.boss[5][1], standX: CITY_MAP.boss[5][0] },
-    7: { x: CITY_MAP.boss[6][0], y: CITY_MAP.boss[6][1], standX: CITY_MAP.boss[6][0] },
-    8: { x: CITY_MAP.boss[7][0], y: CITY_MAP.boss[7][1], standX: CITY_MAP.boss[7][0] },
-    9: { x: CITY_MAP.boss[8][0], y: CITY_MAP.boss[8][1], standX: CITY_MAP.boss[8][0] },
-    10: { x: CITY_MAP.boss[9][0], y: CITY_MAP.boss[9][1], standX: CITY_MAP.boss[9][0] },
-  },
-  N = [
-    { id: `main-portal`, kind: `main-portal`, x: CITY_MAP.portal[0], y: CITY_MAP.portal[1], solid: { w: 32, h: 32 } },
-    { id: `npc-trainer`, kind: `npc-trainer`, x: CITY_MAP.trainer[0], y: CITY_MAP.trainer[1], solid: { w: 32, h: 32 } },
-    { id: `npc-merchant`, kind: `npc-merchant`, x: CITY_MAP.merchant[0], y: CITY_MAP.merchant[1], solid: { w: 32, h: 32 } },
-    { id: `npc-banker`, kind: `npc-banker`, x: CITY_MAP.banker[0], y: CITY_MAP.banker[1], solid: { w: 32, h: 32 } },
-    { id: `stall`, kind: `stall`, x: CITY_MAP.stall[0], y: CITY_MAP.stall[1], solid: { w: 32, h: 64 } },
-  ],
-  P = [
-    { id: `main-portal`, label: `Portal de expedição`, x: CITY_MAP.portal[0], y: CITY_MAP.portal[1] },
-    { id: `trainer`, label: `Treinador de classes`, x: CITY_MAP.trainer[0], y: CITY_MAP.trainer[1] },
-    { id: `shop`, label: `Mercador`, x: CITY_MAP.merchant[0], y: CITY_MAP.merchant[1] },
-    { id: `bank`, label: `Banco`, x: CITY_MAP.banker[0], y: CITY_MAP.banker[1] },
-    ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((e) => ({
-      id: `boss-portal-${e}`,
-      label: `Portal do chefe ${e}`,
-      x: M[e].standX,
-      y: M[e].y,
-    })),
-  ];
+  LAB = { w: LAB_MAPA[0].length * LAB_CEL, h: LAB_MAPA.length * LAB_CEL, braseiros: [], portoes: {}, spawn: null };
+LAB_MAPA.forEach((l, y) =>
+  [...l].forEach((c, x) => {
+    // o lugar fica no meio do corredor de duas casas, encostado na parede de cima
+    let q = { x: x * LAB_CEL, y: y * LAB_CEL + 44 };
+    c === `b` ? LAB.braseiros.push({ x: q.x + 32, y: y * LAB_CEL + 34 }) : c === `S` ? (LAB.spawn = q) : /[1-9X]/.test(c) && (LAB.portoes[c === `X` ? 10 : +c] = q);
+  }),
+);
+const PORTAO_FINAL_Y = 2 * LAB_CEL + 100; // o portão 10 é maior e fica sobre degraus
+LAB.portoes[10].y = PORTAO_FINAL_Y;
+// Pontos onde a tecla E funciona, em cada lugar.
+var P = [
+  { id: `main-portal`, lugar: `cidade`, label: `Portal de expedição`, x: CITY_MAP.portal[0], y: CITY_MAP.portal[1] },
+  { id: `labirinto`, lugar: `cidade`, label: `Descer ao labirinto`, x: CITY_MAP.porta[0], y: CITY_MAP.porta[1] },
+  { id: `trainer`, lugar: `cidade`, label: `Treinador`, x: CITY_MAP.trainer[0], y: CITY_MAP.trainer[1] },
+  { id: `shop`, lugar: `cidade`, label: `Mercador`, x: CITY_MAP.merchant[0], y: CITY_MAP.merchant[1] },
+  { id: `bank`, lugar: `cidade`, label: `Banco`, x: CITY_MAP.banker[0], y: CITY_MAP.banker[1] },
+  { id: `tecela`, lugar: `cidade`, label: `Tecelã de Almas`, x: CITY_MAP.tecela[0], y: CITY_MAP.tecela[1] },
+  { id: `saida`, lugar: `labirinto`, label: `Voltar à cidade`, x: LAB.spawn.x, y: LAB.spawn.y },
+  ...Object.entries(LAB.portoes).map(([n, q]) => ({ id: `boss-portal-${n}`, lugar: `labirinto`, label: `Portal do chefe ${n}`, x: q.x, y: q.y })),
+];
 function F(e, t, n, r) {
   return { x: e - n / 2, y: t - r / 2, w: n, h: r };
 }
@@ -652,31 +403,33 @@ function L(e, t, n) {
     y: Math.min(Math.max(e.y, n.minY + t), n.maxY - t),
   };
 }
-function postAnchors() {
-  const SX = w.width / 2,
-    SY = w.depth / 2 + 24,
-    out = [];
-  for (let k = 0; k < 6; k++) {
-    const ang = (k * Math.PI) / 3;
-    out.push({
-      x: SX + Math.round(380 * Math.cos(ang)),
-      y: SY + Math.round(380 * 0.55 * Math.sin(ang)),
-    });
-  }
-  return out;
+const POSTES = [[318, 446], [706, 446], [334, 632], [690, 632], [444, 300], [580, 300]].map(([x, y]) => ({ x, y }));
+// Obstáculos retangulares de cada lugar.
+function R(lugar) {
+  if (lugar === `labirinto`)
+    return [...LAB.braseiros.map((b) => F(b.x, b.y - 6, 40, 20)), ...Object.entries(LAB.portoes).map(([n, q]) => F(q.x, q.y - 8, +n === 10 ? 170 : 72, 16)), F(LAB.spawn.x, LAB.spawn.y - 12, 72, 16)];
+  return [
+    ...POSTES.map((p) => F(p.x, p.y - 7, 22, 14)),
+    ...CITY_MAP.enfeites.map(([x, y]) => F(x, y - 10, 44, 20)),
+    ...[`trainer`, `merchant`, `banker`, `tecela`].map((k) => F(CITY_MAP[k][0], CITY_MAP[k][1], 32, 28)),
+    F(CITY_MAP.portal[0], CITY_MAP.portal[1], 40, 24),
+    F(CITY_MAP.porta[0], CITY_MAP.porta[1] - 26, 176, 40),
+  ];
 }
-function R(f) {
-  let e = postAnchors().map((p) => F(p.x, p.y - 7, 22, 14));
-  for (let t of N) t.solid && t.kind !== `fountain` && e.push(F(t.x, t.y, t.solid.w, t.solid.h));
-  for (let [t, n] of Object.entries(M)) e.push(F(n.x, n.y, 32, 32));
-  return e;
+const tamanhoLugar = (lugar) => (lugar === `labirinto` ? { w: LAB.w, h: LAB.h } : { w: w.width, h: w.depth });
+function z(lugar) {
+  let e = w.edgeMargin,
+    t = tamanhoLugar(lugar);
+  return { minX: e, minY: e, maxX: t.w - e, maxY: t.h - e };
 }
-function z() {
-  let e = w.edgeMargin;
-  return { minX: e, minY: e, maxX: w.width - e, maxY: w.depth - e };
+function B(lugar) {
+  return P.filter((e) => e.lugar === lugar).map((e) => ({ id: e.id, label: e.label, x: e.x, y: e.y }));
 }
-function B() {
-  return P.map((e) => ({ id: e.id, label: e.label, x: e.x, y: e.y }));
+function labMask() {
+  let W = LAB_MAPA[0].length,
+    a = new Uint8Array(W * LAB_MAPA.length);
+  LAB_MAPA.forEach((l, y) => [...l].forEach((c, x) => (a[y * W + x] = c === `#` ? 0 : 255)));
+  return { a, w: W, h: LAB_MAPA.length, cel: LAB_CEL, cx: LAB.spawn.x, cy: LAB.spawn.y + 40, ox: 0, oy: 0, sy: 1 };
 }
 var V = class {
   id = `world`;
@@ -712,15 +465,6 @@ var V = class {
   }
   getMoveInput() {
     return this.moveInput;
-  }
-  getInteractionAnchors() {
-    return B();
-  }
-  getSolids() {
-    return R();
-  }
-  getWalkBounds() {
-    return z();
   }
   emitPortal(e, t) {
     for (let n of [...this.portalListeners]) n(e, t);
@@ -768,33 +512,6 @@ function W(e, t) {
     r = Math.round(((e >> 8) & 255) * t),
     i = Math.round((e & 255) * t);
   return (Math.min(255, n) << 16) | (Math.min(255, r) << 8) | Math.min(255, i);
-}
-function G(e, t) {
-  let n = (e) => Math.round(e + (255 - e) * t),
-    r = n((e >> 16) & 255),
-    i = n((e >> 8) & 255),
-    a = n(e & 255);
-  return (r << 16) | (i << 8) | a;
-}
-function ee(e) {
-  let t = e >>> 0;
-  return () => {
-    t = (t + 0x6d2b79f5) >>> 0;
-    let e = t;
-    return (
-      (e = Math.imul(e ^ (e >>> 15), e | 1)),
-      (((e ^= e + Math.imul(e ^ (e >>> 7), e | 61)) ^ (e >>> 14)) >>> 0) / 4294967296
-    );
-  };
-}
-function K(e, t, n, r) {
-  let i = Math.ceil(n.left + n.right),
-    a = Math.ceil(n.top + n.bottom);
-  if (!e.textures.exists(t)) {
-    let o = e.make.graphics({ x: 0, y: 0 }, !1);
-    (r(o, n.left, n.top), o.generateTexture(t, i, a), o.destroy());
-  }
-  return { key: t, originX: n.left / i, originY: n.top / a, width: i, height: a };
 }
 function te(e, t = `fx-glow`) {
   if (e.textures.exists(t)) return t;
@@ -849,556 +566,7 @@ function ie(e, t, n = 0) {
 function q(e) {
   return e * w.projectionY;
 }
-function ae() {
-  let e = -w.maxRise,
-    t = ie(0, w.depth).y + w.bottomPad;
-  return { x: 0, y: e, width: w.width, height: t - e };
-}
-var J = w.projectionY,
-  Y = 80,
-  X = -1e3,
-  oe = -850;
-function se(e) {
-  let t = ee(7),
-    n = w.width / Y,
-    r = w.depth / Y;
-  for (let i = 0; i < r; i += 1)
-    for (let r = 0; r < n; r += 1) {
-      (e.fillStyle(U.stone, 1), e.fillRect(r * Y, i * Y * J, Y, Y * J));
-      let n = t();
-      (n < 0.35
-        ? (e.fillStyle(U.stoneLight, 0.22), e.fillRect(r * Y + 2, i * Y * J + 1, 76, Y * J - 2))
-        : n < 0.6 && (e.fillStyle(U.stoneDark, 0.3), e.fillRect(r * Y + 2, i * Y * J + 1, 76, Y * J - 2)),
-        e.lineStyle(1, U.ink, 0.22),
-        e.lineBetween(r * Y, i * Y * J, (r + 1) * Y, i * Y * J),
-        e.lineBetween(r * Y, i * Y * J, r * Y, (i + 1) * Y * J));
-    }
-  for (let n = 0; n < 1400; n += 1) {
-    (e.fillStyle(n % 3 ? U.ink : U.stoneLight, 0.08 + t() * 0.12),
-      e.fillRect(t() * w.width, t() * w.depth * J, 2 + t() * 3, 1 + t() * 2));
-  }
-  for (let n = 0; n < 140; n += 1) {
-    let n = t() * w.width,
-      r = t() * w.depth * J;
-    (e.fillStyle(t() > 0.5 ? U.stoneLight : U.ink, 0.12 + t() * 0.16),
-      e.fillEllipse(n, r, 10 + t() * 26, 4 + t() * 8));
-  }
-  for (let [t, n, r] of [
-    [470, 560, 70],
-    [1130, 700, 90],
-    [560, 1080, 60],
-    [1060, 1080, 70],
-  ])
-    (e.fillStyle(U.grass, 0.95),
-      e.fillEllipse(t, n * J, r * 2, r * 0.7),
-      e.fillStyle(U.grassLight, 0.7),
-      e.fillEllipse(t - 8, n * J - 2, r, r * 0.35));
-  for (let t of O) {
-    (e.fillStyle(U.road, 1),
-      e.fillRect(t.x, t.y * J, t.w, t.h * J),
-      e.fillStyle(U.roadLight, 0.6),
-      e.fillRect(t.x, t.y * J, t.w, 2),
-      e.fillStyle(U.roadDark, 0.7),
-      e.fillRect(t.x, (t.y + t.h) * J - 3, t.w, 3),
-      e.lineStyle(1, U.roadDark, 0.5));
-    for (let n = t.x; n < t.x + t.w; n += 22) e.lineBetween(n, t.y * J, n + 4, (t.y + t.h) * J);
-  }
-  let i = k.x,
-    a = k.y * J;
-  (e.fillStyle(U.plaza, 1),
-    e.fillEllipse(i, a, k.radius * 2, k.radius * J * 2),
-    e.lineStyle(2, U.copper, 0.45),
-    e.strokeEllipse(i, a, k.radius * 1.5, k.radius * J * 1.5),
-    e.lineStyle(1, U.copper, 0.25),
-    e.strokeEllipse(i, a, k.radius * 1.2, k.radius * J * 1.2));
-  for (let t = 0; t < 12; t += 1) {
-    let n = (t / 12) * Math.PI * 2,
-      r = k.radius * 1.5,
-      o = k.radius * 1.62;
-    (e.lineStyle(2, U.copper, 0.5),
-      e.lineBetween(
-        i + Math.cos(n) * r,
-        a + Math.sin(n) * r * J,
-        i + Math.cos(n) * o,
-        a + Math.sin(n) * o * J,
-      ));
-  }
-}
-var ce = 22,
-  le = 58,
-  ue = 20,
-  de = {
-    hall: { wall: 6969955, roof: U.roof, trim: U.violet, door: 2759958 },
-    tavern: { wall: 8016437, roof: 4861730, trim: U.copper, door: 2759184 },
-    house: { wall: 7166546, roof: 4010304, trim: U.cloth, door: 2759958 },
-    smith: { wall: 5063752, roof: 3025456, trim: U.copper, door: 1971988 },
-    bank: { wall: 8220258, roof: 3093574, trim: U.gold, door: 2234900 },
-    workshop: { wall: 5981750, roof: 3814208, trim: U.copper, door: 2431763 },
-    warehouse: { wall: 4934226, roof: 3092282, trim: U.gold, door: 1908005 },
-  };
-function et(e) {
-  return { left: ce, right: e.w + ce, top: e.z + e.h * 0.5 + le, bottom: ue };
-}
-function tt(e, t, n, r) {
-  let i = de[t.style],
-    { w: a, h: o, z: s } = t,
-    c = r,
-    l = c - s,
-    u = l - o * 0.5,
-    d = n,
-    f = ee(t.w * 31 + t.h * 7 + t.z);
-  (e.fillStyle(U.ink, 0.3),
-    e.fillEllipse(d + a / 2 + 8, c + 2, a * 1.2, o * 0.5 + 16),
-    e.fillStyle(U.ink, 0.22),
-    e.fillEllipse(d + a / 2 + 12, c + 4, a * 1.4, o * 0.5 + 24),
-    e.fillStyle(i.wall, 1),
-    e.fillRect(d, l, a, s),
-    e.fillStyle(W(i.wall, 0.7), 1),
-    e.fillRect(d, c - s * 0.22, a, s * 0.22));
-  for (let t = l + 16; t < c - 6; t += 16)
-    (e.lineStyle(1, W(i.wall, 0.6), 0.45), e.lineBetween(d, t, d + a, t));
-  (e.fillStyle(G(i.wall, 0.3), 0.9),
-    e.fillRect(d, l, a, 3),
-    e.fillStyle(i.trim, 0.9),
-    e.fillRect(d, c - 3, a, 3),
-    e.fillStyle(i.roof, 1),
-    e.fillRect(d - 6, u, a + 12, l - u + 4));
-  for (let t = u + 5; t < l; t += 5)
-    (e.lineStyle(1, W(i.roof, 0.6), 0.35), e.lineBetween(d - 6, t, d + a + 6, t));
-  (e.fillStyle(G(i.roof, 0.3), 1),
-    e.fillRect(d - 6, u, a + 12, 3),
-    e.fillStyle(U.ink, 0.45),
-    e.fillRect(d - 6, l - 1, a + 12, 2));
-  let p = d + a / 2 - 12,
-    m = c - 36;
-  (e.fillStyle(i.door, 1),
-    e.fillRect(p, m + 12, 24, 24),
-    e.fillCircle(p + 12, m + 12, 12),
-    e.fillStyle(U.warm, 0.2),
-    e.fillEllipse(p + 12, c + 2, 42, 8),
-    e.fillStyle(U.gold, 1),
-    e.fillCircle(p - 8, m + 10, 3),
-    e.fillCircle(p + 24 + 8, m + 10, 3));
-  let h = Math.max(2, Math.floor((a - 24) / 44)),
-    g = Math.min(26, s * 0.3),
-    _ = l + s * 0.26,
-    v = (a - h * 16) / (h + 1);
-  for (let n = 0; n < h; n += 1) {
-    let r = d + v + n * (16 + v);
-    if (r + 16 > p - 6 && r < p + 24 + 6) continue;
-    let a = f() > 0.25;
-    if (
-      (e.fillStyle(U.ink, 0.8),
-      e.fillRect(r - 2, _ - 2, 20, g + 4),
-      e.fillStyle(a ? U.gold : 2832981, a ? 0.92 : 0.9),
-      e.fillRect(r, _, 16, g),
-      e.fillStyle(W(i.wall, 0.5), 1),
-      e.fillRect(r + 8 - 0.5, _, 1, g),
-      e.fillRect(r, _ + g / 2 - 0.5, 16, 1),
-      t.style === `house`)
-    ) {
-      (e.fillStyle(4156234, 1), e.fillRect(r - 3, _ + g + 2, 22, 3), e.fillStyle(0xc86b9b, 0.9));
-      for (let t = 0; t < 4; t += 1) e.fillCircle(r + 1 + t * 4.5, _ + g + 1, 1.6);
-    }
-  }
-  nt(e, t, i, { x0: d, w: a, h: o, z: s, wallTop: l, roofBack: u, fy: c });
-}
-function nt(e, t, n, r) {
-  let { x0: i, w: a, wallTop: o, roofBack: s, fy: c } = r;
-  switch (t.style) {
-    case `hall`:
-      for (let t = 0; t < Math.floor(a / 18); t += 1)
-        (e.fillStyle(U.roof, 1), e.fillRect(i + 6 + t * 18, s - 7, 10, 8));
-      for (let t of [i + 26, i + a - 40])
-        (e.fillStyle(U.gold, 1),
-          e.fillRect(t - 1, o + 6, 2, 3),
-          e.fillStyle(U.violet, 1),
-          e.fillRect(t, o + 9, 14, 40),
-          e.fillStyle(U.copper, 0.9),
-          e.fillCircle(t + 7, o + 26, 4));
-      break;
-    case `tavern`:
-      (e.lineStyle(1, U.iron, 1),
-        e.lineBetween(i + a - 18, o + 10, i + a - 56, o + 10),
-        e.fillStyle(U.woodDark, 1),
-        e.fillRect(i + a - 58, o + 22, 32, 18),
-        e.fillStyle(U.copper, 1),
-        e.fillRect(i + a - 48, o + 26, 9, 10),
-        e.fillCircle(i + a - 36, o + 31, 3));
-      break;
-    case `smith`: {
-      let t = i + a * 0.72;
-      (e.fillStyle(U.stoneDark, 1),
-        e.fillRect(t, s - 24, 16, 34),
-        e.fillStyle(U.ink, 0.5),
-        e.fillRect(t - 2, s - 25, 20, 3),
-        e.fillStyle(U.charcoal, 0.4),
-        e.fillCircle(t + 8, s - 32, 7),
-        e.fillCircle(t + 10, s - 42, 9),
-        e.fillStyle(0xff7a2e, 0.35),
-        e.fillEllipse(i + 14, c - 12, 34, 14));
-      break;
-    }
-    case `bank`:
-      for (let t = 0; t < 4; t += 1) {
-        let s = i + 10 + (t * (a - 28)) / 3;
-        (e.fillStyle(G(n.wall, 0.18), 1),
-          e.fillRect(s, o + 4, 8, r.z - 8),
-          e.fillStyle(U.ink, 0.3),
-          e.fillRect(s + 6, o + 4, 2, r.z - 8));
-      }
-      (e.fillStyle(U.gold, 1),
-        e.fillRect(i + a / 2 - 18, o + 6, 36, 14),
-        e.fillStyle(U.woodDark, 1),
-        e.fillRect(i + a / 2 - 14, o + 9, 28, 8),
-        e.fillStyle(U.gold, 1),
-        e.fillCircle(i + a / 2, o + 13, 2.5));
-      break;
-    case `workshop`:
-      for (let t = 0; t * 12 < a; t += 1)
-        (e.fillStyle(t % 2 == 0 ? U.copper : U.cloth, 0.92), e.fillRect(i + t * 12, o + 8, 12, 14));
-      (e.fillStyle(U.ink, 0.35), e.fillRect(i, o + 22, a, 3));
-      break;
-    case `warehouse`:
-      (e.fillStyle(2894902, 1), e.fillRect(i + a * 0.12, c - 52, a * 0.2, 52), e.lineStyle(1, U.ink, 0.6));
-      for (let t = c - 48; t < c - 2; t += 6) e.lineBetween(i + a * 0.12, t, i + a * 0.32, t);
-      (e.fillStyle(U.wood, 1),
-        e.fillRect(i + a * 0.72, c - 18, 18, 18),
-        e.fillRect(i + a * 0.72 + 3, c - 34, 16, 16),
-        e.lineStyle(1, U.woodDark, 0.8),
-        e.lineBetween(i + a * 0.72, c - 9, i + a * 0.72 + 18, c - 9));
-  }
-}
-function rt(e, t, n) {
-  (e.fillStyle(U.ink, 0.35),
-    e.fillEllipse(t, n + 2, 46, 14),
-    e.fillStyle(U.woodDark, 1),
-    e.fillRect(t - 4, n - 30, 8, 30));
-  let r = [
-    [t, n - 44, 26, 3037768],
-    [t - 12, n - 36, 18, 2311994],
-    [t + 12, n - 36, 18, 2311994],
-    [t, n - 56, 18, 3037768],
-  ];
-  for (let [t, n, i, a] of r) (e.fillStyle(a, 1), e.fillCircle(t, n, i));
-  (e.fillStyle(5212780, 0.6), e.fillCircle(t - 8, n - 58, 7), e.fillCircle(t - 14, n - 46, 5));
-}
-function it(e, t, n) {
-  (e.fillStyle(U.ink, 0.3),
-    e.fillEllipse(t, n + 1, 16, 5),
-    e.fillStyle(U.iron, 1),
-    e.fillRect(t - 2, n - 54, 4, 54),
-    e.fillRect(t - 5, n - 4, 10, 6),
-    e.fillStyle(U.iron, 1),
-    e.fillRect(t - 7, n - 64, 14, 3),
-    e.fillStyle(U.gold, 1),
-    e.fillRect(t - 5, n - 61, 10, 12));
-}
-function at(e, t, n) {
-  (e.fillStyle(U.ink, 0.35),
-    e.fillEllipse(t + 6, n + 4, 110, 48),
-    e.fillStyle(U.stoneLight, 1),
-    e.fillEllipse(t, n, 96, 44),
-    e.fillStyle(3886991, 0.9),
-    e.fillEllipse(t, n, 82, 34),
-    e.fillStyle(U.cyan, 0.45),
-    e.fillEllipse(t - 10, n - 4, 30, 8),
-    e.fillStyle(U.stone, 1),
-    e.fillRect(t - 5, n - 30, 10, 30),
-    e.fillStyle(U.stoneLight, 1),
-    e.fillEllipse(t, n - 30, 40, 14),
-    e.fillStyle(U.cyan, 0.8),
-    e.fillEllipse(t, n - 32, 30, 8));
-}
-function ot(e, t, n) {
-  (e.fillStyle(U.ink, 0.35),
-    e.fillEllipse(t, n + 1, 26, 8),
-    e.fillStyle(U.wood, 1),
-    e.fillRect(t - 10, n - 20, 20, 20),
-    e.lineStyle(1, U.woodDark, 1),
-    e.lineBetween(t - 10, n - 13, t + 10, n - 13),
-    e.lineBetween(t - 10, n - 7, t + 10, n - 7));
-}
-function st(e, t, n) {
-  (e.fillStyle(U.grass, 1), e.fillEllipse(t, n, 36, 14));
-  let r = ee(Math.round(t * 13 + n)),
-    i = [0xc86b9b, 0xf2c46b, 0x9b5ed8, 0xe7e1ff];
-  for (let a = 0; a < 9; a += 1)
-    (e.fillStyle(i[a % i.length], 0.95), e.fillCircle(t - 14 + r() * 28, n - 2 + r() * 6, 1.8));
-}
-function ct(e, t, n) {
-  (e.fillStyle(U.ink, 0.35),
-    e.fillEllipse(t, n + 2, 64, 16),
-    e.fillStyle(U.woodDark, 1),
-    e.fillRect(t - 3, n - 30, 3, 30),
-    e.fillRect(t + 24, n - 30, 3, 30),
-    e.fillStyle(U.wood, 1),
-    e.fillRect(t - 26, n - 16, 52, 16),
-    e.fillStyle(U.gold, 1));
-  for (let r = 0; r < 4; r += 1) e.fillCircle(t - 18 + r * 12, n - 10, 2.5);
-  for (let r = 0; r < 6; r += 1)
-    (e.fillStyle(r % 2 == 0 ? U.copper : U.cloth, 1), e.fillRect(t - 28 + r * 10, n - 44, 10, 14));
-}
-var lt = {
-  player: { robe: 2764106, accent: U.classVanguard, hat: `hood`, prop: `sword` },
-  trainer: { robe: U.violet, accent: U.cyan, hat: `pointed`, prop: `staff` },
-  merchant: { robe: 8014378, accent: U.copper, hat: `cap`, prop: `apron` },
-  banker: { robe: 1908521, accent: U.gold, hat: `top`, prop: `ledger` },
-};
-function ut(e, t, n, r) {
-  (e.fillStyle(U.ink, 0.4),
-    e.fillEllipse(t, n + 2, 28, 9),
-    r.prop === `sword` && (e.lineStyle(2, U.violetLight, 0.95), e.lineBetween(t - 8, n - 26, t - 14, n - 56)),
-    e.fillStyle(r.robe, 1),
-    e.fillPoints(
-      [
-        { x: t - 12, y: n },
-        { x: t + 12, y: n },
-        { x: t + 8, y: n - 30 },
-        { x: t - 8, y: n - 30 },
-      ],
-      !0,
-    ),
-    e.lineStyle(2, U.ink, 0.85).strokePoints(
-      [
-        { x: t - 12, y: n },
-        { x: t + 12, y: n },
-        { x: t + 8, y: n - 30 },
-        { x: t - 8, y: n - 30 },
-      ],
-      !0,
-    ),
-    e.fillStyle(W(r.robe, 0.6), 0.9),
-    e.fillRect(t - 12, n - 6, 24, 3),
-    e.fillStyle(G(r.robe, 0.12), 1),
-    e.fillEllipse(t, n - 32, 22, 8),
-    e.fillStyle(0x9c7158, 1),
-    e.fillCircle(t, n - 40, 7),
-    e.fillStyle(0x1a1024, 1),
-    e.fillCircle(t - 2.5, n - 41, 1.3),
-    e.fillCircle(t + 2.5, n - 41, 1.3),
-    e.lineStyle(1, 0x1a1024, 0.9),
-    e.beginPath(),
-    e.arc(t, n - 37, 2.5, 0.2, Math.PI - 0.2, !1),
-    e.strokePath(),
-    r.hat === `hood`
-      ? (e.fillStyle(r.robe, 1),
-        e.fillCircle(t, n - 42, 9),
-        e.fillStyle(U.ink, 0.6),
-        e.fillCircle(t + 1, n - 40, 5))
-      : r.hat === `pointed`
-        ? (e.fillStyle(r.robe, 1), e.fillTriangle(t - 9, n - 44, t + 9, n - 44, t, n - 64))
-        : r.hat === `cap`
-          ? (e.fillStyle(r.accent, 1), e.fillEllipse(t, n - 46, 18, 6), e.fillRect(t - 8, n - 46, 16, 4))
-          : (e.fillStyle(U.ink, 1),
-            e.fillRect(t - 8, n - 60, 16, 16),
-            e.fillRect(t - 12, n - 46, 24, 3),
-            e.fillStyle(r.accent, 1),
-            e.fillRect(t - 8, n - 49, 16, 2)),
-    r.prop === `staff`
-      ? (e.lineStyle(2, U.woodDark, 1),
-        e.lineBetween(t + 14, n, t + 14, n - 54),
-        e.fillStyle(U.cyan, 0.95),
-        e.fillCircle(t + 14, n - 58, 4))
-      : r.prop === `apron`
-        ? (e.fillStyle(r.accent, 0.9), e.fillRect(t - 7, n - 26, 14, 18))
-        : r.prop === `ledger`
-          ? (e.fillStyle(r.accent, 1),
-            e.fillRect(t - 14, n - 20, 8, 10),
-            e.lineStyle(1, U.ink, 0.5),
-            e.lineBetween(t + 12, n - 30, t + 12, n))
-          : r.prop === `sword` && (e.fillStyle(r.accent, 0.85), e.fillRect(t - 9, n - 26, 18, 4)));
-}
-function dt(e, t, n, r, i) {
-  let a = r,
-    o = 8 * a,
-    s = 70 * a,
-    c = 28 * a,
-    l = 68 * a;
-  if (
-    (e.fillStyle(U.ink, 0.35),
-    e.fillEllipse(t, n + 2, 52 * a, 12 * a),
-    e.fillStyle(U.stoneDark, 1),
-    e.fillRect(t - c / 2 - o, n - s, o, s),
-    e.fillRect(t + c / 2, n - s, o, s),
-    e.fillStyle(U.stoneLight, 1),
-    e.fillRect(t - c / 2 - o - 2 * a, n - s - 2, o + 4 * a, 4 * a),
-    e.fillRect(t + c / 2 - 2 * a, n - s - 2, o + 4 * a, 4 * a),
-    e.fillStyle(i ? 2757714 : 1841698, 1),
-    e.fillRect(t - c / 2, n - l, c, l),
-    e.fillEllipse(t, n - l, c, c * 0.5),
-    i)
-  )
-    (e.fillStyle(U.violetLight, 0.35),
-      e.fillEllipse(t, n - l * 0.5, c * 0.7, l * 0.7),
-      e.lineStyle(2 * a, U.violetLight, 0.6),
-      e.strokeEllipse(t, n - l * 0.5, c * 0.9, l * 0.9));
-  else {
-    e.lineStyle(2 * a, U.iron, 0.9);
-    for (let r = -2; r <= 2; r += 1) e.lineBetween(t + r * 7 * a, n - l, t + r * 7 * a, n);
-    (e.fillStyle(U.gold, 0.85),
-      e.fillRect(t - 4 * a, n - l * 0.45, 8 * a, 10 * a),
-      e.lineStyle(2 * a, U.gold, 0.85),
-      e.strokeCircle(t, n - l * 0.45, 4 * a));
-  }
-  (e.fillStyle(i ? U.violet : U.iron, 1),
-    e.fillRect(t - 10 * a, n - s - 9 * a, 20 * a, 7 * a),
-    e.fillStyle(U.ink, 0.35),
-    e.fillRect(t - 14 * a, n - 4 * a, 28 * a, 6 * a));
-}
-function packWall(e, t, n) {
-  let Wt = Math.ceil(n.left + n.right),
-    Ht = Math.ceil(n.top + n.bottom);
-  if (!e.textures.exists(t)) {
-    let cv = e.textures.createCanvas(t, Wt, Ht),
-      x = cv.getContext(),
-      cap = e.textures.get(`pack-wall-cap`).getSourceImage(),
-      body = e.textures.get(`pack-wall-body`).getSourceImage(),
-      base = e.textures.get(`pack-wall-base`).getSourceImage();
-    x.imageSmoothingEnabled = !1;
-    for (let yy = cap.height; yy < Ht - base.height; yy += body.height)
-      for (let xx = 0; xx < Wt; xx += body.width) x.drawImage(body, xx, yy);
-    for (let xx = 0; xx < Wt; xx += cap.width) x.drawImage(cap, xx, 0);
-    for (let xx = 0; xx < Wt; xx += base.width) x.drawImage(base, xx, Ht - base.height);
-    cv.refresh();
-  }
-  return { key: t, originX: n.left / Wt, originY: n.top / Ht, width: Wt, height: Ht };
-}
-function en(e, t) {
-  let n = te(e),
-    r = [],
-    i = [],
-    a = (e) => (r.push(e), e),
-    o = `city-ground`;
-  a(e.add.image(0, 0, `city-ground-map`).setOrigin(0, 0).setScale(PIXEL).setDepth(X));
-  const SX = w.width / 2,
-    SY = w.depth / 2 + 24;
-  for (const p of postAnchors()) posteMagico(e, p.x, p.y, p.y, n, a, i);
-  a(e.add.image(w.width / 2, w.depth / 2 + 24, `statueImg`).setOrigin(0.5, 1).setScale(PIXEL).setDepth(w.depth / 2 + 24));
-  // Paredes e prédios já vêm da arte Scene Overview: sem desenho procedural.
-  for (let t of []) {
-    let n = et(t),
-      r = packWall(e, `bld-${t.id}`, n),
-      i = (t.y + t.h) * J;
-    a(
-      e.add
-        .image(t.x, i, r.key)
-        .setOrigin(r.originX, r.originY)
-        .setDepth(q(t.y + t.h)),
-    );
-  }
-  for (let t of N) tn(e, t, n, a, i);
-  a(e.add.sprite(CITY_MAP.portal[0], CITY_MAP.portal[1] - 40, `portalSwirl`, 0).setScale(PIXEL).setDepth(62).play(`portal-spin`));
-  let pt = K(e, `prop-tree`, { left: 34, right: 34, top: 88, bottom: 8 }, rt);
-  if (!e.textures.exists(`tree-white`)) {
-    let src = e.textures.get(`prop-tree`).getSourceImage(),
-      c = e.textures.createCanvas(`tree-white`, src.width, src.height),
-      x = c.getContext();
-    x.drawImage(src, 0, 0);
-    x.globalCompositeOperation = `source-atop`;
-    x.fillStyle = `rgba(255,255,255,0.72)`;
-    x.fillRect(0, 0, src.width, src.height);
-    c.refresh();
-  }
-  let s = new Map();
-  for (let t = 1; t <= 10; t += 1) {
-    let r = M[t],
-      c = r.x,
-      u = r.y * J,
-      gate = (fr) => a(e.add.sprite(c, u + 6, `portais`, fr).setOrigin(0.5, 1).setScale(PIXEL).setDepth(q(r.y))),
-      d = gate(9 + t),
-      f = gate(t - 1).setVisible(!1),
-      p = a(
-        e.add
-          .image(c, u - 40, n)
-          .setTint(U.violet)
-          .setScale(0.8)
-          .setAlpha(0)
-          .setBlendMode(l.default.BlendModes.ADD)
-          .setDepth(q(r.y) + 1),
-      ),
-      m = a(
-        e.add
-          .text(c, u - 96, String(t), {
-            fontFamily: `Cinzel, Georgia, serif`,
-            fontSize: `13px`,
-            color: `#f2c46b`,
-            stroke: `#0d0f1a`,
-            strokeThickness: 3,
-          })
-          .setOrigin(0.5, 0.5)
-          .setDepth(q(r.y) + 2),
-      );
-    s.set(t, { index: t, x: c, y: r.y, locked: d, opened: f, glow: p, label: m, unlocked: !1 });
-  }
-  let c = (e) => {
-    (e.locked.setVisible(!e.unlocked),
-      e.opened.setVisible(e.unlocked),
-      e.glow.setVisible(e.unlocked),
-      e.label.setColor(e.unlocked ? `#f2c46b` : `#7d7480`));
-  };
-  for (let e of s.values()) c(e);
-  i.push((e) => {
-    for (let t of s.values()) {
-      if (!t.unlocked) continue;
-      let n = 0.45 + 0.25 * Math.sin(e / 420 + t.index);
-      t.glow.setAlpha(n);
-    }
-  });
-  let u = K(e, `gate-main`, { left: 60, right: 60, top: 140, bottom: 10 }, (e, t, n) => dt(e, t, n, 1.6, !0)),
-    d = N.find((e) => e.kind === `main-portal`),
-    f = d?.x ?? 800,
-    p = d?.y ?? 118;
-  let m = a(
-    e.add
-      .image(f, p * J - 60, n)
-      .setTint(U.violetLight)
-      .setScale(2.2)
-      .setBlendMode(l.default.BlendModes.ADD)
-      .setDepth(q(p) + 1),
-  );
-  (a(
-    e.add
-      .text(f, p * J - 150, `EXPEDIÇÃO`, {
-        fontFamily: `Cinzel, Georgia, serif`,
-        fontSize: `12px`,
-        color: `#f2e6ff`,
-        stroke: `#0d0f1a`,
-        strokeThickness: 3,
-      })
-      .setOrigin(0.5)
-      .setDepth(q(p) + 2),
-  ),
-    i.push((e) => m.setAlpha(0.5 + 0.2 * Math.sin(e / 360))));
-  let h = a(e.add.graphics().setDepth(-849)),
-    g = null,
-    _ = new Map(t.map((e) => [e.id, e]));
-  i.push((e) => {
-    if ((h.clear(), !g)) return;
-    let t = ie(g.x, g.y),
-      n = D.radius * 0.45;
-    (h.lineStyle(2, U.gold, 0.5 + 0.3 * Math.sin(e / 200)), h.strokeEllipse(t.x, t.y, n * 2, n * 2 * J));
-  });
-  let v = (e) => {
-    for (let t of i) t(e);
-  };
-  return {
-    setBossPortalUnlocked(e, t) {
-      let n = s.get(e);
-      n && ((n.unlocked = t), c(n));
-    },
-    setNearby(e) {
-      g = e ? (_.get(e) ?? null) : null;
-    },
-    update(e) {
-      v(e);
-    },
-    destroy() {
-      for (let e of r) e.destroy();
-      ((r.length = 0), (i.length = 0));
-    },
-  };
-}
+const X = -1e3; // profundidade do chão
 const POSTE = { scale: 2, h: 74, flameFromBase: 0.78 };
 function posteMagico(e, bx, by, d, glow, add, ups) {
   add(e.add.image(bx, by, `poste`).setOrigin(0.5, 1).setScale(POSTE.scale).setDepth(d));
@@ -1428,100 +596,146 @@ function posteMagico(e, bx, by, d, glow, add, ups) {
     core.setAlpha(0.08 + 0.75 * k);
   });
 }
-function tn(e, t, n, r, i) {
-  let a = { x: t.x, y: t.y * J },
-    o = q(t.y),
-    s = (e) => lt[e],
-    c = ``,
-    u = { left: 20, right: 20, top: 60, bottom: 8 },
-    d = () => void 0,
-    f = !1;
-  switch (t.kind) {
-    case `tree`:
-      ((c = `prop-tree`), (u = { left: 34, right: 34, top: 88, bottom: 8 }), (d = rt));
-      break;
-    case `lamp`: {
-      ((c = `prop-lamp`), (u = { left: 12, right: 12, top: 74, bottom: 8 }), (d = it));
-      r(
-        e.add
-          .image(a.x, a.y, n)
-          .setTint(U.warm)
-          .setScale(3.2, 1.5)
-          .setAlpha(0.2)
-          .setBlendMode(l.default.BlendModes.ADD)
-          .setDepth(-900),
-      );
-      let s = r(
-          e.add
-            .image(a.x, a.y - 62, n)
-            .setTint(U.warm)
-            .setScale(0.9)
-            .setAlpha(0.7)
-            .setBlendMode(l.default.BlendModes.ADD)
-            .setDepth(o + 1),
-        ),
-        f = t.x * 0.013 + t.y * 0.007;
-      i.push((e) => s.setAlpha(0.6 + 0.12 * Math.sin(e / 260 + f)));
-      break;
+const NPCS = {
+  trainer: { tex: `knightIdle`, anim: `trainer-idle`, esc: 2, oy: 0.6, nome: `Treinador` },
+  merchant: { tex: `vikingIdle`, anim: `merchant-idle`, esc: 1.9, oy: 0.6, nome: `Mercador` },
+  banker: { tex: `koboldIdle`, anim: `banker-idle`, esc: 1.15, oy: 0.6, nome: `Banco` },
+  tecela: { tex: `tecela`, esc: PIXEL, oy: 46 / 48, nome: `Tecelã de Almas` },
+};
+const PLACA = { fontFamily: `Cinzel, Georgia, serif`, fontSize: `12px`, color: `#d9cfe8`, stroke: `#0b0a12`, strokeThickness: 3 };
+// Cidade ou labirinto: desenha tudo e devolve como atualizar e desmontar.
+function en(e, lugar) {
+  let r = [],
+    ups = [],
+    a = (o) => (r.push(o), o),
+    glow = te(e),
+    s = new Map(),
+    placa = (x, y, t, d) => a(e.add.text(x, y, t, PLACA).setOrigin(0.5).setDepth(d).setResolution(2)),
+    luz = (x, y, cor, sx, sy, alpha, d) => a(e.add.image(x, y, glow).setTint(cor).setScale(sx, sy).setAlpha(alpha).setBlendMode(l.default.BlendModes.ADD).setDepth(d));
+  if (lugar === `cidade`) {
+    a(e.add.image(0, 0, `city-ground-map`).setOrigin(0, 0).setScale(PIXEL).setDepth(X));
+    for (let p of POSTES) posteMagico(e, p.x, p.y, p.y, glow, a, ups);
+    for (let [x, y, q] of CITY_MAP.enfeites) a(e.add.image(x, y + 4, `adornos`, q).setOrigin(0.5, 50 / 52).setScale(PIXEL).setDepth(y));
+    for (let [k, n] of Object.entries(NPCS)) {
+      let [x, y] = CITY_MAP[k],
+        im = a(e.add.sprite(x, y, n.tex, 0).setOrigin(0.5, n.oy).setScale(n.esc).setDepth(y));
+      a(e.add.ellipse(x, y + 2, 44, 14, 0x0a0612, 0.4).setDepth(y - 0.5));
+      n.anim ? im.play(n.anim) : ups.push((t) => im.setPosition(x, y + Math.round(Math.sin(t / 420)) * PIXEL));
+      placa(x, y - 104, n.nome, y + 2);
     }
-    case `fountain`:
-      return;
-    case `crate`:
-      ((c = `prop-crate`), (u = { left: 12, right: 12, top: 22, bottom: 6 }), (d = ot));
-      break;
-    case `flowerbed`:
-      ((c = `prop-flowers`), (u = { left: 20, right: 20, top: 6, bottom: 6 }), (d = st), (f = !0));
-      break;
-    case `stall`:
-      ((c = `prop-stall`), (u = { left: 40, right: 40, top: 60, bottom: 10 }), (d = ct));
-      break;
-    case `npc-trainer`:
-    case `npc-merchant`:
-    case `npc-banker`: {
-      let e = s(t.kind.replace(`npc-`, ``));
-      ((c = `npc-${t.kind}`), (u = { left: 18, right: 18, top: 68, bottom: 6 }), (d = () => {}));
-      break;
+    let [px, py] = CITY_MAP.portal,
+      brilho = luz(px, py - 40, 0xa07cff, 2, 2, 0.4, py + 1);
+    a(e.add.sprite(px, py - 40, `portalSwirl`, 0).setScale(PIXEL).setDepth(py).play(`portal-spin`));
+    ups.push((t) => brilho.setAlpha(0.35 + 0.12 * Math.sin(t / 360)));
+    placa(px, py - 104, `Expedição`, py + 2);
+    let [dx, dy] = CITY_MAP.porta,
+      vao = luz(dx, dy - 70, 0x8a5cff, 1.4, 1.4, 0.3, dy + 1);
+    a(e.add.image(dx, dy, `portoes`, 2).setOrigin(0.5, 1).setScale(PIXEL).setDepth(dy));
+    ups.push((t) => vao.setAlpha(0.25 + 0.12 * Math.sin(t / 500)));
+    placa(dx, dy - 200, `Labirinto dos Chefes`, dy + 2);
+  } else {
+    a(e.add.image(0, 0, labTextura(e)).setOrigin(0, 0).setScale(PIXEL).setDepth(X));
+    // escuridão em degraus que acompanha o herói
+    let trevas = a(e.add.image(0, 0, trevasTextura(e)).setScale(4).setDepth(9e4));
+    ups.push(() => trevas.setPosition(e.pos.x, e.pos.y - 30));
+    LAB.braseiros.forEach((b, i) => {
+      let im = a(e.add.sprite(b.x, b.y, `braseiro`, 0).setOrigin(0.5, 46 / 48).setScale(PIXEL).setDepth(b.y)),
+        halo = luz(b.x, b.y - 60, 0xff9a4a, 2.4, 2, 0.3, 9e4 + 1),
+        chao = luz(b.x, b.y, 0xff7a2a, 3, 1.4, 0.2, X + 1);
+      ups.push((t) => {
+        im.setFrame(Math.floor(t / 130 + i) & 3);
+        let k = 0.85 + 0.15 * Math.sin(t / 90 + i * 2);
+        (halo.setAlpha(0.32 * k), chao.setAlpha(0.3 * k));
+      });
+    });
+    a(e.add.image(LAB.spawn.x, LAB.spawn.y, `portoes`, 2).setOrigin(0.5, 1).setScale(1).setDepth(LAB.spawn.y));
+    placa(LAB.spawn.x, LAB.spawn.y - 104, `Saída`, 9e4 + 2);
+    for (let b of ii) {
+      let q = LAB.portoes[b.portal],
+        fim = b.portal === 10,
+        im = a(e.add.sprite(q.x, q.y + 6, fim ? `portoes` : `portais`, 0).setOrigin(0.5, 1).setScale(PIXEL).setDepth(q.y)),
+        g = luz(q.x, q.y - (fim ? 90 : 44), b.palette.accent, fim ? 2.6 : 1.2, fim ? 2.6 : 1.2, 0, 9e4 + 1),
+        t = placa(q.x, q.y - (fim ? 206 : 106), ``, 9e4 + 2).setAlign(`center`),
+        o = {
+          aberto: !1,
+          pinta() {
+            im.setFrame(fim ? (o.aberto ? 0 : 1) : o.aberto ? b.portal - 1 : 9 + b.portal);
+            t.setText(o.aberto ? `${b.portal} · ${b.name}` : `${b.portal} · Selado\nvença a horda ${b.requiredWave}`).setColor(o.aberto ? `#f2d08a` : `#b7b0cc`);
+            o.aberto || g.setAlpha(0);
+          },
+        };
+      (o.pinta(), s.set(b.portal, o));
+      ups.push((tm) => o.aberto && g.setAlpha(0.28 + 0.14 * Math.sin(tm / 420 + b.portal)));
     }
-    default:
-      return;
   }
-  let p = K(e, c, u, d),
-    m = f ? oe : o;
-  if (
-    (r(e.add.image(a.x, a.y, p.key).setOrigin(p.originX, p.originY).setDepth(m)),
-    t.kind.startsWith(`npc-`) &&
-      r(
-        e.add
-          .sprite(
-            a.x,
-            a.y,
-            { "npc-trainer": `knightIdle`, "npc-merchant": `vikingIdle`, "npc-banker": `koboldIdle` }[t.kind],
-            0,
-          )
-          .setOrigin(0.5, 0.6)
-          .setScale({ "npc-trainer": 2, "npc-merchant": 1.9, "npc-banker": 1.15 }[t.kind])
-          .setDepth(m)
-          .play({ "npc-trainer": `trainer-idle`, "npc-merchant": `merchant-idle`, "npc-banker": `banker-idle` }[t.kind]),
-      ),
-    t.kind.startsWith(`npc-`) || t.kind === `stall`)
-  ) {
-    let n = { "npc-trainer": `Treinador`, "npc-merchant": `Mercador`, "npc-banker": `Banco`, stall: `` }[
-      t.kind
-    ];
-    0 &&
-      r(
-        e.add
-          .text(a.x, a.y - 74, n, {
-            fontFamily: `Cinzel, Georgia, serif`,
-            fontSize: `11px`,
-            color: `#f2e6ff`,
-            backgroundColor: `#0d0f1ad9`,
-            padding: { x: 4, y: 2 },
-          })
-          .setOrigin(0.5)
-          .setDepth(o + 3),
-      );
+  return {
+    setBossPortalUnlocked(n, v) {
+      let o = s.get(n);
+      o && ((o.aberto = v), o.pinta());
+    },
+    update(t) {
+      for (let f of ups) f(t);
+    },
+    destroy() {
+      for (let o of r) o.destroy();
+      ((r.length = 0), (ups.length = 0));
+    },
+  };
+}
+// Chão e paredes do labirinto numa textura de 32 pixels por casa.
+function labTextura(e) {
+  let key = `lab-mapa`;
+  if (e.textures.exists(key)) return key;
+  let W = LAB_MAPA[0].length,
+    H = LAB_MAPA.length,
+    tex = e.textures.createCanvas(key, W * 32, H * 32),
+    c = tex.getContext(),
+    src = e.textures.get(`lab-ladrilhos`).getSourceImage(),
+    em = (x, y) => LAB_MAPA[y]?.[x] ?? `#`,
+    h = (x, y) => (Math.imul(x * 73856093, 19349663) ^ Math.imul(y * 83492791, 2654435)) >>> 0;
+  c.imageSmoothingEnabled = !1;
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      let t = em(x, y),
+        sala = (a) => a === `,` || a === `X` || (y < 6 && a === `b`),
+        v = h(x, y) >>> 4,
+        sul = em(x, y + 1),
+        n;
+      if (t === `#`) n = sul === `#` ? 14 + (v & 1) : sala(sul) ? 16 + (v & 1) : v % 9 === 0 ? 12 + (v & 1) : 8 + (v & 3);
+      else n = sala(t) ? 6 + (v & 1) : v % 6;
+      c.drawImage(src, n * 32, 0, 32, 32, x * 32, y * 32, 32, 32);
+      let sombra = (al, ...q) => ((c.fillStyle = `rgba(6,4,12,${al})`), c.fillRect(...q));
+      if (t !== `#`) {
+        em(x, y - 1) === `#` && (sombra(0.5, x * 32, y * 32, 32, 4), sombra(0.25, x * 32, y * 32 + 4, 32, 4));
+        em(x - 1, y) === `#` && sombra(0.3, x * 32, y * 32, 3, 32);
+        em(x + 1, y) === `#` && sombra(0.3, x * 32 + 29, y * 32, 3, 32);
+      }
+    }
+  tex.refresh();
+  tex.setFilter(l.default.Textures.FilterMode.NEAREST);
+  return key;
+}
+// Véu escuro com um círculo claro no meio, em degraus para combinar com o pixel dos sprites.
+function trevasTextura(e) {
+  let key = `lab-trevas`;
+  if (e.textures.exists(key)) return key;
+  let W = 480,
+    H = 320,
+    tex = e.textures.createCanvas(key, W, H),
+    c = tex.getContext();
+  c.fillStyle = `rgba(6,4,14,.8)`;
+  c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = `destination-out`;
+  for (let r of [96, 80, 66, 54, 44]) {
+    c.fillStyle = `rgba(0,0,0,.42)`;
+    for (let y = -r; y <= r; y++) {
+      let L = Math.round(Math.sqrt(r * r - y * y));
+      c.fillRect(W / 2 - L, H / 2 + Math.round(y * 0.8), L * 2, 1);
+    }
   }
+  tex.refresh();
+  tex.setFilter(l.default.Textures.FilterMode.NEAREST);
+  return key;
 }
 var nn = { vanguard: U.classVanguard, reaper: U.classReaper, arcanist: U.classArcanist },
   rn = class {
@@ -1549,7 +763,7 @@ var nn = { vanguard: U.classVanguard, reaper: U.classReaper, arcanist: U.classAr
         dx = p.x - (this.lastIx ?? p.x),
         dy = p.y - (this.lastIy ?? p.y);
       ((this.lastIx = p.x), (this.lastIy = p.y));
-      (this.applyPosition(e.pos, t + (e.stairLift || 0)),
+      (this.applyPosition(e.pos, t),
         heroUpdate(this.sprite, dx, dy, !!e.moving && !e.dashing, undefined, e.timeMs),
         this.sprite.setAlpha(e.dashing ? 0.6 : 1));
     }
@@ -1647,7 +861,7 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
       activeAbility: {
         id: `vanguard_charge`,
         name: `Investida`,
-        description: `Avança sem poder ser ferido, atordoa quem estiver no caminho e recebe 35% menos dano por 3 s.`,
+        description: `Avança sem poder ser ferido, atordoa quem estiver no caminho e recebe 32% menos dano por 3 s.`,
         cooldownSeconds: 7,
         durationSeconds: 0,
         stunSeconds: 1.2,
@@ -1655,7 +869,7 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
         damageMultiplier: 3.2,
         effect: `dash-impact`,
       },
-      passive: { name: `Couraça`, description: `+8% de vida máxima e +8 de defesa.`, modifiers: { maxHpPct: 8, defensePct: 8 } },
+      passive: { name: `Couraça`, description: `+8% de vida máxima, +8 de defesa e 1% do dano causado vira vida.`, modifiers: { maxHpPct: 8, defensePct: 8, lifestealPct: 1 } },
     },
     reaper: {
       id: `reaper`,
@@ -1677,8 +891,8 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
       },
       passive: {
         name: `Sede Espectral`,
-        description: `+3% do dano causado vira vida e +12 de defesa.`,
-        modifiers: { lifestealPct: 3, defensePct: 12 },
+        description: `+2% do dano causado vira vida e +12 de defesa.`,
+        modifiers: { lifestealPct: 2, defensePct: 12 },
       },
     },
     arcanist: {
@@ -1702,8 +916,8 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
       },
       passive: {
         name: `Afinidade Elemental`,
-        description: `+12% de chance de efeito elemental.`,
-        modifiers: { effectChancePct: 12 },
+        description: `+12% de chance de efeito elemental e +10% de vida máxima.`,
+        modifiers: { effectChancePct: 12, maxHpPct: 10 },
       },
     },
   },
@@ -1814,13 +1028,13 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `v_vit`,
       name: `Couraça`,
-      description: `+4% de vida máxima por rank`,
+      description: `+3% de vida máxima por rank`,
       branch: `sobrevivencia`,
       cls: `vanguard`,
       maxRank: 5,
       costPerRank: 1,
       requires: [],
-      perRank: { maxHpPct: 4 },
+      perRank: { maxHpPct: 3 },
     },
     {
       id: `v_guard`,
@@ -1836,47 +1050,47 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `v_leech`,
       name: `Sede de Sangue`,
-      description: `+2% do dano causado vira vida por rank`,
+      description: `+1% do dano causado vira vida por rank`,
       branch: `sobrevivencia`,
       cls: `vanguard`,
       maxRank: 3,
       costPerRank: 1,
       requires: [{ skillId: `v_guard`, rank: 2 }],
-      perRank: { lifestealPct: 2 },
+      perRank: { lifestealPct: 1 },
     },
     {
       id: `v_bast`,
       name: `Muralha Viva`,
-      description: `+5% de vida máxima por rank`,
+      description: `+4% de vida máxima por rank`,
       branch: `sobrevivencia`,
       cls: `vanguard`,
       maxRank: 3,
       costPerRank: 1,
       requires: [{ skillId: `v_guard`, rank: 1 }],
-      perRank: { maxHpPct: 5 },
+      perRank: { maxHpPct: 4 },
       cond: { type: `boss`, value: 2, label: `Derrotar o chefe 2` },
     },
     {
       id: `r_edge`,
       name: `Fio Afiado`,
-      description: `+6% de dano por rank`,
+      description: `+9% de dano por rank`,
       branch: `ataque`,
       cls: `reaper`,
       maxRank: 5,
       costPerRank: 1,
       requires: [],
-      perRank: { damagePct: 6 },
+      perRank: { damagePct: 9 },
     },
     {
       id: `r_spin`,
       name: `Giro Rápido`,
-      description: `+6% de velocidade de ataque por rank`,
+      description: `+8% de velocidade de ataque por rank`,
       branch: `ataque`,
       cls: `reaper`,
       maxRank: 4,
       costPerRank: 1,
       requires: [{ skillId: `r_edge`, rank: 2 }],
-      perRank: { attackSpeedPct: 6 },
+      perRank: { attackSpeedPct: 8 },
     },
     {
       id: `r_spec`,
@@ -1960,24 +1174,24 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
     {
       id: `r_def`,
       name: `Véu Frio`,
-      description: `+4% de defesa por rank`,
+      description: `+6% de defesa por rank`,
       branch: `sobrevivencia`,
       cls: `reaper`,
       maxRank: 3,
       costPerRank: 1,
       requires: [{ skillId: `r_vamp`, rank: 1 }],
-      perRank: { defensePct: 4 },
+      perRank: { defensePct: 6 },
     },
     {
       id: `r_hp`,
       name: `Carne Sombria`,
-      description: `+4% de vida máxima por rank`,
+      description: `+6% de vida máxima por rank`,
       branch: `sobrevivencia`,
       cls: `reaper`,
       maxRank: 4,
       costPerRank: 1,
       requires: [{ skillId: `r_vamp`, rank: 2 }],
-      perRank: { maxHpPct: 4 },
+      perRank: { maxHpPct: 6 },
     },
     {
       id: `r_drain`,
@@ -2359,7 +1573,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-2`,
       portal: 2,
-      requiredWave: 10,
+      requiredWave: 8,
       name: `Mãe das Marés Cinzentas`,
       title: `Voz que afoga`,
       palette: { body: 2902635, accent: 8374504, glow: 0xbfe9ff },
@@ -2376,7 +1590,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-3`,
       portal: 3,
-      requiredWave: 15,
+      requiredWave: 11,
       name: `Eco Sem Rosto`,
       title: `O que repete tua voz`,
       palette: { body: 3877455, accent: 0xb08cff, glow: 0xd9c7ff },
@@ -2393,7 +1607,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-4`,
       portal: 4,
-      requiredWave: 20,
+      requiredWave: 14,
       name: `Titã de Vidro Quebrado`,
       title: `Colosso de estilhaços`,
       palette: { body: 2768207, accent: 0x9be3ff, glow: 0xe0f7ff },
@@ -2410,7 +1624,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-5`,
       portal: 5,
-      requiredWave: 25,
+      requiredWave: 17,
       name: `Rei-Corvo das Tempestades`,
       title: `Senhor das asas de raio`,
       palette: { body: 1711403, accent: 6122454, glow: 0xa7b4ff },
@@ -2427,7 +1641,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-6`,
       portal: 6,
-      requiredWave: 30,
+      requiredWave: 20,
       name: `Ceifeiro das Estações Perdidas`,
       title: `Quem colhe o tempo`,
       palette: { body: 4151866, accent: 0xb5d48a, glow: 0xe2f5b8 },
@@ -2444,7 +1658,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-7`,
       portal: 7,
-      requiredWave: 35,
+      requiredWave: 23,
       name: `Arauto das Brasas Eternas`,
       title: `Fogo que nunca apaga`,
       palette: { body: 5906196, accent: 0xff6a2a, glow: 0xffc27a },
@@ -2461,7 +1675,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-8`,
       portal: 8,
-      requiredWave: 40,
+      requiredWave: 26,
       name: `Colosso de Sal e Ossos`,
       title: `Montanha de tudo que foi`,
       palette: { body: 9210496, accent: 0xe8e2d0, glow: 0xfffbea },
@@ -2478,7 +1692,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-9`,
       portal: 9,
-      requiredWave: 45,
+      requiredWave: 29,
       name: `Senhor do Vazio Dourado`,
       title: `Coroa que devora a luz`,
       palette: { body: 2826512, accent: 0xd9a441, glow: 0xffe08a },
@@ -2495,7 +1709,7 @@ var dr = `material-boss-shard`,
     {
       id: `boss-10`,
       portal: 10,
-      requiredWave: 50,
+      requiredWave: 33,
       name: `Coração Coroado de Estrelas Mortas`,
       title: `O fim que pulsa`,
       palette: { body: 1773358, accent: 0xc86bff, glow: 0xffffff },
@@ -2728,14 +1942,14 @@ const MON_ANIMS = {
   mimicboss: folhaPadrao(`assets/monsters/padrao/mimicboss.png`, 144, 35, 33, 0, 30, 42, { idle: [0, 8, 6], walk: [9, 17, 8], attack: [18, 30, 12], hurt: [31, 34, 16], death: [35, 41, 9] }),
   // </padrao>
 };
-// Tamanho de pixel único: 1 pixel de qualquer sprite = 2 do mundo, igual ao herói. Chefe-aliado aparece pela metade.
-const PIXEL = 2;
+// Tamanho de pixel único: 1 pixel de qualquer sprite = 2 do mundo, igual ao herói. Chefe-aliado aparece com um terço.
 // Altura, a partir do chão, por onde passam os tiros e os golpes.
 const TIRO_ALT = 26,
   GOLPE_ALT = 20;
-const monEsc = (tid, aliado) => (aliado && tid.startsWith(`chefe`) ? 1 : PIXEL);
+const monEsc = (tid, aliado) => (aliado && tid.startsWith(`chefe`) ? PIXEL / 3 : PIXEL);
 
-// Chefes desenhados por tools/gerar_chefes.py: uma linha de 26 quadros de 116x116 por chefe, pés em y=108.
+// Chefes desenhados por tools/gerar_chefes.py: 26 quadros por chefe em duas linhas; pés em 108/116 da altura.
+// Os nove primeiros têm quadros de 174x174 e o chefe final de 220x220.
 const CHEFE_SHEETS = [
   `assets/bosses/chefe-1.png`,
   `assets/bosses/chefe-2.png`,
@@ -2749,15 +1963,21 @@ const CHEFE_SHEETS = [
   `assets/bosses/chefe-10.png`,
 ];
 CHEFE_SHEETS.forEach((file, i) => {
-  let q = (start, end, fps, loop = false) => ({ file, fw: 116, fh: 116, start, end, fps, loop });
+  let t = i === 9 ? 220 : 174,
+    q = (start, end, fps, loop = false) => ({ file, fw: t, fh: t, start, end, fps, loop });
   MON_ANIMS[`chefe${i + 1}`] = {
     footY: 108 / 116,
-    alt: 84,
-    larg: 58,
+    alt: Math.round((84 * t) / 116),
+    larg: Math.round((58 * t) / 116),
     voa: 0,
     anims: { idle: q(0, 3, 6, true), walk: q(4, 9, 9, true), cast: q(10, 12, 7), attack: q(13, 16, 12), hurt: q(17, 18, 12), death: q(19, 25, 8) },
   };
 });
+// Totem que protege os chefes: um desenho parado.
+{
+  let q = { file: `assets/bosses/totem.png`, fw: 48, fh: 64, start: 0, end: 0, fps: 1, loop: true };
+  MON_ANIMS.totem = { footY: 62 / 64, alt: 46, larg: 26, voa: 0, anims: { idle: q, walk: q, attack: q, hurt: q } };
+}
 // Cada monstro tem uma folha só, com todas as animações.
 const monTex = (tid) => `mon-${tid}`;
 const HORDE = {
@@ -2765,57 +1985,62 @@ const HORDE = {
   minionsMax: 5,
   soulMinionsMax: 3,
   minionRespawnSeconds: 5,
-  bossHpMult: 14,
-  bossDamageMult: 1.5,
-  bossRadius: 32,
+  // força do n-ésimo chefe de horda em relação ao monstro comum da mesma horda
+  bossHpMult: (k) => 4 + 7 * k,
+  bossDamageMult: (k) => 0.85 + 0.25 * k,
   enrageSeconds: 90,
   minionHpMult: 0.8,
   minionSpeedMult: 1.1,
   minionDamageMult: 0.8,
 };
-const POWER_KINDS = [
-  { id: `dano`, name: `Fúria`, base: 0.12, label: `de dano` },
-  { id: `vida`, name: `Couraça`, base: 0.15, label: `de vida` },
-  { id: `vel`, name: `Celeridade`, base: 0.1, label: `de velocidade` },
+// Almas de chefe. O nível (1 a 6) dá a cor, a mesma das raridades dos itens; o aspecto vem do chefe que a deixou.
+const SOUL_RARITY = [`common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`];
+const SOUL_CORES = [0xb9bcc8, 0x5fd35f, 0x4da6ff, 0xa855f7, 0xffa23a, 0xff4f7b];
+const SOUL_FORCA = [1, 1.7, 2.6, 3.8, 5.4, 7.5]; // quanto o bônus do aspecto rende em cada nível
+const ROMANO = [`I`, `II`, `III`, `IV`, `V`, `VI`];
+const pct = (v) => `${String(Math.round(v * 10) / 10).replace(`.`, `,`)}%`;
+const SOUL_ASPECTOS = [
+  { id: `muralha`, name: `Muralha`, txt: (k) => `−${pct(3 * k)} de dano recebido e devolve ${pct(40 * k)} do golpe a quem bater` },
+  { id: `mare`, name: `Maré`, txt: (k) => `Regenera ${pct(0.12 * k)} da vida por segundo e cura ${pct(0.8 * k)} a cada 15 abates` },
+  { id: `eco`, name: `Eco`, txt: (k) => `${pct(Math.min(60, 4 * k))} de chance de o ataque se repetir com 60% do dano` },
+  { id: `estilhaco`, name: `Estilhaço`, txt: (k) => `+${pct(1.5 * k)} de crítico; cada crítico solta cacos com ${pct(12 * k)} do dano` },
+  { id: `tempestade`, name: `Tempestade`, txt: (k) => `A cada 7 ataques, um raio atinge 4 inimigos com ${pct(45 * k)} do dano` },
+  { id: `colheita`, name: `Colheita`, txt: (k) => `Cada abate dá +${pct(0.35 * k)} de dano por 6 s (até 25 vezes)` },
+  { id: `combustao`, name: `Combustão`, txt: (k) => `${pct(Math.min(70, 7 * k))} de chance de o monstro explodir ao morrer (${pct(60 + 12 * k)} do dano)` },
+  { id: `ossos`, name: `Ossos`, txt: (k) => `+${pct(3.5 * k)} de vida máxima e +${pct(1.2 * k)} de dano` },
+  { id: `vazio`, name: `Vazio`, txt: (k) => `Poderes, Q e F recarregam ${pct(2.5 * k)} mais rápido; a cada 6 s um pulso atrai e fere (${pct(20 * k)} do dano)` },
+  { id: `coroa`, name: `Coroa`, txt: (k) => `+${pct(2.4 * k)} de dano, +${pct(1 * k)} de velocidade de ataque e +${pct(0.8 * k)} de crítico` },
 ];
-const SOUL_RARITY = [`common`, `uncommon`, `rare`, `legendary`, `mythic`];
-const SOUL_RARITY_NAME = { common: `Comum`, uncommon: `Incomum`, rare: `Raro`, legendary: `Lendário`, mythic: `Mítico` };
-function hslInt(h, sat, lig) {
-  const c = (1 - Math.abs(2 * lig - 1)) * sat,
-    x = c * (1 - Math.abs(((h / 60) % 2) - 1)),
-    m = lig - c / 2,
-    hh = ((h % 360) + 360) % 360;
-  let r = 0,
-    g = 0,
-    b = 0;
-  if (hh < 60) [r, g, b] = [c, x, 0];
-  else if (hh < 120) [r, g, b] = [x, c, 0];
-  else if (hh < 180) [r, g, b] = [0, c, x];
-  else if (hh < 240) [r, g, b] = [0, x, c];
-  else if (hh < 300) [r, g, b] = [x, 0, c];
-  else [r, g, b] = [c, 0, x];
-  return (Math.round((r + m) * 255) << 16) | (Math.round((g + m) * 255) << 8) | Math.round((b + m) * 255);
+const FUSAO_CUSTO = [300, 900, 2600, 7500, 21000]; // ouro para juntar 3 almas do nível 1, 2, 3, 4 ou 5
+const soulLevel = (s) => Math.max(1, SOUL_RARITY.indexOf(s?.rarity) + 1);
+// Almas de saves antigos não têm aspecto: ele sai do chefe da aparência.
+const soulAspecto = (s) => {
+  let n = s?.aspecto ?? +(/^chefe(\d+)$/.exec(s?.skin ?? ``)?.[1] ?? 0);
+  if (!n) for (let ch of String(s?.id ?? ``)) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
+  return ((n - 1 + 10) % 10) + 1;
+};
+const soulNome = (s) => `Alma de ${SOUL_ASPECTOS[soulAspecto(s) - 1].name} ${ROMANO[soulLevel(s) - 1]}`;
+function novaAlma(nivel, aspecto, seq) {
+  return { id: `soul-${Date.now().toString(36)}-${seq}`, rarity: SOUL_RARITY[nivel - 1], aspecto, skin: `chefe${aspecto}` };
 }
-function soulColor(seq) {
-  return hslInt((seq * 137.508) % 360, 0.75, 0.6);
+// Soma dos aspectos das almas equipadas: `{muralha: k, …}`.
+function soulSoma(list) {
+  let f = Object.fromEntries(SOUL_ASPECTOS.map((a) => [a.id, 0]));
+  for (let s of list) s && (f[SOUL_ASPECTOS[soulAspecto(s) - 1].id] += SOUL_FORCA[soulLevel(s) - 1]);
+  return f;
 }
 let ACTIVE_SIM = null;
-const SOUL_PRICE = { common: 500, uncommon: 1200, rare: 3000, legendary: 8000, mythic: 18000 };
+const SOUL_PRICE = { common: 150, uncommon: 550, rare: 2000, epic: 6500, legendary: 20000, mythic: 60000 };
 function soulPrice(s) {
   return SOUL_PRICE[s?.rarity] ?? 10000;
 }
-function soulColorOf(s) {
-  if (s && s.color != null) return s.color;
-  let h = 0;
-  for (let ch of String(s?.id ?? ``)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return hslInt(h % 360, 0.75, 0.6);
-}
+const soulColorOf = (s) => SOUL_CORES[soulLevel(s) - 1];
 function attachSoulTip(el, s) {
   el.addEventListener(`mouseenter`, () => {
     let t = itemTipEl();
     t.innerHTML = ``;
     let name = document.createElement(`strong`);
-    name.textContent = s.name;
+    name.textContent = soulNome(s);
     name.style.color = colorHex(soulColorOf(s));
     let body = document.createElement(`div`);
     body.style.cssText = `margin-top:6px;border-top:1px solid #333;padding-top:4px`;
@@ -2840,25 +2065,13 @@ function attachSoulTip(el, s) {
 function colorHex(c) {
   return `#${((c >>> 0) & 0xffffff).toString(16).padStart(6, `0`)}`;
 }
-function bonusMult(bv, kind) {
-  return bv && bv.bonus && bv.bonus.kind === kind ? 1 + bv.bonus.value : 1;
-}
-function soulMult(soul, kind) {
-  return soul && soul.bonus && soul.bonus.kind === kind ? 1 + soul.bonus.value : 1;
-}
-// Dano da alma aliada em relação ao golpe do herói, por raridade.
-const SOUL_POWER = { common: 0.5, uncommon: 0.6, rare: 0.7, legendary: 0.8, mythic: 0.95 };
-const soulPower = (s) => SOUL_POWER[s?.rarity] ?? 0.5;
+// Dano da alma aliada em relação ao golpe do herói, por nível.
+const SOUL_POWER = [0.35, 0.45, 0.55, 0.7, 0.85, 1.05];
+const soulPower = (s) => SOUL_POWER[soulLevel(s) - 1];
 function soulInfoText(s) {
   if (!s) return ``;
-  const k = POWER_KINDS.find((x) => x.id === (s.bonus && s.bonus.kind));
-  return [
-    s.name,
-    `Raridade: ${SOUL_RARITY_NAME[s.rarity] || `Comum`}`,
-    `Aparência: ${s.skin || `—`}`,
-    `Minions: ${s.minionSkin || `—`}`,
-    `Poder: ${k ? `${k.name} +${Math.round(s.bonus.value * 100)}% ${k.id === `vida` ? `de respawn dos minions` : k.label}` : `—`}`,
-  ].join(`\n`);
+  let n = soulLevel(s);
+  return [soulNome(s), `Nível ${n} · ${RARITY_LABEL[s.rarity] ?? `Comum`}`, SOUL_ASPECTOS[soulAspecto(s) - 1].txt(SOUL_FORCA[n - 1]), `O aliado golpeia com ${Math.round(soulPower(s) * 100)}% do seu dano`].join(`\n`);
 }
 function pickSkin(rng) {
   return HORDE_SKINS[Math.floor(rng.next() * HORDE_SKINS.length)].id;
@@ -2915,7 +2128,7 @@ const ICONES_SRC = `assets/sprites/icones.png`,
   ICONE_COLS = 20,
   ICONE_FAMILIAS = [
     [`sword`, 26], [`scythe`, 26], [`staff`, 26], [`relicario`, 10], [`orbe`, 10], [`amuleto`, 10], [`bossrelic`, 10],
-    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`helmet`, 47], [`armor`, 47], [`misc`, 6], [`glyph`, 16],
+    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`helmet`, 47], [`armor`, 47], [`misc`, 6], [`glyph`, 16], [`poder`, 12], [`hud`, 6],
   ],
   ICONE_BASE = {};
 ICONE_FAMILIAS.reduce((n, [k, q]) => ((ICONE_BASE[k] = n), n + q), 0);
@@ -2995,31 +2208,16 @@ function pickIconKey(scene, id) {
   scene.textures.get(key).setFilter(l.default.Textures.FilterMode.NEAREST);
   return key;
 }
-const SOUL_SRC = `assets/sprites/alma-boss.png`;
-function soulIconEl(color) {
-  let i = document.createElement(`img`);
-  i.width = 32;
-  i.height = 32;
-  i.style.imageRendering = `pixelated`;
-  if (color == null) {
-    i.src = SOUL_SRC;
-    return i;
-  }
-  let src = new Image();
-  src.onload = () => {
-    let c = document.createElement(`canvas`);
-    c.width = src.width;
-    c.height = src.height;
-    let x = c.getContext(`2d`);
-    x.drawImage(src, 0, 0);
-    x.globalCompositeOperation = `multiply`;
-    x.fillStyle = colorHex(color);
-    x.fillRect(0, 0, c.width, c.height);
-    x.globalCompositeOperation = `destination-in`;
-    x.drawImage(src, 0, 0);
-    i.src = c.toDataURL();
-  };
-  src.src = SOUL_SRC;
+// Ícone da alma: a cor e a coroa vêm do nível.
+const ALMAS_IMG = loadSheet(`assets/sprites/almas.png`);
+function soulIconEl(s) {
+  let n = soulLevel(s),
+    u = cellUrl(`alma#${n}`, { img: ALMAS_IMG, cell: (n - 1) * 4, size: 32, cols: 4 }),
+    i = document.createElement(`img`);
+  u && (i.src = u);
+  i.width = i.height = 32;
+  i.alt = ``;
+  i.className = `ico`;
   return i;
 }
 function lootHex(id) {
@@ -3218,10 +2416,8 @@ function openItemMenu(ev, title, opts) {
   document.getElementById(`ctx-menu`)?.remove();
   let m = document.createElement(`div`);
   m.id = `ctx-menu`;
-  m.style.cssText = `position:fixed;left:${ev.clientX}px;top:${ev.clientY}px;z-index:99999;background:#3e3529;border:1px solid #000;box-shadow:inset 1px 1px 0 #6b5f48,2px 2px 0 rgba(0,0,0,0.5);display:flex;flex-direction:column;min-width:140px;font:12px Georgia,serif`;
-  let head = document.createElement(`div`);
+  let head = document.createElement(`strong`);
   head.textContent = title;
-  head.style.cssText = `padding:3px 8px;color:#ff981f;border-bottom:1px solid #000;background:#2e271d;font-weight:bold`;
   m.append(head);
   let onKey = (k) => k.key === `Escape` && close();
   let close = () => {
@@ -3232,18 +2428,9 @@ function openItemMenu(ev, title, opts) {
   hideItemTip();
   for (let o of opts) {
     if (!o) continue;
-    let base = o.color || `#ffffff`,
-      b = document.createElement(`button`);
+    let b = document.createElement(`button`);
     b.textContent = o.label;
-    b.style.cssText = `padding:3px 8px;cursor:pointer;text-align:left;color:${base};background:transparent;border:0;font:inherit`;
-    b.onmouseenter = () => {
-      b.style.background = base === `#ff5c5c` ? `#7a2a2a` : `#6b5f48`;
-      b.style.color = base === `#ff5c5c` ? `#ffffff` : `#ffff00`;
-    };
-    b.onmouseleave = () => {
-      b.style.background = `transparent`;
-      b.style.color = base;
-    };
+    o.color && (b.style.color = o.color);
     b.onclick = () => {
       close();
       o.fn();
@@ -3259,35 +2446,11 @@ function openItemMenu(ev, title, opts) {
     document.addEventListener(`keydown`, onKey);
   }, 0);
 }
-function ocMini(host, text, okLabel = `Dropar`) {
+function ocMini(host, text, okLabel = `Descartar`) {
   return new Promise((resolve) => {
-    let bd = document.createElement(`div`);
-    bd.style.cssText = `position:fixed;inset:0;background:rgba(0,0,0,0.3);z-index:100000;display:flex;align-items:center;justify-content:center`;
-    let box = document.createElement(`div`);
-    box.style.cssText = `background:#1b1b22;border:1px solid #555;padding:10px 12px;min-width:160px;color:#eee;font-size:13px;display:flex;flex-direction:column;gap:8px;align-items:center`;
-    let p = document.createElement(`div`);
-    p.textContent = text;
-    let row = document.createElement(`div`);
-    row.style.cssText = `display:flex;gap:6px`;
-    let mk = (label, ok, color) => {
-      let b = document.createElement(`button`);
-      b.textContent = label;
-      b.style.cssText = `padding:4px 10px;cursor:pointer;background:#2a2a33;border:0;color:${color};font-size:12px`;
-      b.onclick = () => {
-        bd.remove();
-        resolve(ok);
-      };
-      return b;
-    };
-    row.append(mk(`Cancelar`, !1, `#eee`), mk(okLabel, !0, `#ff5c5c`));
-    box.append(p, row);
-    bd.append(box);
-    bd.addEventListener(`click`, (ev) => {
-      if (ev.target === bd) {
-        bd.remove();
-        resolve(!1);
-      }
-    });
+    let fim = (ok) => (bd.remove(), resolve(ok)),
+      bd = Z(`div`, { class: `pergunta` }, Z(`div`, {}, text, Z(`div`, { class: `row row-centro` }, ia(`Cancelar`, () => fim(!1), `ghost`), ia(okLabel, () => fim(!0), `danger`))));
+    bd.addEventListener(`click`, (ev) => ev.target === bd && fim(!1));
     document.body.append(bd);
   });
 }
@@ -3355,7 +2518,6 @@ var ca = [
         (this.notifier = sa(t)),
         (TIP_PROFILE = () => e.getProfile()),
         this.unsubs.push(
-          e.bus.on(`ui:levelup`, ({ options: o, pick: k }) => this.showLevelUp(o, k)),
           e.bus.on(`ui:inventory-request`, ({ onClose: oc }) => {
             this.hasOpenPanel() || this.showInventory(oc);
           }),
@@ -3608,10 +2770,6 @@ var ca = [
           );
           if (tab === `equip`) {
             let grid = Z(`div`, { class: `equip-grid` });
-            grid.style.cssText = `display:grid;grid-template-columns:repeat(3,54px);grid-template-areas:". helmet ." "weapon armor relic" ". . ."`;
-            grid.style.gap = `10px`;
-            grid.style.maxWidth = `420px`;
-            grid.style.margin = `0 auto`;
             let eqMenu = (key, id) => () => [
                 {
                   label: `Desequipar`,
@@ -3621,7 +2779,7 @@ var ca = [
                   },
                 },
                 {
-                  label: this.s.inRun() ? `Dropar` : `Descartar`,
+                  label: `Descartar`,
                   color: `#ff5c5c`,
                   fn: async () => {
                     if (!(await this.confirmDrop(id))) return;
@@ -3634,7 +2792,7 @@ var ca = [
               ],
               eqCell = (key, cls, glyph, label) => {
                 let i = p.equipment[key],
-                  box = Z(`div`, { class: `slot ${cls}`, title: i ? `` : label });
+                  box = Z(`div`, { class: `slot ${cls} ${i ? `rar-${ea[i.itemId]?.rarity ?? `common`}` : `slot-empty`}`, title: i ? `` : label });
                 if (i) {
                   attachItemTip(box, i.itemId, { equipped: !0 });
                   box.append(icEl(i.itemId));
@@ -3691,20 +2849,19 @@ var ca = [
             let eqRow = Z(`div`, { class: `shop-area` });
             eqRow.style.cssText = `display:flex;gap:10px;justify-content:center;`;
             eqs.forEach((s, i) => {
-              let box = Z(`div`, { class: `slot slot-bare${s ? `` : ` slot-empty`}` });
-              box.style.cssText = `width:56px;height:56px;border-radius:4px;border:2px solid ${s ? colorHex(s.color ?? 0xc9a24a) : `#3a3550`};background:#0b0a18;display:flex;align-items:center;justify-content:center;`;
+              let box = Z(`div`, { class: `slot slot-bare cell alma-eq${s ? ` rar-${s.rarity}` : ` slot-empty`}` });
               if (s) {
                 attachSoulTip(box, s);
-                box.append(Z(`span`, { class: `item-icon` }, soulIconEl(soulColorOf(s))));
+                box.append(soulIconEl(s));
                 box.addEventListener(`click`, () => run(this.s.unequipSoul(i)));
                 box.addEventListener(`contextmenu`, (ev) =>
-                  openItemMenu(ev, s.name, [
+                  openItemMenu(ev, soulNome(s), [
                     { label: `Guardar`, fn: () => run(this.s.unequipSoul(i)) },
                     {
-                      label: `Dropar`,
+                      label: `Descartar`,
                       color: `#ff6b6b`,
                       fn: async () => {
-                        if (!(await ocMini(this.host, `Dropar ${s.name}?`))) return;
+                        if (!(await ocMini(this.host, `Descartar ${soulNome(s)} para sempre?`, `Descartar`))) return;
                         run(this.s.dropSoul(`eq`, i));
                       },
                     },
@@ -3714,16 +2871,19 @@ var ca = [
               eqRow.append(box);
             });
             t.body.append(eqRow);
+            let soma = soulSoma(eqs),
+              efeitos = SOUL_ASPECTOS.filter((a) => soma[a.id] > 0);
+            t.body.append(Z(`ul`, { class: `efeitos` }, ...(efeitos.length ? efeitos.map((a) => Z(`li`, {}, Z(`strong`, {}, a.name), ` ${a.txt(soma[a.id])}`)) : [Z(`li`, {}, `Equipe almas de chefe para ganhar os efeitos delas na expedição.`)])));
             t.body.append(Z(`h3`, {}, `Almas guardadas`));
             let store = Z(`div`, { class: `bag-grid shop-area cols-10` });
             bag.forEach((s, i) => {
-              let box = Z(`div`, { class: `slot slot-bare cell${s ? `` : ` slot-empty`}` });
+              let box = Z(`div`, { class: `slot slot-bare cell${s ? ` rar-${s.rarity}` : ` slot-empty`}` });
               if (s) {
                 attachSoulTip(box, s);
-                box.append(Z(`span`, { class: `item-icon` }, soulIconEl(soulColorOf(s))));
+                box.append(soulIconEl(s));
                 box.addEventListener(`click`, () => run(this.s.equipSoul(i)));
                 box.addEventListener(`contextmenu`, (ev) =>
-                  openItemMenu(ev, s.name, [
+                  openItemMenu(ev, soulNome(s), [
                     { label: `Equipar`, fn: () => run(this.s.equipSoul(i)) },
                     {
                       label: `Vender (${soulPrice(s)} moedas)`,
@@ -3731,10 +2891,10 @@ var ca = [
                       fn: () => run(this.s.sellSoul(i)),
                     },
                     {
-                      label: `Dropar`,
+                      label: `Descartar`,
                       color: `#ff6b6b`,
                       fn: async () => {
-                        if (!(await ocMini(this.host, `Dropar ${s.name}?`))) return;
+                        if (!(await ocMini(this.host, `Descartar ${soulNome(s)} para sempre?`, `Descartar`))) return;
                         run(this.s.dropSoul(`bag`, i));
                       },
                     },
@@ -3778,7 +2938,7 @@ var ca = [
     }
     confirmDrop(id) {
       let run = this.s.inRun();
-      return ocMini(this.host, run ? `Dropar ${ta(id)} no chão?` : `Descartar ${ta(id)} para sempre?`, run ? `Dropar` : `Descartar`);
+      return ocMini(this.host, run ? `Largar ${ta(id)} no chão?` : `Descartar ${ta(id)} para sempre?`, run ? `Largar` : `Descartar`);
     }
     dropItem(it) {
       let r = this.s.drop(it.itemId, it.quantity);
@@ -3786,7 +2946,7 @@ var ca = [
     }
     dropOption(it, done) {
       return {
-        label: this.s.inRun() ? `Dropar` : `Descartar`,
+        label: `Descartar`,
         color: `#ff5c5c`,
         fn: async () => {
           if (!(await this.confirmDrop(it.itemId))) return;
@@ -3946,31 +3106,86 @@ var ca = [
         };
       n();
     }
-    showLevelUp(opts, pick) {
-      let p = this.open(`Subiu de nível!`, { closable: !1, wide: !0 });
+    // Portal com expedição pausada.
+    showExpedicao(r, continua, encerra) {
+      let p = this.open(`Expedição pausada`, {});
       p.body.append(
-        Z(`p`, {}, `Escolha uma melhoria temporária (válida só nesta expedição)`),
+        Z(`p`, {}, `Horda ${r.wave} · nível ${r.runLevel} · ${r.runKills} abates`),
+        Z(`p`, {}, `Você volta ao mesmo lugar, com os mesmos poderes. O equipamento e as almas de agora passam a valer.`),
         Z(
           `div`,
-          { class: `lvl-row` },
-          ...opts.map((id) => {
-            let u = tm.find((x) => x.id === id);
-            return Z(
-              `button`,
-              {
-                class: `lvl-card`,
-                type: `button`,
-                onclick: () => {
-                  (p.close(), pick(id));
-                },
-              },
-              icoEl(`glyph`, TM_GLYPH[id] ?? `effect`, 40),
-              Z(`strong`, {}, u ? u.name : id),
-              Z(`span`, {}, u ? u.description : ``),
-            );
-          }),
+          { class: `row row-centro` },
+          ia(`Encerrar`, async () => {
+            if (!(await ocMini(this.host, `Encerrar a expedição da horda ${r.wave}? Os poderes dela se perdem.`, `Encerrar`))) return;
+            (p.close(), encerra());
+          }, `ghost`),
+          ia(`Continuar`, () => (p.close(), continua()), `primary`),
         ),
       );
+    }
+    // Tecelã de Almas: junta 3 almas do mesmo nível em uma do nível seguinte.
+    showTecela(e) {
+      let t = this.open(`Tecelã de Almas`, { wide: !0, onClose: e }),
+        sel = [],
+        n = () => {
+          let p = this.s.getProfile(),
+            bag = p.soulBag,
+            nivel = sel.length ? soulLevel(bag[sel[0]]) : 0,
+            custo = FUSAO_CUSTO[nivel - 1] ?? 0,
+            pronto = sel.length === 3,
+            alterna = (i) => {
+              let k = sel.indexOf(i),
+                s = bag[i];
+              if (k >= 0) sel.splice(k, 1);
+              else if (soulLevel(s) >= SOUL_RARITY.length) return this.notify(`Esta alma já está no nível máximo.`, `warning`);
+              else if (sel.length && soulLevel(s) !== nivel) sel = [i];
+              else if (sel.length < 3) sel.push(i);
+              n();
+            },
+            vaga = (i) => {
+              let s = bag[sel[i]],
+                box = Z(`div`, { class: `slot slot-bare cell alma-eq${s ? ` rar-${s.rarity}` : ` slot-empty`}` });
+              s && (attachSoulTip(box, s), box.append(soulIconEl(s)), box.addEventListener(`click`, () => alterna(sel[i])));
+              return box;
+            },
+            sai = Z(`div`, { class: `slot slot-bare cell alma-eq` });
+          hideItemTip();
+          if (pronto) {
+            let f = { rarity: SOUL_RARITY[nivel], aspecto: soulAspecto(bag[sel[0]]) };
+            (attachSoulTip(sai, f), sai.append(soulIconEl(f)), sai.classList.add(`rar-${f.rarity}`));
+          } else sai.classList.add(`slot-empty`);
+          let grade = Z(`div`, { class: `bag-grid shop-area cols-10` });
+          bag.forEach((s, i) => {
+            let box = Z(`div`, { class: `slot slot-bare cell${s ? ` rar-${s.rarity}` : ` slot-empty`}${sel.includes(i) ? ` escolhida` : ``}${s && nivel && soulLevel(s) !== nivel ? ` off` : ``}` });
+            s && (attachSoulTip(box, s), box.append(soulIconEl(s)), box.addEventListener(`click`, () => alterna(i)));
+            grade.append(box);
+          });
+          t.body.replaceChildren(
+            Z(`p`, {}, `Junte 3 almas do mesmo nível. A nova alma sobe um nível e mantém o aspecto da primeira que você escolher.`),
+            Z(`div`, { class: `fusao` }, vaga(0), vaga(1), vaga(2), Z(`span`, { class: `seta` }, `→`), sai),
+            Z(
+              `div`,
+              { class: `row row-centro` },
+              ia(`Escolher 3 iguais`, () => {
+                sel = [];
+                for (let l = 1; l < SOUL_RARITY.length && sel.length < 3; l++) sel = bag.flatMap((s, i) => (s && soulLevel(s) === l ? [i] : [])).slice(0, 3);
+                sel.length < 3 && ((sel = []), this.notify(`Você ainda não tem 3 almas do mesmo nível guardadas.`));
+                n();
+              }, `ghost`),
+              ia(pronto ? `Fundir por ${custo} moedas` : `Fundir`, () => {
+                let r = this.s.fuseSouls(sel);
+                this.notify(r.ok ? `Nova alma: ${soulNome(r.soul)}.` : r.message, r.ok ? `success` : `warning`);
+                r.ok && (sel = []);
+                n();
+              }, `primary`, !pronto || p.bankGold < custo),
+            ),
+            pronto && p.bankGold < custo ? Z(`p`, {}, `Faltam ${custo - p.bankGold} moedas no banco.`) : ``,
+            Z(`h3`, {}, `Almas guardadas`),
+            grade,
+            goldLine(p.bankGold),
+          );
+        };
+      n();
     }
     showIntro(done) {
       let panel = this.open(`Bem-vindo`, { closable: !1 }),
@@ -3981,12 +3196,11 @@ var ca = [
           for (let id of tr) {
             let c = nr[id];
             list.append(
-              ia(
-                `${c.name} — ${c.description}`,
-                () => {
-                  (panel.close(), done({ gender: gender, classId: id }));
-                },
-                `ghost`,
+              Z(
+                `button`,
+                { class: `btn option`, type: `button`, onclick: () => (panel.close(), done({ gender: gender, classId: id })) },
+                icoEl(CLASS_WEAPON_FAM[id], 3, 40),
+                Z(`span`, {}, Z(`strong`, {}, c.name), c.description),
               ),
             );
           }
@@ -4006,7 +3220,7 @@ var ca = [
       let r = this.open(e, { closable: !1 });
       for (let e of t) r.body.append(Z(`p`, {}, e));
       r.body.append(
-        ia(`Voltar à cidade`, () => {
+        ia(`Continuar`, () => {
           (this.close(r), n());
         }),
       );
@@ -4036,7 +3250,7 @@ var ca = [
       e.close();
     }
   },
-  to = { base: 150, growth: 100 },
+  to = { base: 150, growth: 90, pot: 1.35 },
   no = { attribute: 1, skill: 1 },
   io = [`strength`, `agility`, `intellect`, `vitality`],
   ao = {
@@ -4056,7 +3270,7 @@ function oo(e, t) {
 }
 function so(e, t) {
   if (!Number.isInteger(e) || e < 1) throw RangeError(`level deve ser inteiro >= 1: ${e}`);
-  return t.base + e * t.growth;
+  return Math.round(t.base + t.growth * e ** t.pot);
 }
 function co(e, t, n) {
   (oo(t, `amount`), oo(e.xp, `xp`));
@@ -4926,9 +4140,9 @@ var al = class {
   };
 for (let p of P) {
   let b = ii.find((x) => p.id === `boss-portal-${x.portal}`);
-  b && (p.label = `Portal ${b.portal} · ${b.name} · horda ${b.requiredWave}`);
+  b && (p.label = `Enfrentar ${b.name}`);
 }
-const bossGold = (portal) => Math.round((600 * 1.45 ** (portal - 1)) / 10) * 10;
+const bossGold = (portal) => Math.round((550 * 1.42 ** (portal - 1)) / 10) * 10;
 function nu(e, t, n) {
   let r = new Set(t);
   if (!r.has(dl.helmet(e))) {
@@ -4961,7 +4175,7 @@ function nu(e, t, n) {
   return {
     phase: `farm`,
     grants: [{ itemId: dr, quantity: 2, kind: `material`, rewardId: null }],
-    gold: Math.round(bossGold(e.portal) * 0.6),
+    gold: Math.round(bossGold(e.portal) * 0.35),
     newRewardIds: [],
   };
 }
@@ -5070,7 +4284,6 @@ var rd = () => ({ ok: !0, value: void 0 }),
   id = (e, t) => ({ ok: !1, code: e, message: t }),
   ad = {
     returned: { message: `Você voltou à cidade.`, kind: `info` },
-    death: { message: `Você caiu. Seu progresso permanente foi preservado.`, kind: `warning` },
     "boss-victory": { message: `Chefe derrotado!`, kind: `success` },
   },
   od = class {
@@ -5113,6 +4326,12 @@ var rd = () => ({ ok: !0, value: void 0 }),
           return this.openPanel((e) => this.deps.economy.openShop(e));
         case `bank`:
           return this.openPanel((e) => this.deps.economy.openBank(e));
+        case `tecela`:
+          return this.openPanel((e) => this.deps.economy.openTecela(e));
+        case `labirinto`:
+          return (this.deps.lugar(`labirinto`), rd());
+        case `saida`:
+          return (this.deps.lugar(`cidade`), rd());
         case `expedition`:
           return this.startExpedition();
         case `boss`:
@@ -5152,8 +4371,8 @@ var rd = () => ({ ok: !0, value: void 0 }),
     handleRunEnded(e) {
       if (this.state !== `away`) return;
       this.state = `idle`;
-      let { message: t, kind: n } = ad[e];
-      (this.notify(t, n), this.notifyChange());
+      let a = ad[e]; // ao cair, a própria tela de derrota já avisa
+      (a && this.notify(a.message, a.kind), this.notifyChange());
     }
     notify(e, t) {
       this.deps.events.emit(`ui:notification`, { message: e, kind: t });
@@ -5275,7 +4494,7 @@ function of(e) {
   if (e === `main-portal`) return { ...t, id: e, kind: `expedition` };
   if (e === `trainer`) return { ...t, id: e, kind: `trainer` };
   if (e === `shop`) return { ...t, id: e, kind: `shop` };
-  if (e === `bank`) return { ...t, id: e, kind: `bank` };
+  if ([`bank`, `tecela`, `labirinto`, `saida`].includes(e)) return { ...t, id: e, kind: e };
   let n = Number(e.replace(`boss-portal-`, ``));
   return { ...t, id: e, kind: `boss`, portal: n };
 }
@@ -5293,6 +4512,10 @@ var sf = class {
     runId = null;
     runSeq = 0;
     runBestWave = 0;
+    bancado = { xp: 0, coins: 0, kills: 0, n: 0 }; // o que desta expedição já foi para o perfil
+    simPausada = null;
+    lugar = `cidade`;
+    portalUsado = null;
     pending = null;
     unsubs = [];
     constructor(e) {
@@ -5364,13 +4587,14 @@ var sf = class {
         this.ensureStarterGear(t),
         this.syncPortals(),
         (this.hub = new od({
-          combat: { startExpedition: (e) => this.startExpedition(e) },
+          combat: { startExpedition: (e) => this.abrePortal(e) },
           boss: {
             isPortalUnlocked: (e) => this.bosses.isPortalUnlocked(e),
             startBoss: (e) => this.startBoss(e),
           },
           classes: { openTrainer: (e) => this.ui?.showTrainer(e) },
-          economy: { openShop: (e) => this.ui?.showShop(e), openBank: (e) => this.ui?.showBank(e) },
+          economy: { openShop: (e) => this.ui?.showShop(e), openBank: (e) => this.ui?.showBank(e), openTecela: (e) => this.ui?.showTecela(e) },
+          lugar: (e) => this.vaiPara(e),
           events: { subscribe: (e, t) => this.bus.on(e, t), emit: (e, t) => this.bus.emit(e, t) },
         })),
         this.unsubs.push(
@@ -5396,22 +4620,80 @@ var sf = class {
       open.length !== p.unlockedBossPortals.length &&
         this.store.update((t) => ({ ...t, unlockedBossPortals: open.sort((a, b) => a - b) }));
     }
+    // Guarda a expedição inteira no save: a cada horda vencida e ao voltar para a cidade.
     saveCheckpoint(e) {
       let s = e.snapshot;
       if (this.runId === null || !s) return;
       this.store.update((t) => ({
         ...t,
-        pendingRun: {
-          runId: this.runId,
-          wave: e.wave,
-          drops: [...s.drops],
-          souls: [...(s.souls || [])],
-          totalXp: s.totalXp,
-          runCoins: s.runCoins,
-          runKills: s.runKills,
-        },
+        bestWave: Math.max(t.bestWave, this.runBestWave),
+        pendingRun: { runId: this.runId, wave: s.wave, bestWave: this.runBestWave, totalXp: s.totalXp, runCoins: s.runCoins, runKills: s.runKills, bancado: { ...this.bancado }, retrato: e.retrato },
       }));
-      this.notify(`Progresso salvo na horda ${e.wave}.`, `success`);
+    }
+    // Passa para o perfil só o que ainda não tinha sido guardado.
+    bancaParcial(e, wave) {
+      let b = this.bancado,
+        id = `${this.runId}#${++b.n}`,
+        ganho = { xp: Math.max(0, e.totalXp - b.xp), coins: Math.max(0, e.runCoins - b.coins), kills: Math.max(0, e.runKills - b.kills) };
+      Object.assign(b, { xp: e.totalXp, coins: e.runCoins, kills: e.runKills });
+      this.settleRunResult(id, { totalXp: ganho.xp, runCoins: ganho.coins, runKills: ganho.kills }, wave);
+      return ganho;
+    }
+    get pausada() {
+      return this.mode !== `expedition` ? (this.store.getProfile().pendingRun ?? null) : null;
+    }
+    // Volta à cidade sem encerrar: a simulação fica parada na memória e o retrato dela no save.
+    suspendExpedition(sim) {
+      if (this.runId === null) return;
+      this.bancaParcial({ totalXp: sim.totalXp, runCoins: sim.runCoins, runKills: sim.runKills }, this.runBestWave);
+      this.saveCheckpoint({ snapshot: { wave: sim.wave, totalXp: sim.totalXp, runCoins: sim.runCoins, runKills: sim.runKills }, retrato: sim.retrato() });
+      ((this.simPausada = sim), (this.mode = `city`), (this.lugar = `cidade`));
+      this.notify(`Expedição pausada na horda ${sim.wave}. Use o portal para continuar.`, `info`);
+      this.nav?.toCity();
+    }
+    abrePortal(e) {
+      let r = this.pausada;
+      if (!r) return this.startExpedition(e);
+      this.ui.showExpedicao(
+        { wave: r.wave, runLevel: r.retrato.runLevel, runKills: r.runKills },
+        () => this.retomaExpedicao(),
+        () => this.encerraExpedicao(),
+      );
+      return tf(void 0);
+    }
+    retomaExpedicao() {
+      let r = this.pausada;
+      if (!r || !this.nav || this.mode !== `city`) return nf(`busy`, `Já existe uma atividade em andamento.`);
+      ((this.runId = r.runId), (this.runBestWave = r.bestWave ?? 0), (this.bancado = { ...r.bancado }));
+      return this.entraNaExpedicao({ sim: this.simPausada, salvo: r.retrato, startWave: r.wave });
+    }
+    encerraExpedicao() {
+      let r = this.pausada;
+      if (!r) return;
+      ((this.runId = r.runId), (this.bancado = { ...r.bancado }));
+      this.bancaParcial(r, r.bestWave ?? 0);
+      ((this.runId = null), (this.simPausada = null));
+      this.store.update((t) => ({ ...t, pendingRun: null }));
+      this.notify(`Expedição da horda ${r.wave} encerrada.`, `success`);
+    }
+    // Troca entre cidade e labirinto.
+    vaiPara(lugar) {
+      ((this.lugar = lugar), (this.portalUsado = null), this.nav?.toCity());
+    }
+    fuseSouls(idx) {
+      let p = this.store.getProfile(),
+        bag = [...p.soulBag],
+        l = idx.map((i) => bag[i]);
+      if (l.length !== 3 || new Set(idx).size !== 3 || l.some((s) => !s)) return { ok: !1, message: `Escolha 3 almas guardadas.` };
+      let nivel = soulLevel(l[0]);
+      if (l.some((s) => soulLevel(s) !== nivel)) return { ok: !1, message: `As 3 almas precisam ser do mesmo nível.` };
+      if (nivel >= SOUL_RARITY.length) return { ok: !1, message: `Almas míticas não sobem mais.` };
+      if (!this.spendBankGold(FUSAO_CUSTO[nivel - 1]).ok) return { ok: !1, message: `Faltam moedas no banco.` };
+      let soul = { ...novaAlma(nivel + 1, soulAspecto(l[0]), ++this.runSeq), minionSkin: l[0].minionSkin ?? null };
+      for (let i of idx) bag[i] = null;
+      bag[idx[0]] = soul;
+      this.store.update((t) => ({ ...t, soulBag: bag }));
+      return { ok: !0, soul };
     }
     bankSouls(list) {
       if (!list.length) return;
@@ -5444,7 +4726,7 @@ var sf = class {
       let price = soulPrice(s);
       bag[idx] = null;
       this.store.update((t) => ({ ...t, soulBag: bag, bankGold: (t.bankGold || 0) + price }));
-      this.notify(`Vendido: ${s.name} por ${price} moedas.`, `success`);
+      this.notify(`Vendido: ${soulNome(s)} por ${price} moedas.`, `success`);
       return tf(void 0);
     }
     soulAction(kind, idx) {
@@ -5478,19 +4760,21 @@ var sf = class {
       i.ok || this.notify(i.message, `warning`);
       this.store.update((p) => ({
         ...p,
-        pendingRun: null,
         bestWave: Math.max(p.bestWave, wave),
         lifetimeKills: p.lifetimeKills + e.runKills,
       }));
     }
+    // Ao abrir o jogo: o que a expedição interrompida rendeu vai para o perfil e ela fica pausada no portal.
     recoverInterruptedRun() {
       let r = this.store.getProfile().pendingRun;
-      if (!r || typeof r.runId != `string`) return;
-      this.settleRunResult(r.runId, r, r.wave || 0);
-      this.notify(
-        `Expedição interrompida recuperada: horda ${r.wave}, +${r.totalXp} XP e +${r.runCoins} moedas.`,
-        `success`,
-      );
+      if (!r || typeof r.runId != `string`) return void (r && this.store.update((t) => ({ ...t, pendingRun: null })));
+      let vale = r.retrato?.v === 1 && r.retrato.classId === this.store.getProfile().classId;
+      this.runId = r.runId;
+      this.bancado = { xp: 0, coins: 0, kills: 0, n: 0, ...r.bancado };
+      let g = this.bancaParcial(r, r.bestWave ?? r.wave ?? 0);
+      this.store.update((t) => ({ ...t, pendingRun: vale ? { ...r, bancado: { ...this.bancado } } : null }));
+      this.runId = null;
+      this.notify(vale ? `Expedição pausada na horda ${r.wave}. Use o portal para continuar.` : `Expedição interrompida recuperada: horda ${r.wave}, +${g.xp} XP e +${g.coins} moedas.`, `success`);
     }
     ui = null;
     attachNavigator(e) {
@@ -5506,7 +4790,8 @@ var sf = class {
         getProfile: () => this.store.getProfile(),
         xpForNextLevel: (e) => this.progression.getXpForNextLevel(e),
         allocateAttribute: (e) => af(this.prog(() => this.progression.allocateAttribute(e))),
-        changeClass: (e) => af(this.classes.changeClass(e)),
+        changeClass: (e) => (this.pausada ? { ok: !1, message: `Encerre a expedição pausada antes de trocar de classe.` } : af(this.classes.changeClass(e))),
+        fuseSouls: (l) => this.fuseSouls(l),
         allocateSkill: (e) => af(this.classes.allocateSkill(e)),
         respecSkills: () => af(this.classes.respecSkills()),
         equip: (e, t) => this.equipAndEvent(e, t),
@@ -5543,7 +4828,7 @@ var sf = class {
       return this.mode;
     }
     enterCity() {
-      ((this.mode = `city`), (this.runId = null));
+      this.mode = `city`;
     }
     dispose() {
       for (let e of this.unsubs.splice(0)) e();
@@ -5552,34 +4837,33 @@ var sf = class {
     startExpedition(e) {
       if (!this.nav) return nf(`no-navigator`, `Navegação indisponível.`);
       if (this.mode !== `city`) return nf(`busy`, `Já existe uma atividade em andamento.`);
-      let t = `run-${Date.now()}-${++this.runSeq}`,
-        n = rf(this.prog(() => this.progression.startRun(t)));
-      if (!n.ok) return n;
-      ((this.runId = t), (this.runBestWave = 0), (this.mode = `expedition`));
+      if (this.pausada) return nf(`paused`, `Há uma expedição pausada: continue ou encerre pelo portal.`);
+      ((this.runId = `run-${Date.now()}-${++this.runSeq}`), (this.runBestWave = 0), (this.bancado = { xp: 0, coins: 0, kills: 0, n: 0 }));
+      return this.entraNaExpedicao({ startWave: e });
+    }
+    entraNaExpedicao(extra) {
+      this.mode = `expedition`;
+      this.simPausada = null;
       let r = this.currentStats();
-      return (
-        this.nav.toExpedition({
-          bus: this.bus,
-          classId: this.store.getProfile().classId,
-          maxHp: r.maxHp,
-          bonuses: r.bonuses,
-          startWave: e,
-          ...this.runLoadout(),
-          onEnd: (e) => this.finishExpedition(e),
-        }),
-        tf(void 0)
-      );
+      this.nav.toExpedition({
+        bus: this.bus,
+        classId: this.store.getProfile().classId,
+        maxHp: r.maxHp,
+        bonuses: r.bonuses,
+        ...extra,
+        ...this.runLoadout(),
+        onEnd: (e) => this.finishExpedition(e),
+        onPausa: (sim) => this.suspendExpedition(sim),
+      });
+      return tf(void 0);
     }
     finishExpedition(e) {
-      let t = this.runId;
-      if (t === null) return;
-      ((this.runId = null), (this.mode = `city`));
-      (this.settleRunResult(t, e, this.runBestWave),
-        this.notify(
-          `Expedição encerrada: horda ${this.runBestWave}, +${e.totalXp} XP e +${e.runCoins} moedas guardadas.`,
-          `success`,
-        ),
-        this.nav?.toCity());
+      if (this.runId === null) return;
+      this.bancaParcial(e, this.runBestWave);
+      ((this.runId = null), (this.mode = `city`), (this.lugar = `cidade`));
+      this.store.update((t) => ({ ...t, pendingRun: null }));
+      this.notify(`Expedição encerrada na horda ${e.wave}: ${e.totalXp} XP e ${e.runCoins} moedas no total.`, `success`);
+      this.nav?.toCity();
     }
     startBoss(e) {
       if (!this.nav) return nf(`no-navigator`, `Navegação indisponível.`);
@@ -5587,7 +4871,7 @@ var sf = class {
       let t = rf(this.bosses.startBoss(e));
       if (!t.ok) return t;
       let n = t.value;
-      this.mode = `boss`;
+      ((this.mode = `boss`), (this.lugar = `labirinto`), (this.portalUsado = n.portal));
       let i = this.currentStats();
       return (
         this.nav.toExpedition({
@@ -5779,11 +5063,6 @@ function lf(e) {
   if (!t) throw Error(`Serviços da aplicação não foram registrados.`);
   return t;
 }
-function _mvK(r, t) {
-  let b = r.texture.key.slice(0, 3),
-    k = b + (r.x !== t.sx || r.y !== t.sy ? `-run` : `-idle`);
-  r.anims && r.anims.currentAnim?.key !== k && r.play(k, !0);
-}
 var uf = class extends l.default.Scene {
     constructor() {
       super({ key: `BootScene` });
@@ -5799,22 +5078,23 @@ var uf = class extends l.default.Scene {
       for (let h of HERO.sheets)
         this.load.spritesheet(`hero-${h.anim}-${h.dir}`, h.file, { frameWidth: HERO.fw, frameHeight: HERO.fh });
       this.load.image(`city-ground-map`, CITY_MAP.ground);
-      for (let [k, p] of Object.entries(CITY_MAP.sprites)) this.load.image(`cs-${k}`, p);
       this.load.image(`poste`, `assets/city/poste.png`);
       this.load.image(`arenas`, `assets/exp/arenas.png`);
+      this.load.image(`lab-ladrilhos`, `assets/maze/ladrilhos.png`);
+      this.load.spritesheet(`portoes`, `assets/maze/portoes.png`, { frameWidth: 96, frameHeight: 96 });
+      this.load.spritesheet(`braseiro`, `assets/maze/braseiro.png`, { frameWidth: 40, frameHeight: 48 });
+      this.load.image(`tecela`, `assets/city/tecela.png`);
+      this.load.spritesheet(`poderes`, `assets/sprites/poderes.png`, { frameWidth: 32, frameHeight: 32 });
+      this.load.spritesheet(`bonus`, `assets/sprites/bonus.png`, { frameWidth: 32, frameHeight: 32 });
+      this.load.spritesheet(`saque`, `assets/sprites/saque.png`, { frameWidth: 32, frameHeight: 32 });
+      this.load.spritesheet(`almas`, `assets/sprites/almas.png`, { frameWidth: 32, frameHeight: 32 });
       this.load.spritesheet(`adornos`, `assets/exp/adornos.png`, { frameWidth: 52, frameHeight: 52 });
       this.load.spritesheet(`efeitos`, `assets/sprites/efeitos.png`, { frameWidth: 32, frameHeight: 32 });
       (this.load.spritesheet(`portalSwirl`, `assets/city/portal.png`, {
           frameWidth: 48,
           frameHeight: 48,
         }),
-        this.load.image(`statueImg`, `assets/sprites/statueImg.png`),
-        this.load.image(`pack-wall-cap`, `assets/sprites/pack-wall-cap.png`),
-        this.load.image(`pack-wall-body`, `assets/sprites/pack-wall-body.png`),
-        this.load.image(`pack-wall-base`, `assets/sprites/pack-wall-base.png`),
         this.load.image(`monSoul`, `assets/sprites/alma-monstro.png`),
-        this.load.image(`soulOrb`, `assets/sprites/alma-boss.png`),
-        this.load.image(`hud-slot`, `assets/hud/hud_slot.png`),
         this.load.spritesheet(`knightIdle`, `assets/sprites/knightIdle.png`, { frameWidth: 120, frameHeight: 120 }),
         this.load.spritesheet(`koboldIdle`, `assets/sprites/koboldIdle.png`, { frameWidth: 120, frameHeight: 120 }),
         this.load.spritesheet(`vikingIdle`, `assets/sprites/vikingIdle.png`, { frameWidth: 120, frameHeight: 120 }));
@@ -5823,9 +5103,8 @@ var uf = class extends l.default.Scene {
       (te(this), ne(this), re(this));
       // pixel art nítida: só os sprites; chão pintado e brilhos continuam suaves
       for (let k of this.textures.getTextureKeys())
-        /^(mon-|hero-|city-ground-map|adornos|efeitos|portais|tiros|poste|portalSwirl|statueImg|knightIdle|vikingIdle|koboldIdle|monSoul|soulOrb|icones|hud-slot)/.test(k) &&
+        /^(mon-|hero-|portoes|braseiro|tecela|poderes|bonus|saque|almas|city-ground-map|adornos|efeitos|portais|tiros|poste|portalSwirl|knightIdle|vikingIdle|koboldIdle|monSoul|icones)/.test(k) &&
           this.textures.get(k).setFilter(l.default.Textures.FilterMode.NEAREST);
-      let { width: e, height: t } = this.scale;
       for (let h of HERO.sheets)
         this.anims.create({
           key: `ad-${h.anim}-${h.dir}`,
@@ -5847,14 +5126,6 @@ var uf = class extends l.default.Scene {
           frameRate: 8,
           repeat: -1,
         }),
-        null &&
-          this.add
-            .text(e / 2, t / 2, `Carregando cidade…`, {
-              fontFamily: `Cinzel, Georgia, serif`,
-              fontSize: `18px`,
-              color: `#f2e6ff`,
-            })
-            .setOrigin(0.5),
         this.scene.start(`CityScene`));
     }
   },
@@ -5884,21 +5155,89 @@ var uf = class extends l.default.Scene {
       this.label.setText(e.label);
       let n = 30 + this.label.width + 16;
       (this.bg.clear(),
-        this.bg.fillStyle(U.ink, 0.88),
-        this.bg.fillRoundedRect(-n / 2, -14, n, 28, 8),
-        this.bg.lineStyle(1, U.gold, 0.8),
-        this.bg.strokeRoundedRect(-n / 2, -14, n, 28, 8),
+        this.bg.fillStyle(0x0b0a12, 0.82),
+        this.bg.fillRect(-n / 2, -13, n, 26),
         this.bg.fillStyle(U.gold, 1),
-        this.bg.fillCircle(-n / 2 + 8 + 11, 0, 11),
-        this.chip.setPosition(-n / 2 + 8 + 11, 0),
+        this.bg.fillRect(-n / 2 + 5, -9, 18, 18),
+        this.chip.setPosition(-n / 2 + 14, 0),
         this.label.setPosition(-n / 2 + 8 + 22 + 8, 0),
-        this.container.setPosition(t.x, t.y - 112).setVisible(!0));
+        this.container.setPosition(t.x, t.y + 40).setVisible(!0));
     }
     hide() {
       this.container.setVisible(!1);
     }
     destroy() {
       this.container.destroy(!0);
+    }
+  },
+  // HUD da cidade e do labirinto, em HTML: classe e XP, moedas, mochila e o mapa do que já foi explorado.
+  HubHud = class {
+    static visto = new Set();
+    constructor(s, lugar) {
+      ((this.s = s), (this.lugar = lugar), (this.visto = HubHud.visto));
+      this.el = Z(`div`, { class: `hub-hud` });
+      s.ui.host.append(this.el);
+      this.off = s.store.subscribe(() => this.pinta());
+      this.pinta();
+    }
+    pinta() {
+      let p = this.s.store.getProfile(),
+        precisa = so(p.profileLevel, to),
+        pontos = p.unspentAttributePoints + p.unspentSkillPoints,
+        barra = Z(`i`);
+      barra.style.width = `${Math.min(100, (100 * p.profileXp) / precisa)}%`;
+      this.mapa = this.lugar === `labirinto` ? Z(`canvas`, { class: `mini`, width: LAB_MAPA[0].length * 5, height: LAB_MAPA.length * 5 }) : null;
+      this.el.replaceChildren(
+        Z(
+          `div`,
+          { class: `hub-eu` },
+          Z(`strong`, {}, `${nr[p.classId].name} · ${p.profileLevel}`),
+          Z(`div`, { class: `fio`, title: `${p.profileXp} / ${precisa} XP` }, barra),
+          pontos ? Z(`small`, {}, `${pontos} ${pontos > 1 ? `pontos` : `ponto`} para gastar no Treinador`) : ``,
+          p.pendingRun ? Z(`small`, { class: `pausa` }, `Expedição pausada · horda ${p.pendingRun.wave}`) : ``,
+        ),
+        Z(
+          `div`,
+          { class: `hub-dir` },
+          Z(`span`, { class: `ouro` }, icoEl(`misc`, 4, 20), String(p.bankGold)),
+          Z(`button`, { class: `so-icone`, type: `button`, title: `Inventário (H)`, onclick: (ev) => (ev.currentTarget.blur(), this.s.bus.emit(`ui:inventory-request`, { onClose: () => {} })) }, icoEl(`hud`, 2, 28)),
+        ),
+        this.mapa ?? ``,
+      );
+      this.cel = null;
+    }
+    update(pos) {
+      if (!this.mapa) return;
+      let cx = Math.floor(pos.x / LAB_CEL),
+        cy = Math.floor(pos.y / LAB_CEL),
+        k = cx + cy * 100;
+      if (k === this.cel) return;
+      this.cel = k;
+      for (let y = cy - 3; y <= cy + 3; y++) for (let x = cx - 3; x <= cx + 3; x++) this.visto.add(x + y * 100);
+      let g = this.mapa.getContext(`2d`),
+        abertos = this.s.store.getProfile().unlockedBossPortals;
+      g.clearRect(0, 0, 999, 999);
+      LAB_MAPA.forEach((l, y) =>
+        [...l].forEach((c, x) => {
+          if (c === `#` || !this.visto.has(x + y * 100)) return;
+          g.fillStyle = `#5b5470`;
+          g.fillRect(x * 5, y * 5, 5, 5);
+        }),
+      );
+      for (let [n, q] of Object.entries(LAB.portoes)) {
+        let x = q.x / LAB_CEL,
+          y = Math.floor(q.y / LAB_CEL);
+        if (!this.visto.has(x + y * 100)) continue;
+        g.fillStyle = abertos.includes(+n) ? `#f2c46b` : `#a0455a`;
+        g.fillRect(x * 5 - 3, y * 5 - 1, 6, 6);
+      }
+      g.fillStyle = `#8fd0ff`;
+      g.fillRect(LAB.spawn.x / LAB_CEL * 5 - 3, Math.floor(LAB.spawn.y / LAB_CEL) * 5, 5, 5);
+      g.fillStyle = `#fff`;
+      g.fillRect(cx * 5, cy * 5, 5, 5);
+    }
+    destroy() {
+      (this.off(), this.el.remove());
     }
   },
   ep = 0.1,
@@ -5929,16 +5268,17 @@ var uf = class extends l.default.Scene {
     create() {
       this.services = lf(this);
       let { world: e, store: t, bus: n, session: r, ui: i } = this.services;
-      ((this.anchors = B()),
-        (this.solidsByFloor = { 1: R(1), 2: R(2), 3: R(3) }),
-        (this.floor = 1),
-        (this.onStair = null),
-        (this.stairLift = 0),
-        (this.solids = this.solidsByFloor[1]),
-        (this.bounds = z()),
-        (CITY_MASK = makeMask(this, `city-ground-map`, 512, 512, 0, 0, 1, PIXEL)),
-        (this.blackBg = this.add.rectangle(512, 512, 8192, 8192, 0x000000).setDepth(-2e6)),
-        (this.art = en(this, this.anchors)),
+      let lugar = r.lugar;
+      this.pos = this.chegada(lugar, r.portalUsado);
+      ((this.lugar = lugar),
+        (this.anchors = B(lugar)),
+        (this.solids = R(lugar)),
+        (this.bounds = z(lugar)),
+        (CITY_MASK = lugar === `labirinto` ? labMask() : makeMask(this, `city-ground-map`, 512, 512, 0, 0, 1, PIXEL)),
+        (this.blackBg = this.add.rectangle(512, 512, 8192, 8192, 0x07060c).setDepth(-2e6)),
+        (this.art = en(this, lugar)),
+        (this.hud = new HubHud(this.services, lugar)),
+        this.cleanups.push(() => this.hud.destroy()),
         (this.avatar = new rn(this, t.getProfile().classId, this.pos)),
         (this.prompt = new df(this)),
         re(this),
@@ -5948,7 +5288,7 @@ var uf = class extends l.default.Scene {
       for (let t = 1; t <= 10; t += 1) e.isBossPortalUnlocked(t) && this.art.setBossPortalUnlocked(t, !0);
       (this.cleanups.push(e.onBossPortalChange((e, t) => this.art?.setBossPortalUnlocked(e, t))),
         this.cleanups.push(n.on(`class:changed`, ({ classId: e }) => this.avatar?.setClass(this, e))),
-        e.enterScene(`city`),
+        e.enterScene(lugar),
         r.enterCity(),
         this.cleanups.push(
           n.on(`world:interact`, ({ point: e }) => {
@@ -5963,6 +5303,15 @@ var uf = class extends l.default.Scene {
         this.layout(),
         (this.camReady = !1),
         this.events.once(l.default.Scenes.Events.SHUTDOWN, this.teardown, this));
+    }
+    // Onde o herói aparece: ao lado de onde ele veio.
+    chegada(lugar, portal) {
+      let veio = this.lugar;
+      if (lugar === `labirinto`) {
+        let q = portal ? LAB.portoes[portal] : LAB.spawn;
+        return { x: q.x, y: q.y + 34 };
+      }
+      return veio === `labirinto` ? { x: CITY_MAP.porta[0], y: CITY_MAP.porta[1] + 36 } : { x: CITY_MAP.spawn[0], y: CITY_MAP.spawn[1] };
     }
     update(e, t) {
       if (!this.cameras || !this.cameras.main || !this.sys.isActive()) return;
@@ -5984,10 +5333,10 @@ var uf = class extends l.default.Scene {
         moving: s,
         dashing: this.dash.isDashing(),
         timeMs: e,
-        stairLift: this.stairLift,
       }),
         this.updateInteractions(this.services.world),
         this.updateCamera(n),
+        this.hud.update(this.pos),
         this.art?.update(e));
     }
     simulate(e, t) {
@@ -5995,42 +5344,12 @@ var uf = class extends l.default.Scene {
         r = T.speed,
         i = this.dash.update(e);
       (i && ((n = i.direction), (r = i.speed)),
-        (this.pos = cityFit(sn(this.pos, n, r * e, T.radius, this.solidsByFloor[this.floor], this.bounds))),
-        this.updateFloor());
+        (this.pos = cityFit(sn(this.pos, n, r * e, T.radius, this.solids, this.bounds))));
     }
-    updateFloor() {
-      const p = this.pos;
-      let hit = -1;
-      for (let i = 0; i < CITY_MAP.stairs.length; i += 1) {
-        const s = CITY_MAP.stairs[i];
-        if (p.x > s.x - 4 && p.x < s.x + s.w + 4 && p.y > s.y - 4 && p.y < s.y + s.h + 4) {
-          hit = i;
-          break;
-        }
-      }
-      if (hit >= 0) {
-        const s = CITY_MAP.stairs[hit];
-        this.onStair = hit;
-        const near = s.axis === `y` ? (p.y < s.y + s.h / 2 ? `n` : `s`) : p.x < s.x + s.w / 2 ? `w` : `e`;
-        this.floor = s.ends[near] ?? this.floor;
-        let frac = 0;
-        if (s.axis === `y` && s.ends.n !== s.ends.s) {
-          const t = (p.y - s.y) / s.h;
-          frac = s.ends.n > s.ends.s ? 1 - t : t;
-        } else if (s.axis === `x` && s.ends.w !== s.ends.e) {
-          const t = (p.x - s.x) / s.w;
-          frac = s.ends.e > s.ends.w ? t : 1 - t;
-        }
-        this.stairLift = Math.max(0, Math.min(1, frac)) * 22;
-        return;
-      }
-      if (this.onStair !== null) {
-        const s = CITY_MAP.stairs[this.onStair];
-        const side = s.axis === `y` ? (p.y < s.y ? `n` : `s`) : p.x < s.x ? `w` : `e`;
-        this.floor = s.ends[side] ?? this.floor;
-        this.onStair = null;
-        this.stairLift = 0;
-      }
+    // Portão selado mostra o que falta em vez de convidar para a luta.
+    rotulo(a) {
+      let n = +(/^boss-portal-(\d+)$/.exec(a.id)?.[1] ?? 0);
+      return n && !this.services.store.getProfile().unlockedBossPortals.includes(n) ? { ...a, label: `Selado: vença a horda ${ii[n - 1].requiredWave}` } : a;
     }
     updateInteractions(e) {
       this.keys.inv &&
@@ -6039,8 +5358,7 @@ var uf = class extends l.default.Scene {
       let t = un(this.pos, this.anchors, D.radius);
       (t?.id !== this.nearby?.id &&
         ((this.nearby = t),
-        this.art?.setNearby(t?.id ?? null),
-        t ? this.prompt?.show(t) : this.prompt?.hide()),
+        t ? this.prompt?.show(this.rotulo(t)) : this.prompt?.hide()),
         this.interactButton?.setVisible(t !== null),
         t && l.default.Input.Keyboard.JustDown(this.keys.interact) && e.interact(t.id));
     }
@@ -6065,8 +5383,8 @@ var uf = class extends l.default.Scene {
         t = this.scale.height,
         n = this.cameras.main;
       n.setZoom(dn(e, t));
-      let r = ae();
-      (n.setBounds(r.x, r.y, r.width, r.height),
+      let r = tamanhoLugar(this.lugar);
+      (n.setBounds(-200, -200, r.w + 400, r.h + 400),
         this.vignette?.setPosition(e / 2, t / 2).setDisplaySize(e, t),
         this.interactButton?.setPosition(e - 24, t - 24));
     };
@@ -6232,19 +5550,17 @@ var uf = class extends l.default.Scene {
     knockback: 140,
   },
   sp = {
-    xpBaseNeeded: 36,
-    xpGrowth: 1.45,
-    checkpointEvery: 10,
     maxEnemies: 400,
-    maxProjectiles: 180,
-    maxEffects: 160,
+    maxProjectiles: 320,
+    maxEffects: 200,
     spawnRingMin: 420,
     spawnRingMax: 520,
-    coinChance: 0.14,
+    coinChance: 0.1,
     maxStepSeconds: 0.05,
   };
+// XP do nível da run: sobe devagar no começo e pesa nas hordas altas (cerca de uma melhoria por horda até a 10 e uma a cada 3 depois da 30).
 function cp(e) {
-  return Math.floor(sp.xpBaseNeeded * sp.xpGrowth ** (Math.max(1, e) - 1));
+  return Math.floor(36 + 4.4 * Math.max(1, e) ** 2.07);
 }
 function lp(e) {
   return 1 + Math.floor(e / 2);
@@ -6273,17 +5589,35 @@ function up(e) {
   return {
     wave: t,
     durationSeconds: 40,
-    budget: Math.min(100, 10 + 4 * n),
+    budget: Math.min(110, 12 + 4 * n),
     spawnInterval: Math.max(0.18, 0.85 * 0.92 ** n),
     spawnCount: Math.min(16, 1 + Math.floor(n / 3)),
-    maxAlive: Math.min(sp.maxEnemies, 6 + 2 * n),
+    maxAlive: Math.min(90, 8 + 2 * n),
     // depois da horda 13 a curva acelera, para acompanhar o equipamento da loja
-    hpMultiplier: (1 + 0.35 * n + 0.012 * n * n) * 1.09 ** Math.max(0, n - 12),
+    hpMultiplier: (1 + 0.42 * n + 0.02 * n * n) * 1.1 ** Math.max(0, n - 12),
     speedMultiplier: Math.min(2.4, 1 + 0.05 * n),
-    damageMultiplier: (1 + 0.15 * n + 0.006 * n * n) * 1.055 ** Math.max(0, n - 12),
+    damageMultiplier: (1.15 + 0.2 * n + 0.009 * n * n) * 1.055 ** Math.max(0, n - 12),
     weights: r,
   };
 }
+// Elites: um monstro reforçado com um traço próprio. Aparecem da horda 4 em diante.
+const ELITES = [
+  { id: `veloz`, name: `Veloz`, cor: 0xffd24a, hp: 5, dano: 1.3, vel: 1.45 },
+  { id: `blindado`, name: `Blindado`, cor: 0x9fb4d8, hp: 11, dano: 1.4, vel: 0.95 },
+  { id: `explosivo`, name: `Explosivo`, cor: 0xff7a3a, hp: 6, dano: 1.4, vel: 1.1 },
+  { id: `toxico`, name: `Tóxico`, cor: 0x7ddc4a, hp: 7, dano: 1.4, vel: 1.05 },
+];
+const elitesDaHorda = (w) => (w < 4 ? 0 : 1 + Math.floor(w / 12));
+// Saque: chance por monstro abatido, espaço sorteado e nível do item conforme a horda.
+const DROP = {
+  monstro: 0.006,
+  elite: 0.16,
+  bilhete: 0.03, // por horda vencida
+  bonus: 0.014,
+  espaco: [[`accessory`, 34], [`helmet`, 26], [`armor`, 22], [`weapon`, 18]],
+  // horda mínima e peso de cada nível de item (1 a 5)
+  nivel: [[1, 60], [8, 34], [18, 20], [30, 10], [42, 4]],
+};
 function dp(e) {
   let t = e >>> 0;
   return {
@@ -6316,31 +5650,58 @@ function em() {
   };
 }
 const RUN_BASE = { damageMult: 1, attackSpeedMult: 1, incomingDamageMult: 1, critChance: 0, lifesteal: 0, rangeMult: 1, abilityCdMult: 1, dashCdMult: 1, effectChance: 0 };
-const RUN_UPS = { dmg: 0, haste: 0, range: 0, speed: 0, hp: 0, dash: 0, ability: 0, shots: 0, guard: 0, crit: 0, leech: 0, effect: 0, regen: 0 };
-// `add` soma em RUN_UPS; `max` é quantas vezes a melhoria pode ser escolhida na run.
+const RUN_UPS = { dmg: 0, haste: 0, range: 0, speed: 0, hp: 0, dash: 0, ability: 0, shots: 0, guard: 0, crit: 0, critDmg: 0, leech: 0, effect: 0, regen: 0, luck: 0 };
+// Melhorias passivas da run. `add` soma em RUN_UPS a cada nível; `max` é o nível máximo.
 var tm = [
-  { id: `might`, cat: `ataque`, glyph: `damage`, name: `Fúria`, description: `+20% de dano`, max: 5, add: { dmg: 0.2 } },
-  { id: `fury2`, cat: `ataque`, glyph: `damage`, name: `Fúria Intensa`, description: `+15% de dano`, max: 5, add: { dmg: 0.15 } },
-  { id: `haste`, cat: `ataque`, glyph: `haste`, name: `Pressa Ancestral`, description: `+18% de velocidade de ataque`, max: 4, add: { haste: 0.18 } },
-  { id: `cool2`, cat: `ataque`, glyph: `haste`, name: `Ritmo Frenético`, description: `+12% de velocidade de ataque`, max: 4, add: { haste: 0.12 } },
-  { id: `crit`, cat: `ataque`, glyph: `crit`, name: `Olho Certeiro`, description: `+8% de chance de crítico`, max: 4, add: { crit: 0.08 } },
-  { id: `reach`, cat: `ataque`, glyph: `range`, name: `Alcance Ampliado`, description: `+15% de alcance dos ataques`, max: 3, classes: [`vanguard`, `reaper`], add: { range: 0.15 } },
-  { id: `multishot`, cat: `ataque`, glyph: `damage`, name: `Projétil Extra`, description: `+1 projétil com 55% do dano`, max: 4, classes: [`arcanist`], minRunLevel: 2, add: { shots: 1 } },
-  { id: `arcane_focus`, cat: `ataque`, glyph: `effect`, name: `Foco Arcano`, description: `+10% de dano e +8% de chance de efeito elemental`, max: 3, classes: [`arcanist`], minRunLevel: 2, add: { dmg: 0.1, effect: 0.08 } },
-  { id: `war_cry`, cat: `ataque`, glyph: `damage`, name: `Brado de Guerra`, description: `+15% de dano e +10% de alcance`, max: 3, classes: [`vanguard`], minRunLevel: 2, add: { dmg: 0.15, range: 0.1 } },
-  { id: `reaping_arc`, cat: `ataque`, glyph: `range`, name: `Foice Ampla`, description: `+10% de alcance e +10% de dano`, max: 3, classes: [`reaper`], minRunLevel: 2, add: { range: 0.1, dmg: 0.1 } },
-  { id: `death_mark`, cat: `ataque`, glyph: `crit`, name: `Marca da Ceifa`, description: `+10% de chance de crítico`, max: 3, classes: [`reaper`], minRunLevel: 2, add: { crit: 0.1 } },
-  { id: `swift`, cat: `utilidade`, glyph: `dash`, name: `Passo Leve`, description: `+12% de velocidade de movimento`, max: 2, add: { speed: 0.12 } },
-  { id: `swift2`, cat: `utilidade`, glyph: `dash`, name: `Pés Ligeiros`, description: `+8% de velocidade e +15% de recarga da esquiva`, max: 3, add: { speed: 0.08, dash: 0.15 } },
-  { id: `dash`, cat: `utilidade`, glyph: `dash`, name: `Esquiva Rápida`, description: `Esquiva recarrega 30% mais rápido`, max: 3, add: { dash: 0.3 } },
-  { id: `mastery`, cat: `utilidade`, glyph: `cooldown`, name: `Domínio`, description: `Habilidade (Q) e relíquia (F) recarregam 15% mais rápido`, max: 4, add: { ability: 0.15 } },
-  { id: `vigor`, cat: `sobrevivencia`, glyph: `hp`, name: `Vigor`, description: `+15% de vida máxima (cura o mesmo valor)`, max: 4, add: { hp: 0.15 } },
-  { id: `vigor2`, cat: `sobrevivencia`, glyph: `hp`, name: `Couro Reforçado`, description: `+10% de vida máxima e −5% de dano recebido`, max: 4, add: { hp: 0.1, guard: 0.05 } },
-  { id: `vampire`, cat: `sobrevivencia`, glyph: `leech`, name: `Sede de Sangue`, description: `+2% do dano causado vira vida`, max: 3, add: { leech: 2 } },
-  { id: `regen`, cat: `sobrevivencia`, glyph: `hp`, name: `Regeneração`, description: `Recupera 0,5% da vida máxima por segundo`, max: 4, add: { regen: 0.005 } },
-  { id: `bulwark`, cat: `sobrevivencia`, glyph: `defense`, name: `Bastião`, description: `−12% de dano recebido`, max: 4, classes: [`vanguard`], minRunLevel: 2, add: { guard: 0.12 } },
+  { id: `might`, glyph: `damage`, name: `Força Bruta`, description: `+12% de dano`, max: 5, add: { dmg: 0.12 } },
+  { id: `haste`, glyph: `haste`, name: `Ritmo de Guerra`, description: `+10% de velocidade de ataque`, max: 5, add: { haste: 0.1 } },
+  { id: `crit`, glyph: `crit`, name: `Olho Certeiro`, description: `+6% de chance e +12% de dano crítico`, max: 5, add: { crit: 0.06, critDmg: 0.12 } },
+  { id: `reach`, glyph: `range`, name: `Alcance`, description: `+9% de alcance e de área dos poderes`, max: 4, add: { range: 0.09 } },
+  { id: `mastery`, glyph: `cooldown`, name: `Domínio`, description: `Poderes, Q e F recarregam 9% mais rápido`, max: 5, add: { ability: 0.09 } },
+  { id: `multishot`, glyph: `damage`, name: `Projétil Extra`, description: `+1 projétil com 55% do dano`, max: 3, classes: [`arcanist`], add: { shots: 1 } },
+  { id: `war_cry`, glyph: `defense`, name: `Bastião`, description: `−8% de dano recebido e +6% de dano`, max: 4, classes: [`vanguard`], add: { guard: 0.08, dmg: 0.06 } },
+  { id: `reaping`, glyph: `effect`, name: `Marca da Ceifa`, description: `+8% de dano e +4% de crítico`, max: 4, classes: [`reaper`], add: { dmg: 0.08, crit: 0.04 } },
+  { id: `swift`, glyph: `dash`, name: `Passo Leve`, description: `+6% de velocidade e esquiva 12% mais rápida`, max: 5, add: { speed: 0.06, dash: 0.12 } },
+  { id: `vigor`, glyph: `hp`, name: `Vigor`, description: `+12% de vida máxima (cura o mesmo valor)`, max: 5, add: { hp: 0.12 } },
+  { id: `hide`, glyph: `defense`, name: `Couro Reforçado`, description: `−4% de dano recebido e regenera 0,2% da vida por segundo`, max: 5, add: { guard: 0.04, regen: 0.002 } },
+  { id: `vampire`, glyph: `leech`, name: `Sede de Sangue`, description: `+1,2% do dano causado vira vida`, max: 4, add: { leech: 1.2 } },
+  { id: `luck`, glyph: `effect`, name: `Fortuna`, description: `+12% de chance de itens, moedas e bônus`, max: 4, add: { luck: 0.12 } },
 ];
-const TM_GLYPH = Object.fromEntries(tm.map((u) => [u.id, u.glyph]));
+// Poderes: agem sozinhos. Do nível 1 ao 5 crescem aos poucos; o nível 6 é a forma final.
+const PODER_POT = [0, 1, 1.35, 1.75, 2.2, 2.7, 3.7],
+  PODER_MAX = 6,
+  PODER_SLOTS = 5,
+  PASSIVA_SLOTS = 6;
+const PODERES = [
+  { id: `laminas`, name: `Lâminas Orbitais`, final: `Ciranda de Aço`, cd: 0, desc: `Machados giram ao seu redor e cortam quem encostar`, up: `Mais dano e mais machados` },
+  { id: `chamas`, name: `Aura de Chamas`, final: `Sol Interior`, cd: 0, desc: `Um anel de fogo queima os inimigos próximos`, up: `Mais dano e anel maior` },
+  { id: `gelo`, name: `Nova Glacial`, final: `Inverno Eterno`, cd: 6.5, desc: `Explode em estacas de gelo que ferem e congelam`, up: `Mais dano, alcance e tempo de gelo` },
+  { id: `raio`, name: `Cadeia de Raios`, final: `Fúria do Trovão`, cd: 2.8, desc: `Um raio salta de inimigo em inimigo`, up: `Mais dano e mais um salto` },
+  { id: `meteoro`, name: `Chuva de Meteoros`, final: `Apocalipse`, cd: 4, desc: `Rochas em chamas caem sobre os inimigos`, up: `Mais dano e mais meteoros` },
+  { id: `lanca`, name: `Lança de Cristal`, final: `Tempestade de Cristal`, cd: 2.3, desc: `Lança que atravessa todos em linha reta`, up: `Mais dano e mais lanças` },
+  { id: `veneno`, name: `Nuvem Tóxica`, final: `Pântano Mortal`, cd: 5, desc: `Névoa que envenena e deixa lento`, up: `Mais dano e névoa maior` },
+  { id: `dardo`, name: `Dardos Arcanos`, final: `Enxame Arcano`, cd: 2.2, desc: `Dardos mágicos que perseguem o alvo`, up: `Mais dano e mais dardos` },
+  { id: `tornado`, name: `Tornado`, final: `Olho do Furacão`, cd: 8, desc: `Um redemoinho vaga pela arena arrastando monstros`, up: `Mais dano e mais duração` },
+  { id: `santuario`, name: `Santuário`, final: `Solo Sagrado`, cd: 15, desc: `Círculo que cura você e protege de 25% do dano`, up: `Cura mais e dura mais` },
+  { id: `fenda`, name: `Fenda do Vazio`, final: `Buraco Negro`, cd: 11, desc: `Suga os inimigos para um ponto e explode`, up: `Mais dano e atração maior` },
+  { id: `guarda`, name: `Guarda Espectral`, final: `Égide Imortal`, cd: 17, desc: `Barreira que anula um golpe e explode ao quebrar`, up: `Volta mais rápido e explode mais forte` },
+];
+// Quadros de assets/sprites/poderes.png: [primeiro, quantos]. Séries de 8 são direções (0 = norte, sentido horário).
+// <poderes> gerado por tools/gerar_poderes.py
+const PODER_FR = { lamina: [0, 8], cristal: [8, 8], gelo: [16, 8], dardo: [24, 6], raio: [30, 4], brasa: [34, 4], veneno: [38, 3], frio: [41, 3], espectro: [44, 3], fenda: [47, 3], tornado: [50, 2], arcano: [52, 4], solar: [56, 6], estouro: [62, 4], santo: [66, 1], tempestade: [67, 2], pedra: [69, 1], acido: [70, 3] };
+// </poderes>
+const PODER_IDX = Object.fromEntries(PODERES.map((p, i) => [p.id, i]));
+// Bônus momentâneos: frascos que caem no chão e valem por alguns segundos. A ordem é a de assets/sprites/bonus.png.
+const BONUS = [
+  { id: `furia`, name: `Fúria`, text: `+50% de dano`, seg: 10, cor: 0xff5a5a },
+  { id: `pressa`, name: `Pressa`, text: `+35% de velocidade de ataque e movimento`, seg: 10, cor: 0xffc04a },
+  { id: `barreira`, name: `Barreira`, text: `Nenhum dano atravessa`, seg: 5, cor: 0x5a9bff },
+  { id: `cura`, name: `Elixir`, text: `Recupera 25% da vida`, seg: 0, cor: 0xff6ad5 },
+  { id: `gelo`, name: `Tempo Congelado`, text: `Todos os inimigos param`, seg: 4, cor: 0x5fe3f0 },
+  { id: `bomba`, name: `Bomba Alquímica`, text: `Explosão em toda a tela`, seg: 0, cor: 0xff8a3a },
+  { id: `ouro`, name: `Febre do Ouro`, text: `Moedas em dobro e mais frequentes`, seg: 15, cor: 0xf2d24a },
+  { id: `clareza`, name: `Clareza`, text: `Poderes e habilidades recarregam 3× mais rápido`, seg: 8, cor: 0xe8e8f4 },
+];
 var im = { moveX: 0, moveY: 0, dash: !1 },
   am = rp;
 const ARENA_R = 1120;
@@ -6408,9 +5769,6 @@ function arenaFit(o) {
   o.y = q.y;
   return o;
 }
-function om(e, t, n) {
-  return Math.min(n, Math.max(t, e));
-}
 function sm(e) {
   let t = e % (Math.PI * 2);
   return (t > Math.PI && (t -= Math.PI * 2), t < -Math.PI && (t += Math.PI * 2), t);
@@ -6450,24 +5808,43 @@ const BOSS_MOVES = {
   rain: { label: `zone`, tele: 0.8, rec: 1.2, dmg: 0.9, anim: `cast`, ok: () => !0 },
   pull: { label: `zone`, tele: 0.7, rec: 1.4, dmg: 1.2, anim: `cast`, ok: (d) => d < 430 },
   summon: { label: `summon`, tele: 1, rec: 0.7, dmg: 0, anim: `cast`, ok: () => !0 },
+  cross: { label: `zone`, tele: 0.3, rec: 1, dmg: 1.1, anim: `cast`, ok: () => !0 },
+  wall: { label: `radial`, tele: 0.8, rec: 0.8, dmg: 0.7, anim: `cast`, ok: () => !0 },
+  spiral: { label: `radial`, tele: 0.8, rec: 1.3, dmg: 0.5, anim: `cast`, ok: () => !0 },
+  orbs: { label: `radial`, tele: 0.7, rec: 0.9, dmg: 0.7, anim: `cast`, ok: () => !0 },
+  laser: { label: `charge`, tele: 0.4, rec: 1.5, dmg: 1.1, anim: `cast`, ok: () => !0 },
+  pools: { label: `zone`, tele: 0.7, rec: 0.9, dmg: 0.8, anim: `cast`, ok: () => !0 },
+  mark: { label: `zone`, tele: 0.4, rec: 0.6, dmg: 1.5, anim: `cast`, ok: () => !0 },
+  clones: { label: `summon`, tele: 0.9, rec: 0.6, dmg: 0, anim: `cast`, ok: () => !0, raro: 24 },
+  totem: { label: `summon`, tele: 1, rec: 0.6, dmg: 0, anim: `cast`, ok: () => !0, raro: 30 },
+  nova: { label: `zone`, tele: 0.5, rec: 1.6, dmg: 2.2, anim: `cast`, ok: () => !0, raro: 16 },
+};
+// Nome na tela dos golpes que não têm rótulo próprio em `ii`.
+const GOLPE_NOME = {
+  cross: `Fendas cruzadas`, wall: `Muralha de energia`, spiral: `Espiral`, orbs: `Orbes perseguidores`, laser: `Raio giratório`, pools: `Solo profano`,
+  mark: `Você foi marcado: corra!`, clones: `Reflexos`, totem: `Totens de proteção`, nova: `Colapso: entre num círculo seguro!`,
 };
 // Personalidade de cada chefe (1 a 10): peso dos golpes, distância preferida e velocidade.
+// `fase` acrescenta golpes quando a vida cai: a chave é a fase (1, 2…) em que o golpe entra.
 const BOSS_KIT = [
-  { w: { slam: 3, charge: 3, stomp: 2, summon: 1 }, keep: 0, speed: 1 },
-  { w: { volley: 3, fan: 2, stomp: 1, charge: 1, summon: 1 }, keep: 170, speed: 0.95 },
-  { w: { blink: 3, fan: 2, volley: 1, summon: 1 }, keep: 130, speed: 1.05 },
-  { w: { fan: 3, slam: 2, stomp: 2, summon: 1 }, keep: 0, speed: 0.8 },
-  { w: { charge: 3, rain: 3, fan: 1, summon: 1 }, keep: 160, speed: 1.2 },
-  { w: { slam: 3, blink: 2, rain: 1, fan: 1, summon: 1 }, keep: 0, speed: 1.05 },
-  { w: { rain: 3, charge: 2, slam: 2, summon: 1 }, keep: 0, speed: 1 },
-  { w: { stomp: 3, summon: 3, slam: 2, charge: 1 }, keep: 0, speed: 0.75 },
-  { w: { pull: 3, fan: 2, blink: 1, slam: 1, summon: 1 }, keep: 120, speed: 0.95 },
-  { w: { rain: 2, fan: 2, pull: 2, volley: 1, stomp: 1, summon: 1 }, keep: 140, speed: 0.9 },
+  { w: { slam: 3, charge: 3, stomp: 2, summon: 1 }, fase: { 1: { cross: 2 }, 2: { mark: 2 } }, keep: 0, speed: 1.05 },
+  { w: { volley: 3, fan: 2, stomp: 1, summon: 1 }, fase: { 1: { wall: 4 }, 2: { pools: 3 } }, keep: 170, speed: 1 },
+  { w: { blink: 3, fan: 2, volley: 1, summon: 1 }, fase: { 1: { clones: 5, orbs: 2 }, 2: { spiral: 2 } }, keep: 130, speed: 1.1 },
+  { w: { fan: 3, slam: 2, stomp: 2, cross: 2 }, fase: { 1: { totem: 5 }, 2: { spiral: 3 } }, keep: 0, speed: 0.9 },
+  { w: { charge: 3, rain: 3, fan: 1, orbs: 2 }, fase: { 1: { laser: 3 }, 2: { mark: 2, wall: 2 } }, keep: 160, speed: 1.25 },
+  { w: { slam: 3, blink: 2, pools: 2, fan: 1, summon: 1 }, fase: { 1: { spiral: 3 }, 2: { clones: 5, mark: 2 } }, keep: 0, speed: 1.1 },
+  { w: { rain: 3, charge: 2, slam: 2, pools: 2 }, fase: { 1: { cross: 3, mark: 2 }, 2: { laser: 3 }, 3: { nova: 6 } }, keep: 0, speed: 1.05 },
+  { w: { stomp: 3, summon: 2, slam: 2, charge: 1, cross: 2 }, fase: { 1: { totem: 6 }, 2: { wall: 3 }, 3: { nova: 6, mark: 2 } }, keep: 0, speed: 0.85 },
+  { w: { pull: 3, fan: 2, blink: 1, slam: 1, orbs: 2 }, fase: { 1: { laser: 3, clones: 4 }, 2: { spiral: 3, totem: 4 }, 3: { nova: 7 } }, keep: 120, speed: 1.05 },
+  { w: { rain: 2, fan: 2, pull: 2, stomp: 1, orbs: 2, cross: 2 }, fase: { 1: { totem: 7, laser: 3, wall: 2 }, 2: { clones: 6, spiral: 3, mark: 3 }, 3: { nova: 8, pools: 2, blink: 2 }, 4: { spiral: 3, laser: 3, nova: 4 } }, keep: 140, speed: 1.05 },
 ];
 const PORTAL_ARENA_R = 520;
+// Trocas de fase, em fração da vida.
+const bossMarcas = (portal) => (portal >= 10 ? [0.8, 0.6, 0.4, 0.2] : portal >= 7 ? [0.75, 0.5, 0.25] : [0.66, 0.33]);
 // Força do chefe do portal n (1 a 10).
-const portalBossHp = (n) => 3800 * 1.37 ** (n - 1);
-const portalBossDamage = (n) => 30 * 1.29 ** (n - 1);
+const portalBossHp = (n) => 12000 * 1.48 ** (n - 1) * (n === 10 ? 0.8 : 1);
+const portalBossDamage = (n) => 36 * 1.34 ** (n - 1) * (n === 10 ? 0.9 : 1);
+const bossRaio = (d) => (d === 10 ? 54 : 44);
 // Almas consumidas pelo Ceifador: +1 de dano cada até 20, depois rende cada vez menos.
 const ghostBonus = (n) => (n <= 20 ? n : 20 + 1.6 * Math.sqrt(n - 20));
 // Dano de cada fantasma em relação à foice: 25% com poucos, diluído em exércitos grandes.
@@ -6514,7 +5891,19 @@ var dm = class {
     portalBoss = null;
     arenaR = 0;
     whirls = [];
-    checkpointPending = !1;
+    poderes = {}; // id -> nível (1 a 6)
+    pw = {}; // relógios e estado de cada poder
+    zonas = []; // áreas que ficam no chão: fogo, veneno, santuário, tornado, fenda
+    feixes = []; // raios giratórios dos chefes
+    lascas = []; // estacas e cacos só visuais
+    bonusChao = [];
+    boons = { furia: 0, pressa: 0, barreira: 0, gelo: 0, ouro: 0, clareza: 0 };
+    bonusEm = -9;
+    escudos = 0;
+    colheita = 0;
+    colheitaT = 0;
+    trocas = 2; // trocas das opções de melhoria
+    almas = soulSoma([]);
     ended = !1;
     endReason = null;
     paused = !1;
@@ -6530,11 +5919,12 @@ var dm = class {
       this.bossCount = 0;
       this.base = { ...RUN_BASE, ...(e.bonuses || {}) };
       this.relicId = e.relicId ?? null;
+      this.almas = soulSoma(e.souls || []);
       this.recalc();
       ((this.player = {
           x: 0,
           y: 0,
-          hp: e.maxHp,
+          hp: this.maxHp,
           facingX: 1,
           facingY: 0,
           invuln: 0,
@@ -6548,9 +5938,9 @@ var dm = class {
         }),
         (this.enemies = Array.from({ length: sp.maxEnemies }, cm)),
         (this.projectiles = Array.from({ length: sp.maxProjectiles }, lm)),
-        e.boss ? this.beginPortalFight(e.boss) : this.beginWave(Math.max(1, e.startWave ?? 1)),
+        e.boss ? this.beginPortalFight(e.boss) : e.salvo ? this.restaura(e.salvo) : this.beginWave(Math.max(1, e.startWave ?? 1)),
         this.push({ type: `health`, current: this.player.hp, max: this.maxHp }),
-        this.push({ type: `run-xp`, current: 0, needed: cp(1), level: 1 }));
+        this.push({ type: `run-xp`, current: this.runXp, needed: cp(this.runLevel), level: this.runLevel }));
     }
     get maxHp() {
       return this.baseMaxHp + this.mods.maxHpBonus;
@@ -6566,20 +5956,25 @@ var dm = class {
     recalc() {
       let b = this.base,
         u = this.ups,
+        s = this.almas,
         m = this.mods;
-      m.damageMult = b.damageMult * (1 + u.dmg);
-      m.cooldownMult = Math.max(0.35, 1 / (b.attackSpeedMult + u.haste));
+      m.damageMult = b.damageMult * (1 + u.dmg + (1.2 * s.ossos + 2.4 * s.coroa) / 100);
+      m.cooldownMult = Math.max(0.33, 1 / (b.attackSpeedMult + u.haste + s.coroa / 100));
       m.rangeMult = Math.min(this.weapon.kind === `bolt` ? 1.4 : 1.9, b.rangeMult + u.range);
-      m.speedMult = 1 + Math.min(0.45, u.speed);
+      m.area = 1 + u.range;
+      m.speedMult = 1 + Math.min(0.4, u.speed);
       m.dashCooldownMult = Math.max(0.4, b.dashCdMult / (1 + u.dash));
-      m.abilityCdMult = Math.max(0.45, b.abilityCdMult / (1 + u.ability));
-      m.critChance = Math.min(0.75, b.critChance + u.crit);
+      m.abilityCdMult = Math.max(0.4, b.abilityCdMult / (1 + u.ability + (2.5 * s.vazio) / 100));
+      m.poderCd = Math.max(0.45, 1 / (1 + u.ability + (2.5 * s.vazio) / 100));
+      m.critChance = Math.min(0.75, b.critChance + u.crit + (1.5 * s.estilhaco + 0.8 * s.coroa) / 100);
+      m.critMult = 2 + u.critDmg;
       m.lifesteal = b.lifesteal + u.leech;
-      m.incomingDamageMult = Math.max(0.25, b.incomingDamageMult * (1 - Math.min(0.5, u.guard)));
-      m.maxHpBonus = Math.round(this.baseMaxHp * u.hp);
+      m.incomingDamageMult = Math.max(0.3, b.incomingDamageMult * (1 - Math.min(0.55, u.guard + (3 * s.muralha) / 100)));
+      m.maxHpBonus = Math.round(this.baseMaxHp * (u.hp + (3.5 * s.ossos) / 100));
       m.extraProjectiles = u.shots;
       m.effectChance = Math.min(0.6, b.effectChance + u.effect);
-      m.regen = u.regen;
+      m.regen = u.regen + (0.12 * s.mare) / 100;
+      m.luck = 1 + u.luck;
     }
     // Trocar equipamento no meio da expedição vale na hora.
     setBase({ maxHp, bonuses, relicId }) {
@@ -6591,9 +5986,43 @@ var dm = class {
       this.player.hp = Math.max(1, Math.min(this.maxHp, this.maxHp * k));
       this.push({ type: `health`, current: this.player.hp, max: this.maxHp });
     }
+    // Retrato da expedição em dados simples: serve para continuar depois de fechar o jogo.
+    retrato() {
+      let limpa = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v === null || typeof v !== `object`));
+      return JSON.parse(
+        JSON.stringify({
+          v: 1,
+          classId: this.classId,
+          wave: this.wave, waveElapsed: this.waveElapsed, waveSpawned: this.waveSpawned, elapsed: this.elapsed,
+          runXp: this.runXp, totalXp: this.totalXp, runLevel: this.runLevel, runCoins: this.runCoins, runKills: this.runKills,
+          ups: this.ups, temporaryUpgrades: this.temporaryUpgrades, poderes: this.poderes, trocas: this.trocas, escudos: this.escudos,
+          drops: this.drops, loot: this.loot, soulDrops: this.soulDrops, corpses: this.corpses, bonusChao: this.bonusChao, boons: this.boons,
+          allies: this.allies.map((g) => ({ x: g.x, y: g.y, arch: g.arch })),
+          ghostForce: this.ghostForce, rebirthUsed: this.rebirthUsed, bossOrder: this.bossOrder, bossCount: this.bossCount, soulSeq: this.soulSeq,
+          abilityCd: this.abilityCd, relicCd: this.relicCd, pendingLevelUps: this.pendingLevelUps + (this.levelChoice ? 1 : 0),
+          player: limpa(this.player),
+          inimigos: this.enemies.filter((m) => m.active).map((m) => ({ ...limpa(m), ai: m.ai && { ...limpa(m.ai), marcas: m.ai.marcas, raro: m.ai.raro } })),
+        }),
+      );
+    }
+    restaura(r) {
+      let { v, classId, player, inimigos, allies, boons, ups, ...resto } = r;
+      Object.assign(this, resto);
+      ((this.ups = { ...RUN_UPS, ...ups }), (this.boons = { ...this.boons, ...boons }));
+      this.recalc();
+      Object.assign(this.player, player);
+      ((this.player.hp = Math.min(this.player.hp, this.maxHp)), (this.player.invuln = 2));
+      this.allies = allies.map((g) => ({ ...g, cd: 0 }));
+      inimigos.forEach((m, i) => i < this.enemies.length && Object.assign(this.enemies[i], m));
+      this.aliveEnemies = inimigos.length;
+      this.hordeActive = !!this.boss;
+      this.push({ type: `wave-start`, wave: this.wave, volta: !0 });
+      this.pendingLevelUps > 0 && this.openLevelChoice();
+    }
     // Dano de um golpe comum, sem crítico.
     get hitPower() {
-      return (this.weapon.damage + ghostBonus(this.ghostForce)) * this.mods.damageMult * (this.buffs.cloak > 0 ? 1.6 : 1);
+      let k = (this.buffs.cloak > 0 ? 1.6 : 1) * (this.boons.furia > 0 ? 1.5 : 1) * (1 + (this.colheita * 0.35 * this.almas.colheita) / 100);
+      return (this.weapon.damage + ghostBonus(this.ghostForce)) * this.mods.damageMult * k;
     }
     fit(o) {
       arenaFit(o);
@@ -6604,7 +6033,7 @@ var dm = class {
       return o;
     }
     step(e, t = im) {
-      if (!(this.ended || this.paused || this.levelChoice !== null || this.checkpointPending) && e > 0) {
+      if (!(this.ended || this.paused || this.levelChoice !== null) && e > 0) {
         let n = Math.min(e, sp.maxStepSeconds);
         ((this.elapsed += n),
           this.tickEffects(n),
@@ -6625,6 +6054,10 @@ var dm = class {
           this.updateHorde(),
           this.tickHazards(n),
           this.tickRelic(n),
+          this.tickFeixes(n),
+          this.tickZonas(n),
+          this.tickPoderes(n),
+          this.tickBonus(n),
           this.updateProjectiles(n));
       }
       return this.drain();
@@ -6633,54 +6066,74 @@ var dm = class {
       if (!this.levelChoice || !this.levelChoice.includes(e)) return !1;
       let t = this.maxHp,
         up = tm.find((x) => x.id === e);
-      if (!up) return !1;
-      for (let [k, v] of Object.entries(up.add)) this.ups[k] += v;
+      if (up) for (let [k, v] of Object.entries(up.add)) this.ups[k] += v;
+      else if (e in PODER_IDX) {
+        this.poderes[e] = (this.poderes[e] ?? 0) + 1;
+        this.poderes[e] === PODER_MAX && this.push({ type: `notice`, text: `Forma final: ${PODERES[PODER_IDX[e]].final}` });
+      } else return !1;
       this.recalc();
       let n = this.maxHp - t;
-      return (
-        n > 0 && (this.player.hp = Math.min(this.maxHp, this.player.hp + n)),
-        this.temporaryUpgrades.push(e),
-        (this.levelChoice = null),
-        this.push({ type: `health`, current: this.player.hp, max: this.maxHp }),
-        this.pendingLevelUps > 0 && this.openLevelChoice(),
-        !0
-      );
+      n > 0 && (this.player.hp = Math.min(this.maxHp, this.player.hp + n));
+      up && this.temporaryUpgrades.push(e);
+      this.fechaEscolha();
+      return !0;
     }
-    resolveCheckpoint(e) {
-      return this.checkpointPending
-        ? ((this.checkpointPending = !1),
-          e === `continue` ? this.beginWave(this.wave + 1) : this.end(`returned`),
-          !0)
-        : !1;
+    fechaEscolha() {
+      this.levelChoice = null;
+      // um respiro depois do menu: nada acerta você enquanto se reposiciona
+      this.player.invuln = Math.max(this.player.invuln, 0.8);
+      this.push({ type: `health`, current: this.player.hp, max: this.maxHp });
+      this.pendingLevelUps > 0 && this.openLevelChoice();
+    }
+    trocaOpcoes() {
+      if (!this.levelChoice || this.trocas <= 0) return !1;
+      this.trocas--;
+      this.pendingLevelUps++;
+      this.openLevelChoice();
+      return !0;
+    }
+    pulaEscolha() {
+      if (!this.levelChoice) return !1;
+      this.runCoins += 10 + 5 * this.wave;
+      this.fechaEscolha();
+      return !0;
     }
     rollCrit() {
       return this.mods.critChance <= 0 ? !1 : this.rng.next() < this.mods.critChance;
     }
-    damagePlayer(e, t, n) {
+    damagePlayer(e, t, n, quem = null) {
       let r = this.player;
-      if (this.ended || this.won || r.invuln > 0 || r.dashTimer > 0 || this.buffs.cloak > 0) return !1;
-      let i = Math.max(1, Math.round(e * this.mods.incomingDamageMult * (this.buffs.guard > 0 ? 0.65 : 1)));
+      if (this.ended || this.won || r.invuln > 0 || r.dashTimer > 0 || this.buffs.cloak > 0 || this.boons.barreira > 0) return !1;
+      if (this.escudos > 0) {
+        this.escudos--;
+        r.invuln = op.invulnSeconds;
+        this.estouraGuarda();
+        return !1;
+      }
+      let i = Math.max(1, Math.round(e * this.mods.incomingDamageMult * (this.buffs.guard > 0 ? 0.68 : 1) * (this.noSantuario ? 0.75 : 1)));
       ((r.hp = Math.max(0, r.hp - i)), (r.invuln = op.invulnSeconds));
       let a = Math.hypot(r.x - t, r.y - n) || 1;
-      return (
-        (r.kbX += ((r.x - t) / a) * op.knockback),
-        (r.kbY += ((r.y - n) / a) * op.knockback),
-        this.addEffect({ kind: `damage`, x: r.x, y: r.y - 20, life: 0.7, color: 0xff6b6b, text: `-${i}` }),
-        this.push({ type: `health`, current: r.hp, max: this.maxHp }),
-        r.hp <= 0 && (this.tryRebirth() || this.end(`death`)),
-        !0
-      );
+      ((r.kbX += ((r.x - t) / a) * op.knockback), (r.kbY += ((r.y - n) / a) * op.knockback));
+      this.addEffect({ kind: `damage`, x: r.x, y: r.y - 20, life: 0.7, color: 0xff6b6b, text: `-${i}` });
+      this.push({ type: `health`, current: r.hp, max: this.maxHp });
+      this.push({ type: `ferido`, k: i / this.maxHp });
+      r.hp <= 0 && (this.tryRebirth() || this.end(`death`));
+      // Muralha devolve parte do golpe
+      quem?.active && this.almas.muralha > 0 && this.damageEnemy(quem, (i * 0.4 * this.almas.muralha) / 1, r.x, r.y);
+      return !0;
     }
-    dropFactor() {
-      return Math.min(1, 0.25 + 0.075 * (this.wave - 1));
+    // Sorteia numa lista [valor, peso].
+    sorteia(l) {
+      let n = this.rng.next() * l.reduce((t, x) => t + x[1], 0);
+      for (let [v, p] of l) if ((n -= p) <= 0) return v;
+      return l[0][0];
     }
-    dropTier() {
-      let b = Math.min(5, 1 + Math.floor((this.wave - 1) / 10));
-      return this.rng.next() < 0.6 && b > 1 ? b - 1 : b;
+    dropTier(sorte = 1) {
+      let l = DROP.nivel.map(([w, p], i) => [i + 1, this.wave >= w ? p * (i ? sorte : 1) : 0]);
+      return this.sorteia(l);
     }
     grantDrop(tier, x = this.player.x, y = this.player.y) {
-      let slots = [`helmet`, `armor`, `weapon`, `accessory`],
-        slot = slots[Math.floor(this.rng.next() * slots.length)],
+      let slot = this.sorteia(DROP.espaco),
         kinds = Object.keys(ACC_KINDS),
         id =
           slot === `weapon`
@@ -6713,6 +6166,7 @@ var dm = class {
         (this.waveSpawned = 0),
         this.enemies.forEach((m) => (m.waveTag = !1)),
         (this.spawnTimer = 0.5),
+        (this.elites = Array.from({ length: elitesDaHorda(e) }, (_, i) => 4 + i * 5 + this.rng.next() * 8)),
         this.push({ type: `wave-start`, wave: e }),
         e % HORDE.every === 0 && this.spawnHordeBoss(e));
     }
@@ -6731,17 +6185,16 @@ var dm = class {
       let cfg = up(w),
         ang = this.rng.next() * Math.PI * 2,
         at = this.fit({ x: this.player.x + Math.cos(ang) * sp.spawnRingMin, y: this.player.y + Math.sin(ang) * sp.spawnRingMin }),
-        bv = this.bossVariant(),
         design = this.nextBossDesign(),
         b = this.placeEnemy(`brute`, at.x, at.y, {
           ...cfg,
-          hpMultiplier: cfg.hpMultiplier * HORDE.bossHpMult * bonusMult(bv, `vida`),
-          damageMultiplier: cfg.damageMultiplier * HORDE.bossDamageMult * bonusMult(bv, `dano`),
-          speedMultiplier: Math.min(2, cfg.speedMultiplier) * 1.35 * bonusMult(bv, `vel`),
+          hpMultiplier: cfg.hpMultiplier * HORDE.bossHpMult(w / HORDE.every),
+          damageMultiplier: cfg.damageMultiplier * HORDE.bossDamageMult(w / HORDE.every),
+          speedMultiplier: Math.min(2, cfg.speedMultiplier) * 1.4,
         });
       if (!b) return;
       this.setupBoss(b, design, `Eco: ${oi.get(design).name}`);
-      ((b.minionSkin = bv.minionSkin), (b.bonus = bv.bonus), (b.bossIdx = bv.idx), (this.bossCount += 1));
+      ((b.minionSkin = pickSkin(this.rng)), (this.bossCount += 1));
       this.push({ type: `boss-spawn`, wave: w, name: b.bossName });
     }
     setupBoss(b, design, name) {
@@ -6749,9 +6202,9 @@ var dm = class {
       b.design = design;
       b.skin = `chefe${design}`;
       b.bossName = name;
-      b.radius = HORDE.bossRadius;
+      b.radius = bossRaio(design);
       b.maxHp = b.hp;
-      b.ai = { state: `roar`, t: 1.4, tMax: 1.4, phase: 0, move: null, last: null, touch: 0, life: 0, enraged: !1, dx: 0, dy: 1, shots: 0, shotT: 0 };
+      b.ai = { state: `roar`, t: 1.4, tMax: 1.4, phase: 0, move: null, last: null, touch: 0, life: 0, enraged: !1, dx: 0, dy: 1, shots: 0, shotT: 0, combo: 0, marcas: bossMarcas(this.portalBoss ? design : 1), raro: {} };
       this.hordeActive = !0;
     }
     // Luta do portal: mesma simulação da horda, numa arena fechada e sem ondas nem subida de nível.
@@ -6764,7 +6217,7 @@ var dm = class {
       let b = this.placeEnemy(`brute`, 150, 40, {
         hpMultiplier: portalBossHp(n) / ip.brute.hp,
         damageMultiplier: portalBossDamage(n) / ip.brute.damage,
-        speedMultiplier: 1.5 + 0.06 * n,
+        speedMultiplier: 1.6 + 0.06 * n,
       });
       this.setupBoss(b, n, def.name);
       b.minionSkin = HORDE_SKINS[(n * 3) % HORDE_SKINS.length].id;
@@ -6773,14 +6226,12 @@ var dm = class {
     completeWave() {
       let e = this.wave;
       this.loot = this.loot.filter((l) => l.w >= e);
-      (this.push({ type: `wave-complete`, wave: e }),
-        this.rng.next() < 0.3 * this.dropFactor() && this.grantDrop(this.dropTier()),
-        this.rng.next() < 0.2 && this.addLoot(`material_class_ticket`, this.player.x, this.player.y),
-        this.pendingLevelUps++,
-        this.levelChoice === null && this.openLevelChoice(),
-        e % sp.checkpointEvery === 0
-          ? ((this.checkpointPending = !0), this.push({ type: `checkpoint`, wave: e }))
-          : this.beginWave(e + 1));
+      this.push({ type: `wave-complete`, wave: e });
+      e % 10 === 0 && this.trocas++;
+      this.rng.next() < DROP.bilhete && this.addLoot(`material_class_ticket`, this.player.x, this.player.y);
+      this.beginWave(e + 1);
+      // progresso gravado em silêncio
+      this.push({ type: `salvar`, wave: e });
     }
     updatePlayer(e, t) {
       let n = this.player;
@@ -6809,7 +6260,7 @@ var dm = class {
             color: this.weapon.color,
           }));
       else {
-        let t = op.speed * this.mods.speedMult;
+        let t = op.speed * this.mods.speedMult * (this.boons.pressa > 0 ? 1.35 : 1);
         ((n.x += i * o * t * e), (n.y += a * o * t * e), r > 0 && ((n.facingX = i), (n.facingY = a)));
       }
       ((n.x += n.kbX * e), (n.y += n.kbY * e));
@@ -6835,9 +6286,10 @@ var dm = class {
         for (let i = 0; i < t.spawnCount && this.waveSpawned < t.budget && this.aliveEnemies < t.maxAlive; i++)
           this.spawnWaveEnemy(t) && this.waveSpawned++;
       }
+      if (this.elites?.length && this.waveElapsed >= this.elites[0]) (this.elites.shift(), this.spawnElite(t));
       let alive = this.enemies.reduce((n, m) => n + (m.active && m.waveTag ? 1 : 0), 0);
       // a horda só termina depois que o chefe cai
-      !boss && (this.waveElapsed >= t.durationSeconds || (this.waveSpawned >= t.budget && alive === 0)) && this.completeWave();
+      !boss && (this.waveElapsed >= t.durationSeconds || (this.waveSpawned >= t.budget && alive === 0 && !this.elites?.length)) && this.completeWave();
     }
     spawnWaveEnemy(e) {
       let t = this.pickArchetype(e.weights),
@@ -6846,6 +6298,11 @@ var dm = class {
         q = this.fit({ x: this.player.x + Math.cos(n) * r, y: this.player.y + Math.sin(n) * r }),
         m = this.placeEnemy(t, q.x, q.y, e);
       return m && ((m.waveTag = !0), m);
+    }
+    spawnElite(cfg) {
+      let l = ELITES[Math.floor(this.rng.next() * ELITES.length)],
+        m = this.spawnWaveEnemy({ ...cfg, hpMultiplier: cfg.hpMultiplier * l.hp, damageMultiplier: cfg.damageMultiplier * l.dano, speedMultiplier: cfg.speedMultiplier * l.vel });
+      m && ((m.elite = l.id), (m.trilha = 0));
     }
     pickArchetype(e) {
       let t = 0;
@@ -6863,6 +6320,10 @@ var dm = class {
         (i.active = !0),
         (i.isBoss = !1),
         (i.waveTag = !1),
+        (i.elite = null),
+        (i.totem = !1),
+        (i.clone = !1),
+        (i.lamT = 0),
         (i.horde = !1),
         (i.skin = null),
         (i.archetype = e),
@@ -6904,6 +6365,8 @@ var dm = class {
         }
       this.hordeActive = !1;
       this.hazards = this.hazards.filter((h) => h.friendly);
+      this.zonas = this.zonas.filter((z) => z.amigo);
+      this.feixes = [];
     }
     spawnMinion(boss) {
       if (this.enemies.reduce((n, m) => n + (m.active && m.horde ? 1 : 0), 0) >= HORDE.minionsMax) return;
@@ -6925,7 +6388,7 @@ var dm = class {
       let a = b.ai,
         p = this.player,
         kit = BOSS_KIT[b.design - 1],
-        dt = e * (this.buffs.timeStop > 0 ? 0.25 : b.chill > 0 ? 0.6 : 1) * (a.enraged ? 1.2 : 1),
+        dt = e * (this.buffs.timeStop > 0 ? 0.25 : b.chill > 0 ? 0.6 : 1) * (a.enraged ? 1.3 : 1),
         dx = p.x - b.x,
         dy = p.y - b.y,
         d = Math.hypot(dx, dy) || 1e-4,
@@ -6933,17 +6396,21 @@ var dm = class {
         uy = dy / d;
       a.life += e;
       a.touch = Math.max(0, a.touch - e);
-      if (!a.enraged && a.life > HORDE.enrageSeconds) {
+      if (!a.enraged && a.life > (this.portalBoss ? 150 + 10 * b.design : HORDE.enrageSeconds)) {
         a.enraged = !0;
         this.push({ type: `boss-enrage`, name: b.bossName });
       }
-      let ph = b.hp > b.maxHp * 0.66 ? 0 : b.hp > b.maxHp * 0.33 ? 1 : 2;
+      let ph = a.marcas.filter((k) => b.hp <= b.maxHp * k).length;
+      for (let k in a.raro) a.raro[k] -= e;
       if (ph > a.phase) {
         // troca de fase: ruge, interrompe o golpe e chama reforços
         a.phase = ph;
         this.hazards = this.hazards.filter((h) => h.src !== b);
         this.bossState(b, `roar`, 1.2);
-        for (let i = 0; i < ph + 1; i++) this.spawnMinion(b);
+        this.feixes = [];
+        for (let i = 0; i < Math.min(3, ph + 1); i++) this.spawnMinion(b);
+        // a arena do chefe final encolhe nas duas últimas fases
+        this.portalBoss && b.design === 10 && ph >= 3 && (this.arenaAlvo = ph === 3 ? 430 : 360);
         this.addEffect({ kind: `burst`, x: b.x, y: b.y, radius: 120, life: 0.5, color: this.bossGlow(b) });
         this.push({ type: `boss-phase`, phase: ph + 1, name: b.bossName });
         return;
@@ -6972,20 +6439,27 @@ var dm = class {
           break;
         default:
           // roar e rec terminam voltando à perseguição
-          a.t <= 0 && this.bossState(b, `chase`, a.state === `roar` ? 0.5 : 0.9 - 0.2 * a.phase);
+          a.t <= 0 && this.bossState(b, `chase`, a.state === `roar` || a.combo > 0 ? 0.35 : Math.max(0.3, 0.85 - 0.16 * a.phase));
       }
     }
     bossGlow(b) {
       return oi.get(b.design).palette.accent;
     }
     bossState(b, state, t) {
+      // golpes em sequência: a brecha encurta enquanto durar o combo
+      state === `rec` && (b.ai.combo > 0 ? (b.ai.combo--, (t = 0.3)) : (t *= 1 - 0.08 * b.ai.phase));
       ((b.ai.state = state), (b.ai.t = t), (b.ai.tMax = t));
       state === `tele` || state === `act` || (b.ai.move = null);
     }
     bossPick(b, kit, d) {
       let a = b.ai,
         full = this.enemies.reduce((n, m) => n + (m.active && m.horde ? 1 : 0), 0) >= HORDE.minionsMax,
-        opts = Object.entries(kit.w).filter(([k]) => k !== a.last && BOSS_MOVES[k].ok(d) && !(k === `summon` && full)),
+        pesos = { ...kit.w },
+        temServo = (k) => this.enemies.some((m) => m.active && m[k]),
+        _ = Object.entries(kit.fase ?? {}).forEach(([f, w]) => a.phase >= +f && Object.assign(pesos, w)),
+        opts = Object.entries(pesos).filter(
+          ([k]) => k !== a.last && BOSS_MOVES[k].ok(d) && !(k === `summon` && full) && !(a.raro[k] > 0) && !(k === `totem` && temServo(`totem`)) && !(k === `clones` && temServo(`clone`)),
+        ),
         n = this.rng.next() * opts.reduce((t, [, w]) => t + w, 0);
       if (!opts.length) return;
       let k = opts.find(([, w]) => (n -= w) <= 0)?.[0] ?? opts[0][0],
@@ -6994,14 +6468,16 @@ var dm = class {
         p = this.player,
         ang = Math.atan2(p.y - b.y, p.x - b.x);
       ((a.move = k), (a.last = k), (a.ang = ang), (a.shots = 0));
+      mv.raro && (a.raro[k] = mv.raro);
+      a.combo <= 0 && this.rng.next() < 0.13 * a.phase + (b.design === 10 && this.portalBoss ? 0.15 : 0) && (a.combo = a.phase >= 3 ? 2 : 1);
       this.bossState(b, `tele`, t);
       // o aviso no chão mostra exatamente a área do golpe
-      if (k === `slam`) this.addHazard(b, { shape: `cone`, x: b.x, y: b.y, r: 175, ang, half: 0.8, t, dmg: mv.dmg });
-      else if (k === `stomp`) this.addHazard(b, { shape: `circle`, x: b.x, y: b.y, r: 150, t, dmg: mv.dmg });
+      if (k === `slam`) this.addHazard(b, { shape: `cone`, x: b.x, y: b.y, r: 145 + b.radius, ang, half: 0.8, t, dmg: mv.dmg });
+      else if (k === `stomp`) this.addHazard(b, { shape: `circle`, x: b.x, y: b.y, r: 120 + b.radius, t, dmg: mv.dmg });
       else if (k === `charge`) {
         a.len = 420;
         this.addHazard(b, { shape: `line`, x: b.x, y: b.y, ang, len: a.len, w: b.radius + 8, t, dmg: 0 });
-      } else if (k === `pull`) this.addHazard(b, { shape: `circle`, x: b.x, y: b.y, r: 160, t: t + 1.6, dmg: mv.dmg });
+      } else if (k === `pull`) this.addHazard(b, { shape: `circle`, x: b.x, y: b.y, r: 130 + b.radius, t: t + 1.6, dmg: mv.dmg });
     }
     bossAct(b, k) {
       let a = b.ai,
@@ -7011,7 +6487,7 @@ var dm = class {
       if (k === `slam`) this.bossState(b, `rec`, mv.rec);
       else if (k === `stomp`) {
         // a partir da 2ª fase o tremor continua num anel por fora: entre no centro para escapar
-        a.phase > 0 && this.addHazard(b, { shape: `ring`, x: b.x, y: b.y, r: 270, r0: 150, t: 0.65, dmg: mv.dmg * 0.8 });
+        a.phase > 0 && this.addHazard(b, { shape: `ring`, x: b.x, y: b.y, r: 240 + b.radius, r0: 120 + b.radius, t: 0.65, dmg: mv.dmg * 0.8 });
         this.bossState(b, `rec`, mv.rec);
       } else if (k === `charge`) this.bossState(b, `act`, a.len / 640);
       else if (k === `blink`) {
@@ -7033,7 +6509,87 @@ var dm = class {
         }
         this.bossState(b, `act`, 0.9);
       } else if (k === `pull`) this.bossState(b, `act`, 1.6);
-      else {
+      else if (k === `cross`) {
+        // fendas que cortam a arena: três paralelas e, da 2ª fase em diante, outras três cruzando
+        let n = a.phase > 0 ? 2 : 1;
+        for (let j = 0; j < n; j++) {
+          let g = a.ang + (j * Math.PI) / 2,
+            ux = Math.cos(g),
+            uy = Math.sin(g);
+          for (let i = -1; i <= 1; i++)
+            this.addHazard(b, { shape: `line`, x: p.x - ux * 520 - uy * i * 150, y: p.y - uy * 520 + ux * i * 150, ang: g, len: 1040, w: 30, t: 1 + j * 0.55, dmg: mv.dmg });
+        }
+        this.bossState(b, `act`, 0.8 + n * 0.4);
+      } else if (k === `wall`) {
+        // muralha de projéteis que atravessa a arena com uma passagem
+        for (let j = 0; j < 1 + (a.phase > 1 ? 1 : 0); j++) {
+          let g = a.ang + j * Math.PI,
+            ux = Math.cos(g),
+            uy = Math.sin(g),
+            vao = Math.floor(this.rng.next() * 11) + 2;
+          for (let i = 0; i < 16; i++) {
+            if (i >= vao && i < vao + 3) continue;
+            let o = (i - 7.5) * 46;
+            this.spawnProjectile(b.x - ux * 40 - uy * o, b.y - uy * 40 + ux * o, ux * 165, uy * 165, b.damage * mv.dmg, 9, 6, !0, glow);
+          }
+        }
+        this.bossState(b, `act`, 0.6);
+      } else if (k === `spiral`) this.bossState(b, `act`, 2.4 + 0.4 * a.phase);
+      else if (k === `orbs`) {
+        for (let i = 0, n = 3 + a.phase; i < n; i++) {
+          let g = (i / n) * Math.PI * 2,
+            c = this.spawnProjectile(b.x + Math.cos(g) * b.radius, b.y + Math.sin(g) * b.radius, Math.cos(g) * 130, Math.sin(g) * 130, b.damage * mv.dmg, 11, 5.5, !0, glow);
+          c && (c.homing = 1.5);
+        }
+        this.bossState(b, `rec`, mv.rec);
+      } else if (k === `laser`) {
+        let n = 1 + (a.phase > 1 ? 1 : 0) + (b.design === 10 && a.phase > 3 ? 1 : 0),
+          giro = (this.rng.next() < 0.5 ? -1 : 1) * (0.62 + 0.08 * a.phase);
+        for (let i = 0; i < n; i++) this.feixes.push({ src: b, ang: a.ang + 0.9 * -Math.sign(giro) + (i / n) * Math.PI * 2, giro, len: 620, w: 17, aviso: 0.8, t: 3.2, dmg: mv.dmg, cor: glow });
+        this.bossState(b, `act`, 4);
+      } else if (k === `pools`) {
+        for (let i = 0; i < 4 + a.phase; i++) {
+          let g = this.rng.next() * Math.PI * 2,
+            r = i ? 70 + this.rng.next() * 220 : 0,
+            q = this.fit({ x: p.x + Math.cos(g) * r, y: p.y + Math.sin(g) * r });
+          this.addHazard(b, { shape: `circle`, x: q.x, y: q.y, r: 62, t: 0.9 + i * 0.1, dmg: mv.dmg, poca: 6 });
+        }
+        this.bossState(b, `rec`, mv.rec);
+      } else if (k === `mark`) {
+        // a marca segue você e só para no último instante
+        this.addHazard(b, { shape: `circle`, x: p.x, y: p.y, r: 105, t: 1.7, dmg: mv.dmg, segue: !0, poca: a.phase > 2 ? 5 : 0 });
+        this.bossState(b, `rec`, mv.rec);
+      } else if (k === `clones`) {
+        for (let i = 0, n = 2 + (a.phase > 2 ? 1 : 0); i < n; i++) {
+          let g = a.ang + Math.PI / 2 + (i / n) * Math.PI * 2,
+            q = this.fit({ x: p.x + Math.cos(g) * 190, y: p.y + Math.sin(g) * 190 }),
+            m = this.placeEnemy(`soldier`, q.x, q.y, { hpMultiplier: (b.maxHp * 0.035) / ip.soldier.hp, damageMultiplier: (b.damage * 0.8) / ip.soldier.damage, speedMultiplier: 2 });
+          m && ((m.horde = !0), (m.clone = !0), (m.skin = b.skin), (m.radius = 26), this.addEffect({ kind: `burst`, x: q.x, y: q.y, radius: 60, life: 0.4, color: glow }));
+        }
+        this.bossState(b, `rec`, mv.rec);
+      } else if (k === `totem`) {
+        // enquanto houver totem de pé, o chefe quase não sente os golpes
+        for (let i = 0, n = 2 + (a.phase > 1 ? 1 : 0); i < n; i++) {
+          let g = this.rng.next() * 0.6 + (i / n) * Math.PI * 2,
+            R = this.arenaR ? this.arenaR * 0.68 : 260,
+            q = this.fit({ x: (this.arenaR ? 0 : b.x) + Math.cos(g) * R, y: (this.arenaR ? 0 : b.y) + Math.sin(g) * R }),
+            m = this.placeEnemy(`brute`, q.x, q.y, { hpMultiplier: (b.maxHp * 0.03) / ip.brute.hp, damageMultiplier: 0, speedMultiplier: 0 });
+          m && ((m.horde = !0), (m.totem = !0), (m.skin = `totem`), (m.radius = 24));
+        }
+        this.push({ type: `notice`, text: `Quebre os totens!` });
+        this.bossState(b, `rec`, mv.rec);
+      } else if (k === `nova`) {
+        // explode a arena inteira, menos os círculos seguros
+        let R = this.arenaR || 480,
+          c = this.arenaR ? { x: 0, y: 0 } : { x: b.x, y: b.y },
+          seguros = Array.from({ length: b.design === 10 && a.phase > 3 ? 1 : 2 }, (_, i) => {
+            let g = this.rng.next() * Math.PI * 2,
+              r = R * (0.25 + 0.5 * this.rng.next());
+            return { ...this.fit({ x: c.x + Math.cos(g) * r, y: c.y + Math.sin(g) * r }), r: 74 };
+          });
+        this.addHazard(b, { shape: `safe`, x: c.x, y: c.y, r: R + 30, seguros, t: 2.5, dmg: mv.dmg });
+        this.bossState(b, `act`, 2.5);
+      } else {
         for (let i = 0; i < 2 + a.phase; i++) this.spawnMinion(b);
         this.addEffect({ kind: `burst`, x: b.x, y: b.y, radius: 90, life: 0.4, color: glow });
         this.bossState(b, `rec`, mv.rec);
@@ -7074,7 +6630,15 @@ var dm = class {
           a.shots++;
           for (let i = 0; i < n; i++) (i - gap + n) % n < 3 || shoot(off + (i / n) * Math.PI * 2, 185);
         }
-      } else if (a.move === `pull`) {
+      } else if (a.move === `spiral`) {
+        if (a.tMax - a.t >= a.shots * 0.12) {
+          let n = 2 + (a.phase > 1 ? 1 : 0) + (b.design === 10 && a.phase > 3 ? 1 : 0),
+            lado = b.strafeSign || 1;
+          for (let i = 0; i < n; i++) shoot(a.ang + lado * a.shots * 0.21 + (i / n) * Math.PI * 2, 175);
+          a.shots++;
+        }
+      } else if (a.move === `laser` && !this.feixes.length) a.t = 0;
+      else if (a.move === `pull`) {
         let p = this.player,
           k = Math.min(d, 105 * dt);
         d < 430 && p.dashTimer <= 0 && ((p.x -= ux * k), (p.y -= uy * k));
@@ -7090,6 +6654,11 @@ var dm = class {
         dy = y - h.y,
         d = Math.hypot(dx, dy);
       if (h.shape === `ring`) return d <= h.r + pad && d >= h.r0 - pad;
+      if (h.shape === `safe`) return d <= h.r && h.seguros.every((s) => Math.hypot(x - s.x, y - s.y) > s.r);
+      if (h.shape === `line`) {
+        let l = dx * Math.cos(h.ang) + dy * Math.sin(h.ang);
+        return l >= 0 && l <= h.len && Math.abs(-dx * Math.sin(h.ang) + dy * Math.cos(h.ang)) <= h.w + pad;
+      }
       if (h.shape === `cone`) return d <= h.r + pad && (d < 40 || Math.abs(sm(Math.atan2(dy, dx) - h.ang)) <= h.half);
       return d <= h.r + pad;
     }
@@ -7100,18 +6669,21 @@ var dm = class {
         done = [];
       for (let h of this.hazards) {
         h.t -= h.friendly ? e : e * slow;
+        h.segue && h.t > 0.5 && ((h.x = p.x), (h.y = p.y));
         h.t <= 0 && done.push(h);
       }
       if (!done.length) return;
       this.hazards = this.hazards.filter((h) => h.t > 0);
       for (let h of done) {
-        if (h.shape === `line`) continue;
-        this.addEffect({ kind: `quake`, x: h.x, y: h.y, radius: h.r, r0: h.r0, shape: h.shape, angle: h.ang, halfArc: h.half, life: 0.35, color: h.color });
+        if (h.shape === `line` && !h.dmg) continue;
+        this.addEffect({ kind: h.shape === `line` ? `fenda` : `quake`, len: h.len, w: h.w, x: h.x, y: h.y, radius: h.r, r0: h.r0, shape: h.shape, angle: h.ang, halfArc: h.half, life: 0.35, color: h.color });
         if (h.friendly) {
           for (let m of this.enemies) m.active && this.hazardHits(h, m.x, m.y, m.radius) && this.damageEnemy(m, h.dmg, h.x, h.y);
+          h.fogo && this.addZona({ tipo: `fogo`, amigo: !0, x: h.x, y: h.y, r: h.r * 0.9, t: 3, dano: h.dmg * 0.12 });
         } else {
           h.r >= 120 && this.push({ type: `shake`, power: 0.006 });
-          h.src?.active && this.hazardHits(h, p.x, p.y, op.radius * 0.6) && this.damagePlayer(h.src.damage * h.dmg, h.x, h.y);
+          (h.bruto || h.src?.active) && this.hazardHits(h, p.x, p.y, op.radius * 0.6) && this.damagePlayer(h.bruto ?? h.src.damage * h.dmg, h.x, h.y);
+          h.poca && this.addZona({ tipo: `profano`, x: h.x, y: h.y, r: h.r * 0.85, t: h.poca, dano: h.src.damage * 0.35, cor: h.color });
         }
       }
     }
@@ -7149,25 +6721,9 @@ var dm = class {
           ((this.buffs.timeStop = f.seconds), boom(200));
           for (let m of this.enemies) m.active && this.stun(m, f.seconds);
           break;
-        case `chain-lightning`: {
-          let from = p,
-            seen = new Set();
-          for (let i = 0; i < f.jumps; i++) {
-            let to = null,
-              bd = i === 0 ? 420 : 240;
-            for (let m of this.enemies) {
-              if (!m.active || seen.has(m)) continue;
-              let d = Math.hypot(m.x - from.x, m.y - from.y);
-              d < bd && ((bd = d), (to = m));
-            }
-            if (!to) break;
-            seen.add(to);
-            this.addEffect({ kind: `bolt`, x: from.x, y: from.y, x2: to.x, y2: to.y, life: 0.3, color: r.color });
-            from = { x: to.x, y: to.y };
-            this.damageEnemy(to, pow * f.power, from.x, from.y);
-          }
+        case `chain-lightning`:
+          this.cadeiaDeRaios(f.jumps, pow * f.power, r.color);
           break;
-        }
         case `phase-cloak`:
           ((this.buffs.cloak = f.seconds), boom(70));
           break;
@@ -7213,7 +6769,7 @@ var dm = class {
       v.tick -= e;
       this.clearHostileShots(v.x, v.y, 190);
       let near = this.near(v.x, v.y, 230);
-      for (let m of near) m.isBoss || ((m.x += (v.x - m.x) * Math.min(1, 3 * e)), (m.y += (v.y - m.y) * Math.min(1, 3 * e)));
+      for (let m of near) m.isBoss || m.totem || ((m.x += (v.x - m.x) * Math.min(1, 3 * e)), (m.y += (v.y - m.y) * Math.min(1, 3 * e)));
       if (v.tick <= 0) {
         v.tick = 0.5;
         for (let m of near) this.damageEnemy(m, this.hitPower * this.relicDef.effect.power, v.x, v.y);
@@ -7243,7 +6799,15 @@ var dm = class {
           this.updateBoss(n, e);
           continue;
         }
-        if (n.frozen > 0) {
+        if (n.totem) {
+          n.flash = Math.max(0, n.flash - e);
+          continue;
+        }
+        if (n.elite === `toxico` && (n.trilha -= e) <= 0) {
+          n.trilha = 1.1;
+          this.addZona({ tipo: `profano`, x: n.x, y: n.y, r: 34, t: 3.5, dano: n.damage * 0.35, cor: 0x7ddc4a });
+        }
+        if (n.frozen > 0 || this.boons.gelo > 0) {
           n.frozen = Math.max(0, n.frozen - e);
           n.flash = Math.max(0, n.flash - e);
           continue;
@@ -7287,7 +6851,7 @@ var dm = class {
       let n = this.player;
       if (((e.cooldown = t.attackCooldown), t.kind === `melee`)) {
         Math.hypot(n.x - e.x, n.y - e.y) <= t.contactRange + e.radius + op.radius + 6 &&
-          this.damagePlayer(e.damage, e.x, e.y);
+          this.damagePlayer(e.damage, e.x, e.y, e);
         return;
       }
       let r = Math.hypot(n.x - e.x, n.y - e.y) || 1e-4,
@@ -7308,15 +6872,19 @@ var dm = class {
           (c.life = o),
           (c.hostile = s),
           (c.ghost = !1),
+          (c.homing = 0),
+          (c.fura = null),
+          (c.spr = null),
           (c.color = color),
           (c.crit = crit),
-          !0)
-        : !1;
+          c)
+        : null;
     }
     updateProjectiles(e) {
       let t = this.player;
       for (let n of this.projectiles) {
-        if (!n.active || (n.hostile && this.buffs.timeStop > 0)) continue;
+        if (!n.active || (n.hostile && (this.buffs.timeStop > 0 || this.boons.gelo > 0))) continue;
+        n.homing && this.persegue(n, e);
         ((n.x += n.vx * e), (n.y += n.vy * e), (n.life -= e));
         let r = Math.hypot(n.x, n.y) > (this.arenaR || ARENA_R) + 80;
         if (n.life <= 0 || r) n.active = !1;
@@ -7325,7 +6893,11 @@ var dm = class {
             ((n.active = !1), this.damagePlayer(n.damage, n.x, n.y));
         else
           for (let e of this.enemies)
-            if (e.active && Math.hypot(e.x - n.x, e.y - n.y) <= e.radius + n.radius) {
+            if (e.active && !n.fura?.has(e) && Math.hypot(e.x - n.x, e.y - n.y) <= e.radius + n.radius) {
+              if (n.fura) {
+                (n.fura.add(e), this.damageEnemy(e, n.damage, n.x, n.y));
+                continue;
+              }
               (this.damageEnemy(e, n.damage, n.x, n.y, { crit: n.crit, proc: !n.ghost }), (n.active = !1));
               break;
             }
@@ -7336,13 +6908,13 @@ var dm = class {
       ((t.attackCooldown = Math.max(0, t.attackCooldown - e)),
         t.attackCooldown > 0 ||
           (this.fireWeapon() &&
-            ((t.attackCooldown = this.weapon.cooldown * this.mods.cooldownMult), (t.attackId = (t.attackId || 0) + 1))));
+            ((t.attackCooldown = (this.weapon.cooldown * this.mods.cooldownMult) / (this.boons.pressa > 0 ? 1.35 : 1)), (t.attackId = (t.attackId || 0) + 1), this.aposAtaque())));
     }
-    fireWeapon() {
+    fireWeapon(eco = 1) {
       let e = this.player,
         t = this.weapon,
         crit = this.rollCrit(),
-        n = this.hitPower * (crit ? this.mods.critMult : 1),
+        n = this.hitPower * eco * (crit ? this.mods.critMult : 1),
         echo = this.buffs.echo > 0 ? 1.8 : 1, // Espelho de Mil Ecos
         o = { crit, proc: !0 },
         r = t.range * this.mods.rangeMult;
@@ -7425,7 +6997,7 @@ var dm = class {
       if (e.isBoss) {
         // cansado depois do golpe = brecha; rugindo = quase imune
         let st = e.ai.state;
-        t *= st === `rec` ? 1.25 : st === `roar` ? 0.3 : 1;
+        t *= (st === `rec` ? 1.25 : st === `roar` ? 0.3 : 1) * (this.enemies.some((m) => m.active && m.totem) ? 0.12 : 1);
       }
       let i = Math.max(1, Math.round(t));
       ((e.hp -= i), (e.flash = 0.08));
@@ -7438,6 +7010,7 @@ var dm = class {
         ((e.kbX += ((e.x - n) / a) * 70), (e.kbY += ((e.y - r) / a) * 70));
       }
       this.addEffect({ kind: `damage`, x: e.x, y: e.y - e.radius - 6, life: 0.6, color: o.crit ? 0xffb02e : 0xffe9a8, text: o.crit ? `${i}!` : String(i) });
+      o.crit && o.proc && this.almas.estilhaco > 0 && this.soltaCacos(e, i);
       if (e.hp <= 0) return this.killEnemy(e);
       o.proc && this.mods.effectChance > 0 && this.rng.next() < this.mods.effectChance && this.procEffect(e, i);
     }
@@ -7465,38 +7038,346 @@ var dm = class {
       }
     }
     killEnemy(e) {
-      let t = ip[e.archetype];
-      if (
-        ((e.active = !1),
-        this.aliveEnemies--,
-        this.runKills++,
-        this.push({
-          type: `enemy-killed`,
-          enemyId: e.archetype,
-          typeId: e.isBoss || e.horde ? e.skin : TYPE_OF[e.archetype],
-          x: e.x,
-          y: e.y,
-          big: !!e.isBoss,
-        }),
-        e.isBoss && this.bossReward(e),
-        this.portalBoss || this.reward(e.x, e.y, `xp`, t.xp * 3),
-        !this.portalBoss && this.rng.next() < sp.coinChance * t.coinMultiplier)
-      ) {
-        let t = (this.rng.next() - 0.5) * 20;
-        this.reward(e.x + t, e.y + t, `coin`, lp(this.wave) * 5);
+      let t = ip[e.archetype],
+        run = !this.portalBoss,
+        sorte = this.mods.luck;
+      e.active = !1;
+      this.aliveEnemies--;
+      this.runKills++;
+      this.push({ type: `enemy-killed`, enemyId: e.archetype, typeId: e.isBoss || e.horde ? e.skin : TYPE_OF[e.archetype], x: e.x, y: e.y, big: !!e.isBoss });
+      this.addEffect({ kind: `burst`, x: e.x, y: e.y, radius: e.radius * 2.2, life: 0.3, color: t.accent });
+      e.isBoss && this.bossReward(e);
+      this.aspectoAbate(e);
+      if (e.elite === `explosivo`) this.addHazard(null, { shape: `circle`, x: e.x, y: e.y, r: 95, t: 0.8, bruto: e.damage * 1.2, color: 0xff7a3a });
+      if (e.totem || e.clone) return;
+      if (run) {
+        this.reward(e.x, e.y, `xp`, t.xp * 3 * (e.elite ? 6 : 1));
+        let ouro = this.boons.ouro > 0 ? 2 : 1;
+        if (e.elite || this.rng.next() < sp.coinChance * t.coinMultiplier * sorte * ouro) this.reward(e.x + 10, e.y + 10, `coin`, lp(this.wave) * 3 * ouro * (e.elite ? 3 : 1));
+        this.rng.next() < (e.elite ? DROP.elite : DROP.monstro) * sorte && this.grantDrop(this.dropTier(sorte), e.x, e.y);
+        this.soltaBonus(e);
       }
-      (this.classId === `reaper` &&
-        this.corpses.length < 200 &&
-        this.corpses.push({ x: e.x, y: e.y, arch: e.archetype }),
-        !this.portalBoss && this.rng.next() < 0.03 * this.dropFactor() && this.grantDrop(this.dropTier(), e.x, e.y),
-        this.addEffect({
-          kind: `burst`,
-          x: e.x,
-          y: e.y,
-          radius: e.radius * 2.2,
-          life: 0.3,
-          color: t.accent,
-        }));
+      this.classId === `reaper` && this.corpses.length < 200 && this.corpses.push({ x: e.x, y: e.y, arch: e.archetype });
+    }
+    // ===== Almas equipadas =====
+    aspectoAbate(e) {
+      let s = this.almas;
+      if (s.colheita > 0) ((this.colheita = Math.min(25, this.colheita + 1)), (this.colheitaT = 6));
+      if (s.mare > 0 && this.runKills % 15 === 0) this.healPlayer((this.maxHp * 0.8 * s.mare) / 100);
+      if (s.combustao > 0 && !e.isBoss && (this.cadeia ?? 0) < 3 && this.rng.next() < Math.min(0.7, 0.07 * s.combustao)) {
+        this.cadeia = (this.cadeia ?? 0) + 1; // no máximo três explosões em sequência
+        this.addEffect({ kind: `poder`, fr: `brasa`, x: e.x, y: e.y, radius: 80, life: 0.45, color: 0xffffff });
+        for (let m of this.near(e.x, e.y, 80)) this.damageEnemy(m, this.hitPower * (0.6 + 0.12 * s.combustao), e.x, e.y);
+        this.cadeia--;
+      }
+    }
+    aposAtaque() {
+      let s = this.almas,
+        n = this.player.attackId || 0;
+      if (s.eco > 0 && !this.ecoando && this.rng.next() < Math.min(0.6, 0.04 * s.eco)) {
+        this.ecoando = !0;
+        this.fireWeapon(0.6);
+        this.ecoando = !1;
+      }
+      if (s.tempestade > 0 && n % 7 === 0) this.cadeiaDeRaios(4, this.hitPower * 0.45 * s.tempestade, 0xa7b4ff);
+    }
+    soltaCacos(e, dano) {
+      if (this.elapsed < (this.cacoEm ?? 0)) return;
+      this.cacoEm = this.elapsed + 0.25;
+      let g = this.rng.next() * 6.28;
+      for (let i = 0; i < 3; i++) {
+        let a = g + (i / 3) * Math.PI * 2,
+          c = this.spawnProjectile(e.x, e.y, Math.cos(a) * 330, Math.sin(a) * 330, dano * 0.12 * this.almas.estilhaco, 9, 0.8, !1);
+        c && ((c.fura = new Set([e])), (c.spr = `gelo`), (c.ghost = !0));
+      }
+    }
+    // ===== Bônus momentâneos =====
+    soltaBonus(e) {
+      if (this.bonusChao.length >= 2 || this.elapsed - this.bonusEm < 9) return;
+      if (this.rng.next() >= (e.elite ? 0.45 : DROP.bonus) * this.mods.luck) return;
+      this.bonusEm = this.elapsed;
+      let ferido = this.player.hp < this.maxHp * 0.5,
+        k = this.sorteia(BONUS.map((b) => [b.id, b.id === `cura` ? (ferido ? 4 : 0.5) : b.id === `barreira` ? 0.7 : 1]));
+      this.bonusChao.push({ k, x: e.x, y: e.y, t: 16 });
+    }
+    tickBonus(e) {
+      let p = this.player;
+      for (let k in this.boons) this.boons[k] = Math.max(0, this.boons[k] - e);
+      this.colheitaT > 0 && (this.colheitaT -= e) <= 0 && (this.colheita = 0);
+      for (let b of this.bonusChao) {
+        b.t -= e;
+        let d = Math.hypot(p.x - b.x, p.y - b.y);
+        if (d < 26) (this.pegaBonus(b), (b.t = 0));
+        else if (d < 95) ((b.x += ((p.x - b.x) / d) * 260 * e), (b.y += ((p.y - b.y) / d) * 260 * e));
+      }
+      this.bonusChao = this.bonusChao.filter((b) => b.t > 0);
+    }
+    pegaBonus(b) {
+      let d = BONUS.find((x) => x.id === b.k),
+        p = this.player;
+      this.push({ type: `bonus`, id: b.k });
+      this.addEffect({ kind: `burst`, x: p.x, y: p.y, radius: 60, life: 0.35, color: d.cor });
+      if (d.seg) this.boons[b.k] = d.seg;
+      else if (b.k === `cura`) this.healPlayer(this.maxHp * 0.25);
+      else {
+        this.push({ type: `shake`, power: 0.012 });
+        this.clearHostileShots();
+        for (let i = 0; i < 9; i++) {
+          let g = (i / 8) * Math.PI * 2,
+            r = i ? 210 : 0;
+          this.addEffect({ kind: `poder`, fr: `estouro`, x: p.x + Math.cos(g) * r, y: p.y + Math.sin(g) * r, radius: 130, life: 0.6, color: 0xffffff });
+        }
+        for (let m of this.near(p.x, p.y, 460)) this.damageEnemy(m, this.hitPower * 5, p.x, p.y);
+      }
+    }
+    // ===== Áreas que ficam no chão =====
+    addZona(z) {
+      this.zonas.length < 60 && this.zonas.push({ tique: 0, vx: 0, vy: 0, cor: 0xffffff, ...z, tMax: z.t });
+    }
+    tickZonas(e) {
+      let p = this.player;
+      this.noSantuario = !1;
+      if (!this.zonas.length) return;
+      for (let z of this.zonas) {
+        ((z.t -= e), (z.tique -= e));
+        let bate = z.tique <= 0;
+        if (!z.amigo) {
+          bate && (z.tique = 0.5) && Math.hypot(p.x - z.x, p.y - z.y) <= z.r && this.damagePlayer(z.dano, p.x, p.y);
+          continue;
+        }
+        if (z.tipo === `santuario`) {
+          let dentro = Math.hypot(p.x - z.x, p.y - z.y) <= z.r;
+          dentro && ((this.noSantuario = !0), this.healPlayer(this.maxHp * z.cura * e));
+        } else if (z.tipo === `tornado`) {
+          // vaga atrás do grupo mais próximo, com curva larga
+          let alvo = this.nearestEnemy(z.x, z.y, 420),
+            g = alvo ? Math.atan2(alvo.y - z.y, alvo.x - z.x) : z.g;
+          z.g += Math.max(-2.2 * e, Math.min(2.2 * e, sm(g - z.g)));
+          ((z.x += Math.cos(z.g) * 120 * e), (z.y += Math.sin(z.g) * 120 * e));
+          this.fit(z);
+        }
+        if (z.tipo === `tornado` || z.tipo === `fenda`)
+          for (let m of this.near(z.x, z.y, z.r * (z.tipo === `fenda` ? 2 : 1.4)))
+            m.isBoss || m.totem || ((m.x += (z.x - m.x) * Math.min(1, 2.4 * e)), (m.y += (z.y - m.y) * Math.min(1, 2.4 * e)));
+        if (!bate) continue;
+        z.tique = z.tipo === `tornado` ? 0.35 : 0.5;
+        z.dano > 0 &&
+          this.near(z.x, z.y, z.r).forEach((m) => {
+            z.tipo === `veneno` && (m.chill = Math.max(m.chill, 0.7));
+            this.damageEnemy(m, z.dano, z.x, z.y);
+          });
+        if (z.tipo === `fenda` && z.t <= 0.5 && !z.fim) {
+          ((z.fim = !0), (z.t = 0));
+          this.addEffect({ kind: `poder`, fr: `estouro`, x: z.x, y: z.y, radius: z.r * 1.4, life: 0.5, color: 0xffffff });
+          for (let m of this.near(z.x, z.y, z.r * 1.4)) this.damageEnemy(m, z.fimDano, z.x, z.y);
+        }
+      }
+      this.zonas = this.zonas.filter((z) => z.t > 0);
+    }
+    // ===== Raios giratórios =====
+    tickFeixes(e) {
+      let p = this.player,
+        dt = e * (this.buffs.timeStop > 0 || this.boons.gelo > 0 ? 0.2 : 1);
+      if (this.arenaAlvo && this.arenaR > this.arenaAlvo) this.arenaR = Math.max(this.arenaAlvo, this.arenaR - 45 * e);
+      for (let f of this.feixes) {
+        if (f.aviso > 0) {
+          f.aviso -= dt;
+          continue;
+        }
+        ((f.t -= dt), (f.ang += f.giro * dt));
+        let dx = p.x - f.src.x,
+          dy = p.y - f.src.y,
+          l = dx * Math.cos(f.ang) + dy * Math.sin(f.ang);
+        l > 0 && l < f.len && Math.abs(-dx * Math.sin(f.ang) + dy * Math.cos(f.ang)) <= f.w + op.radius * 0.5 && this.damagePlayer(f.src.damage * f.dmg, f.src.x, f.src.y);
+      }
+      this.feixes = this.feixes.filter((f) => f.t > 0 && f.src.active);
+    }
+    // ===== Poderes =====
+    persegue(c, e) {
+      let alvo = this.player;
+      if (!c.hostile) {
+        (!c.alvo || !c.alvo.active) && (c.alvo = this.nearestEnemy(c.x, c.y, 520));
+        alvo = c.alvo;
+      }
+      if (!alvo) return;
+      let v = Math.hypot(c.vx, c.vy),
+        g = Math.atan2(c.vy, c.vx);
+      g += Math.max(-c.homing * e, Math.min(c.homing * e, sm(Math.atan2(alvo.y - c.y, alvo.x - c.x) - g)));
+      ((c.vx = Math.cos(g) * v), (c.vy = Math.sin(g) * v));
+    }
+    cadeiaDeRaios(saltos, dano, cor = 0x8fe0ff) {
+      let de = this.player,
+        vistos = new Set();
+      for (let i = 0; i < saltos; i++) {
+        let para = null,
+          bd = i === 0 ? 430 : 230;
+        for (let m of this.enemies) {
+          if (!m.active || vistos.has(m)) continue;
+          let d = Math.hypot(m.x - de.x, m.y - de.y);
+          d < bd && ((bd = d), (para = m));
+        }
+        if (!para) break;
+        vistos.add(para);
+        this.addEffect({ kind: `bolt`, x: de.x, y: de.y, x2: para.x, y2: para.y, life: 0.28, color: cor });
+        de = { x: para.x, y: para.y };
+        this.damageEnemy(para, dano, de.x, de.y);
+      }
+      return vistos.size;
+    }
+    // Ponto com mais inimigos em volta.
+    grupo(alcance, r) {
+      let p = this.player,
+        vivos = this.near(p.x, p.y, alcance).slice(0, 60),
+        melhor = null,
+        bn = 0;
+      for (let c of vivos) {
+        let n = vivos.reduce((t, m) => t + (Math.hypot(m.x - c.x, m.y - c.y) <= r ? (m.isBoss ? 5 : 1) : 0), 0);
+        n > bn && ((bn = n), (melhor = { x: c.x, y: c.y }));
+      }
+      return melhor;
+    }
+    estouraGuarda() {
+      let p = this.player,
+        n = this.poderes.guarda ?? 1,
+        r = 130 * this.mods.area;
+      this.addEffect({ kind: `poder`, fr: `espectro`, x: p.x, y: p.y, radius: r, life: 0.5, color: 0xffffff });
+      for (let m of this.near(p.x, p.y, r)) {
+        m.isBoss || ((m.kbX += (m.x - p.x) * 4), (m.kbY += (m.y - p.y) * 4));
+        this.damageEnemy(m, this.hitPower * PODER_POT[n], p.x, p.y);
+      }
+    }
+    get laminas() {
+      let n = this.poderes.laminas;
+      if (!n) return null;
+      return { q: n === PODER_MAX ? 7 : 2 + Math.floor(n / 2), r: (92 + 4 * n) * this.mods.area, ang: this.elapsed * (2.6 + 0.12 * n) };
+    }
+    get auraR() {
+      return this.poderes.chamas ? (74 + 9 * this.poderes.chamas) * this.mods.area : 0;
+    }
+    tickPoderes(e) {
+      let p = this.player,
+        dano = this.hitPower,
+        area = this.mods.area,
+        passo = e * (this.boons.clareza > 0 ? 3 : 1);
+      for (let l of this.lascas) l.t -= e;
+      this.lascas.length && (this.lascas = this.lascas.filter((l) => l.t > 0));
+      if (this.almas.vazio > 0 && (this.pulsoT = (this.pulsoT ?? 6) - e) <= 0) {
+        this.pulsoT = 6;
+        this.addEffect({ kind: `poder`, fr: `arcano`, x: p.x, y: p.y, radius: 190, life: 0.45, color: 0xffffff });
+        for (let m of this.near(p.x, p.y, 190)) {
+          m.isBoss || m.totem || ((m.kbX -= (m.x - p.x) * 3), (m.kbY -= (m.y - p.y) * 3));
+          this.damageEnemy(m, (dano * 20 * this.almas.vazio) / 100, p.x, p.y);
+        }
+      }
+      let lam = this.laminas;
+      if (lam) {
+        let k = dano * 0.42 * PODER_POT[this.poderes.laminas];
+        for (let m of this.enemies) {
+          if (!m.active || m.lamT > this.elapsed || Math.abs(Math.hypot(m.x - p.x, m.y - p.y) - lam.r) > m.radius + 20) continue;
+          for (let i = 0; i < lam.q; i++) {
+            let g = lam.ang + (i / lam.q) * Math.PI * 2;
+            if (Math.hypot(p.x + Math.cos(g) * lam.r - m.x, p.y + Math.sin(g) * lam.r - m.y) > m.radius + 18) continue;
+            m.lamT = this.elapsed + 0.4;
+            this.damageEnemy(m, k, p.x, p.y);
+            break;
+          }
+        }
+      }
+      for (let id in this.poderes) {
+        let n = this.poderes[id],
+          def = PODERES[PODER_IDX[id]],
+          pot = PODER_POT[n],
+          max = n === PODER_MAX,
+          s = (this.pw[id] ??= { t: 0.6 });
+        if (id === `laminas`) continue;
+        s.t -= id === `chamas` ? e : passo;
+        if (s.t > 0) continue;
+        s.t = id === `chamas` ? 0.5 : def.cd * this.mods.poderCd;
+        switch (id) {
+          case `chamas`:
+            for (let m of this.near(p.x, p.y, this.auraR)) {
+              max && ((m.burn = 2), (m.burnDps = Math.max(m.burnDps, dano * 0.3)));
+              this.damageEnemy(m, dano * 0.17 * pot, p.x, p.y);
+            }
+            break;
+          case `gelo`: {
+            let r = (135 + 14 * n) * area;
+            this.addEffect({ kind: `poder`, fr: `frio`, x: p.x, y: p.y, radius: r, life: 0.5, color: 0xffffff });
+            for (let i = 0; i < 12; i++) this.lascas.push({ fr: `gelo`, x: p.x, y: p.y, ang: (i / 12) * Math.PI * 2, v: r / 0.4, t: 0.4, tMax: 0.4 });
+            for (let m of this.near(p.x, p.y, r)) (this.stun(m, 0.7 + 0.15 * n), this.damageEnemy(m, dano * 0.9 * pot, p.x, p.y));
+            break;
+          }
+          case `raio`:
+            this.cadeiaDeRaios(2 + n + (max ? 4 : 0), dano * 0.75 * pot) || (s.t = 0.4);
+            break;
+          case `meteoro`: {
+            let vivos = this.near(p.x, p.y, 480);
+            if (!vivos.length) {
+              s.t = 0.5;
+              break;
+            }
+            for (let i = 0, q = 1 + Math.ceil(n / 2) + (max ? 3 : 0); i < q; i++) {
+              let m = this.boss && i % 2 === 0 ? this.boss : vivos[Math.floor(this.rng.next() * vivos.length)];
+              this.addHazard(null, { shape: `circle`, friendly: !0, meteoro: !0, fogo: n >= 4, x: m.x + (this.rng.next() - 0.5) * 40, y: m.y + (this.rng.next() - 0.5) * 40, r: (56 + 4 * n) * area, t: 0.6 + i * 0.14, dmg: dano * 1.15 * pot, color: 0xff9a3d });
+            }
+            break;
+          }
+          case `lanca`: {
+            let m = this.nearestEnemy(p.x, p.y, 460);
+            if (!m) {
+              s.t = 0.3;
+              break;
+            }
+            let g = Math.atan2(m.y - p.y, m.x - p.x),
+              q = max ? 8 : 1 + Math.floor(n / 2);
+            for (let i = 0; i < q; i++) {
+              let a = max ? g + (i / q) * Math.PI * 2 : g + (i - (q - 1) / 2) * 0.24,
+                c = this.spawnProjectile(p.x, p.y, Math.cos(a) * 520, Math.sin(a) * 520, dano * 0.7 * pot * (max ? 0.7 : 1), 15 * area, 1.1, !1);
+              c && ((c.fura = new Set()), (c.spr = `cristal`), (c.ghost = !0));
+            }
+            break;
+          }
+          case `veneno`: {
+            let q = this.grupo(420, 90);
+            if (!q) {
+              s.t = 0.5;
+              break;
+            }
+            for (let i = 0; i < (max ? 3 : 1); i++) this.addZona({ tipo: `veneno`, amigo: !0, x: q.x + i * 70 * (i % 2 ? 1 : -1), y: q.y + i * 30, r: (72 + 7 * n) * area, t: 4.2, dano: dano * 0.22 * pot });
+            break;
+          }
+          case `dardo`: {
+            if (!this.nearestEnemy(p.x, p.y, 480)) {
+              s.t = 0.3;
+              break;
+            }
+            for (let i = 0, q = 2 + Math.ceil(n / 2) + (max ? 3 : 0); i < q; i++) {
+              let a = Math.atan2(p.facingY, p.facingX) + Math.PI + (i - (q - 1) / 2) * 0.45,
+                c = this.spawnProjectile(p.x, p.y, Math.cos(a) * 300, Math.sin(a) * 300, dano * 0.42 * pot, 9, 2.6, !1);
+              c && ((c.homing = 6), (c.spr = `dardo`), (c.ghost = !0), (c.alvo = null));
+            }
+            break;
+          }
+          case `tornado`:
+            for (let i = 0; i < (max ? 2 : 1); i++) this.addZona({ tipo: `tornado`, amigo: !0, x: p.x, y: p.y, g: Math.atan2(p.facingY, p.facingX) + i * Math.PI, r: (58 + 4 * n) * area, t: 3.6 + 0.35 * n, dano: dano * 0.3 * pot });
+            break;
+          case `santuario`:
+            this.addZona({ tipo: `santuario`, amigo: !0, x: p.x, y: p.y, r: (105 + 6 * n) * area, t: 4.5 + 0.4 * n, cura: 0.008 + 0.0028 * n, dano: max ? dano * 0.5 : 0 });
+            break;
+          case `fenda`: {
+            let q = this.grupo(440, 120);
+            if (!q) {
+              s.t = 0.5;
+              break;
+            }
+            this.addZona({ tipo: `fenda`, amigo: !0, x: q.x, y: q.y, r: (84 + 7 * n) * area, t: 2.6, dano: dano * 0.12 * pot, fimDano: dano * 1.9 * pot });
+            break;
+          }
+          case `guarda`:
+            this.escudos < (max ? 2 : 1) ? this.escudos++ : (s.t = 1);
+            s.t *= 1 - 0.06 * n;
+        }
+      }
     }
     bossReward(b) {
       this.addEffect({ kind: `quake`, x: b.x, y: b.y, radius: 220, r0: 0, shape: `circle`, life: 0.7, color: this.bossGlow(b) });
@@ -7505,9 +7386,10 @@ var dm = class {
       if (this.portalBoss) return ((this.won = !0), (this.wonT = 1.8));
       let k = this.wave / HORDE.every;
       this.dropBossSoul(b);
-      this.grantDrop(this.dropTier(), b.x + 50, b.y);
-      this.reward(b.x, b.y - 10, `xp`, 60 * k);
-      this.reward(b.x, b.y + 14, `coin`, Math.round(15 * k ** 1.3) * 10);
+      this.grantDrop(this.dropTier(1.6), b.x + 50, b.y);
+      this.rng.next() < 0.3 * this.mods.luck && this.grantDrop(this.dropTier(1.6), b.x - 50, b.y);
+      this.reward(b.x, b.y - 10, `xp`, 45 * k);
+      this.reward(b.x, b.y + 14, `coin`, Math.round(10 * k ** 1.3) * 10);
       this.push({ type: `boss-down`, name: b.bossName });
     }
     reward(e, t, n, r) {
@@ -7522,29 +7404,41 @@ var dm = class {
         }));
     }
     addXp(e) {
-      for (this.totalXp += e, this.runXp += e; this.runXp >= cp(this.runLevel);)
-        ((this.runXp -= cp(this.runLevel)), this.runLevel++, this.pendingLevelUps++);
-      (this.push({ type: `run-xp`, current: this.runXp, needed: cp(this.runLevel), level: this.runLevel }),
-        this.pendingLevelUps > 0 && this.levelChoice === null && this.openLevelChoice());
+      for (this.totalXp += e, this.runXp += e; this.runXp >= cp(this.runLevel); ) ((this.runXp -= cp(this.runLevel)), this.runLevel++, this.pendingLevelUps++);
+      this.push({ type: `run-xp`, current: this.runXp, needed: cp(this.runLevel), level: this.runLevel });
+      this.pendingLevelUps > 0 && this.levelChoice === null && this.openLevelChoice();
     }
-    // Uma oferta de cada tipo (ataque, utilidade, sobrevivência), sem repetir as recentes e sem passar do limite.
+    nivelDe(id) {
+      return id in PODER_IDX ? (this.poderes[id] ?? 0) : this.temporaryUpgrades.reduce((n, x) => n + (x === id ? 1 : 0), 0);
+    }
+    // Três opções: sempre um poder e uma passiva quando existem; o que você já tem aparece mais.
     openLevelChoice() {
       this.pendingLevelUps--;
-      let taken = (id) => this.temporaryUpgrades.reduce((n, x) => n + (x === id ? 1 : 0), 0),
-        all = tm.filter(
-          (u) => (u.minRunLevel ?? 1) <= this.runLevel && (!u.classes || u.classes.includes(this.classId)) && taken(u.id) < u.max,
-        ),
+      let donos = Object.keys(this.poderes).length,
+        tipos = new Set(this.temporaryUpgrades).size,
+        vale = (id, max, cheio) => {
+          let n = this.nivelDe(id);
+          return n < max && (n > 0 || !cheio);
+        },
+        poder = PODERES.filter((x) => vale(x.id, PODER_MAX, donos >= PODER_SLOTS)).map((x) => x.id),
+        passiva = tm.filter((u) => (!u.classes || u.classes.includes(this.classId)) && vale(u.id, u.max, tipos >= PASSIVA_SLOTS)).map((u) => u.id),
         out = [],
-        pick = (pool) => {
-          let fresh = pool.filter((u) => !this.recentOffers.includes(u.id)),
-            src = fresh.length ? fresh : pool,
-            u = src[Math.floor(this.rng.next() * src.length)];
-          u && out.push(u.id);
+        pega = (l) => {
+          l = l.filter((x) => !out.includes(x));
+          let novos = l.filter((x) => !this.recentOffers.includes(x));
+          (novos.length ? (l = novos) : 0, l.length && out.push(this.sorteia(l.map((x) => [x, this.nivelDe(x) ? 1.7 : 1]))));
         };
-      for (let cat of [`ataque`, `utilidade`, `sobrevivencia`]) pick(all.filter((u) => u.cat === cat));
-      while (out.length < 3 && all.some((u) => !out.includes(u.id))) pick(all.filter((u) => !out.includes(u.id)));
-      if (!out.length) return void (this.healPlayer(this.maxHp * 0.2), (this.pendingLevelUps = 0));
-      this.recentOffers = [...this.recentOffers, ...out].slice(-6);
+      (pega(poder), pega(passiva), pega(this.rng.next() < 0.5 ? poder : passiva));
+      while (out.length < 3 && [...poder, ...passiva].some((x) => !out.includes(x))) pega([...poder, ...passiva]);
+      // tudo no máximo: em vez de menu, vida e moedas na hora
+      if (!out.length) {
+        this.levelChoice = null;
+        this.pendingLevelUps = 0;
+        this.healPlayer(this.maxHp * 0.2);
+        this.reward(this.player.x, this.player.y, `coin`, 10 + 5 * this.wave);
+        return;
+      }
+      this.recentOffers = [...this.recentOffers, ...out].slice(-5);
       this.levelChoice = out;
       this.push({ type: `level-choice`, options: out });
     }
@@ -7580,8 +7474,8 @@ var dm = class {
       if (t.kind === `soul`) {
         this.soulDrops = this.soulDrops.filter((s) => s !== o);
         this.onSoulPick && this.onSoulPick(o.soul);
-        this.push({ type: `soul`, name: o.soul.name });
-        this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 40, life: 0.3, color: 0xffa23a });
+        this.push({ type: `soul`, name: soulNome(o.soul) });
+        this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 40, life: 0.3, color: soulColorOf(o.soul) });
         return;
       }
       if (this.allies.length >= 200) return this.armyFull();
@@ -7609,6 +7503,11 @@ var dm = class {
       left.length && this.armyFull();
     }
     setSouls(list) {
+      let k = this.player.hp / this.maxHp;
+      this.almas = soulSoma(list.slice(0, 5));
+      this.recalc();
+      this.player.hp = Math.max(1, Math.min(this.maxHp, this.maxHp * k));
+      this.push({ type: `health`, current: this.player.hp, max: this.maxHp });
       const old = this.soulAllies;
       this.soulAllies = list.slice(0, 5).map((soul) => {
         const ex = old.find((a) => a.soul.id === soul.id);
@@ -7705,40 +7604,18 @@ var dm = class {
         (c.life = 1.4),
         (c.hostile = !1),
         (c.ghost = !0),
+        (c.homing = 0),
+        (c.fura = null),
+        (c.spr = null),
         (c.color = null),
         (c.crit = !1),
         (c.gcolor = color));
     }
-    bossVariant() {
-      const idx = this.bossCount,
-        kind = POWER_KINDS[Math.floor(this.rng.next() * POWER_KINDS.length)],
-        value = kind.base * (1 + 0.3 * idx);
-      return {
-        idx,
-        skin: pickSkin(this.rng),
-        minionSkin: pickSkin(this.rng),
-        bonus: { kind: kind.id, value },
-      };
-    }
+    // Nível da alma: 1 nos primeiros chefes de horda, 2 a partir do 4º e 3 a partir do 8º, com 15% de chance de vir um acima. Daí para cima, só fundindo.
     dropBossSoul(e) {
-      const seq = ++this.soulSeq,
-        idx = e.bossIdx ?? 0,
-        bump = this.rng.next() < 0.25 ? 1 : 0,
-        rar = SOUL_RARITY[Math.min(SOUL_RARITY.length - 1, idx + bump)];
-      this.soulDrops.push({
-        x: e.x,
-        y: e.y,
-        soul: {
-          id: `soul-${seq}-${this.wave}`,
-          name: `Alma ${SOUL_RARITY_NAME[rar]} · Horda ${this.wave}`,
-          color: soulColor(seq),
-          skin: e.skin,
-          minionSkin: e.minionSkin || null,
-          bonus: e.bonus || null,
-          rarity: rar,
-          wave: this.wave,
-        },
-      });
+      let k = Math.round(this.wave / HORDE.every),
+        nivel = 1 + (k >= 4 ? 1 : 0) + (k >= 8 ? 1 : 0) + (this.rng.next() < 0.15 * this.mods.luck ? 1 : 0);
+      this.soulDrops.push({ x: e.x, y: e.y, soul: { ...novaAlma(nivel, e.design, ++this.soulSeq), minionSkin: e.minionSkin || null, wave: this.wave } });
     }
     tickSouls(e) {
       let p = this.player,
@@ -7757,22 +7634,22 @@ var dm = class {
         if (tgt) {
           let reach = tgt.radius + 46;
           if (td > reach) {
-            let k = (150 * soulMult(s.soul, `vel`) * e) / td;
+            let k = (165 * e) / td;
             ((s.x += (tgt.x - s.x) * k), (s.y += (tgt.y - s.y) * k));
           } else if (s.cd <= 0) {
             ((s.cd = 1.6), (s.atkT = 0.4));
-            this.damageEnemy(tgt, dmg * soulPower(s.soul) * soulMult(s.soul, `dano`), s.x, s.y);
+            this.damageEnemy(tgt, dmg * soulPower(s.soul), s.x, s.y);
           }
         } else {
           let dp = Math.hypot(p.x - s.x, p.y - s.y);
           if (dp > 170) {
-            let k = (150 * soulMult(s.soul, `vel`) * e) / dp;
+            let k = (165 * e) / dp;
             ((s.x += (p.x - s.x) * k), (s.y += (p.y - s.y) * k));
           }
         }
         this.fit(s);
         if (s.minionT <= 0 && this.soulMinions.filter((m) => m.owner === s).length < HORDE.soulMinionsMax) {
-          s.minionT = HORDE.minionRespawnSeconds * Math.max(0.3, 1 - (s.soul.bonus && s.soul.bonus.kind === `vida` ? s.soul.bonus.value : 0));
+          s.minionT = HORDE.minionRespawnSeconds * (1 - 0.1 * (soulLevel(s.soul) - 1));
           this.soulMinions.push({ x: s.x, y: s.y, skin: s.soul.minionSkin || pickSkin(this.rng), owner: s, life: 14, cd: 0, atkT: 0, tt: 0, tgt: null });
         }
       });
@@ -7955,9 +7832,17 @@ var dm = class {
     }
     start(e) {
       let t = e.seed ?? Math.floor(Math.random() * 0x7fffffff);
+      if (e.sim) {
+        // volta da cidade: a mesma simulação, com o equipamento e as almas de agora
+        this.sim = e.sim;
+        ((this.sim.paused = !1), (this.sim.player.invuln = 2));
+        this.sim.setBase(e);
+        this.sim.setSouls(e.souls || []);
+      }
       return (
-        (this.sim = new dm({
+        (this.sim ??= new dm({
           classId: e.classId,
+          salvo: e.salvo,
           maxHp: e.maxHp,
           seed: t,
           startWave: e.startWave,
@@ -7981,9 +7866,6 @@ var dm = class {
     }
     chooseUpgrade(e) {
       return this.sim?.chooseUpgrade(e) ?? !1;
-    }
-    resolveCheckpoint(e) {
-      return this.sim?.resolveCheckpoint(e) ?? !1;
     }
     result() {
       let e = this.sim;
@@ -8019,8 +7901,11 @@ var dm = class {
         case `wave-complete`:
           this.bus.emit(`combat:wave-complete`, { wave: e.wave });
           break;
-        case `checkpoint`:
-          this.bus.emit(`run:checkpoint`, { wave: e.wave, snapshot: this.result() });
+        case `salvar`:
+          this.bus.emit(`run:checkpoint`, { wave: e.wave, snapshot: this.result(), retrato: this.sim.retrato() });
+          break;
+        case `soul`:
+          this.bus.emit(`ui:notification`, { message: e.name, kind: `success` });
           break;
         case `enemy-killed`:
           this.bus.emit(`combat:enemy-killed`, { enemyId: e.enemyId, typeId: e.typeId, x: e.x, y: e.y, big: e.big });
@@ -8042,7 +7927,8 @@ var dm = class {
   th = 0.8,
   nh = 1100,
   rh = 700,
-  ih = 40,
+  ih = 60,
+  CHAO = -6e5, // entre o chão e os avisos de golpe: chamas e nuvens nunca escondem um aviso
   ah = {
     fontFamily: `Cinzel, Georgia, serif`,
     fontSize: `14px`,
@@ -8220,15 +8106,18 @@ var dh = class extends l.default.Scene {
         (this.dashQueued = !1),
         (this.textViews = new Map()),
         (this.textPool = []),
+        (this.ferida = 0),
+        (this.menuLivre = 0),
         (this.invOpen = !1));
     }
     create() {
       ((this.director = new eh(this.sceneData.bus)),
         (this.corpseOff = this.sceneData.bus.on(`combat:enemy-killed`, (d) => this.spawnCorpse(d))),
         (this.onLevelKey = (ev) => {
-          let i = [`1`, `2`, `3`].indexOf(ev.key),
+          let i = [`1`, `2`, `3`, `4`, `5`].indexOf(ev.key),
             opts = this.sim?.levelChoice;
-          i >= 0 && opts && opts[i] && this.director.chooseUpgrade(opts[i]);
+          if (i < 0 || !opts || this.time.now < this.menuLivre) return;
+          i === 3 ? this.sim.trocaOpcoes() : i === 4 ? this.sim.pulaEscolha() : opts[i] && this.director.chooseUpgrade(opts[i]);
         }),
         this.input.keyboard?.on(`keydown`, this.onLevelKey),
         this.events.once(`shutdown`, () => this.input.keyboard?.off(`keydown`, this.onLevelKey)),
@@ -8238,6 +8127,8 @@ var dh = class extends l.default.Scene {
           classId: this.sceneData.classId,
           maxHp: this.sceneData.maxHp,
           seed: this.sceneData.seed,
+          sim: this.sceneData.sim,
+          salvo: this.sceneData.salvo,
           startWave: this.sceneData.startWave,
           bonuses: this.sceneData.bonuses,
           souls: this.sceneData.souls,
@@ -8259,6 +8150,9 @@ var dh = class extends l.default.Scene {
         this.worldLayer.add(this.playerSprite));
       this.enemyImgs = [];
       this.shotImgs = [];
+      this.poderImgs = [];
+      this.npx = 0;
+      this.bonusImgs = [];
       this.fxImgs = [];
       this.nfx = 0;
       this.allyImgs = [];
@@ -8281,13 +8175,9 @@ var dh = class extends l.default.Scene {
           .setAlpha(0.5);
         (this.worldLayer.add(im), this.allyImgs.push(im));
       }
-      let cap = this.add.graphics();
-      cap.fillStyle(0x0b0b10, 1).fillRoundedRect(-12, -58, 24, 24, 5);
-      cap.fillStyle(0x3a3a48, 1).fillRoundedRect(-12, -62, 24, 22, 5);
-      cap.lineStyle(2, 0xb8b8cc, 1).strokeRoundedRect(-12, -62, 24, 22, 5);
-      cap.fillStyle(0xffffff, 0.12).fillRoundedRect(-9, -60, 18, 4, 2);
-      this.pickKeyTxt = this.add.text(0, -51, `E`, { ...ah, fontSize: `13px`, fontStyle: `bold`, color: `#ffffff` }).setOrigin(0.5);
-      this.pickLabel = this.add.text(18, -51, `pegar`, { ...ah, fontSize: `12px`, color: `#f2e6ff` }).setOrigin(0, 0.5);
+      let cap = this.add.rectangle(0, -51, 20, 20, 0xf2c46b);
+      this.pickKeyTxt = this.add.text(0, -51, `E`, { ...ah, fontSize: `13px`, fontStyle: `bold`, color: `#15111f`, strokeThickness: 0 }).setOrigin(0.5);
+      this.pickLabel = this.add.text(16, -51, ``, { ...ah, fontSize: `13px`, color: `#f2e6ff` }).setOrigin(0, 0.5);
       this.pickIcon = this.add.image(0, -14).setScale(1.5).setVisible(!1);
       this.pickPrompt = this.add
         .container(0, 0, [cap, this.pickKeyTxt, this.pickLabel, this.pickIcon])
@@ -8337,9 +8227,9 @@ var dh = class extends l.default.Scene {
       let n = this.sim;
       this.keys &&
         l.default.Input.Keyboard.JustDown(this.keys.pause) &&
+        this.time.now > (this.semPausa ?? 0) && // o Esc que fecha a mochila não pausa junto
         !n.ended &&
         !this.invOpen &&
-        !n.checkpointPending &&
         n.levelChoice === null &&
         (n.paused = !n.paused);
       this.keys &&
@@ -8347,20 +8237,26 @@ var dh = class extends l.default.Scene {
         !this.invOpen &&
         !n.paused &&
         !n.ended &&
-        !n.checkpointPending &&
         n.levelChoice === null &&
-        ((this.invOpen = !0),
-        (n.paused = !0),
-        this.sceneData.bus.emit(`ui:inventory-request`, {
-          onClose: () => {
-            ((this.invOpen = !1), (n.paused = !1));
-          },
-        }));
+        (this.abreMochila());
       let r = this.readInput();
       for (let ev of this.director.update(t / 1e3, r)) this.onSimEvent(ev);
       (n.ended && n.endReason !== `death`
           ? this.finish()
           : (this.syncOverlay(), this.updateCamera(), this.drawWorld(), this.updateHud()));
+    }
+    abreMochila() {
+      let n = this.sim;
+      if (this.invOpen || n.ended || n.levelChoice) return;
+      ((this.invOpen = !0), (n.paused = !0));
+      this.sceneData.bus.emit(`ui:inventory-request`, { onClose: () => ((this.invOpen = !1), (n.paused = !1), this.keys.pause.reset(), (this.semPausa = this.time.now + 250)) });
+    }
+    // Volta à cidade com a expedição parada no ponto exato.
+    irCidade() {
+      let n = this.sim;
+      if (this.finished || n.ended || this.invOpen || this.sceneData.boss) return;
+      ((this.finished = !0), (n.paused = !0));
+      this.sceneData.onPausa(n);
     }
     onSimEvent(ev) {
       let cor = { 1: `#f2c46b`, 2: `#ff9a3d`, 3: `#ff5c5c` };
@@ -8372,8 +8268,17 @@ var dh = class extends l.default.Scene {
           (this.banner(ev.name, `#ff9a9a`, 2600), this.cameras.main.shake(500, 0.006));
           break;
         case `boss-phase`:
-          this.banner(`Fase ${ev.phase}`, cor[ev.phase], 1400);
+          this.banner(`Fase ${ev.phase}`, cor[Math.min(3, ev.phase)], 1400);
           break;
+        case `ferido`:
+          this.ferida = Math.min(1, this.ferida + 0.35 + ev.k * 2);
+          ev.k > 0.12 && this.cameras.main.shake(120, 0.004);
+          break;
+        case `bonus`: {
+          let b = BONUS.find((x) => x.id === ev.id);
+          this.banner(`${b.name}\n${b.text}`, uh(mixHex(b.cor, 0xffffff, 0.35)), 1300, 20);
+          break;
+        }
         case `boss-enrage`:
           this.banner(`O chefe está furioso!`, `#ff5c5c`, 1800);
           break;
@@ -8386,14 +8291,14 @@ var dh = class extends l.default.Scene {
         case `wave-start`:
           if (this.sceneData.boss) break;
           let tema = temaDaHorda(ev.wave),
-            novo = tema !== this.tema;
+            novo = tema !== this.tema || ev.volta;
           this.trocaArena(tema);
-          this.banner(novo ? `Horda ${ev.wave}\n${ARENA_NOMES[tema]}` : `Horda ${ev.wave}`, `#f6d27a`, novo ? 2200 : 1000);
+          this.banner(novo ? `Horda ${ev.wave}\n${ARENA_NOMES[tema]}` : `Horda ${ev.wave}`, `#f0dfb8`, novo ? 2000 : 900, novo ? 28 : 22);
       }
     }
     // Faixa de aviso no terço de cima da tela.
-    banner(text, color, ms) {
-      this.bannerTxt.setText(text).setColor(color).setAlpha(1).setVisible(!0).setPosition(this.scale.width / 2, this.scale.height * 0.24);
+    banner(text, color, ms, tam = 28) {
+      this.bannerTxt.setFontSize(tam).setText(text).setColor(color).setAlpha(1).setVisible(!0).setPosition(this.scale.width / 2, this.scale.height * 0.24);
       this.tweens.killTweensOf(this.bannerTxt);
       this.tweens.add({ targets: this.bannerTxt, alpha: 0, delay: ms, duration: 400 });
     }
@@ -8449,141 +8354,180 @@ var dh = class extends l.default.Scene {
     onPointerUp = (e) => {
       e.id === this.joyId && (this.joyId = -1);
     };
+    // HUD sem molduras: vida e XP à esquerda, horda no centro, moedas e botões à direita, habilidades embaixo.
     buildHud() {
-      ((this.hudGfx = this.add.graphics()),
-        this.uiLayer.add(this.hudGfx),
-        (this.hudClass = this.add.text(24, 18, ``, ah)),
-        (this.hudHp = this.add.text(24, 44, ``, { ...ah, fontSize: `12px` })),
-        (this.hudXp = this.add.text(24, 82, ``, { ...ah, fontSize: `12px` })),
-        (this.hudWave = this.add
-          .text(0, 14, ``, { ...ah, fontSize: `15px`, fontStyle: `bold` })
-          .setOrigin(0.5, 0)),
-        (this.hudDmg = this.add.text(0, 0, ``, {
-          ...ah,
-          fontSize: `12px`,
-          color: `#f2c12e`,
-          fontStyle: `bold`,
-        })),
-        (this.hudGhost = this.add.text(0, 0, ``, { ...ah, fontSize: `12px`, color: `#bfe9ff` })),
-        this.buildHudExtras(),
-        this.uiLayer.add([
-          this.hudClass,
-          this.hudHp,
-          this.hudXp,
-          this.hudWave,
-          this.hudDmg,
-          this.hudGhost,
-        ]));
+      let txt = (tam, cor = `#efe6d2`, extra = {}) => this.add.text(0, 0, ``, { ...ah, fontSize: `${tam}px`, color: cor, strokeThickness: 3, ...extra }),
+        ic = (q, esc = 0.5) => this.add.image(0, 0, `icones`, q).setScale(esc),
+        forte = { fontStyle: `bold` };
+      this.hudGfx = this.add.graphics();
+      this.hudTopo = this.add.graphics();
+      ((this.hudClass = txt(13, `#efe6d2`, forte)), (this.hudHp = txt(12, `#ffffff`, { fontStyle: `bold`, strokeThickness: 2 }).setOrigin(0.5)), (this.hudWave = txt(18, `#f0dfb8`, forte).setOrigin(0.5, 0)), (this.hudTempo = txt(13, `#b9b2d0`).setOrigin(0.5, 0)));
+      ((this.hudDmg = txt(12, `#e8cf8a`)), (this.hudCrit = txt(12, `#ff9c9c`)), (this.hudGhost = txt(12, `#bfe9ff`).setOrigin(0.5)));
+      ((this.hudGoldNum = txt(15, `#f2d08a`, forte).setOrigin(1, 0.5)), (this.hudKillNum = txt(15, `#efe6d2`, forte).setOrigin(1, 0.5)));
+      ((this.hudCoinIcon = ic(icone(`misc`, 4), 0.65)), (this.hudKillIcon = ic(icone(`misc`, 5), 0.65)));
+      ((this.hudDmgIc = ic(icone(`glyph`, GLYPH.damage))), (this.hudCritIc = ic(icone(`glyph`, GLYPH.crit))));
+      ((this.bossName = txt(15, `#ffd9c2`, forte).setOrigin(0.5)), (this.bossMove = txt(13, `#ffffff`, forte).setOrigin(0.5)));
+      this.bannerTxt = txt(28, `#f0dfb8`, { ...forte, align: `center`, strokeThickness: 5 }).setOrigin(0.5).setVisible(!1);
+      this.dica = this.add.text(0, 0, ``, { ...ah, fontSize: `12px`, color: `#efe6d2`, backgroundColor: `#0b0a12e6`, padding: { x: 8, y: 5 }, strokeThickness: 0, wordWrap: { width: 260 } }).setVisible(!1).setDepth(10);
+      this.uiLayer.add([this.hudGfx, this.hudClass, this.hudWave, this.hudTempo, this.hudDmg, this.hudCrit, this.hudDmgIc, this.hudCritIc, this.hudGhost, this.hudGoldNum, this.hudKillNum, this.hudCoinIcon, this.hudKillIcon, this.bossName, this.bossMove]);
+      // habilidades: ícone, tecla e sombra que desce enquanto recarrega
+      let def = nr[this.sim.classId].activeAbility;
+      this.slots = [
+        { tecla: `Q`, fila: `ability`, quadro: () => icone(CLASS_WEAPON_FAM[this.sim.classId], 6), dica: () => `${def.name}\n${def.description}` },
+        { tecla: `F`, fila: `relic`, quadro: () => (this.sim.relicDef ? icone(`bossrelic`, +this.sim.relicId.slice(6) - 1) : null), dica: () => (ea[this.sim.relicId] ? `${ta(this.sim.relicId)}\n${ea[this.sim.relicId].description ?? ``}` : ``) },
+        { tecla: `␣`, fila: `dash`, quadro: () => icone(`glyph`, GLYPH.dash), dica: () => `Esquiva: atravessa golpes sem se ferir` },
+      ];
+      if (this.sys.game.device.input.touch && !this.sys.game.device.os.desktop) this.slots.push({ tecla: `E`, fila: `pick`, quadro: () => icone(`hud`, 2), dica: () => `` });
+      for (let s of this.slots) {
+        ((s.im = ic(0, 1)), (s.txt = txt(10, `#ffffff`, forte).setText(s.tecla).setOrigin(1, 1)), (s.zona = this.zonaDica(44, 44, s.dica)));
+        s.zona.on(`pointerdown`, () => (s.fila === `dash` ? (this.dashQueued = !0) : (this.touchQueue[s.fila] = !0)));
+        this.uiLayer.add([s.im, s.txt, s.zona]);
+      }
+      // poderes, bônus e almas ativos: ícones pequenos reaproveitados
+      this.selos = [];
+      this.botoes = [
+        [1, `Pausa (Esc)`, () => !this.sim.levelChoice && !this.sim.ended && (this.sim.paused = !this.sim.paused)],
+        ...(this.sceneData.boss ? [] : [[0, `Voltar à cidade: a expedição fica pausada aqui`, () => this.irCidade()]]),
+        [2, `Inventário (H)`, () => this.abreMochila()],
+      ].map(([q, dica, fn]) => {
+        let im = ic(icone(`hud`, q), 0.9).setAlpha(0.8),
+          zona = this.zonaDica(34, 34, () => dica);
+        (zona.on(`pointerover`, () => im.setAlpha(1).setScale(1)), zona.on(`pointerout`, () => im.setAlpha(0.8).setScale(0.9)), zona.on(`pointerdown`, fn));
+        this.uiLayer.add([im, zona]);
+        return { im, zona };
+      });
+      this.uiLayer.add([this.hudTopo, this.hudHp, this.bannerTxt, this.dica]);
+      this.dashGfx = this.add.graphics().setDepth(1e5);
+      this.worldLayer.add(this.dashGfx);
+    }
+    // Área invisível que mostra uma explicação quando o mouse passa por cima.
+    zonaDica(w, h, texto) {
+      let z = this.add.zone(0, 0, w, h).setOrigin(0.5).setInteractive({ useHandCursor: !0 });
+      z.on(`pointerover`, () => {
+        let t = texto();
+        if (!t) return;
+        let d = this.dica.setText(t).setVisible(!0),
+          W = this.scale.width,
+          H = this.scale.height;
+        d.setPosition(Math.max(8, Math.min(W - d.width - 8, z.x - d.width / 2)), z.y > H / 2 ? z.y - h / 2 - d.height - 8 : z.y + h / 2 + 8);
+      });
+      z.on(`pointerout`, () => this.dica.setVisible(!1));
+      return z;
+    }
+    // Ícone pequeno número i da fila de selos (cria na primeira vez).
+    selo(i) {
+      if (this.selos[i]) return this.selos[i];
+      let s = { im: this.add.image(0, 0, `icones`, 0), txt: this.add.text(0, 0, ``, { ...ah, fontSize: `10px`, fontStyle: `bold` }).setOrigin(0.5, 0), dica: `` };
+      s.zona = this.zonaDica(30, 30, () => s.dica);
+      this.uiLayer.addAt(s.im, 1);
+      this.uiLayer.addAt(s.zona, 2);
+      this.uiLayer.addAt(s.txt, 3);
+      return (this.selos[i] = s);
     }
     updateHud() {
       let e = this.sim,
         W = this.scale.width,
+        H = this.scale.height,
         g = this.hudGfx,
-        ac = oh[e.classId],
-        PANEL = 0x0b0a18,
-        EDGE = 0x2a2648,
-        TRACK = 0x1c1a33;
-      g.clear();
-      let HH = this.scale.height,
-        BX = W / 2 - 180;
-      let hp = Math.max(0, Math.min(1, e.player.hp / e.maxHp)),
-        bf = Math.max(0, Math.min(1, e.baseMaxHp / e.maxHp));
-      g.fillStyle(0, 0.55).fillRect(BX - 6, HH - 80, 372, 42);
-      (g.fillStyle(TRACK, 1).fillRect(BX, HH - 74, 360, 14),
-        g.fillStyle(0x6b5420, 1).fillRect(BX + 360 * bf, HH - 74, 360 * (1 - bf), 14),
-        g.fillStyle(0xe0524f, 1).fillRect(BX, HH - 74, 360 * hp, 14));
-      let xp = Math.min(1, e.runXp / cp(e.runLevel));
-      (g.fillStyle(TRACK, 1).fillRect(BX, HH - 52, 360, 10),
-        g.fillStyle(0x3ddc5c, 1).fillRect(BX, HH - 52, 360 * xp, 10));
-      let i = op.dashCooldown * e.mods.dashCooldownMult,
-        a = 1 - Math.min(1, e.player.dashCooldown / i);
-      let dmgNow = e.hitPower,
-        SIDE_H = 110,
-        SIDE_Y = Math.round(HH * 0.5 - SIDE_H / 2),
-        RW = 78,
-        RX = W - 16 - RW,
-        ROW1 = SIDE_Y + SIDE_H * 0.27,
-        ROW2 = SIDE_Y + SIDE_H * 0.73,
-        critPct = Math.round((e.mods.critChance || 0) * 100);
-      (g.fillStyle(PANEL, 0.6).fillRoundedRect(RX, SIDE_Y, RW, SIDE_H, 8),
-        g.lineStyle(1, EDGE, 0.5).strokeRoundedRect(RX, SIDE_Y, RW, SIDE_H, 8));
-      // ícone de projétil (seta) com dano
-      g.fillStyle(0xf2c12e, 1).fillRect(RX + 10, ROW1 - 2, 14, 4),
-        g.fillStyle(0xf2c12e, 1).fillTriangle(RX + 24, ROW1 - 6, RX + 24, ROW1 + 6, RX + 31, ROW1);
-      // ícone de crítico (alvo) com taxa atual
-      g.lineStyle(2, 0xff6b6b, 1).strokeCircle(RX + 18, ROW2, 6),
-        g.fillStyle(0xff6b6b, 1).fillCircle(RX + 18, ROW2, 2);
-      let ab = nr[e.classId].activeAbility,
-        qr = 1 - Math.min(1, e.abilityCd / (ab.cooldownSeconds * e.mods.abilityCdMult));
-      let ready = qr >= 1,
-        QX = 24,
-        QW = 16,
-        QH = 110,
-        QY = Math.round(HH * 0.5 - QH / 2);
-      (g.fillStyle(PANEL, 0.6).fillRoundedRect(QX - 6, QY - 6, QW + 12, QH + 12, 8),
-        g.fillStyle(TRACK, 1).fillRect(QX, QY, QW, QH),
-        g.fillStyle(0x3a7bff, 0.9).fillRect(QX, QY + QH * (1 - qr), QW, QH * qr));
-      if (ready) {
-        let pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(this.time.now / 130));
-        g.lineStyle(2, 0xff2a2a, pulse).strokeRoundedRect(QX - 3, QY - 3, QW + 6, QH + 6, 4);
-      }
-      this.hudQ
-        .setText(`Q`)
-        .setPosition(QX + QW / 2, QY - 16)
-        .setOrigin(0.5);
-      // relíquia de chefe equipada: segunda barra, tecla F
-      let rd = e.relicDef,
-        FX = QX + 36;
-      this.hudF.setVisible(!!rd).setText(rd?.cooldown ? `F` : `✦`).setPosition(FX + QW / 2, QY - 16);
-      if (rd) {
-        let k = rd.cooldown ? 1 - Math.min(1, e.relicCd / (rd.cooldown * e.mods.abilityCdMult)) : e.rebirthUsed ? 0 : 1;
-        g.fillStyle(PANEL, 0.6).fillRoundedRect(FX - 6, QY - 6, QW + 12, QH + 12, 8);
-        g.fillStyle(TRACK, 1).fillRect(FX, QY, QW, QH);
-        g.fillStyle(k >= 1 ? 0xd98cff : 0x7a4cc4, 0.9).fillRect(FX, QY + QH * (1 - k), QW, QH * k);
-        k >= 1 && g.lineStyle(2, 0xf6d27a, 0.8).strokeRoundedRect(FX - 3, QY - 3, QW + 6, QH + 6, 4);
-      }
-      let o = up(e.wave),
+        X0 = 18,
+        LV = 230,
+        FUNDO = 0x0b0a12,
         boss = e.boss,
-        left = o.durationSeconds - e.waveElapsed,
-        s = Math.min(1, e.waveElapsed / o.durationSeconds);
+        chefe = this.sceneData.boss;
+      (g.clear(), this.hudTopo.clear());
+      // vermelho nas bordas quando se fere ou está quase caindo
+      let vida = Math.max(0, Math.min(1, e.player.hp / e.maxHp)),
+        perigo = vida < 0.3 ? 0.25 + 0.12 * Math.sin(this.time.now / 180) : 0,
+        al = Math.max(perigo, (this.ferida = Math.max(0, this.ferida - 0.03)) * 0.5);
+      if (al > 0.01)
+        for (let i = 0; i < 4; i++) {
+          let b = 34 - i * 8;
+          g.fillStyle(0xc01828, al * 0.3).fillRect(0, 0, W, b).fillRect(0, H - b, W, b).fillRect(0, b, b, H - 2 * b).fillRect(W - b, b, b, H - 2 * b);
+        }
+      // vida e XP
+      this.vidaLag = Math.max(vida, (this.vidaLag ?? 1) - 0.006);
+      this.hudClass.setPosition(X0, 12).setText(chefe ? sh[e.classId] : `${sh[e.classId]} · ${e.runLevel}`);
+      g.fillStyle(FUNDO, 0.7).fillRect(X0 - 2, 32, LV + 4, 18);
+      g.fillStyle(0xffe2b0, 0.8).fillRect(X0, 34, LV * this.vidaLag, 14);
+      g.fillStyle(vida < 0.3 ? 0xff3b46 : 0xd23f4a, 1).fillRect(X0, 34, LV * vida, 14);
+      g.fillStyle(0xffffff, 0.16).fillRect(X0, 34, LV * vida, 4);
+      this.hudHp.setPosition(X0 + LV / 2, 41).setText(`${Math.ceil(e.player.hp)} / ${e.maxHp}`);
+      if (!chefe) {
+        g.fillStyle(FUNDO, 0.7).fillRect(X0 - 2, 52, LV + 4, 6);
+        g.fillStyle(0x7fb4ff, 1).fillRect(X0, 53, LV * Math.min(1, e.runXp / cp(e.runLevel)), 4);
+      }
+      this.hudDmgIc.setPosition(X0 + 8, 72);
+      this.hudDmg.setPosition(X0 + 20, 65).setText(`${Math.round(e.hitPower)}`);
+      let cx = X0 + 34 + this.hudDmg.width;
+      this.hudCritIc.setPosition(cx, 72);
+      this.hudCrit.setPosition(cx + 12, 65).setText(`${Math.round((e.mods.critChance || 0) * 100)}%`);
+      // horda
+      let resta = up(e.wave).durationSeconds - e.waveElapsed;
+      this.hudWave.setPosition(W / 2, 12).setText(chefe ? `` : `Horda ${e.wave}`);
+      this.hudTempo.setPosition(W / 2, 35).setText(chefe || boss ? (boss && !chefe && resta <= 0 ? `Derrote o chefe` : ``) : `${Math.max(0, resta).toFixed(0)} s`);
       this.drawBossBar(g, boss, W);
-      (g.fillStyle(PANEL, 0.88).fillRect(W / 2 - 170, 10, 340, 44),
-        g.lineStyle(1, EDGE, 1).strokeRect(W / 2 - 170, 10, 340, 44),
-        g.fillStyle(TRACK, 1).fillRect(W / 2 - 150, 42, 300, 4),
-        g.fillStyle(0xf6d27a, 1).fillRect(W / 2 - 150, 42, 300 * s, 4),
-        this.hudClass.setText(`${sh[e.classId].toUpperCase()}  ·  NÍVEL ${e.runLevel}`).setColor(uh(ac)),
-        this.hudHp.setText(`VIDA  ${Math.ceil(e.player.hp)} / ${e.maxHp}`),
-        this.hudXp.setText(
-          this.sceneData.boss ? `` : `XP ${e.runXp}/${cp(e.runLevel)}`,
-        ),
-        this.hudWave
-          .setPosition(W / 2, 18)
-          .setText(
-            this.sceneData.boss
-              ? `PORTAL ${this.sceneData.boss.portal}`
-              : `HORDA ${e.wave}   ·   ${boss && left <= 0 ? `DERROTE O CHEFE` : `${Math.max(0, left).toFixed(0)}s`}`,
-          ));
-      (this.hudHp.setPosition(W / 2, HH - 67).setOrigin(0.5),
-        this.hudXp.setPosition(W / 2, HH - 47).setOrigin(0.5),
-        this.hudDmg
-          .setText(`${Math.round(dmgNow)}`)
-          .setPosition(RX + 38, ROW1)
-          .setOrigin(0, 0.5),
-        this.hudCrit
-          .setText(`${critPct}%`)
-          .setPosition(RX + 30, ROW2)
-          .setOrigin(0, 0.5),
-        this.hudGhost
-          .setText(
-            e.classId === `reaper`
-              ? `FANTASMAS ${e.allies.length}/200${e.ghostForce ? `   ·   FORÇA +${Math.round(ghostBonus(e.ghostForce))} (R consome)` : e.allies.length ? `   ·   segure R para absorver` : ``}`
-              : e.soulAllies.length
-                ? `ALMAS`
-                : ``,
-          )
-          .setPosition(W / 2, HH - 14)
-          .setOrigin(0.5));
-      this.updateHudExtras(e, W, HH, ac, a);
+      // botões, moedas e abates
+      this.botoes.forEach((b, i) => (b.im.setPosition(W - 28 - i * 38, 28), b.zona.setPosition(W - 28 - i * 38, 28)));
+      let par = (num, im, v, y) => (num.setPosition(W - 40, y).setText(`${v}`), im.setPosition(W - 24, y));
+      chefe || par(this.hudGoldNum, this.hudCoinIcon, e.runCoins, 62);
+      (this.hudGoldNum.setVisible(!chefe), this.hudCoinIcon.setVisible(!chefe));
+      par(this.hudKillNum, this.hudKillIcon, e.runKills, chefe ? 62 : 84);
+      // habilidades
+      let ab = nr[e.classId].activeAbility,
+        rd = e.relicDef,
+        falta = [
+          e.abilityCd / (ab.cooldownSeconds * e.mods.abilityCdMult),
+          rd ? (rd.cooldown ? e.relicCd / (rd.cooldown * e.mods.abilityCdMult) : e.rebirthUsed ? 1 : 0) : 0,
+          e.player.dashCooldown / (op.dashCooldown * e.mods.dashCooldownMult),
+          0,
+        ],
+        vis = this.slots.filter((s) => s.quadro() !== null),
+        sy = H - 36;
+      this.slots.forEach((s, k) => {
+        let i = vis.indexOf(s),
+          v = i >= 0,
+          x = W / 2 + (i - (vis.length - 1) / 2) * 52,
+          f = Math.max(0, Math.min(1, falta[k] || 0));
+        (s.im.setVisible(v), s.txt.setVisible(v), s.zona.setPosition(v ? x : -99, sy));
+        if (!v) return;
+        g.fillStyle(FUNDO, 0.6).fillRect(x - 22, sy - 22, 44, 44);
+        s.im.setPosition(x, sy).setFrame(s.quadro()).setAlpha(f > 0 ? 0.55 : 1);
+        this.hudTopo.fillStyle(0x05040a, 0.72).fillRect(x - 22, sy + 22 - 44 * f, 44, 44 * f);
+        f <= 0 && this.hudTopo.fillStyle(0xf2c46b, 0.9).fillRect(x - 22, sy + 20, 44, 2);
+        s.txt.setPosition(x + 20, sy + 20);
+      });
+      this.hudGhost
+        .setText(e.classId === `reaper` ? `${e.allies.length} fantasmas${e.ghostForce ? ` · +${Math.round(ghostBonus(e.ghostForce))} de força` : ``}${e.allies.length ? ` · segure R para absorver` : ``}` : ``)
+        .setPosition(W / 2, sy - 34);
+      // selos: poderes embaixo à esquerda, bônus acima das habilidades, almas sob a vida
+      let n = 0,
+        poe = (x, y, tex, q, esc, dica, texto = ``) => {
+          let s = this.selo(n++);
+          s.im.setTexture(tex, q).setPosition(x, y).setScale(esc).setVisible(!0);
+          s.zona.setPosition(x, y);
+          s.txt.setPosition(x, y + 12).setText(texto).setVisible(!!texto);
+          s.dica = dica;
+        };
+      Object.entries(e.poderes).forEach(([id, nv], i) => {
+        let d = PODERES[PODER_IDX[id]],
+          x = 34 + i * 40,
+          y = H - 38;
+        poe(x, y, `icones`, icone(`poder`, PODER_IDX[id]), 1, `${nv === PODER_MAX ? d.final : d.name} · ${nv === PODER_MAX ? `forma final` : `nível ${nv}`}\n${d.desc}`);
+        for (let k = 0; k < PODER_MAX; k++) g.fillStyle(k < nv ? (nv === PODER_MAX ? 0xff9a3d : 0xf2c46b) : 0x3a3548, 1).fillRect(x - 15 + k * 5, y + 19, 4, 3);
+      });
+      let ativos = BONUS.filter((b) => e.boons[b.id] > 0);
+      ativos.forEach((b, i) => {
+        let x = W / 2 + (i - (ativos.length - 1) / 2) * 42,
+          y = sy - (e.classId === `reaper` ? 66 : 48);
+        poe(x, y, `bonus`, BONUS.indexOf(b), 0.9, `${b.name}: ${b.text}`, `${Math.ceil(e.boons[b.id])}`);
+      });
+      e.soulAllies.forEach((a, i) => poe(X0 + 10 + i * 26, 98, `almas`, (soulLevel(a.soul) - 1) * 4, 0.8, soulInfoText(a.soul), a.soul && soulAspecto(a.soul) === 6 && e.colheita ? `${e.colheita}` : ``));
+      for (; n < this.selos.length; n++) (this.selos[n].im.setVisible(!1), this.selos[n].txt.setVisible(!1), this.selos[n].zona.setPosition(-99, -99));
+      // anel da esquiva no chão
+      let q = ch(e.player.x, e.player.y),
+        d = this.dashGfx.setDepth(q.sy - 1).clear(),
+        k = falta[2];
+      k > 0 && d.lineStyle(3, 0xffb27a, 0.55).beginPath().arc(q.sx, q.sy, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - Math.min(1, k)), !1).strokePath();
     }
     // Barra do chefe: nome, vida com marcas de fase e o golpe que está vindo.
     drawBossBar(g, b, W) {
@@ -8592,129 +8536,39 @@ var dh = class extends l.default.Scene {
       if (!v) return void (this.bossLag = null);
       let bw = Math.min(520, W * 0.5),
         x = W / 2 - bw / 2,
-        y = 84,
+        y = this.sceneData.boss ? 36 : 74,
         k = Math.max(0, b.hp / b.maxHp),
         a = b.ai,
         glow = e_glow(b);
       // rastro claro que mostra quanto o último golpe tirou
       this.bossLag = Math.max(k, (this.bossLag ?? 1) - 0.004);
-      g.fillStyle(0x0b0a18, 0.88).fillRect(x - 4, y - 4, bw + 8, 20);
-      g.fillStyle(0x1c1a33, 1).fillRect(x, y, bw, 12);
-      g.fillStyle(0xffe9a8, 0.8).fillRect(x, y, bw * this.bossLag, 12);
-      g.fillStyle(a.enraged ? 0xff2a2a : 0xc8324a, 1).fillRect(x, y, bw * k, 12);
-      g.fillStyle(0x0b0a18, 1).fillRect(x + bw * 0.33 - 1, y, 2, 12).fillRect(x + bw * 0.66 - 1, y, 2, 12);
+      g.fillStyle(0x0b0a12, 0.7).fillRect(x - 2, y - 2, bw + 4, 14);
+      g.fillStyle(0xffe9a8, 0.8).fillRect(x, y, bw * this.bossLag, 10);
+      g.fillStyle(a.enraged ? 0xff2a2a : 0xb83a5a, 1).fillRect(x, y, bw * k, 10);
+      for (let m of a.marcas) g.fillStyle(0x0b0a12, 1).fillRect(x + bw * m - 1, y, 2, 10);
+      if (this.sim.enemies.some((m) => m.active && m.totem)) g.fillStyle(0x8fd0ff, 0.45).fillRect(x, y, bw * k, 10);
       this.bossName.setText(b.bossName).setPosition(W / 2, y - 14);
       let def = oi.get(b.design),
-        txt = a.state === `tele` ? def.labels[BOSS_MOVES[a.move].label] : a.state === `rec` ? `Vulnerável!` : ``;
+        txt = a.state === `tele` ? (GOLPE_NOME[a.move] ?? def.labels[BOSS_MOVES[a.move].label]) : a.state === `rec` ? `Vulnerável!` : ``;
       this.bossMove.setText(txt).setColor(a.state === `rec` ? `#7fd18a` : uh(glow)).setPosition(W / 2, y + 26);
-    }
-    buildHudExtras() {
-      this.hudKillIcon = this.add.image(0, 0, `icones`, icone(`misc`, 5)).setScale(0.8);
-      this.hudCoinIcon = this.add.image(0, 0, `icones`, icone(`misc`, 4)).setScale(0.8);
-      this.hudF = this.add.text(0, 0, `F`, { ...ah, fontSize: `10px`, fontStyle: `bold`, color: `#ffffff` }).setOrigin(0.5);
-      this.bossName = this.add.text(0, 0, ``, { ...ah, fontSize: `15px`, fontStyle: `bold`, color: `#ffd9c2` }).setOrigin(0.5);
-      this.bossMove = this.add.text(0, 0, ``, { ...ah, fontSize: `13px`, fontStyle: `bold` }).setOrigin(0.5);
-      this.bannerTxt = this.add.text(0, 0, ``, { ...ah, align: `center`, fontSize: `30px`, fontStyle: `bold`, strokeThickness: 5 }).setOrigin(0.5).setVisible(!1);
-      this.uiLayer.add([this.hudCoinIcon, this.hudF, this.bossName, this.bossMove, this.bannerTxt]);
-      // toque: botões para o que no teclado é Q, F e E
-      if (this.sys.game.device.input.touch && !this.sys.game.device.os.desktop)
-        [[`Q`, `ability`], [`F`, `relic`], [`E`, `pick`]].forEach(([t, k], i) =>
-          this.uiLayer.add(this.makeButton(this.scale.width - 50 - i * 72, this.scale.height - 120, 60, 60, t, () => (this.touchQueue[k] = !0))),
-        );
-      this.hudCrit = this.add.text(0, 0, ``, { ...ah, fontSize: `14px`, fontStyle: `bold` });
-      this.hudGoldNum = this.add.text(0, 0, ``, { ...ah, fontSize: `22px`, fontStyle: `bold` });
-      this.hudKillNum = this.add.text(0, 0, ``, { ...ah, fontSize: `22px`, fontStyle: `bold` });
-      this.dashGfx = this.add.graphics().setDepth(1e5);
-      this.worldLayer.add(this.dashGfx);
-      this.soulViews = [];
-      this.soulTip = this.add
-        .text(0, 0, ``, { ...ah, fontSize: `12px`, color: `#f2e6ff`, backgroundColor: `#0d0f1ad9`, padding: { x: 4, y: 2 } })
-        .setVisible(!1);
-      this.hudQ = this.add.text(0, 0, ``, { ...ah, fontSize: `10px`, fontStyle: `bold`, color: `#ffffff`, stroke: `#000000`, strokeThickness: 3 });
-      this.uiLayer.add([this.hudKillIcon, this.hudKillNum, this.hudGoldNum, this.hudCrit, this.soulTip, this.hudQ]);
-      return 0;
-    }
-    updateHudExtras(e, W, HH, ac, a) {
-      let bw = 96,
-        bh = 44,
-        ky = 16,
-        kx = W - 16 - bw,
-        gx = kx - 8 - bw,
-        cyc = ky + bh / 2,
-        g2 = this.hudGfx;
-      g2.fillStyle(0x0b0a18, 0.88).fillRoundedRect(kx, ky, bw, bh, 6);
-      g2.lineStyle(2, ac, 1).strokeRoundedRect(kx, ky, bw, bh, 6);
-      g2.fillStyle(0x0b0a18, 0.88).fillRoundedRect(gx, ky, bw, bh, 6);
-      g2.lineStyle(2, 0xf2c46b, 1).strokeRoundedRect(gx, ky, bw, bh, 6);
-      this.hudCoinIcon.setPosition(gx + 24, cyc);
-      this.hudKillIcon.setPosition(kx + 24, cyc);
-      this.hudKillNum.setPosition(kx + 42, cyc).setOrigin(0, 0.5).setText(`${e.runKills}`);
-      this.hudGoldNum.setPosition(gx + 42, cyc).setOrigin(0, 0.5).setText(`${e.runCoins}`);
-      let q = ch(e.player.x, e.player.y),
-        rx = 26 * q.s,
-        ry = rx * 0.5,
-        cx = q.sx,
-        cy = q.sy + 2 * q.s,
-        g = this.dashGfx.setDepth(q.sy - 1);
-      g.clear();
-      if (a > 0) {
-        g.fillStyle(0xff6a3d, 0.2).beginPath().moveTo(cx, cy);
-        let steps = Math.max(8, Math.ceil(48 * a));
-        for (let k = 0; k <= steps; k++) {
-          let th = -Math.PI / 2 + ((Math.PI * 2 * a) * k) / steps;
-          g.lineTo(cx + rx * Math.cos(th), cy + ry * Math.sin(th));
-        }
-        g.closePath().fillPath();
-      }
-            let souls = (e.soulAllies || []).map((a) => a.soul);
-      while (this.soulViews.length < souls.length) {
-        let i = this.soulViews.length,
-          x = 16 + i * 32,
-          y = 16,
-          frame = this.add.image(x, y, `hud-slot`).setOrigin(0, 0),
-          orb = this.add.graphics(),
-          zone = this.add.zone(x, y, 14, 14).setOrigin(0.5).setInteractive();
-        zone.on(`pointerover`, () => {
-          let s = this.sim.soulAllies[i]?.soul;
-          s && this.soulTip.setText(soulInfoText(s)).setPosition(zone.x + 18, zone.y - 6).setVisible(!0);
-        });
-        zone.on(`pointerout`, () => this.soulTip.setVisible(!1));
-        this.uiLayer.add([frame, orb, zone]);
-        this.soulViews.push({ frame, orb, zone, x, y });
-      }
-      let gh = this.hudGhost,
-        ghX = gh.x + gh.displayWidth / 2 + 12,
-        ghY = gh.y;
-      this.soulViews.forEach((v, i) => {
-        let s = souls[i],
-          cx = ghX + i * 18 + 6;
-        v.frame.setVisible(!1);
-        v.zone.setPosition(cx, ghY);
-        v.orb.clear();
-        if (s) v.orb.fillStyle(soulColorOf(s), 1).fillCircle(cx, ghY, 6).lineStyle(1, 0xffffff, 0.8).strokeCircle(cx, ghY, 6);
-      });
     }
     syncOverlay() {
       let e = this.sim,
         t = null;
       (e.ended
         ? (t = e.endReason === `death` ? `death` : null)
-        : e.checkpointPending
-          ? (t = `checkpoint`)
-          : e.levelChoice
-            ? (t = `level:${e.levelChoice.join(`|`)}`)
-            : e.paused && (t = `pause`),
+        : e.levelChoice
+          ? (t = `level:${e.runLevel}:${e.pendingLevelUps}:${e.trocas}:${e.levelChoice.join(`|`)}`)
+          : e.paused && !this.invOpen && (t = `pause`),
         t !== this.overlayKey &&
           (this.clearOverlay(),
           (this.overlayKey = t),
           t !== null &&
             (t === `death`
               ? this.buildDeathOverlay()
-              : t === `checkpoint`
-                ? this.buildCheckpointOverlay()
-                : t === `pause`
-                  ? this.buildPauseOverlay()
-                  : e.levelChoice && this.buildLevelOverlay(e.levelChoice))));
+              : t === `pause`
+                ? this.buildPauseOverlay()
+                : e.levelChoice && this.buildLevelOverlay(e.levelChoice))));
     }
     clearOverlay() {
       ((this.overlayLayer &&= (this.overlayLayer.destroy(!0), null)), (this.overlayKey = null));
@@ -8724,104 +8578,75 @@ var dh = class extends l.default.Scene {
         t = this.scale.height,
         n = this.add.container(0, 0);
       return (
-        n.add(this.add.rectangle(0, 0, e, t, 394507, 0.72).setOrigin(0)),
+        n.add(this.add.rectangle(0, 0, e, t, 0x07060c, 0.74).setOrigin(0)),
         this.uiLayer.add(n),
         (this.overlayLayer = n),
         n
       );
     }
     buildLevelOverlay(e) {
-      let t = this.scale.width,
-        n = this.scale.height,
-        r = this.add.container(0, 0);
-      (this.uiLayer.add(r), (this.overlayLayer = r));
-      let w = 230,
-        h = 170,
-        gap = 18,
-        total = w * e.length + gap * (e.length - 1),
-        x0 = t / 2 - total / 2 + w / 2;
+      let W = this.scale.width,
+        H = this.scale.height,
+        s = this.sim,
+        r = this.newOverlayLayer(),
+        gap = 14,
+        w = Math.min(230, (W - 40 - gap * (e.length - 1)) / e.length),
+        h = 190,
+        x0 = W / 2 - ((w + gap) * (e.length - 1)) / 2,
+        cy = H * 0.5,
+        t = (x, y, txt, tam, cor, extra = {}) => this.add.text(x, y, txt, { ...ah, fontSize: `${tam}px`, color: cor, align: `center`, wordWrap: { width: w - 24 }, strokeThickness: 0, ...extra }).setOrigin(0.5, 0);
+      // um instante de folga para o clique da luta não escolher sem querer
+      this.menuLivre = this.time.now + 300;
+      r.add(t(W / 2, cy - h / 2 - 46, `Nível ${s.runLevel - s.pendingLevelUps}`, 22, `#f0dfb8`, { fontStyle: `bold`, wordWrap: null }));
       e.forEach((id, i) => {
-        let u = tm.find((x) => x.id === id),
-          btn = this.makeButton(x0 + i * (w + gap), n * 0.62, w, h, ``, () => this.director.chooseUpgrade(id));
-        let have = this.sim.temporaryUpgrades.filter((x) => x === id).length;
-        btn.add([
-          this.add.image(0, -56, `icones`, icone(`glyph`, GLYPH[u?.glyph ?? `effect`])).setScale(1.25),
-          this.add.text(0, 62, `${have + 1} de ${u?.max ?? 1}`, { ...ah, fontSize: `11px`, color: `#9a93b5` }).setOrigin(0.5),
-          this.add
-            .text(0, -18, `${i + 1} · ${u?.name ?? id}`, { ...ah, fontSize: `17px`, fontStyle: `bold`, color: `#f2c46d`, wordWrap: { width: w - 20 }, align: `center` })
-            .setOrigin(0.5),
-          this.add
-            .text(0, 24, u?.description ?? ``, { ...ah, fontSize: `13px`, color: `#e8e0f5`, wordWrap: { width: w - 28 }, align: `center` })
-            .setOrigin(0.5),
+        let ip = PODER_IDX[id],
+          poder = ip !== void 0,
+          d = poder ? PODERES[ip] : tm.find((x) => x.id === id),
+          n = s.nivelDe(id),
+          fim = poder && n === PODER_MAX - 1,
+          cor = fim ? 0xff9a3d : poder ? 0xa57cff : 0xd9a441,
+          box = this.add.container(x0 + i * (w + gap), cy),
+          bg = this.add.rectangle(0, 0, w, h, 0x15121f, 0.96).setInteractive({ useHandCursor: !0 });
+        bg.on(`pointerover`, () => bg.setFillStyle(0x241e36, 1));
+        bg.on(`pointerout`, () => bg.setFillStyle(0x15121f, 0.96));
+        bg.on(`pointerdown`, () => this.time.now >= this.menuLivre && this.director.chooseUpgrade(id));
+        box.add([
+          bg,
+          this.add.rectangle(0, -h / 2 + 1, w, 2, cor),
+          this.add.image(0, -h / 2 + 38, `icones`, poder ? icone(`poder`, ip) : icone(`glyph`, GLYPH[d.glyph])).setScale(1.5),
+          t(0, -h / 2 + 68, fim ? d.final : d.name, 16, `#f3e9d2`, { fontStyle: `bold` }),
+          t(0, -h / 2 + 91, fim ? `Forma final` : n ? `Nível ${n} → ${n + 1}` : poder ? `Novo poder` : `Nova passiva`, 11, uh(mixHex(cor, 0xffffff, 0.3))),
+          t(0, -h / 2 + 112, poder && n ? (fim ? `O poder chega ao máximo` : d.up) : d.description ?? d.desc, 13, `#c9c2dc`),
+          t(-w / 2 + 12, -h / 2 + 8, `${i + 1}`, 11, `#8d86a0`),
         ]);
-        r.add(btn);
+        r.add(box);
       });
-    }
-    buildCheckpointOverlay() {
-      let e = this.scale.width,
-        t = this.scale.height,
-        n = this.sim.wave,
-        r = this.newOverlayLayer();
-      (r.add(
-        this.add
-          .text(e / 2, t * 0.32, `Descanso · horda ${n} vencida`, {
-            ...ah,
-            fontSize: `24px`,
-            fontStyle: `bold`,
-          })
-          .setOrigin(0.5),
-      ),
-        r.add(
-          this.add
-            .text(
-              e / 2,
-              t * 0.39,
-              `Voltar à cidade consolida o XP e as moedas desta expedição.
-Continuar inicia a horda ${n + 1}.`,
-              { ...ah, fontSize: `15px`, align: `center` },
-            )
-            .setOrigin(0.5),
-        ),
-        r.add(
-          this.makeButton(e / 2 - 130, t * 0.55, 220, 52, `Continuar`, () =>
-            this.director.resolveCheckpoint(`continue`),
-          ),
-        ),
-        r.add(
-          this.makeButton(e / 2 + 130, t * 0.55, 220, 52, `Voltar à cidade`, () =>
-            this.director.resolveCheckpoint(`return`),
-          ),
-        ));
+      let by = cy + h / 2 + 34;
+      s.trocas > 0 && r.add(this.makeButton(W / 2 - 92, by, 170, 32, `Trocar (${s.trocas})`, () => this.time.now >= this.menuLivre && s.trocaOpcoes(), 4));
+      r.add(this.makeButton(W / 2 + (s.trocas > 0 ? 92 : 0), by, 170, 32, `Pular (+${10 + 5 * s.wave} moedas)`, () => this.time.now >= this.menuLivre && s.pulaEscolha(), 5));
     }
     buildPauseOverlay() {
-      let e = this.scale.width,
-        t = this.scale.height,
-        n = this.newOverlayLayer();
-      (n.add(
+      let W = this.scale.width,
+        H = this.scale.height,
+        n = this.newOverlayLayer(),
+        chefe = this.sceneData.boss,
+        y = H * 0.36,
+        item = (txt, fn) => n.add(this.makeButton(W / 2, (y += 44), 250, 36, txt, fn));
+      n.add(this.add.text(W / 2, y - 6, `Pausa`, { ...ah, fontSize: `26px`, fontStyle: `bold`, color: `#f0dfb8` }).setOrigin(0.5));
+      item(`Continuar`, () => (this.sim.paused = !1));
+      item(`Inventário`, () => ((this.sim.paused = !1), this.abreMochila()));
+      chefe || item(`Voltar à cidade (fica pausada)`, () => this.irCidade());
+      item(chefe ? `Desistir da luta` : `Encerrar expedição`, () => ((this.sim.paused = !1), this.sim.end(`returned`), this.finish()));
+      n.add(
         this.add
-          .text(e / 2, t * 0.4, `Pausado`, { ...ah, fontSize: `28px`, fontStyle: `bold` })
+          .text(
+            W / 2,
+            y + 62,
+            `WASD move · Espaço esquiva · Q habilidade · F relíquia · E pega${this.sim.classId === `reaper` ? ` · R absorve fantasmas` : ``} · H inventário`,
+            { ...ah, fontSize: `12px`, color: `#a9a2c0`, align: `center`, wordWrap: { width: W * 0.8 } },
+          )
           .setOrigin(0.5),
-      ),
-        n.add(
-          this.makeButton(e / 2, t * 0.52, 240, 52, `Retomar`, () => {
-            this.sim.paused = !1;
-          }),
-        ),
-        n.add(
-          this.makeButton(e / 2, t * 0.62, 240, 52, this.sceneData.boss ? `Desistir da luta` : `Voltar à cidade`, () => {
-            ((this.sim.paused = !1), this.sim.end(`returned`), this.finish());
-          }),
-        ),
-        n.add(
-          this.add
-            .text(
-              e / 2,
-              t * 0.74,
-              `${this.sceneData.boss ? `` : `XP, moedas e itens desta expedição ficam com você.\n`}WASD move · Espaço esquiva · Q habilidade · F relíquia · E pega${this.sim.classId === `reaper` ? ` · R absorve fantasmas` : ``} · H mochila`,
-              { ...ah, fontSize: `13px`, color: `#b9b2d0`, align: `center`, wordWrap: { width: e * 0.8 } },
-            )
-            .setOrigin(0.5),
-        ));
+      );
     }
     buildDeathOverlay() {
       let e = this.scale.width,
@@ -8846,19 +8671,16 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
             )
             .setOrigin(0.5),
         ),
-        r.add(this.makeButton(e / 2, t * 0.6, 260, 52, `Voltar à cidade`, () => this.finish())));
+        r.add(this.makeButton(e / 2, t * 0.6, 220, 38, `Voltar à cidade`, () => this.finish())));
     }
-    makeButton(e, t, n, r, i, a) {
-      let o = this.add.rectangle(0, 0, n, r, 2760520, 1).setStrokeStyle(2, 0xc9a24a, 0.9);
-      (o.setInteractive({ useHandCursor: !0 }),
-        o.on(`pointerover`, () => o.setFillStyle(4008806, 1)),
-        o.on(`pointerout`, () => o.setFillStyle(2760520, 1)),
-        o.on(`pointerdown`, a));
-      let s = [o];
-      return (
-        i && s.push(this.add.text(0, 0, i, { ...ah, fontSize: `18px`, fontStyle: `bold` }).setOrigin(0.5)),
-        this.add.container(e, t, s)
-      );
+    // Botão de texto simples; `tecla` mostra o atalho.
+    makeButton(e, t, n, r, i, a, tecla) {
+      let o = this.add.rectangle(0, 0, n, r, 0x15121f, 0.92).setInteractive({ useHandCursor: !0 }),
+        s = this.add.text(0, 0, tecla ? `${tecla} · ${i}` : i, { ...ah, fontSize: `14px`, color: `#e6dcc6`, strokeThickness: 0 }).setOrigin(0.5);
+      o.on(`pointerover`, () => (o.setFillStyle(0x2b2440, 1), s.setColor(`#f6d27a`)));
+      o.on(`pointerout`, () => (o.setFillStyle(0x15121f, 0.92), s.setColor(`#e6dcc6`)));
+      o.on(`pointerdown`, a);
+      return this.add.container(e, t, [o, s]);
     }
     makeSprite(key, isImage = !1) {
       let o = isImage ? this.add.image(0, 0, key) : this.add.sprite(0, 0, key, 0);
@@ -8871,7 +8693,7 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       this.enfeites = [];
       // chão de partidas anteriores não fica ocupando memória
       for (let k of this.textures.getTextureKeys()) k.startsWith(`chao-`) && this.textures.remove(k);
-      this.trocaArena(this.sceneData.boss ? this.sceneData.boss.portal : temaDaHorda(this.sceneData.startWave ?? 1));
+      this.trocaArena(this.sceneData.boss ? this.sceneData.boss.portal : temaDaHorda(this.sim.wave));
     }
     // Põe o cenário do tema; se já havia outro, o novo aparece por cima aos poucos.
     trocaArena(tema) {
@@ -8951,12 +8773,134 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       this.nfx++;
       im.setVisible(!0).setFrame(quadro).setPosition(x, y).setScale(esc).setTint(cor).setAlpha(alpha).setDepth(depth);
     }
+    // Sprite de poder do quadro atual: `nome` é uma série de PODER_FR e `i` o quadro dentro dela.
+    px(nome, i, x, y, depth, esc = PIXEL, alpha = 1, cor = 0xffffff) {
+      if (this.npx >= 360) return;
+      let im = this.poderImgs[this.npx] || (this.poderImgs[this.npx] = this.makeSprite(`poderes`)),
+        [b, n] = PODER_FR[nome];
+      this.npx++;
+      im.setVisible(!0).setFrame(b + (((i % n) + n) % n)).setPosition(x, y).setScale(esc).setAlpha(alpha).setTint(cor).setDepth(depth);
+    }
+    // Quadro da direção (0 = norte, sentido horário) para as séries de 8.
+    dir8(vx, vy) {
+      return Math.round((Math.atan2(vy * th, vx) + Math.PI / 2) / (Math.PI / 4)) & 7;
+    }
+    // Espalha sprites pela área de um círculo no chão, sempre nos mesmos pontos.
+    espalha(nome, z, k, alpha, cor, alto = 6) {
+      let q = ch(z.x, z.y),
+        f = Math.floor(this.time.now / 140);
+      for (let i = 0; i < k; i++) {
+        let a = i * 2.4 + z.x,
+          r = z.r * 0.86 * Math.sqrt((i + 0.4) / k),
+          y = q.sy + Math.sin(a) * r * th;
+        this.px(nome, f + i, q.sx + Math.cos(a) * r, y - alto, CHAO, PIXEL, alpha, cor);
+      }
+    }
+    drawPoderes(g) {
+      let e = this.sim,
+        p = ch(e.player.x, e.player.y),
+        now = this.time.now,
+        f = Math.floor(now / 110);
+      for (let z of e.zonas) {
+        let q = ch(z.x, z.y),
+          al = Math.min(1, z.t / 0.5, (z.tMax - z.t) / 0.25 + 0.2),
+          d = z.r * 2,
+          k = Math.max(5, Math.round((z.r * z.r) / 620));
+        if (z.tipo === `profano`) {
+          g.fillStyle(mixHex(z.cor, 0x200010, 0.45), 0.45 * al).fillEllipse(q.sx, q.sy, d, d * th, 40);
+          g.lineStyle(3, z.cor, 0.7 * al).strokeEllipse(q.sx, q.sy, d, d * th, 40);
+          this.espalha(`acido`, z, Math.min(9, k), 0.55 * al, mixHex(z.cor, 0xffffff, 0.3), 4);
+        } else if (z.tipo === `fogo`) this.espalha(`brasa`, z, Math.min(9, k), 0.9 * al);
+        else if (z.tipo === `veneno`) {
+          g.fillStyle(0x3f7a2a, 0.3 * al).fillEllipse(q.sx, q.sy, d, d * th, 40);
+          this.espalha(`veneno`, z, Math.min(16, k), 0.7 * al);
+        } else if (z.tipo === `santuario`) {
+          g.fillStyle(0xf6dc8a, (0.16 + 0.05 * Math.sin(now / 260)) * al).fillEllipse(q.sx, q.sy, d, d * th, 48);
+          g.lineStyle(3, 0xffe9a8, 0.8 * al).strokeEllipse(q.sx, q.sy, d, d * th, 48);
+          for (let i = 0; i < 8; i++) {
+            let a = (i / 8) * Math.PI * 2 + now / 2600;
+            this.px(`santo`, 0, q.sx + Math.cos(a) * z.r, q.sy + Math.sin(a) * z.r * th - 8, q.sy + Math.sin(a) * z.r * th, PIXEL * 0.5, 0.9 * al);
+          }
+        } else if (z.tipo === `tornado`) {
+          g.fillStyle(0x0a0612, 0.3 * al).fillEllipse(q.sx, q.sy, d * 0.8, d * 0.8 * th, 32);
+          for (let i = 0; i < 9; i++) {
+            let a = now / 130 + i * 0.75,
+              r = z.r * (0.2 + 0.09 * i);
+            this.px(`tornado`, f + i, q.sx + Math.cos(a) * r, q.sy - 8 - i * 11 + Math.sin(a) * r * 0.35, q.sy + 1, PIXEL, 0.8 * al);
+          }
+        } else if (z.tipo === `fenda`) {
+          for (let i = 3; i > 0; i--) g.fillStyle(0x1a0830, 0.28 * al).fillEllipse(q.sx, q.sy, (d * i) / 3, ((d * i) / 3) * th, 40);
+          for (let i = 0; i < 10; i++) {
+            let c = (now / 700 + i / 10) % 1,
+              a = i * 0.63 * 2 - now / 420,
+              r = z.r * 1.6 * (1 - c);
+            this.px(`fenda`, f + i, q.sx + Math.cos(a) * r, q.sy + Math.sin(a) * r * th - 10, q.sy, PIXEL, c * al);
+          }
+          this.px(`fenda`, f, q.sx, q.sy - 14, q.sy + 1, PIXEL, al);
+        }
+      }
+      let R = e.auraR;
+      if (R) {
+        let k = Math.round((R * Math.PI * 2) / 62);
+        g.fillStyle(0xff7a2a, 0.09 + 0.03 * Math.sin(now / 200)).fillEllipse(p.sx, p.sy, R * 2, R * 2 * th, 48);
+        for (let i = 0; i < k; i++) {
+          let a = (i / k) * Math.PI * 2 + now / 1500,
+            y = p.sy + Math.sin(a) * R * th;
+          this.px(`brasa`, f + i, p.sx + Math.cos(a) * R, y - 8, CHAO, PIXEL, 0.8);
+        }
+      }
+      let lam = e.laminas;
+      if (lam)
+        for (let i = 0; i < lam.q; i++) {
+          let a = lam.ang + (i / lam.q) * Math.PI * 2,
+            y = p.sy + Math.sin(a) * lam.r * th;
+          g.fillStyle(0x0a0612, 0.3).fillEllipse(p.sx + Math.cos(a) * lam.r, y, 26, 10);
+          this.px(`lamina`, Math.floor(now / 45) + i, p.sx + Math.cos(a) * lam.r, y - GOLPE_ALT, y, PIXEL);
+        }
+      for (let l of e.lascas) {
+        let d = l.v * (l.tMax - l.t),
+          q = ch(l.x + Math.cos(l.ang) * d, l.y + Math.sin(l.ang) * d);
+        this.px(l.fr, this.dir8(Math.cos(l.ang), Math.sin(l.ang)), q.sx, q.sy - GOLPE_ALT, q.sy, PIXEL, Math.min(1, l.t * 5));
+      }
+      if (e.escudos > 0)
+        for (let i = 0; i < 3 * e.escudos; i++) {
+          let a = -now / 500 + (i / (3 * e.escudos)) * Math.PI * 2,
+            y = p.sy + Math.sin(a) * 34 * th;
+          this.px(`espectro`, f + i, p.sx + Math.cos(a) * 34, y - 24, y, PIXEL, 0.85);
+        }
+      e.boons.barreira > 0 && g.lineStyle(4, 0x8fc4ff, 0.5 + 0.3 * Math.sin(now / 90)).strokeEllipse(p.sx, p.sy, 76, 34, 32).fillStyle(0x5a9bff, 0.18).fillEllipse(p.sx, p.sy, 76, 34, 32);
+      // raios giratórios dos chefes
+      for (let b of e.feixes) {
+        let o = ch(b.src.x, b.src.y),
+          ux = Math.cos(b.ang),
+          uy = Math.sin(b.ang),
+          faixa = (w) => [[0, 1], [b.len, 1], [b.len, -1], [0, -1]].map(([l, s]) => lh(o.sx + ux * l - uy * w * s, o.sy + (uy * l + ux * w * s) * th));
+        if (b.aviso > 0) {
+          g.fillStyle(0xff3b3b, 0.22 + 0.12 * Math.sin(now / 50)).fillPoints(faixa(b.w), !0);
+          continue;
+        }
+        g.fillStyle(b.cor, 0.4).fillPoints(faixa(b.w * 1.5), !0);
+        g.fillStyle(b.cor, 0.85).fillPoints(faixa(b.w), !0);
+        g.fillStyle(0xffffff, 0.85).fillPoints(faixa(b.w * 0.4), !0);
+      }
+      // frascos de bônus
+      e.bonusChao.forEach((b, i) => {
+        let q = ch(b.x, b.y),
+          im = this.bonusImgs[i] || (this.bonusImgs[i] = this.makeSprite(`bonus`)),
+          k = BONUS.findIndex((x) => x.id === b.k);
+        g.fillStyle(BONUS[k].cor, 0.2 + 0.1 * Math.sin(now / 200)).fillEllipse(q.sx, q.sy, 54, 24, 32);
+        g.fillStyle(0x0a0612, 0.35).fillEllipse(q.sx, q.sy, 24, 10);
+        im.setVisible(b.t > 4 || Math.floor(now / 130) % 2 === 0).setFrame(k).setPosition(q.sx, q.sy - 20 + Math.sin(now / 240) * 3).setScale(PIXEL * 0.75).setDepth(q.sy);
+      });
+      for (let i = e.bonusChao.length; i < this.bonusImgs.length; i++) this.bonusImgs[i].setVisible(!1);
+    }
     drawWorld() {
       let e = this.sim,
         t = this.gfx;
       t.clear();
-      this.nfx = 0;
+      this.nfx = this.npx = 0;
       this.drawHazards(t);
+      this.drawPoderes(t);
       for (let i = 0; i < e.corpses.length; i++) {
         let c = e.corpses[i],
           q = ch(c.x, c.y),
@@ -8970,48 +8914,35 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       }
       for (let i = e.corpses.length; i < this.corpseImgs.length; i++) this.corpseImgs[i].visible && this.corpseImgs[i].setVisible(!1);
       let tm = this.time.now;
-      let nl = 0;
-      for (let l of e.loot) {
+      // itens no chão: um baú na cor da raridade
+      e.loot.forEach((l, i) => {
         let q = ch(l.x, l.y),
-          rc = lootHex(l.id),
-          pulse = 0.5 + 0.5 * Math.sin(tm / 260 + l.y),
-          key = pickIconKey(this, l.id);
-        t.fillStyle(0x000000, 0.35).fillEllipse(q.sx, q.sy, 26 * q.s, 10 * q.s);
-        t.fillStyle(rc, 0.12 + 0.1 * pulse).fillEllipse(q.sx, q.sy, 44 * q.s, 20 * q.s);
-        t.lineStyle(2, rc, 0.4 + 0.4 * pulse).strokeEllipse(q.sx, q.sy, 32 * q.s, 13 * q.s);
-        if (!key) continue;
-        let im = this.lootImgs[nl] || (this.lootImgs[nl] = this.makeSprite(key, !0));
-        im.setTexture(key).setVisible(!0).setPosition(q.sx, q.sy - (16 + 2 * Math.sin(tm / 220 + l.x)) * q.s).setScale(q.s * 0.95).setDepth(q.sy);
-        nl++;
-      }
-      for (let i = nl; i < this.lootImgs.length; i++) this.lootImgs[i].setVisible(!1);
-      let tmS = this.time.now,
-        pulseS = 0.5 + 0.5 * Math.sin(tmS / 260);
-      for (let i = 0; i < e.soulDrops.length; i++) {
-        let s = e.soulDrops[i],
-          q = ch(s.x, s.y),
-          y = q.sy - 12 * q.s + Math.sin(tmS / 220 + s.x) * 3,
-          im = this.soulGroundImgs[i] || (this.soulGroundImgs[i] = this.makeSprite(`soulOrb`, !0));
-        (t.fillStyle(s.soul?.color ?? 0xffa23a, 0.12 + 0.1 * pulseS).fillCircle(q.sx, y, 20 * q.s),
-          t.fillStyle(0x000000, 0.35).fillEllipse(q.sx, q.sy, 22 * q.s, 8 * q.s));
-        im.setVisible(!0).setPosition(q.sx, y).setScale(q.s * 1.6).setDepth(q.sy);
-      }
-      for (let i = e.soulDrops.length; i < this.soulGroundImgs.length; i++)
-        this.soulGroundImgs[i].visible && this.soulGroundImgs[i].setVisible(!1);
-      let np = e.nearestPickup(),
-        pk = np && { x: np.o.x, y: np.o.y, id: np.kind === `loot` ? np.o.id : null, soul: np.kind === `soul` };
-      if (this.pickPrompt) {
-        if (pk) {
-          let q = ch(pk.x, pk.y),
-            key = pk.soul ? `soulOrb` : pk.id ? pickIconKey(this, pk.id) : null;
-          this.pickPrompt.setVisible(!0).setPosition(q.sx, q.sy - 22 * q.s);
-          this.pickLabel.setText(`Pegar`);
-          if (key) {
-            this.pickIcon.setTexture(key).setScale(48 / this.textures.get(key).getSourceImage().width).setVisible(!0);
-          } else {
-            this.pickIcon.setVisible(!1);
-          }
-        } else this.pickPrompt.setVisible(!1);
+          im = this.lootImgs[i] || (this.lootImgs[i] = this.makeSprite(`saque`)),
+          n = Math.max(0, RARITY_ORDER.indexOf(ea[l.id]?.rarity)),
+          brilho = Math.floor(tm / 120 + l.x) % 14;
+        t.fillStyle(lootHex(l.id), 0.14 + 0.08 * Math.sin(tm / 260 + l.y)).fillEllipse(q.sx, q.sy - 2, 74, 32, 32);
+        t.fillStyle(0x0a0612, 0.4).fillEllipse(q.sx, q.sy, 44, 15);
+        im.setVisible(!0).setFrame(n * 4 + (brilho < 4 ? brilho : 0)).setOrigin(0.5, 0.9).setPosition(q.sx, q.sy + 4).setScale(PIXEL * 0.75).setDepth(q.sy);
+      });
+      for (let i = e.loot.length; i < this.lootImgs.length; i++) this.lootImgs[i].setVisible(!1);
+      e.soulDrops.forEach((s, i) => {
+        let q = ch(s.x, s.y),
+          im = this.soulGroundImgs[i] || (this.soulGroundImgs[i] = this.makeSprite(`almas`));
+        t.fillStyle(soulColorOf(s.soul), 0.18 + 0.1 * Math.sin(tm / 260)).fillEllipse(q.sx, q.sy, 70, 30, 32);
+        im.setVisible(!0).setFrame((soulLevel(s.soul) - 1) * 4 + (Math.floor(tm / 130) & 3)).setPosition(q.sx, q.sy - 28 + Math.sin(tm / 220 + s.x) * 3).setScale(PIXEL).setDepth(q.sy);
+      });
+      for (let i = e.soulDrops.length; i < this.soulGroundImgs.length; i++) this.soulGroundImgs[i].setVisible(!1);
+      let np = e.nearestPickup();
+      this.pickPrompt.setVisible(!!np);
+      if (np) {
+        let q = ch(np.o.x, np.o.y),
+          id = np.kind === `loot` ? np.o.id : null,
+          key = id && pickIconKey(this, id),
+          nome = id ? ta(id) : np.kind === `soul` ? soulNome(np.o.soul) : `Chamar fantasma`;
+        this.pickPrompt.setPosition(q.sx - 30, q.sy - 26);
+        this.pickLabel.setText(nome).setColor(id ? RARITY_COLOR[ea[id]?.rarity || `common`] : np.kind === `soul` ? uh(soulColorOf(np.o.soul)) : `#bfe9ff`);
+        this.pickIcon.setVisible(!!key);
+        key && this.pickIcon.setTexture(key).setPosition(0, -80).setScale(1.25);
       }
       e.enemies.forEach((m, i) => {
         let im = this.enemyImgs[i];
@@ -9027,7 +8958,7 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           dxs = im.lastSx === void 0 ? 0 : q.sx - im.lastSx,
           moved = im.lastSx !== void 0 && Math.abs(dxs) + Math.abs(q.sy - im.lastSy) > 0.4,
           a = m.ai,
-          k = q.s * monEsc(tid),
+          k = m.clone ? q.s : q.s * monEsc(tid), // clone de chefe tem metade do tamanho
           now = this.time.now,
           st;
         if (m.isBoss) {
@@ -9067,10 +8998,16 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           sy = k,
           ox = 0;
         m.isBoss || this.sombra(q, ma.larg, ma.voa);
+        if (m.elite) {
+          let l = ELITES.find((x) => x.id === m.elite);
+          t.lineStyle(4, l.cor, 0.75 + 0.2 * Math.sin(now / 150)).strokeEllipse(q.sx, q.sy, m.radius * 4.2, m.radius * 1.9, 32).fillStyle(l.cor, 0.16).fillEllipse(q.sx, q.sy, m.radius * 4.2, m.radius * 1.9, 32);
+        }
         if (m.isBoss) {
           // sombra, aura da fase, tremor antes do golpe e corpo pesado quando cansa
-          t.fillStyle(0, 0.4).fillEllipse(q.sx, q.sy, 120 * q.s, 38 * q.s);
-          a.phase > 0 && t.lineStyle(3, e_glow(m), 0.35 + 0.25 * Math.sin(now / 160)).strokeEllipse(q.sx, q.sy, (126 + 14 * a.phase) * q.s, (44 + 6 * a.phase) * q.s);
+          let L = ma.larg * 2;
+          t.fillStyle(0x0a0612, 0.42).fillEllipse(q.sx, q.sy, L * q.s, L * 0.32 * q.s);
+          e.enemies.some((o) => o.active && o.totem) && t.lineStyle(6, 0x8fd0ff, 0.6 + 0.3 * Math.sin(now / 120)).strokeEllipse(q.sx, q.sy, L * 1.1, L * 0.42, 48).fillStyle(0x5a9bff, 0.2).fillEllipse(q.sx, q.sy, L * 1.1, L * 0.42, 48);
+          a.phase > 0 && t.lineStyle(3, e_glow(m), 0.35 + 0.25 * Math.sin(now / 160)).strokeEllipse(q.sx, q.sy, (L * 1.05 + 14 * a.phase) * q.s, (L * 0.36 + 6 * a.phase) * q.s);
           if (a.state === `tele`) ox = Math.sin(now / 24) * 1.6 * (1 - a.t / a.tMax);
           if (a.state === `rec`) ((sy = k * (0.96 + 0.02 * Math.sin(now / 200))), (sx = k * 1.02));
         }
@@ -9078,12 +9015,13 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           .setOrigin(0.5, ma.footY)
           .setPosition(q.sx + ox, q.sy + (m.isBoss ? 6 * q.s : 0))
           .setScale(sx, sy)
-          .setTint(m.frozen > 0 || m.chill > 0 ? 0x9fdcff : m.flash > 0 ? 0xff9a9a : m.burn > 0 ? 0xffb070 : m.isBoss ? (a.enraged ? 0xffb0a0 : 0xffffff) : m.horde ? 0xff7a7a : heatTint(e.wave))
+          .setTint(m.frozen > 0 || m.chill > 0 ? 0x9fdcff : m.flash > 0 ? 0xff9a9a : m.burn > 0 ? 0xffb070 : m.isBoss ? (a.enraged ? 0xffb0a0 : 0xffffff) : m.totem ? 0xffffff : m.clone ? 0xb79aff : m.horde ? 0xff7a7a : m.elite ? mixHex(ELITES.find((x) => x.id === m.elite).cor, 0xffffff, 0.35) : heatTint(e.wave))
+          .setAlpha(m.clone ? 0.6 : 1)
           .setDepth(q.sy);
-        if (m.burn > 0 || m.frozen > 0) {
+        if (m.burn > 0 || m.frozen > 0 || e.boons.gelo > 0) {
           let alto = (ma.voa + ma.alt * 0.45) * PIXEL * q.s,
             f = Math.floor(now / 90 + m.x) % 3;
-          m.frozen > 0 ? this.fx(7 + (Math.floor(now / 160) & 1), q.sx, q.sy - alto, q.sy + 0.1) : this.fx(4 + Math.abs(f), q.sx + Math.sin(now / 110 + m.y) * 5, q.sy - alto, q.sy + 0.1);
+          m.frozen > 0 || e.boons.gelo > 0 ? this.fx(7 + (Math.floor(now / 160) & 1), q.sx, q.sy - alto, q.sy + 0.1) : this.fx(4 + Math.abs(f), q.sx + Math.sin(now / 110 + m.y) * 5, q.sy - alto, q.sy + 0.1);
         }
         if (m.isBoss) return;
         if (m.windup > 0) {
@@ -9102,8 +9040,8 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           }
         }
         if (m.hp < m.maxHp) {
-          let w = Math.max(18, m.radius * q.s * 2.2),
-            top = q.sy - ((ma.alt + ma.voa) * PIXEL + 9) * q.s;
+          let w = m.elite ? 54 : Math.max(18, m.radius * q.s * 2.2),
+            top = q.sy - (ma.alt + ma.voa) * (m.clone ? 1 : PIXEL) - 9;
           (t.fillStyle(0, 0.6),
             t.fillRect(q.sx - w / 2, top, w, 4),
             t.fillStyle(7077770, 1),
@@ -9183,6 +9121,7 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
       for (let t of e.projectiles) t.active && this.drawProjectile(t, ns++);
       for (; ns < this.shotImgs.length; ns++) this.shotImgs[ns].visible && this.shotImgs[ns].setVisible(!1);
       this.drawPlayer();
+      for (let i = this.npx; i < this.poderImgs.length; i++) this.poderImgs[i].visible && this.poderImgs[i].setVisible(!1);
       for (let i = this.nfx; i < this.fxImgs.length; i++) this.fxImgs[i].visible && this.fxImgs[i].setVisible(!1);
       this.pintaGfx();
       this.worldLayer.sort(`depth`);
@@ -9235,7 +9174,21 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           c = h.friendly ? h.color : 0xff3b3b,
           q = ch(h.x, h.y),
           at = (r, a) => lh(q.sx + Math.cos(a) * r, q.sy + Math.sin(a) * r * th);
-        if (h.shape === `line`) {
+        if (h.meteoro) {
+          // a rocha desce em diagonal até o círculo
+          let y = h.t * 620;
+          this.px(`pedra`, 0, q.sx + h.t * 160, q.sy - y - 10, q.sy + 2);
+          for (let i = 0; i < 3; i++) this.px(`brasa`, Math.floor(this.time.now / 80) + i, q.sx + h.t * 160 + 8 + i * 9, q.sy - y - 30 - i * 26, q.sy + 1, PIXEL, 0.9 - i * 0.25);
+        }
+        if (h.shape === `safe`) {
+          g.fillStyle(0xff2a3a, 0.1 + 0.26 * k).fillEllipse(q.sx, q.sy, h.r * 2, h.r * 2 * th, 72);
+          for (let s of h.seguros) {
+            let z = ch(s.x, s.y);
+            g.fillStyle(0x0f2a1c, 0.55).fillEllipse(z.sx, z.sy, s.r * 2, s.r * 2 * th, 48);
+            g.fillStyle(0x7fe0a0, 0.3 + 0.12 * Math.sin(this.time.now / 90)).fillEllipse(z.sx, z.sy, s.r * 2, s.r * 2 * th, 48);
+            g.lineStyle(4, 0xc8ffd8, 0.95).strokeEllipse(z.sx, z.sy, s.r * 2, s.r * 2 * th, 48);
+          }
+        } else if (h.shape === `line`) {
           let ux = Math.cos(h.ang),
             uy = Math.sin(h.ang),
             quad = (len) => [[0, 1], [len, 1], [len, -1], [0, -1]].map(([l, s]) => {
@@ -9267,7 +9220,14 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
     }
     drawProjectile(e, i) {
       let t = ch(e.x, e.y),
-        n = t.sy - TIRO_ALT * t.s,
+        n = t.sy - TIRO_ALT * t.s;
+      if (e.spr) {
+        this.gfx.fillStyle(0x0a0612, 0.3).fillEllipse(t.sx, t.sy, 24, 9);
+        this.px(e.spr, e.spr === `dardo` ? Math.floor(this.time.now / 70) + i : this.dir8(e.vx, e.vy), t.sx, n, t.sy);
+        this.shotImgs[i]?.setVisible(!1);
+        return;
+      }
+      let
         im = this.shotImgs[i] || (this.shotImgs[i] = this.makeSprite(`tiros`)),
         giro = Math.floor(this.time.now / 70),
         cor = e.hostile ? (e.color ?? 0xff6b3d) : e.ghost ? (e.gcolor ?? 0x7fdcff) : this.weapon().color;
@@ -9315,6 +9275,29 @@ XP ${n.totalXp} · Moedas ${n.runCoins}`,
           e.shape === `ring` || t.fillStyle(e.color, 0.45 * n).fillEllipse(r.sx, r.sy, e.radius * 2 * k, e.radius * 2 * k * th, 48);
           t.lineStyle(8 * n, 0xffffff, 0.8 * n).strokeEllipse(r.sx, r.sy, e.radius * 2 * k, e.radius * 2 * k * th, 48);
         }
+      } else if (e.kind === `fenda`) {
+        let ux = Math.cos(e.angle),
+          uy = Math.sin(e.angle),
+          w = e.w * (0.5 + 0.6 * n),
+          pts = [[0, 1], [e.len, 1], [e.len, -1], [0, -1]].map(([l, s]) => {
+            let q = ch(e.x + ux * l - uy * w * s, e.y + uy * l + ux * w * s);
+            return lh(q.sx, q.sy);
+          });
+        t.fillStyle(e.color, 0.7 * n).fillPoints(pts, !0).lineStyle(4, 0xffffff, 0.8 * n).strokePoints(pts, !0);
+      } else if (e.kind === `poder`) {
+        // onda de sprites que abre até o alcance
+        let p = 1 - n,
+          y = r.sy - GOLPE_ALT * 0.6,
+          k = Math.min(14, Math.max(5, Math.round(e.radius / 12))),
+          d = e.radius * (0.3 + 0.65 * p),
+          q = Math.floor(p * PODER_FR[e.fr][1] * 0.99),
+          al = Math.min(1, n * 2.5);
+        this.px(e.fr, q, r.sx, y, r.sy + 1, PIXEL, al);
+        for (let i = 0; i < k; i++) {
+          let a = (i / k) * Math.PI * 2 + e.x;
+          this.px(e.fr, q, r.sx + Math.cos(a) * d, y + Math.sin(a) * d * th, r.sy + 1 + Math.sin(a) * d * th, PIXEL, al);
+        }
+        t.lineStyle(3, 0xffffff, 0.45 * n).strokeEllipse(r.sx, r.sy, d * 2, d * 2 * th, 40);
       } else if (e.kind === `bolt`) {
         let q = ch(e.x2, e.y2),
           pts = Array.from({ length: 6 }, (_, i) => lh(r.sx + ((q.sx - r.sx) * i) / 5 + (i % 5 ? (Math.random() - 0.5) * 22 : 0), r.sy - TIRO_ALT + ((q.sy - r.sy) * i) / 5 + (i % 5 ? (Math.random() - 0.5) * 22 : 0)));
@@ -9441,7 +9424,8 @@ new (class {
       session: this.session,
       ui: this.ui,
     };
-    this.store.getProfile().gender ? this.bootGame(t) : this.showIntro(t);
+    let inicia = () => (this.store.getProfile().gender ? this.bootGame(t) : this.showIntro(t));
+    Promise.race([Promise.all([400, 700].map((w) => document.fonts.load(`${w} 16px Cinzel`))), new Promise((r) => setTimeout(r, 2500))]).then(inicia, inicia);
   }
   bootGame(t) {
     ((this.game = new l.default.Game(i_(t))), (window.__game = this.game), this.exposeDebugHook());
@@ -9490,10 +9474,13 @@ new (class {
           maxHp: e.maxHp,
           bonuses: e.bonuses,
           startWave: e.startWave,
+          sim: e.sim,
+          salvo: e.salvo,
           souls: e.souls,
           relicId: e.relicId,
           boss: e.boss,
           onEnd: e.onEnd,
+          onPausa: e.onPausa,
         };
         this.switchTo(`expedition`, t);
       },
@@ -9526,32 +9513,13 @@ new (class {
   setMeta(`og:title`, `Survivors Hell`, `property`);
   setMeta(`description`, `Sobreviva ao inferno: classes, skill tree e chefes.`);
 
-  const style = document.createElement(`style`);
-  style.textContent = `
-    #title-screen{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:22px;padding-bottom:9vh;
-      background:#050405 center/cover no-repeat;font-family:'Courier New',monospace;transition:opacity .45s ease}
-    #title-screen::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 35%,rgba(0,0,0,.85) 100%);pointer-events:none}
-    #title-screen .start{position:relative;cursor:pointer;margin:0;padding:18px 44px;border:0;outline:0;
-      font:700 22px 'Courier New',monospace;letter-spacing:4px;color:#fff4d6;text-shadow:3px 3px 0 #000;
-      background:#9e1717;clip-path:polygon(10px 0,calc(100% - 10px) 0,calc(100% - 10px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 10px) calc(100% - 4px),calc(100% - 10px) 100%,10px 100%,10px calc(100% - 4px),0 calc(100% - 4px),0 4px,10px 4px);
-      }
-    #title-screen .frame{position:relative;padding:4px;background:#000;
-      clip-path:polygon(14px 0,calc(100% - 14px) 0,calc(100% - 14px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 14px) calc(100% - 4px),calc(100% - 14px) 100%,14px 100%,14px calc(100% - 4px),0 calc(100% - 4px),0 4px,14px 4px);
-      animation:st-bob 1.2s steps(2,end) infinite}
-    #title-screen .start:hover{background:#c12020}
-    #title-screen .start:active{background:#6e0f0f;transform:translateY(4px)}
-    #title-screen .start:focus-visible{background:#c12020}
-    @keyframes st-bob{0%{transform:translateY(0)}50%{transform:translateY(-3px)}100%{transform:translateY(0)}}
-    #title-screen .hint{position:relative;color:#f0d9c2;font-size:13px;letter-spacing:2px;text-shadow:2px 2px 0 #000}
-    #title-screen.out{opacity:0;pointer-events:none}`;
-  document.head.appendChild(style);
 
   const screen = document.createElement(`div`);
   screen.id = `title-screen`;
   screen.style.backgroundImage = `url(assets/ui/title-bg.png)`;
   screen.innerHTML = `
-    <div class="frame"><button class="start" type="button">START GAME!</button></div>
-    <div class="hint">ENTER / CLIQUE PARA INICIAR</div>`;
+    <button class="start" type="button">Jogar</button>
+    <div class="hint">ou aperte Enter</div>`;
   document.body.appendChild(screen);
   const start = () => {
     if (screen.classList.contains(`out`)) return;

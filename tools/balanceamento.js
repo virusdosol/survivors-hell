@@ -5,7 +5,7 @@
 // O robô não absorve fantasmas; use EAT=1 para ele segurar R com o Ceifador.
 const fs=require('fs'),vm=require('vm'),path=require('path');
 let s=fs.readFileSync(path.join(__dirname,'../src/game/game.js'),'utf8');
-s=s.slice(0,s.indexOf('var dh = class extends')).replace(/^\s*import .*$/mg,'')+';globalThis.X={dm,ef,nr,ea,tc,ar,up,ii,HORDE,cp,BOSS_MOVES,itemPrice,tm,shopGen,sellValue,icUrl:0,iconCell,maskOk,get mask(){return ARENA_MASK}};process.env.SEM_BORDA||(ARENA_MASK=arenaMask());';
+s=s.slice(0,s.indexOf('var dh = class extends')).replace(/^\s*import .*$/mg,'')+';globalThis.X={dm,ef,nr,ea,tc,ar,up,ii,HORDE,cp,BOSS_MOVES,itemPrice,tm,PODERES,novaAlma,shopGen,sellValue,icUrl:0,iconCell,maskOk,get mask(){return ARENA_MASK}};process.env.SEM_BORDA||(ARENA_MASK=arenaMask());';
 // remove o carregador de módulos do topo
 s=s.replace(/\(function \(\) \{\n  let e = document\.createElement\(`link`\)[\s\S]*?\n\}\)\(\);\n/,'');
 const stub=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k==='prototype'?{}:stub,apply:()=>stub,construct:()=>({})});
@@ -31,11 +31,10 @@ function build(cls,L,g,o={}){
 const rng=(e)=>{let t=e>>>0;return()=>{t=(t+0x6d2b79f5)>>>0;let e=t;return((e=Math.imul(e^(e>>>15),e|1)),(((e^=e+Math.imul(e^(e>>>7),e|61))^(e>>>14))>>>0)/4294967296)}};
 // jogador mediano: reage com atraso, mantém distância da arma, sai das áreas marcadas
 function play(cfg,{maxT=600,maxWave=99,skill=+(process.env.SK||.6),trace}={}){
-  const sim=new X.dm(cfg),dt=1/30,R=rng(cfg.seed||1);let t=0,ev={},dir={x:1,y:0},think=0,inp={moveX:0,moveY:0},log=[],bossT=null,bossN=0,taken=0;
-  sim.onPickup=()=>{};const want={vanguard:58,reaper:58,arcanist:230}[cfg.classId];
+  const sim=new X.dm(cfg),dt=1/30,R=rng(cfg.seed||1);let t=0,ev={},dir={x:1,y:0},think=0,inp={moveX:0,moveY:0},log=[],menus=0,itens=0,bossT=null,bossN=0,taken=0;
+  sim.onPickup=()=>{itens++};const want={vanguard:58,reaper:58,arcanist:230}[cfg.classId];
   while(!sim.ended&&t<maxT){t+=dt;
-    if(sim.levelChoice){const L=sim.levelChoice.map(id=>X.tm.find(u=>u.id===id));const c=L.find(u=>u.cat==='ataque')||L[0];const surv=L.find(u=>u.cat==='sobrevivencia');sim.chooseUpgrade((R()<.35&&surv?surv:c).id);continue;}
-    if(sim.checkpointPending){trace&&trace(sim,t);if(sim.wave>=maxWave)break;sim.resolveCheckpoint('continue');continue;}
+    if(sim.levelChoice){const L=sim.levelChoice,q=L.filter(id=>sim.nivelDe(id)>0);menus++;sim.chooseUpgrade((q.length&&R()<.6?q:L)[Math.floor(R()*(q.length&&R()<.6?q.length:L.length))]??L[0]);if(sim.wave>=maxWave)break;continue;}
     const p=sim.player;think-=dt;inp={moveX:inp.moveX,moveY:inp.moveY,consume:inp.consume};
     if(think<=0){think=(.12+.1*R())*(skill<1?2.2:1);let vx=0,vy=0;
       const boss=sim.boss;let near=null,nd=1e9;for(const m of sim.enemies)if(m.active){const d=Math.hypot(m.x-p.x,m.y-p.y);if(d<nd){nd=d;near=m}
@@ -44,7 +43,12 @@ function play(cfg,{maxT=600,maxWave=99,skill=+(process.env.SK||.6),trace}={}){
       const c=Math.hypot(p.x,p.y);if(c>(sim.arenaR||1120)*.8){vx-=p.x/c*1.5;vy-=p.y/c*1.5}
       if(X.mask)for(let k=0;k<12;k++){const a=k*Math.PI/6,u=Math.cos(a),v=Math.sin(a);if(!X.maskOk(X.mask,p.x+u*95,p.y+v*95)){vx-=u*.7;vy-=v*.7}}
       for(const q of sim.projectiles)if(q.active&&q.hostile){const dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);if(d<90&&R()<skill*.8){const v=Math.hypot(q.vx,q.vy);const s=Math.sign(dx*-q.vy+dy*q.vx)||1;vx+=-q.vy/v*s*1.6;vy+=q.vx/v*s*1.6;}}
+      for(const z of sim.zonas)if(!z.amigo){const dx=p.x-z.x,dy=p.y-z.y,d=Math.hypot(dx,dy)||1;if(d<z.r+20){vx+=dx/d*3;vy+=dy/d*3}}
+      for(const f of sim.feixes){const a=Math.atan2(p.y-f.src.y,p.x-f.src.x);let q=a-f.ang;q=Math.atan2(Math.sin(q),Math.cos(q));if(Math.abs(q)<.8){const s=Math.sign(f.giro);vx+=-Math.sin(a)*s*3;vy+=Math.cos(a)*s*3;if(Math.abs(q)<.2&&R()<.6*skill)inp.dash=true}}
+      for(const b of sim.bonusChao){const d=Math.hypot(b.x-p.x,b.y-p.y);if(d<260){vx+=(b.x-p.x)/d*.8;vy+=(b.y-p.y)/d*.8}}
+      const totem=sim.enemies.find(m=>m.active&&m.totem);if(totem){const d=Math.hypot(totem.x-p.x,totem.y-p.y)||1;if(d>want){vx+=(totem.x-p.x)/d*1.6;vy+=(totem.y-p.y)/d*1.6}}
       for(const h of sim.hazards)if(!h.friendly&&h.t<h.tMax*.75){
+        if(h.shape==='safe'){let b=null,bd=1e9;for(const s of h.seguros){const d=Math.hypot(s.x-p.x,s.y-p.y);if(d<bd){bd=d;b=s}}if(bd>b.r-25){vx+=(b.x-p.x)/bd*8;vy+=(b.y-p.y)/bd*8;if(bd-b.r>h.t*170&&R()<skill)inp.dash=true}continue;}
         if(h.shape==='line'){const ux=Math.cos(h.ang),uy=Math.sin(h.ang),dx=p.x-h.x,dy=p.y-h.y,l=dx*ux+dy*uy,s=dx*-uy+dy*ux;if(l>-20&&l<h.len+30&&Math.abs(s)<h.w+24){vx+=-uy*Math.sign(s||1)*4;vy+=ux*Math.sign(s||1)*4;if(h.t<.25&&R()<.7*skill)inp.dash=true}}
         else if(sim.hazardHits(h,p.x,p.y,18)){const dx=p.x-h.x,dy=p.y-h.y,d=Math.hypot(dx,dy)||1,s=h.shape==='ring'&&d<(h.r+h.r0)/2?-1:1;vx+=dx/d*s*4;vy+=dy/d*s*4;const need=(h.shape==='ring'&&s<0?d-h.r0:h.r-d)+18;if(need>h.t*185&&R()<.85*skill)inp.dash=true}}
       const v=Math.hypot(vx,vy)||1;inp.moveX=vx/v;inp.moveY=vy/v;
@@ -53,18 +57,20 @@ function play(cfg,{maxT=600,maxWave=99,skill=+(process.env.SK||.6),trace}={}){
     if(bossT===null&&sim.boss)bossT=t; if(bossT!==null&&!sim.boss){log.push(+(t-bossT).toFixed(1));bossT=null}
     const hp=p.hp;const evs=sim.step(dt,inp);inp.dash=inp.ability=inp.relic=inp.pick=false;
   }
-  return{t,wave:sim.wave,lvl:sim.runLevel,kills:sim.runKills,coins:sim.runCoins,xp:sim.totalXp,reason:sim.endReason||'limite',boss:log,hp:sim.player.hp/sim.maxHp,ghosts:sim.allies.length,force:sim.ghostForce,sim};
+  return{t,wave:sim.wave,lvl:sim.runLevel,kills:sim.runKills,coins:sim.runCoins,xp:sim.totalXp,reason:sim.endReason||'limite',boss:log,hp:sim.player.hp/sim.maxHp,ghosts:sim.allies.length,menus,itens,force:sim.ghostForce,sim};
 }
 
+// almas que um jogador costuma ter quando chega a cada portal
+const ALMAS=n=>n<5?[]:n<10?[8,1,10].map(a=>X.novaAlma(2,a,a)):[8,1,10,5,8].map((a,i)=>X.novaAlma(4,a,i));
 const {fork}=require('child_process'),md=a=>[...a].sort((x,y)=>x-y)[a.length>>1],CL=['vanguard','reaper','arcanist'];
 if(process.argv[2]==='--tarefa'){
   const [tipo,c,L,g,n]=[process.argv[3],process.argv[4],...process.argv.slice(5).map(Number)],b=build(c,L,g),r=[],T0=Date.now();
-  if(tipo==='horda'){for(let i=0;i<+(process.env.N||5)&&Date.now()-T0<1e3*(process.env.SEG||12);i++)r.push(play({...b,seed:i*77+3,startWave:1},{maxT:3000,maxWave:60}));
-    console.log(`horda     nível ${L} equip ${g} ${c.padEnd(9)} chega à ${md(r.map(x=>x.wave))} [${r.map(x=>x.wave)}] ouro ${md(r.map(x=>x.coins))} chefes ${r[0].boss.join('/')}s`);}
-  else{for(let i=0;i<12;i++)r.push(play({...b,seed:i*91+5,boss:X.ii[n-1]},{maxT:400}));const w=r.filter(x=>x.reason==='boss-victory');
-    console.log(`portal ${String(n).padStart(2)} nível ${L} equip ${g} ${c.padEnd(9)} vence ${w.length}/12 em ${w.length?md(w.map(x=>x.t|0)):'-'}s`);}
+  if(tipo==='horda'){for(let i=0;i<+(process.env.N||5)&&Date.now()-T0<1e3*(process.env.SEG||12);i++)r.push(play({...b,seed:i*77+3,startWave:1,souls:g>=10?ALMAS(10):[]},{maxT:3000,maxWave:60}));
+    console.log(`horda     nível ${L} equip ${g} ${c.padEnd(9)} chega à ${md(r.map(x=>x.wave))} [${r.map(x=>x.wave)}] ouro ${md(r.map(x=>x.coins))} menus ${md(r.map(x=>x.menus))} itens ${md(r.map(x=>x.itens))} abates ${md(r.map(x=>x.kills))} xp ${md(r.map(x=>x.xp))} ${md(r.map(x=>x.t|0))}s chefes ${r[0].boss.join('/')}s`);}
+  else{for(let i=0;i<12;i++)r.push(play({...b,seed:i*91+5,boss:X.ii[n-1],souls:ALMAS(n)},{maxT:500}));const w=r.filter(x=>x.reason==='boss-victory');
+    console.log(`portal ${String(n).padStart(2)} nível ${L} equip ${g} ${c.padEnd(9)} vence ${w.length}/12 em ${w.length?md(w.map(x=>x.t|0)):'-'}s; nas derrotas o chefe fica com ${r.filter(x=>x.reason!=='boss-victory').map(x=>x.sim.portalBoss?Math.round(100*(x.sim.boss?.hp??0)/(x.sim.boss?.maxHp??1))+'%':'').join(' ')}`);}
 }else{
-  const fila=[];for(const[L,g]of[[0,0],[20,5],[40,8]])for(const c of CL)fila.push(['horda',c,L,g]);
+  const fila=[];if(!process.env.SO_PORTAL)for(const[L,g]of[[0,0],[20,5],[40,8],[55,10]])for(const c of CL)fila.push(['horda',c,L,g]);
   if(!process.env.SO_HORDA)for(const[n,L,g]of[[1,8,2],[5,28,6],[10,55,10]])for(const c of CL)fila.push(['portal',c,L,g,n]);
   const prox=()=>{const t=fila.shift();t&&fork(__filename,['--tarefa',...t.map(String)]).on('exit',prox)};for(let i=0;i<4;i++)prox();
 }

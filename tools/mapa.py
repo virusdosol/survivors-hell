@@ -12,14 +12,15 @@ INI, FIM = "<!-- LINHAS:INICIO -->", "<!-- LINHAS:FIM -->"
 
 GRUPOS = {
     "Base e save": "f p _ b",
-    "Cidade": "CITY_MAP V se en tn rn np",
+    "Cidade e labirinto": "CITY_MAP LAB_MAPA LAB P R NPCS en labTextura trevasTextura rn np HubHud",
     "Classes, skills e atributos": "tr nr rr ar sd lo dd ef tc is nc",
     "Itens e loja": "or sr shopGen ITEM_POW ITEM_COST ITEM_PRICE ITEM_W itemPrice sellValue ea al ul lc el tl il",
     "Ícones e dicas": "ICONE_FAMILIAS icone iconCell icUrl icEl icoEl na itemBox attachItemTip fillItemTip openItemMenu",
     "Menus e sessão": "da od sf",
-    "Chefes": "ii ni ri cu bossGold BOSS_MOVES BOSS_KIT portalBossHp portalBossDamage CHEFE_SHEETS",
-    "Horda": "ip rp op sp HORDE POWER_KINDS SOUL_PRICE WAVE_COMBOS up cp em RUN_UPS tm ghostBonus ghostShare dm eh dh",
-    "Sprites": "HORDE_SKINS MON_ANIMS HERO heroUpdate uf",
+    "Chefes": "ii ni ri cu bossGold BOSS_MOVES GOLPE_NOME BOSS_KIT bossMarcas portalBossHp portalBossDamage CHEFE_SHEETS",
+    "Horda": "ip rp op sp HORDE ELITES DROP WAVE_COMBOS up cp em RUN_UPS tm PODERES BONUS ghostBonus ghostShare dm eh dh",
+    "Almas": "SOUL_RARITY SOUL_FORCA SOUL_ASPECTOS FUSAO_CUSTO SOUL_PRICE novaAlma soulSoma soulInfoText soulIconEl",
+    "Sprites": "PIXEL PODER_FR HORDE_SKINS MON_ANIMS HERO heroUpdate uf",
 }
 
 

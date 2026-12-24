@@ -2,6 +2,20 @@
 
 ## [Não lançado]
 
+### Labirinto, pausa, almas e poderes
+- **Chefes** com sprite 1,5 vez maior (o último, quase o dobro), muito mais vida e dano, e 10 golpes novos: fendas, muralha de energia, espiral, orbes, raio giratório, solo profano, marca, clones, totens e nova. O chefe 10 tem 5 fases e a arena encolhe.
+- **Labirinto** separado da cidade, com os 10 portões, escuridão, braseiros e minimapa do que já foi explorado. O portão 10 fica no fim e é maior. A entrada é a porta no centro da praça nova.
+- Portões abrem nas hordas 5, 8, 11, 14, 17, 20, 23, 26, 29 e 33 (eram 5 a 50), porque as hordas ficaram mais difíceis.
+- **Voltar à cidade a qualquer hora:** botão no HUD e no menu de pausa. A expedição para e volta no mesmo ponto, com os mesmos poderes, até depois de fechar o jogo. A pergunta a cada 10 hordas saiu.
+- **Almas** em 6 níveis, com as cores das raridades, e 10 aspectos, um por chefe. A Tecelã de Almas, nova na cidade, funde 3 almas do mesmo nível em uma do nível seguinte.
+- **12 poderes automáticos** (lâminas, aura de chamas, nova de gelo, raio, meteoro, lança, nuvem tóxica, dardos, tornado, santuário, fenda e guarda), com 6 níveis e forma final, e **8 bônus de chão** que duram alguns segundos.
+- Monstros de elite, com cor e poder próprios.
+- Bem menos menus de melhoria: cerca de 15 em 20 hordas. Dá para trocar as opções ou pular por moedas.
+- XP, ouro e quedas mais lentos; item no chão virou baú na cor da raridade.
+- Hordas mais difíceis. Vanguarda ganhou 1% de roubo de vida e perdeu excesso no fim; Ceifador, mais dano, vida e defesa na árvore; Arcanista, +10% de vida.
+- **HUD e menus** refeitos: sem molduras, degradês nem botões grandes; habilidades com sombra de recarga, poderes com nível, bônus com tempo e bordas vermelhas com pouca vida. Fonte Cinzel embutida.
+- Corrigido: Esc na mochila pausava o jogo junto; aviso cobria a tela de derrota.
+
 ### Arenas e efeitos
 - Chão da cidade refeito no mesmo tamanho de pixel dos sprites, com o mesmo desenho e as mesmas colisões.
 - `tools/balanceamento.js` passou a respeitar as bordas da arena e o robô desvia delas.

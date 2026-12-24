@@ -311,11 +311,33 @@ def glifo(t, i, _):
         p(t.m_poly(spline([(16, 2), (21, 9), (26, 18), (23, 28), (16, 30), (9, 28), (6, 18), (12, 11)])), ramp(0xA890E0)), t.chapa(t.m_oval(16, 22, 3), 0xFFFFFF)
 
 
+def hud(t, i, _):
+    """Botões do HUD: 0 voltar à cidade, 1 pausa, 2 mochila, 3 sair, 4 trocar opções, 5 pular."""
+    claro = ramp(0xE8DFF4)
+    p = lambda m, c=claro: t.pinta(m, c, 2)
+    if i == 0:  # casa
+        p(t.m_poly([(16, 3), (30, 16), (26, 16), (26, 28), (6, 28), (6, 16), (2, 16)])), t.chapa(t.m_poly([(13, 28), (13, 19), (19, 19), (19, 28)]), 0x2A2040)
+    elif i == 1:
+        p(t.m_poly([(7, 5), (13, 5), (13, 27), (7, 27)])), p(t.m_poly([(19, 5), (25, 5), (25, 27), (19, 27)]))
+    elif i == 2:  # mochila
+        p(t.m_oval(16, 8, 6) & ~t.m_oval(16, 9, 3.2)), p(t.m_poly(spline([(6, 14), (10, 9), (22, 9), (26, 14), (27, 26), (23, 29), (9, 29), (5, 26)])))
+        t.chapa(t.m_line([(6, 18), (26, 18)], 1.8), 0x5A4A78), t.chapa(t.m_poly([(12, 20), (20, 20), (20, 25), (12, 25)]), 0x5A4A78)
+    elif i == 3:  # porta com seta
+        p(t.m_poly([(4, 4), (18, 4), (18, 8), (8, 8), (8, 24), (18, 24), (18, 28), (4, 28)])), p(t.m_poly([(13, 13), (21, 13), (21, 7), (30, 16), (21, 25), (21, 19), (13, 19)]))
+    elif i == 4:  # setas em círculo
+        anel_ = t.m_oval(16, 16, 11) & ~t.m_oval(16, 16, 7)
+        p(anel_ & ~t.m_poly([(16, 16), (32, 8), (32, 16)]) & ~t.m_poly([(16, 16), (0, 24), (0, 16)]))
+        p(t.m_poly([(20, 16), (31, 16), (25.5, 8)])), p(t.m_poly([(12, 16), (1, 16), (6.5, 24)]))
+    else:
+        p(t.m_poly([(5, 5), (16, 16), (5, 27)])), p(t.m_poly([(16, 5), (27, 16), (16, 27)]))
+
+
 FAMILIAS = [
     ("sword", dcss.ESPADAS), ("scythe", dcss.FOICES), ("staff", dcss.CAJADOS),
     ("relicario", relicario, LOJA), ("orbe", orbe, LOJA), ("amuleto", dcss.AMULETOS_SAGRADOS), ("bossrelic", reliquia_chefe, CHEFE),
     ("book", dcss.LIVROS), ("ring", anel, ACESSORIOS), ("amulet", dcss.COLARES), ("talisman", dcss.TALISMAS), ("bracelet", bracelete, ACESSORIOS),
     ("helmet", dcss.ELMOS), ("armor", dcss.ARMADURAS), ("misc", diversos, [None] * 6), ("glyph", glifo, [None] * 16),
+    ("poder", [dcss.quadradinho(k) for k in dcss.PODERES_IC]), ("hud", hud, [None] * 6),
 ]
 
 
@@ -323,7 +345,7 @@ def main():
     cel = []
     for nome, *f in FAMILIAS:
         if len(f) == 1:  # do acervo CC0
-            cel += [dcss.icone(spec, L) for spec in f[0]]
+            cel += [spec if isinstance(spec, Image.Image) else dcss.icone(spec, L) for spec in f[0]]
             continue
         desenha, cores = f
         for i, cor in enumerate(cores):

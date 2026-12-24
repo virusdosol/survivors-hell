@@ -74,31 +74,33 @@ def blur(a, r):
 
 
 class Tela:
-    def __init__(self, w, h=None, ox=0, oy=0):
-        self.w, self.h, self.ox, self.oy = w, h or w, ox, oy  # ox/oy: margem somada às coordenadas
+    def __init__(self, w, h=None, ox=0, oy=0, esc=1):
+        # ox/oy: margem somada às coordenadas; esc: amplia o desenho sem engrossar o pixel
+        self.w, self.h, self.ox, self.oy, self.esc = round(w * esc), round((h or w) * esc), ox, oy, esc
         self.img = np.zeros((self.h, self.w, 4), np.uint8)
 
     # ---- formas -> máscara
     def _mask(self, fn):
-        im = Image.new("L", (self.w * SS, self.h * SS))
-        fn(ImageDraw.Draw(im))
-        a = np.asarray(im, np.float32).reshape(self.h, SS, self.w, SS).mean((1, 3)) / 255
+        SS = 5 * self.esc
+        im = Image.new("L", (self.w * 5, self.h * 5))
+        fn(ImageDraw.Draw(im), SS)
+        a = np.asarray(im, np.float32).reshape(self.h, 5, self.w, 5).mean((1, 3)) / 255
         return a >= 0.5
 
     def m_poly(self, pts):
-        return self._mask(lambda d: d.polygon([((x + self.ox) * SS, (y + self.oy) * SS) for x, y in pts], fill=255))
+        return self._mask(lambda d, SS: d.polygon([((x + self.ox) * SS, (y + self.oy) * SS) for x, y in pts], fill=255))
 
     def m_oval(self, cx, cy, rx, ry=None):
         ry = ry or rx
         cx, cy = cx + self.ox, cy + self.oy
-        return self._mask(lambda d: d.ellipse([(cx - rx) * SS, (cy - ry) * SS, (cx + rx) * SS, (cy + ry) * SS], fill=255))
+        return self._mask(lambda d, SS: d.ellipse([(cx - rx) * SS, (cy - ry) * SS, (cx + rx) * SS, (cy + ry) * SS], fill=255))
 
     def m_line(self, pts, w0, w1=None):
         """Traço com largura variável (membros, tentáculos, cabos)."""
         w1 = w0 if w1 is None else w1
         pts = [(x + self.ox, y + self.oy) for x, y in pts]
 
-        def f(d):
+        def f(d, SS):
             n = len(pts) - 1
             seg = []
             for i in range(n):
@@ -118,6 +120,7 @@ class Tela:
             return m
         if not isinstance(cores, list):
             cores = ramp(cores)
+        relevo = max(1, round(relevo * self.esc))
         h = blur(m.astype(np.float32), relevo)
         gy, gx = np.gradient(h)
         luz = (-gx * 0.75 - gy * 1.0) * relevo * 1.9
@@ -151,7 +154,7 @@ class Tela:
         return m
 
     def px(self, x, y, cor):
-        x, y = int(round(x + self.ox)), int(round(y + self.oy))
+        x, y = int(round((x + self.ox) * self.esc)), int(round((y + self.oy) * self.esc))
         if 0 <= x < self.w and 0 <= y < self.h:
             self.img[y, x] = (*rgb(cor), 255)
 

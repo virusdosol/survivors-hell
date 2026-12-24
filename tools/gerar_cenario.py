@@ -104,23 +104,49 @@ def tiros():
     return folha
 
 
+# lugares da cidade em células de 32 (os mesmos pontos de CITY_MAP no game.js)
+PRACA, LUGARES = (16, 16.5), [(16, 6), (7, 16), (25, 16), (9.5, 24), (22.5, 24), (16, 22)]
+
+
+def mapa_cidade(n=32):
+    """Praça redonda no centro, uma avenida reta para cada lugar e terra batida na beira do calçamento."""
+    tipo = [[" "] * (n + 2) for _ in range(n + 2)]
+    rng = np.random.default_rng(3)
+    manchas = rng.uniform(3, 29, (9, 2))
+
+    def dist(x, y, a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        k = min(1, max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy or 1)))
+        return np.hypot(x - a[0] - dx * k, y - a[1] - dy * k)
+
+    for y in range(n):
+        for x in range(n):
+            u, v = x + 0.5, y + 0.5
+            if np.hypot(u - 16, v - 16) > 14.6:
+                continue
+            if np.hypot(u - 16, v - 16) > 13.7:
+                tipo[y + 1][x + 1] = "+"
+                continue
+            praca = np.hypot(u - PRACA[0], v - PRACA[1])
+            via = min(min(dist(u, v, PRACA, l) for l in LUGARES), min(np.hypot(u - l[0], v - l[1]) - 1.3 for l in LUGARES) + 0.9)
+            if praca < 5 or via < 1:
+                c = "+"
+            elif praca < 5.8 or via < 1.8 or min(np.hypot(u - a, v - b) for a, b in manchas) < 1.5:
+                c = ":"
+            else:
+                c = "."
+            tipo[y + 1][x + 1] = c
+    return tipo
+
+
 def chao():
-    """Chão da cidade com o desenho do mapa original (células de 32) refeito a 1 pixel = 2 do mundo."""
+    """Chão da cidade montado com os ladrilhos do jogo, a 1 pixel = 2 do mundo."""
     from gerar_arenas import do_jogo
 
-    velho = np.array(Image.open(RAIZ / "assets/city/ground-tiles.png").convert("RGBA")).astype(float)
     pos, pega = do_jogo()
     lad = {k: [np.array(pega(*p)) for p in v] for k, v in pos.items()}
     n = 32
-    tipo = [[" "] * (n + 2) for _ in range(n + 2)]
-    for y in range(n):
-        for x in range(n):
-            c = velho[y * 32 + 4:y * 32 + 28, x * 32 + 4:x * 32 + 28]
-            if c[..., 3].mean() < 128:
-                continue
-            r, g, b = c[..., :3].reshape(-1, 3).mean(0)
-            tipo[y + 1][x + 1] = "+" if r + g + b > 330 else ":" if r > b * 1.25 else "."
-    fora = lambda y, x: any(tipo[y + j][x + i] == " " for j in (-1, 0, 1) for i in (-1, 0, 1))
+    tipo = mapa_cidade(n)
     out = np.zeros((n * 16, n * 16, 4), np.uint8)
     rng = np.random.default_rng(7)
     sorte = rng.integers(0, 1000, (n, n))
@@ -129,7 +155,7 @@ def chao():
             t = tipo[y + 1][x + 1]
             if t == " ":
                 continue
-            if t == "+" and fora(y + 1, x + 1):
+            if t == "+" and np.hypot(x - 15.5, y - 15.5) > 13.7:
                 q = np.array(Image.fromarray(lad["borda"][0]).resize((16, 16), Image.Resampling.BOX))
             else:
                 # cada ladrilho de 32 cobre 2x2 células, para o desenho continuar de uma para a outra

@@ -1,18 +1,21 @@
 """Desenha os 10 chefes em pixel art e grava assets/bosses/chefe-<n>.png.
 
 Uso: python tools/gerar_chefes.py [previa.png]
-Cada folha é uma linha de quadros 116x116, na ordem de QUADROS. O chefe olha para a direita.
+Cada folha tem duas linhas de 13 quadros de 116*ESCALA, na ordem de QUADROS. O chefe olha para a direita.
 """
 import math
 import pathlib
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from PIL import Image
 
 from pixel import Tela, mix, ramp, rot, spline
 
-LADO = 116
+LADO = 116  # tamanho do desenho; ESCALA diz quanto cada chefe é ampliado (sem engrossar o pixel)
+ESCALA = [1.5] * 9 + [1.9]
+COLUNAS = 13  # 26 quadros em duas linhas
 MX, MY = 10, 18  # margem em torno da área de desenho de 96x96
 CHAO = 90
 QUADROS = {"idle": 4, "walk": 6, "cast": 3, "attack": 4, "hurt": 2, "death": 7}
@@ -160,11 +163,11 @@ def mares(t, p):
 def eco(t, p):
     if p.anim != "hurt" and p.anim != "death":
         for k in (2, 1):
-            s = Tela(LADO, LADO, MX, MY)
+            s = Tela(LADO, LADO, MX, MY, t.esc)
             corpo_eco(s, p, k)
             d = int((5 + 5 * p.prep + 6 * p.golpe) * k)
-            t.cola(s, -d if k % 2 else d, int(math.sin(p.f * TAU + k) * 2), 0.34, 0x8B62E8)
-    s = Tela(LADO, LADO, MX, MY)
+            t.cola(s, int((-d if k % 2 else d) * t.esc), int(math.sin(p.f * TAU + k) * 2 * t.esc), 0.34, 0x8B62E8)
+    s = Tela(LADO, LADO, MX, MY, t.esc)
     corpo_eco(s, p, 0)
     t.cola(s)
 
@@ -577,7 +580,7 @@ def coracao(t, p):
     rng = np.random.default_rng(10)
     for k in range(22):
         x, y = e(rng.integers(22, 74), rng.integers(30, 72))
-        if m[int(y) + MY, int(x) + MX]:
+        if m[int((y + MY) * t.esc), int((x + MX) * t.esc)]:
             t.px(x, y, luz if (k + p.i) % 3 else 0xE6B8FF)
     # olho central
     ox, oy = e(47, 47)
@@ -610,8 +613,9 @@ CHEFES = [sentinela, mares, eco, tita, corvo, ceifeiro, arauto, colosso, vazio, 
 BRILHO = [0xFFB36B, 0xBFE9FF, 0xD9C7FF, 0xE0F7FF, 0xA7B4FF, 0xE2F5B8, 0xFFC27A, 0xFFFBEA, 0xFFE08A, 0xE6B8FF]
 
 
-def quadro(desenha, brilho, anim, i, n):
-    t = Tela(LADO, LADO, MX, MY)
+def quadro(desenha, brilho, anim, i, n, esc):
+    t = Tela(LADO, LADO, MX, MY, esc)
+    L = t.w
     desenha(t, Pose(anim, 0 if anim in ("hurt", "death") else i, n))
     t.contorno()
     img = t.img
@@ -621,46 +625,45 @@ def quadro(desenha, brilho, anim, i, n):
         img = np.roll(img, -2 if i == 0 else 1, 1)
     elif anim == "death":
         k = (i + 1) / n
-        ruido = np.random.default_rng(9).random((LADO, LADO))
-        ruido = 0.55 * ruido + 0.45 * (1 - np.mgrid[0:LADO, 0:LADO][0] / LADO)
+        ruido = np.random.default_rng(9).random((L, L))
+        ruido = 0.55 * ruido + 0.45 * (1 - np.mgrid[0:L, 0:L][0] / L)
         vis = img[..., 3] > 0
         corte = 1 - k * 1.05
         some = vis & (ruido > corte)
         brasa = vis & (ruido > corte - 0.09) & ~some
         img[brasa, :3] = brilho >> 16 & 255, brilho >> 8 & 255, brilho & 255
         img[some] = 0
-        desce = int(k * k * 10)
+        desce = int(k * k * 10 * esc)
         novo = np.zeros_like(img)
-        novo[desce:] = img[: LADO - desce]
-        novo[CHAO + MY + 1:] = 0
+        novo[desce:] = img[: L - desce]
+        novo[int((CHAO + MY) * esc) + 1:] = 0
         img = novo
     return Image.fromarray(img, "RGBA")
 
 
+def folha_chefe(k):
+    esc = ESCALA[k]
+    L, total = round(LADO * esc), sum(QUADROS.values())
+    folha, j = Image.new("RGBA", (L * COLUNAS, L * math.ceil(total / COLUNAS))), 0
+    for anim, n in QUADROS.items():
+        for i in range(n):
+            folha.paste(quadro(CHEFES[k], BRILHO[k], anim, i, n, esc), (j % COLUNAS * L, j // COLUNAS * L))
+            j += 1
+    folha.quantize(255, dither=Image.Dither.NONE).save(DESTINO / f"chefe-{k + 1}.png", optimize=True)
+    return folha
+
+
 def main():
     DESTINO.mkdir(parents=True, exist_ok=True)
-    total = sum(QUADROS.values())
-    folhas = []
-    for k, desenha in enumerate(CHEFES):
-        folha = Image.new("RGBA", (LADO * total, LADO))
-        x = 0
-        for anim, n in QUADROS.items():
-            for i in range(n):
-                folha.paste(quadro(desenha, BRILHO[k], anim, i, n), (x, 0))
-                x += LADO
-        folha.save(DESTINO / f"chefe-{k + 1}.png", optimize=True)
-        folhas.append(folha)
+    with ProcessPoolExecutor() as ex:
+        folhas = list(ex.map(folha_chefe, range(len(CHEFES))))
     if len(sys.argv) > 1:
-        z, escolhidos = 3, (0, 11, 13)
-        previa = Image.new("RGBA", (LADO * z * 5, LADO * z * 2), (52, 50, 66, 255))
+        previa = Image.new("RGBA", (1250, 620), (52, 50, 66, 255))
+        x = y = 0
         for k, f in enumerate(folhas):
-            fr = f.crop((0, 0, LADO, LADO)).resize((LADO * z, LADO * z), 0)
-            previa.paste(fr, (LADO * z * (k % 5), LADO * z * (k // 5)), fr)
+            L = f.width // COLUNAS
+            previa.alpha_composite(f.crop((0, 0, L, L)), (k % 5 * 215, k // 5 * 230 + 220 - L if L < 220 else k // 5 * 230))
         previa.save(sys.argv[1])
-        seq = Image.new("RGBA", (LADO * total, LADO * 10), (52, 50, 66, 255))
-        for k, f in enumerate(folhas):
-            seq.paste(f, (0, LADO * k), f)
-        seq.save(sys.argv[1].replace(".png", "-seq.png"))
 
 
 if __name__ == "__main__":

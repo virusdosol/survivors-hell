@@ -1,13 +1,13 @@
 # Situação atual do projeto
 
-Última atualização: sprites padronizados e ícones novos; antes, chefes, classes, itens e economia refeitos (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
+Última atualização: labirinto dos chefes, expedição com pausa, Tecelã de Almas, poderes novos e HUD refeito (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
 
 ## Onde paramos (24/12/2026)
 
-- **Pronto:** sprites padronizados, ícones novos, 11 cenários de arena, chão da cidade, efeitos em pixel art.
-- **Falta:** sprites dos .zips da pasta Downloads do dono (ainda não recebidos); conferir as licenças pendentes do `CREDITOS.md`; teste com gente jogando.
-- **Classes com as bordas novas** (horda mediana do robô; sem equipamento / médio / alto): Vanguarda 21/37/50, Ceifador 14/35/40 sem absorver fantasmas, Arcanista 21/31/46.
-- **Próximo passo:** jogar as hordas 1 a 15 e um portal, para sentir os cenários e as bordas.
+- **Falta:** teste com gente jogando; conferir as licenças pendentes do `CREDITOS.md`; sprites dos .zips do dono (não recebidos).
+- **Medição com o robô** (horda em que ele costuma cair): sem equipamento 7 a 10; equipamento 5, 20 a 25; equipamento 8, 25 a 28; equipamento 10 com almas de nível 4, 35.
+- **Portões** (vitórias em 12; Vanguarda / Ceifador / Arcanista): portão 1, 3/9/6; portão 5, 8/8/4; portão 10, 3/0/2.
+- **Próximo passo:** jogar as hordas 1 a 15 e o portão 1, para sentir a dificuldade.
 
 ## Resumo
 
@@ -25,7 +25,7 @@ Além do teste de fumaça, `node tools/balanceamento.js` simula hordas e portais
 5. Boss a cada 7 hordas com minions: pronto (v0.5).
 6. HUD: barras centrais, contador de dano, fantasmas, círculo de esquiva e barra da Q: pronto (v0.11).
 7. Fantasmas com aparência e ataque do monstro de origem: pronto (v0.11).
-8. Pontos de atributo e de skill: já existiam. Salvamento a cada 10 hordas: pronto (v0.11).
+8. Pontos de atributo e de skill: já existiam. Salvamento a cada horda vencida.
 
 ## Acessórios (v0.12)
 

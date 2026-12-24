@@ -22,6 +22,6 @@ Abra o arquivo `jogar.html` (fica na pasta ao lado deste zip) com duplo clique n
 - `CHANGELOG.md` — histórico de mudanças.
 
 ## Controles
-- Tela inicial: Enter, Espaço ou clique em START GAME!
+- Tela inicial: Enter, Espaço ou clique em Jogar
 - Movimento: setas / WASD. Interagir e pegar itens: E. Esquiva: Espaço.
-- Habilidade da classe: Q. Relíquia de chefe: F. Absorver fantasmas (Ceifador): segurar R. Mochila: H. Pausa: Esc.
+- Habilidade da classe: Q. Relíquia de chefe: F. Absorver fantasmas (Ceifador): segurar R. Mochila: H. Pausa: Esc. Voltar à cidade sem perder a expedição: ícone da casa, no canto.

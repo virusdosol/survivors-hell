@@ -21,6 +21,10 @@ for rel in sorted(set(re.findall(r"assets/[\w/.-]+\.(?:png|jpg)", js))):
     mime = "image/jpeg" if rel.endswith(".jpg") else "image/png"
     js = js.replace(rel, f"data:{mime};base64," + base64.b64encode(png).decode("ascii"))
 
+# Embute as fontes citadas no CSS.
+for rel in sorted(set(re.findall(r"\.\./\.\./(assets/fonts/[\w.-]+\.woff2)", css))):
+    css = css.replace("../../" + rel, "data:font/woff2;base64," + base64.b64encode((ROOT / rel).read_bytes()).decode("ascii"))
+
 html = html.replace(
     '<link rel="stylesheet" href="src/styles/style.css">',
     "<style>" + css + "</style>",
