@@ -210,7 +210,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `rare`
 - `uncommon`
 
-## Textos da interface (456)
+## Textos da interface (459)
 -  a linha dos pés, 
 -  até 
 - +1 projétil com 55% do dano
@@ -438,6 +438,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Guardiã da primeira ponte
 - Há uma expedição pausada: continue ou encerre pelo portal.
 - Identificador de run inválido.
+- Instalar no celular
+- Instalar o jogo
 - Inteligência
 - Inventário
 - inventário com tamanho inválido
@@ -530,6 +532,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Orbes perseguidores
 - Os 5 slots de alma estão cheios.
 - Ossos que se erguem
+- Para instalar: Compartilhar → Adicionar à Tela de Início
 - Paralisa por 2 s tudo ao redor e causa 250% do seu dano.
 - Passo de colosso
 - Passo Leve

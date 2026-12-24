@@ -8612,7 +8612,7 @@ class RunHud {
         `div`,
         { class: `caixa` },
         Z(`h2`, {}, `Pausa`),
-        item(`Continuar`, () => (s.paused = !1), `primary`),
+        item(`Continuar`, () => ((s.paused = !1), telaCheia()), `primary`),
         item(`Inventário`, () => ((s.paused = !1), c.abreMochila())),
         !this.chefe && item(`Voltar à cidade`, () => c.irCidade()),
         item(this.chefe ? `Desistir da luta` : `Encerrar expedição`, () => ((s.paused = !1), s.end(`returned`), c.finish()), `danger`),
@@ -9747,6 +9747,45 @@ new (class {
   }
 })().start();
 
+/* ---------- Tela cheia e instalação no celular ---------- */
+const INSTALADO = () => navigator.standalone === !0 || [`fullscreen`, `standalone`].some((m) => window.matchMedia(`(display-mode: ${m})`).matches);
+// Só funciona dentro de um toque. O iPhone não deixa o site pedir tela cheia: lá, só com o jogo instalado.
+function telaCheia() {
+  if (!TOQUE || INSTALADO()) return;
+  document.documentElement
+    .requestFullscreen?.({ navigationUI: `hide` })
+    .then(() => window.screen.orientation?.lock?.(`landscape`))
+    .catch(() => {});
+}
+// Linha discreta na tela de entrada: abre a instalação ou, no iPhone, ensina o caminho.
+function linhaInstalar() {
+  let el = Z(`div`, { class: `instalar` }),
+    iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === `MacIntel` && navigator.maxTouchPoints > 1),
+    pinta = () => {
+      let pedido = window.pedidoInstalar;
+      if (INSTALADO() || !location.protocol.startsWith(`http`)) return;
+      if (iphone) el.textContent = `Para instalar: Compartilhar → Adicionar à Tela de Início`;
+      else if (pedido)
+        el.replaceChildren(
+          Z(
+            `button`,
+            {
+              type: `button`,
+              onclick: async (e) => {
+                e.stopPropagation();
+                pedido.prompt();
+                await pedido.userChoice;
+                ((window.pedidoInstalar = null), el.replaceChildren());
+              },
+            },
+            TOQUE ? `Instalar no celular` : `Instalar o jogo`,
+          ),
+        );
+    };
+  (pinta(), window.addEventListener(`instalavel`, pinta));
+  return el;
+}
+
 /* ---------- Identidade visual: ícone, título e tela inicial ---------- */
 (function brandAndTitle() {
   document.title = `Survivors Hell`;
@@ -9764,10 +9803,6 @@ new (class {
   icon.type = `image/png`;
   icon.href = `assets/ui/icon-512.png`;
   document.head.appendChild(icon);
-  const apple = document.createElement(`link`);
-  apple.rel = `apple-touch-icon`;
-  apple.href = `assets/ui/icon-512.png`;
-  document.head.appendChild(apple);
   setMeta(`og:image`, `assets/ui/logo.png`, `property`);
   setMeta(`og:title`, `Survivors Hell`, `property`);
   setMeta(`description`, `Sobreviva ao inferno: classes, skill tree e chefes.`);
@@ -9791,19 +9826,20 @@ new (class {
       { class: `entrada` },
       Z(`button`, { class: `btn btn-primary start`, type: `button` }, salvo?.gender ? `Continuar` : `Jogar`),
       Z(`small`, {}, salvo?.gender ? `${nr[salvo.classId]?.name ?? ``} · nível ${salvo.profileLevel ?? 1}${salvo.bestWave ? ` · recorde: horda ${salvo.bestWave}` : ``}` : TOQUE ? `Deite o celular para ver mais da arena` : `ou aperte Enter`),
+      linhaInstalar(),
     ),
   );
   document.body.appendChild(screen);
   const start = () => {
     if (screen.classList.contains(`out`)) return;
     screen.classList.add(`out`);
-    // no celular, tela cheia e deitada quando o navegador deixa
-    TOQUE && document.documentElement.requestFullscreen?.({ navigationUI: `hide` }).then(() => window.screen.orientation?.lock?.(`landscape`)).catch(() => {});
+    telaCheia();
+    navigator.storage?.persist?.().catch(() => {}); // pede para o navegador não apagar o progresso
     setTimeout(() => screen.remove(), 500);
     window.removeEventListener(`keydown`, onKey);
   };
   const onKey = (e) => {
-    if (e.key === `Enter` || e.key === ` `) start();
+    if ((e.key === `Enter` || e.key === ` `) && !e.target.closest?.(`.instalar`)) start();
   };
   screen.querySelector(`.start`).addEventListener(`click`, start);
   window.addEventListener(`keydown`, onKey);

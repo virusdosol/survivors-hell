@@ -7,7 +7,7 @@
 - **Falta:** testar num celular de verdade (só houve emulação); teste com gente jogando; conferir as licenças pendentes do `CREDITOS.md`, agora também a das runas.
 - **Medição com o robô** (horda em que ele cai, uma partida por caso): sem equipamento 7; equipamento 5, Vanguarda 167, Arcanista 77 e Ceifador (absorvendo fantasmas) ainda vivo na 250; equipamentos 8 e 10, Vanguarda ainda viva na 337. Cada horda leva uns 20 s.
 - **Portões** (vitórias em 12; Vanguarda / Ceifador / Arcanista): portão 1, 12/10/5; portão 5, 12/5/12; portão 10, 5/2/1. O robô não absorve fantasmas, o que prejudica o Ceifador.
-- **Próximo passo:** jogar até o portão 1 e dizer se 100 hordas ficou longo demais.
+- **Próximo passo:** ligar o GitHub Pages (ver `README.md`), instalar no celular e jogar até o portão 1.
 
 ## Resumo
 

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Gera jogar.html (arquivo único, dá duplo clique e joga).
+"""Gera jogar.html (arquivo único, dá duplo clique e joga) e atualiza a versão do sw.js (jogo instalado).
 
 Lê dev.html, embute vendor/phaser.min.js, src/styles/style.css e src/game/game.js e troca os caminhos
 assets/sprites/*.png pelos data URIs correspondentes.
 
 Uso: python tools/build.py
 """
-import base64, pathlib, re
+import base64, hashlib, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 html = (ROOT / "dev.html").read_text(encoding="utf-8")
@@ -40,4 +40,13 @@ html = html.replace(
 )
 assert "vendor/phaser" not in html and "src/game/game.js" not in html
 (ROOT / "jogar.html").write_text(html, encoding="utf-8")
+
+# Versão do jogo instalado: muda só quando o jogo, o manifesto ou os ícones mudam.
+h = hashlib.sha256(html.encode("utf-8"))
+for f in [ROOT / "app.webmanifest", *sorted((ROOT / "assets/app").glob("*.png"))]:
+    h.update(f.read_bytes())
+sw = ROOT / "sw.js"
+novo, n = re.subn(r'const VERSAO = "[^"]*"', f'const VERSAO = "{h.hexdigest()[:12]}"', sw.read_text(encoding="utf-8"))
+assert n == 1
+sw.write_text(novo, encoding="utf-8")
 print("jogar.html gerado:", len(html), "bytes")

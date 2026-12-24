@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Instalar no celular
+- **Instalável:** aberto num site, o jogo pode ser instalado no celular (e no computador), com ícone próprio, tela cheia deitada e funcionando sem internet. Versão nova é baixada sozinha e entra na abertura seguinte.
+- A tela de entrada mostra "Instalar no celular" quando o navegador permite; no iPhone, ensina o caminho.
+- Continuar, no menu de pausa, volta para a tela cheia.
+- No celular deitado, o botão Jogar não cobre mais o nome do jogo.
+
 ### Monstros originais, santa, porta mística e portões de 100 em 100
 - **Monstros da expedição** voltaram à arte original, com todas as animações.
 - **Chefes da expedição** voltaram a ser os próprios monstros em tamanho grande: 9 tipos, cada um com golpes próprios.
