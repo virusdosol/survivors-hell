@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Efeitos de golpe voltaram a aparecer
+- Arcos, varridas, impactos, fendas, raios e ondas dos golpes eram desenhados depois de a camada vetorial já ter sido pintada, e nunca chegavam à tela.
+
 ### Menos ms por quadro
 - Sombras, avisos de golpe, barras de vida e tiros viraram carimbos de um atlas (`disco`, `barra`) em vez de formas vetoriais refeitas a cada quadro. A camada vetorial some quando está vazia e as elipses que sobraram têm menos lados. Com 29 monstros e processador 6× mais lento, o desenho em JavaScript caiu de cerca de 10 ms para 4,5 ms.
 - Na pausa: **Economia** (menos pixels, imagem um pouco menos nítida, desligada de início) e **Ver ms** (FPS e tempo do quadro).

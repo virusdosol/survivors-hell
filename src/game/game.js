@@ -9500,6 +9500,8 @@ var dh = class extends l.default.Scene {
       for (let t of e.projectiles) t.active && this.drawProjectile(t, ns++);
       for (; ns < this.shotImgs.length; ns++) this.shotImgs[ns]?.visible && this.shotImgs[ns].setVisible(!1);
       this.drawPlayer();
+      // os golpes entram antes de a camada vetorial ser pintada, senão não aparecem
+      for (let t of e.effects) t.kind !== `damage` && this.drawEffect(t);
       for (let i = this.npx; i < this.poderImgs.length; i++) this.poderImgs[i].visible && this.poderImgs[i].setVisible(!1);
       for (let i = this.nfx; i < this.fxImgs.length; i++) this.fxImgs[i].visible && this.fxImgs[i].setVisible(!1);
       for (let i = this.nforma; i < this.formaImgs.length; i++) this.formaImgs[i].visible && this.formaImgs[i].setVisible(!1);
@@ -9508,7 +9510,6 @@ var dh = class extends l.default.Scene {
       this.pintaGfx();
       ordenaProfundidade(this.worldLayer.list);
 
-      for (let t of e.effects) t.kind !== `damage` && this.drawEffect(t);
       this.syncDamageTexts(e.effects);
     }
     // Sombra única para herói e monstros; quem voa projeta uma menor e mais fraca.
