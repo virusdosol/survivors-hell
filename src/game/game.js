@@ -8354,6 +8354,38 @@ function arenaTextura(scene, tema, chefe) {
   tex.setFilter(l.default.Textures.FilterMode.NEAREST);
   return key;
 }
+// ---- Formas prontas. Montar elipse e barra vetorial a cada quadro custava quase todo o desenho: cada forma é
+// pintada uma vez num atlas e depois só carimbada, em um lote junto com as outras. ----
+const FORMAS = 512;
+function atlasFormas(scene) {
+  if (scene.textures.exists(`formas`)) return scene.formas;
+  let tex = scene.textures.createCanvas(`formas`, FORMAS, FORMAS);
+  tex.setFilter(l.default.Textures.FilterMode.NEAREST);
+  return (scene.formas = { tex, c: tex.getContext(), x: 1, y: 1, alt: 0, q: new Set() });
+}
+// Quadro de uma elipse de `w`×`h` pixels da camada ampliada; `esp` > 0 faz só o aro. Devolve null se o atlas encheu.
+function forma(a, w, h, esp) {
+  let k = `${w},${h},${esp}`;
+  if (a.q.has(k)) return k;
+  if (a.x + w + 1 > FORMAS) ((a.x = 1), (a.y += a.alt + 1), (a.alt = 0));
+  if (w + 2 > FORMAS || a.y + h + 1 > FORMAS) return null;
+  let rx = w / 2,
+    ry = h / 2,
+    meia = (y, rx, ry) => (Math.abs(y) < ry ? rx * Math.sqrt(1 - (y / ry) ** 2) : 0);
+  a.c.fillStyle = `#fff`;
+  for (let j = 0; j < h; j++) {
+    let y = j + 0.5 - ry,
+      fora = Math.round(meia(y, rx, ry)),
+      dentro = esp ? Math.round(meia(y, rx - esp, ry - esp)) : 0,
+      x0 = Math.round(a.x + rx - fora),
+      y0 = a.y + j;
+    if (!dentro) a.c.fillRect(x0, y0, fora * 2, 1);
+    else (a.c.fillRect(x0, y0, fora - dentro, 1), a.c.fillRect(Math.round(a.x + rx + dentro), y0, fora - dentro, 1));
+  }
+  (a.tex.add(k, 0, a.x, a.y, w, h), a.q.add(k), (a.sujo = !0));
+  ((a.x += w + 1), (a.alt = Math.max(a.alt, h)));
+  return k;
+}
 // ---- HUD da expedição (HTML). `update` roda a cada quadro, então só mexe na página quando um valor muda. ----
 function poeTxt(el, v) {
   el.__t !== v && ((el.__t = v), (el.textContent = v));
@@ -8667,6 +8699,12 @@ class RunHud {
         Z(`h2`, {}, `Pausa`),
         item(`Continuar`, () => ((s.paused = !1), telaCheia()), `primary`),
         item(`Inventário`, () => ((s.paused = !1), c.abreMochila())),
+        Z(
+          `div`,
+          { class: `lado-a-lado` },
+          item(`Economia: ${DESEMPENHO ? `sim` : `não`}`, () => ((DESEMPENHO = !DESEMPENHO), guardaPref(`survivors:desempenho`, DESEMPENHO), ajustaTela(c.game), c.clearOverlay())),
+          item(`Ver ms: ${MOSTRA_MS ? `sim` : `não`}`, () => ((MOSTRA_MS = !MOSTRA_MS), guardaPref(`survivors:ms`, MOSTRA_MS), c.clearOverlay())),
+        ),
         !this.chefe && item(`Voltar à cidade`, () => c.irCidade()),
         podeInstalar() && ia(TOQUE ? `Instalar no celular` : `Instalar o jogo`, (e) => ((e?.currentTarget ?? e?.target)?.remove(), pedeInstalacao()), `ghost`),
         item(this.chefe ? `Desistir da luta` : `Encerrar expedição`, () => ((s.paused = !1), s.end(`returned`), c.finish()), `danger`),
@@ -8762,6 +8800,12 @@ var dh = class extends l.default.Scene {
         (this.gfx = this.make.graphics({}, !1).setScale(1 / PIXEL)),
         (this.gfxTela = null),
         this.events.once(`shutdown`, () => this.gfx.destroy()));
+      // círculo pequeno não precisa de dezenas de lados na camada de metade da resolução
+      let vetor = this.gfx;
+      for (let n of [`fillEllipse`, `strokeEllipse`]) {
+        let f = vetor[n];
+        vetor[n] = (x, y, w, h, lados = 32) => f.call(vetor, x, y, w, h, Math.min(lados, Math.max(12, Math.ceil((w + h) / 10))));
+      }
       let t = an(this, this.sceneData.classId);
       ((this.playerSprite = this.add.sprite(0, 0, t.key, 0).setOrigin(t.originX, t.originY).setVisible(!1)),
         this.worldLayer.add(this.playerSprite));
@@ -8772,6 +8816,16 @@ var dh = class extends l.default.Scene {
       this.bonusImgs = [];
       this.fxImgs = [];
       this.nfx = 0;
+      this.formas = atlasFormas(this);
+      this.formaImgs = [];
+      this.nforma = 0;
+      // um quadrado cheio, para as barras de vida
+      this.cheio = `cheio`;
+      if (!this.formas.q.has(this.cheio)) {
+        let a = this.formas;
+        ((a.c.fillStyle = `#fff`), a.c.fillRect(a.x, a.y, 4, 4), a.tex.add(this.cheio, 0, a.x, a.y, 4, 4), a.q.add(this.cheio), (a.sujo = !0));
+        ((a.x += 5), (a.alt = Math.max(a.alt, 4)));
+      }
       this.allyImgs = [];
       this.allyGlowImgs = [];
       this.soulGroundImgs = [];
@@ -9054,6 +9108,9 @@ var dh = class extends l.default.Scene {
     };
     // Passa o desenho do quadro para a camada ampliada, alinhada à câmera.
     pintaGfx() {
+      // sem nada vetorial no quadro, a camada some: não é limpa, repintada nem misturada na tela
+      if (!this.gfx.commandBuffer.length) return void this.gfxTela?.setVisible(!1);
+      this.gfxTela?.setVisible(!0);
       let z = this.cameras.main.zoom,
         w = Math.ceil(this.scale.width / z / PIXEL) + 24,
         h = Math.ceil(this.scale.height / z / PIXEL) + 24,
@@ -9070,6 +9127,23 @@ var dh = class extends l.default.Scene {
       r.setPosition(x * PIXEL, y * PIXEL);
       r.clear();
       r.draw(this.gfx, -x, -y);
+    }
+    // Carimbo do quadro atual, na mesma camada e ordem em que a forma era desenhada.
+    carimbo(k, x, y, cor, alpha) {
+      let im = this.formaImgs[this.nforma] || (this.formaImgs[this.nforma] = this.makeSprite(`formas`, !0));
+      im.setVisible(!0).setFrame(k).setPosition(x, y).setTint(cor).setAlpha(alpha).setDepth(-499999 + this.nforma++ * 0.001);
+      return im;
+    }
+    // Elipse cheia (`esp` = 0) ou aro, nas medidas do mundo.
+    disco(x, y, w, h, cor, alpha, esp = 0) {
+      let fw = Math.max(2, Math.round(w / PIXEL)),
+        fh = Math.max(2, Math.round(h / PIXEL)),
+        k = forma(this.formas, fw, fh, Math.round(esp / PIXEL));
+      if (k) return void this.carimbo(k, x, y, cor, alpha).setOrigin(0.5).setDisplaySize(fw * PIXEL, fh * PIXEL);
+      esp ? this.gfx.lineStyle(esp, cor, alpha).strokeEllipse(x, y, w, h) : this.gfx.fillStyle(cor, alpha).fillEllipse(x, y, w, h);
+    }
+    barra(x, y, w, h, cor, alpha) {
+      this.carimbo(this.cheio, x, y, cor, alpha).setOrigin(0).setDisplaySize(w, h);
     }
     // Sprite de efeito do quadro atual (reaproveitado).
     fx(quadro, x, y, depth, esc = PIXEL, cor = 0xffffff, alpha = 1) {
@@ -9203,7 +9277,7 @@ var dh = class extends l.default.Scene {
       let e = this.sim,
         t = this.gfx;
       t.clear();
-      this.nfx = this.npx = 0;
+      this.nfx = this.npx = this.nforma = 0;
       this.drawHazards(t);
       this.drawPoderes(t);
       for (let i = 0; i < e.corpses.length; i++) {
@@ -9212,9 +9286,9 @@ var dh = class extends l.default.Scene {
           im = this.corpseImgs[i] || (this.corpseImgs[i] = this.makeSprite(`monSoul`, !0));
         let gy = q.sy - 16 * q.s + Math.sin(this.time.now / 220 + c.x) * 2,
           gp = 0.5 + 0.5 * Math.sin(this.time.now / 260 + c.x);
-        t.fillStyle(0x2a2a3a, 0.9).fillEllipse(q.sx, q.sy, 26 * q.s, 10 * q.s);
-        t.fillStyle(0x3fffd9, 0.1 + 0.08 * gp).fillCircle(q.sx, gy, 22 * q.s);
-        t.fillStyle(0x3fffd9, 0.18 + 0.12 * gp).fillCircle(q.sx, gy, 15 * q.s);
+        this.disco(q.sx, q.sy, 26 * q.s, 10 * q.s, 0x2a2a3a, 0.9);
+        this.disco(q.sx, gy, 44 * q.s, 44 * q.s, 0x3fffd9, 0.1 + 0.08 * gp);
+        this.disco(q.sx, gy, 30 * q.s, 30 * q.s, 0x3fffd9, 0.18 + 0.12 * gp);
         im.setVisible(!0).setPosition(q.sx, gy).setScale(q.s * 2.1).setDepth(q.sy);
       }
       for (let i = e.corpses.length; i < this.corpseImgs.length; i++) this.corpseImgs[i].visible && this.corpseImgs[i].setVisible(!1);
@@ -9225,15 +9299,15 @@ var dh = class extends l.default.Scene {
           im = this.lootImgs[i] || (this.lootImgs[i] = this.makeSprite(`saque`)),
           n = Math.max(0, RARITY_ORDER.indexOf(ea[l.id]?.rarity)),
           brilho = Math.floor(tm / 120 + l.x) % 14;
-        t.fillStyle(lootHex(l.id), 0.14 + 0.08 * Math.sin(tm / 260 + l.y)).fillEllipse(q.sx, q.sy - 2, 74, 32, 32);
-        t.fillStyle(0x0a0612, 0.4).fillEllipse(q.sx, q.sy, 44, 15);
+        this.disco(q.sx, q.sy - 2, 74, 32, lootHex(l.id), 0.14 + 0.08 * Math.sin(tm / 260 + l.y));
+        this.disco(q.sx, q.sy, 44, 15, 0x0a0612, 0.4);
         im.setVisible(!0).setFrame(n * 4 + (brilho < 4 ? brilho : 0)).setOrigin(0.5, 0.9).setPosition(q.sx, q.sy + 4).setScale(PIXEL * 0.75).setDepth(q.sy);
       });
       for (let i = e.loot.length; i < this.lootImgs.length; i++) this.lootImgs[i].setVisible(!1);
       e.soulDrops.forEach((s, i) => {
         let q = ch(s.x, s.y),
           im = this.soulGroundImgs[i] || (this.soulGroundImgs[i] = this.makeSprite(`almas`));
-        t.fillStyle(soulColorOf(s.soul), 0.18 + 0.1 * Math.sin(tm / 260)).fillEllipse(q.sx, q.sy, 70, 30, 32);
+        this.disco(q.sx, q.sy, 70, 30, soulColorOf(s.soul), 0.18 + 0.1 * Math.sin(tm / 260));
         im.setVisible(!0).setFrame(soulFrame(s.soul)).setPosition(q.sx, q.sy - 28 + Math.sin(tm / 220 + s.x) * 3).setScale(PIXEL * 0.75).setDepth(q.sy);
       });
       for (let i = e.soulDrops.length; i < this.soulGroundImgs.length; i++) this.soulGroundImgs[i].setVisible(!1);
@@ -9308,12 +9382,13 @@ var dh = class extends l.default.Scene {
         m.isBoss || this.sombra(q, ma.larg * esc, ma.voa);
         if (m.elite) {
           let l = ELITES.find((x) => x.id === m.elite);
-          t.lineStyle(4, l.cor, 0.75 + 0.2 * Math.sin(now / 150)).strokeEllipse(q.sx, q.sy, m.radius * 4.2, m.radius * 1.9, 32).fillStyle(l.cor, 0.16).fillEllipse(q.sx, q.sy, m.radius * 4.2, m.radius * 1.9, 32);
+          this.disco(q.sx, q.sy, m.radius * 4.2, m.radius * 1.9, l.cor, 0.16);
+          this.disco(q.sx, q.sy, m.radius * 4.2 + 2, m.radius * 1.9 + 2, l.cor, 0.75 + 0.2 * Math.sin(now / 150), 4);
         }
         if (m.isBoss) {
           // sombra, aura da fase, tremor antes do golpe e corpo pesado quando cansa
           let L = ma.larg * esc;
-          t.fillStyle(0x0a0612, 0.42).fillEllipse(q.sx, q.sy, L * q.s, L * 0.32 * q.s);
+          this.disco(q.sx, q.sy, L * q.s, L * 0.32 * q.s, 0x0a0612, 0.42);
           e.enemies.some((o) => o.active && o.totem) && t.lineStyle(6, 0x8fd0ff, 0.6 + 0.3 * Math.sin(now / 120)).strokeEllipse(q.sx, q.sy, L * 1.1, L * 0.42, 48).fillStyle(0x5a9bff, 0.2).fillEllipse(q.sx, q.sy, L * 1.1, L * 0.42, 48);
           a.phase > 0 && t.lineStyle(3, e_glow(m), 0.35 + 0.25 * Math.sin(now / 160)).strokeEllipse(q.sx, q.sy, (L * 1.05 + 14 * a.phase) * q.s, (L * 0.36 + 6 * a.phase) * q.s);
           if (a.state === `tele`) ox = Math.sin(now / 24) * 1.6 * (1 - a.t / a.tMax);
@@ -9337,23 +9412,19 @@ var dh = class extends l.default.Scene {
             sp = ip[m.archetype];
           if (sp.kind === `melee`) {
             let rr = (sp.contactRange + m.radius + op.radius + 6) * q.s;
-            (t.fillStyle(0xff3b3b, 0.1 + 0.2 * k),
-              t.fillEllipse(q.sx, q.sy, rr * 2, rr * 2 * th),
-              t.lineStyle(2, 0xff5555, 0.6 + 0.4 * k),
-              t.strokeEllipse(q.sx, q.sy, rr * 2, rr * 2 * th));
+            (this.disco(q.sx, q.sy, rr * 2, rr * 2 * th, 0xff3b3b, 0.1 + 0.2 * k),
+              this.disco(q.sx, q.sy, rr * 2, rr * 2 * th, 0xff5555, 0.6 + 0.4 * k, 2));
           } else {
             // atirador: a carga brilha antes do disparo
-            t.fillStyle(sp.accent, 0.25 + 0.35 * k).fillCircle(q.sx, q.sy - TIRO_ALT * q.s, (4 + 10 * k) * q.s);
+            this.disco(q.sx, q.sy - TIRO_ALT * q.s, (8 + 20 * k) * q.s, (8 + 20 * k) * q.s, sp.accent, 0.25 + 0.35 * k);
             t.lineStyle(1.5, sp.accent, 0.2 + 0.35 * k).lineBetween(q.sx, q.sy - TIRO_ALT * q.s, q.sx + (n.sx - q.sx) * 0.4, q.sy + (n.sy - q.sy) * 0.4 - TIRO_ALT * q.s);
           }
         }
         if (m.hp < m.maxHp) {
           let w = m.elite ? 54 : Math.max(18, m.radius * q.s * 2.2),
             top = q.sy - (ma.alt + ma.voa) * k - 9;
-          (t.fillStyle(0, 0.6),
-            t.fillRect(q.sx - w / 2, top, w, 4),
-            t.fillStyle(7077770, 1),
-            t.fillRect(q.sx - w / 2, top, w * Math.max(0, m.hp / m.maxHp), 4));
+          (this.barra(q.sx - w / 2, top, w, 4, 0, 0.6),
+            this.barra(q.sx - w / 2, top, w * Math.max(0, m.hp / m.maxHp), 4, 7077770, 1));
         }
       });
       for (let i = e.enemies.length; i < this.enemyImgs.length; i++)
@@ -9399,7 +9470,7 @@ var dh = class extends l.default.Scene {
           dx = q.sx - (im.lastSx ?? q.sx);
         im.lastSx = q.sx;
         Math.abs(dx) > 0.4 && im.setFlipX(dx < 0);
-        t.fillStyle(soulColorOf(s.soul), 0.25).fillEllipse(q.sx, q.sy, 90 * q.s, 30 * q.s);
+        this.disco(q.sx, q.sy, 90 * q.s, 30 * q.s, soulColorOf(s.soul), 0.25);
         im.setVisible(!0)
           .play(`mon-${sk}-${s.atkT > 0 ? `attack` : `walk`}`, !0)
           .setOrigin(0.5, mk.footY)
@@ -9431,6 +9502,9 @@ var dh = class extends l.default.Scene {
       this.drawPlayer();
       for (let i = this.npx; i < this.poderImgs.length; i++) this.poderImgs[i].visible && this.poderImgs[i].setVisible(!1);
       for (let i = this.nfx; i < this.fxImgs.length; i++) this.fxImgs[i].visible && this.fxImgs[i].setVisible(!1);
+      for (let i = this.nforma; i < this.formaImgs.length; i++) this.formaImgs[i].visible && this.formaImgs[i].setVisible(!1);
+      // o atlas só sobe para a placa de vídeo quando ganha uma forma nova
+      this.formas.sujo && ((this.formas.sujo = !1), this.formas.tex.refresh());
       this.pintaGfx();
       ordenaProfundidade(this.worldLayer.list);
 
@@ -9440,7 +9514,7 @@ var dh = class extends l.default.Scene {
     // Sombra única para herói e monstros; quem voa projeta uma menor e mais fraca.
     sombra(q, larg, voa) {
       let w = Math.min(larg, 60) * (voa ? 0.7 : 0.95) * q.s;
-      this.gfx.fillStyle(0x0a0612, voa ? 0.28 : 0.42).fillEllipse(q.sx, q.sy, w, w * 0.36);
+      this.disco(q.sx, q.sy, w, w * 0.36, 0x0a0612, voa ? 0.28 : 0.42);
     }
     drawPlayer() {
       let e = this.sim.player,
@@ -9530,7 +9604,7 @@ var dh = class extends l.default.Scene {
       let t = ch(e.x, e.y),
         n = t.sy - TIRO_ALT * t.s;
       if (e.spr) {
-        this.gfx.fillStyle(0x0a0612, 0.3).fillEllipse(t.sx, t.sy, 24, 9);
+        this.disco(t.sx, t.sy, 24, 9, 0x0a0612, 0.3);
         this.px(e.spr, e.spr === `dardo` ? Math.floor(this.time.now / 70) + i : this.dir8(e.vx, e.vy), t.sx, n, t.sy);
         this.shotImgs[i]?.setVisible(!1);
         return;
@@ -9539,8 +9613,8 @@ var dh = class extends l.default.Scene {
         im = this.shotImgs[i] || (this.shotImgs[i] = this.makeSprite(`tiros`)),
         giro = Math.floor(this.time.now / 70),
         cor = e.hostile ? (e.color ?? 0xff6b3d) : e.ghost ? (e.gcolor ?? 0x7fdcff) : this.weapon().color;
-      this.gfx.fillStyle(0x0a0612, 0.3).fillEllipse(t.sx, t.sy, e.radius * 2 * t.s, e.radius * 0.8 * t.s);
-      this.gfx.fillStyle(cor, 0.28).fillCircle(t.sx, n, (e.radius + 6) * t.s);
+      this.disco(t.sx, t.sy, e.radius * 2 * t.s, e.radius * 0.8 * t.s, 0x0a0612, 0.3);
+      this.disco(t.sx, n, (e.radius + 6) * 2 * t.s, (e.radius + 6) * 2 * t.s, cor, 0.28);
       // orbe com borda escura = inimigo; estrela girando = seu
       im.setVisible(!0)
         .setFrame(e.hostile ? 8 + Math.max(0, Math.min(7, Math.round(e.radius) - 4)) : (giro & 3) + (e.radius < 6 ? 4 : 0))
@@ -9686,7 +9760,42 @@ var dh = class extends l.default.Scene {
 const TETOS = TOQUE ? [1.3e6, 0.9e6, 0.6e6, 0.4e6] : [3.2e6, 2.1e6, 1.4e6];
 let NITIDEZ = 1,
   nivelImagem = 0;
+// Preferências do aparelho (fora do save): imagem em menos pixels e contador de ms na tela.
+const PREF = (k) => {
+  try {
+    return localStorage.getItem(k) === `1`;
+  } catch {
+    return !1;
+  }
+};
+let DESEMPENHO = PREF(`survivors:desempenho`),
+  MOSTRA_MS = PREF(`survivors:ms`);
+function guardaPref(k, v) {
+  try {
+    localStorage.setItem(k, v ? `1` : `0`);
+  } catch {}
+}
+// `ms` é o tempo que o jogo leva para calcular e desenhar um quadro; o FPS é quantos a tela mostrou.
+function contadorMs(g) {
+  let el = document.createElement(`div`),
+    ini = 0,
+    soma = 0,
+    n = 0,
+    desde = performance.now();
+  el.className = `contador-ms`;
+  document.body.append(el);
+  g.events.on(`prestep`, () => (ini = performance.now()));
+  g.events.on(`postrender`, () => {
+    let t = performance.now();
+    ((soma += t - ini), n++);
+    el.hidden = !MOSTRA_MS;
+    if (t - desde < 500) return;
+    MOSTRA_MS && (el.textContent = `${Math.round((n * 1000) / (t - desde))} FPS · ${(soma / n).toFixed(1)} ms`);
+    ((desde = t), (soma = n = 0));
+  });
+}
 function medeNitidez() {
+  if (DESEMPENHO) return void (NITIDEZ = TOQUE ? 1 : 0.75);
   NITIDEZ = Math.max(1, Math.min(devicePixelRatio || 1, 2, Math.sqrt(TETOS[nivelImagem] / (innerWidth * innerHeight))));
 }
 // Só mexe na imagem se o aparelho não der conta. Primeiro segura em 60 quadros quem tem tela de 120;
@@ -9701,7 +9810,7 @@ function vigiaRitmo(g) {
     let t = performance.now(),
       d = t - ult;
     ult = t;
-    if (fim || document.hidden || d > 250) return void (v.length = 0); // troca de cena ou aba parada não conta
+    if (fim || DESEMPENHO || document.hidden || d > 250) return void (v.length = 0); // troca de cena ou aba parada não conta
     if (v.push(d) < 90) return;
     let media = v.reduce((a, b) => a + b, 0) / v.length,
       tela = v.sort((a, b) => a - b)[9];
@@ -9789,7 +9898,7 @@ new (class {
     Promise.race([Promise.all([`400 16px Cinzel`, `700 16px Cinzel`, `400 16px Pirata`].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]).then(inicia, inicia);
   }
   bootGame(t) {
-    ((this.game = new l.default.Game(i_(t))), (window.__game = this.game), vigiaRitmo(this.game), this.exposeDebugHook());
+    ((this.game = new l.default.Game(i_(t))), (window.__game = this.game), vigiaRitmo(this.game), contadorMs(this.game), this.exposeDebugHook());
     let espera = 0;
     window.addEventListener(`resize`, () => (clearTimeout(espera), (espera = setTimeout(() => this.game && ajustaTela(this.game), 60))));
   }

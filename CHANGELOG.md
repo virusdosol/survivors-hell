@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Menos ms por quadro
+- Sombras, avisos de golpe, barras de vida e tiros viraram carimbos de um atlas (`disco`, `barra`) em vez de formas vetoriais refeitas a cada quadro. A camada vetorial some quando está vazia e as elipses que sobraram têm menos lados. Com 29 monstros e processador 6× mais lento, o desenho em JavaScript caiu de cerca de 10 ms para 4,5 ms.
+- Na pausa: **Economia** (menos pixels, imagem um pouco menos nítida, desligada de início) e **Ver ms** (FPS e tempo do quadro).
+
 ### Arquivo do jogo quase pela metade
 - O `jogar.html` caiu de 6,33 MB para 3,46 MB. Cada imagem entra uma vez só (a arte da tela de entrada ia três vezes), em WebP sem perda com os mesmos pixels, e o código gerado é compactado. Os arquivos que se editam não mudaram.
 

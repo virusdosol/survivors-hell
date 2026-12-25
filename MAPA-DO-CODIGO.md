@@ -63,7 +63,7 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 - **Cidade e labirinto são a mesma cena** (`np`); `sf.lugar` diz qual. Mapa do labirinto em `LAB_MAPA` (`#` parede, `.` chão, `,` salão, `1`–`9` e `X` portões, `S` saída, `b` braseiro, `o` enfeite de beco sem saída). A entrada fica na clareira a leste da cidade (`CITY_MAP.porta`), ligada à praça por uma trilha. São 17×11 salas, 25 becos e 9 voltas.
 - **Parede só barra:** `anda(o, dx, dy, livre)` anda um eixo por vez e desliza; `livrePerto` só age se alguém nascer dentro de uma parede. Nada empurra o herói.
 - **HUD em HTML:** `RunHud` (expedição e portal) e `HubHud` (cidade) ficam por cima do canvas, dentro de `#game-root`, a mesma camada dos menus (`.panel-backdrop` vem por cima); o Phaser só desenha o mundo. Trocar a relíquia refaz o `RunHud` (`trocouReliquia`).
-- **Celular:** `TOQUE` é decidido ao abrir (tela de toque, ou `?celular=1`) e põe `.toque` no `<html>`. `Controles` tem o direcional e os botões; a dica do item vira ficha com as ações (`openItemMenu`). `NITIDEZ` limita a resolução do canvas (`TETOS`; `vigiaRitmo` baixa um degrau só se o aparelho não der conta) e `applyZoom` aproxima a câmera.
+- **Celular:** `TOQUE` é decidido ao abrir (tela de toque, ou `?celular=1`) e põe `.toque` no `<html>`. `Controles` tem o direcional e os botões; a dica do item vira ficha com as ações (`openItemMenu`). `NITIDEZ` limita a resolução do canvas (`DESEMPENHO`, ligado na pausa, força a menor; `contadorMs` mostra FPS e ms; `TETOS`; `vigiaRitmo` baixa um degrau só se o aparelho não der conta) e `applyZoom` aproxima a câmera.
 - **Tela cheia e instalação:** `telaCheia()` (só dentro de um toque; o iPhone não permite), `linhaInstalar()` (tela de entrada) e `pedeInstalacao()` (também na pausa). O registro do `sw.js` fica no `dev.html`, que é a base do `jogar.html`.
 - **Expedição pausada:** `suspendExpedition` guarda a simulação na memória (`simPausada`) e o `retrato()` dela em `pendingRun`; `retomaExpedicao` usa a memória ou, depois de recarregar a página, `restaura(retrato)`. O retrato também é salvo a cada horda vencida.
 - **Ouro e XP da expedição** vão para o perfil por diferença (`bancaParcial`, ids `runId#n`), então nada é pago duas vezes.
@@ -158,7 +158,8 @@ Além dos golpes de contato: fendas cruzadas, muralha de tiros com passagem, esp
 - **Golpe de chefe novo:** entrada em `BOSS_MOVES`, peso em `BOSS_KIT`, aviso em `bossPick()` e efeito em `bossAct()`/`bossActing()`.
 - **Tamanho de sprite:** 1 pixel do desenho = `PIXEL` (2) do mundo. A exceção são os monstros, que usam a arte original na escala de `monEsc`. A posição de herói e monstro é a dos pés (`footY`).
 - **Cenário novo:** linha em `TEMAS` de `tools/gerar_arenas.py`, depois `ARENA_NOMES` e `HORDA_TEMAS`. Tema de portal = número do portal.
-- **Desenho vetorial na arena:** use `this.gfx`; ele é ampliado por `pintaGfx`. Linhas com menos de 2 de espessura somem.
+- **Elipse, aro ou barra na arena:** use `dh.disco()` e `dh.barra()` (carimbos do atlas `forma()`), não o `gfx`.
+- **Desenho vetorial na arena:** só para o que o atlas não faz; use `this.gfx`; ele é ampliado por `pintaGfx`. Linhas com menos de 2 de espessura somem.
 - **Ícone ou chefe novo:** edite o gerador em `tools/`, rode-o e confira a imagem.
 - **Mexeu em número de combate:** rode `node tools/balanceamento.js` antes e depois.
 - **Monstro novo:** folhas em `assets/monsters/`, entrada em `MON_ANIMS`, depois `ip`, `HORDE_SKINS` e `WAVE_COMBOS`. A carga é automática.
@@ -195,7 +196,7 @@ Depois registre em `CHANGELOG.md`.
 | Ícones e dicas | `ICONE_FAMILIAS`: 2259 · `icone`: 2265 · `iconCell`: 2280 · `icUrl`: 2310 · `icEl`: 2525 · `icoEl`: 2314 · `na`: 2537 · `itemBox`: 2602 · `attachItemTip`: 2522 · `fillItemTip`: 2430 · `openItemMenu`: 2631 · `ligaDica`: 2484 · `ligaAcoes`: 2514 |
 | Menus e sessão | `da`: 2729 · `od`: 4497 · `sf`: 4709 |
 | Chefes | `ii`: 1556 · `ni`: 1438 · `ri`: 1472 · `cu`: 4400 · `bossGold`: 4362 · `BOSS_MOVES`: 5999 · `GOLPE_NOME`: 6023 · `BOSS_KIT`: 6029 · `bossMarcas`: 6045 · `portalBossHp`: 6049 · `portalBossDamage`: 6050 · `CHEFE_SHEETS`: 2023 |
-| Horda | `ip`: 5667 · `rp`: 5666 · `op`: 5736 · `sp`: 5746 · `HORDE`: 2054 · `ELITES`: 5799 · `DROP`: 5807 · `WAVE_COMBOS`: 5763 · `up`: 5778 · `cp`: 5756 · `em`: 5829 · `RUN_UPS`: 5848 · `tm`: 5850 · `PODERES`: 5870 · `BONUS`: 5890 · `ghostBonus`: 6053 · `ghostShare`: 6055 · `dm`: 6056 · `eh`: 8110 · `dh`: 8699 · `RunHud`: 8421 · `Controles`: 8370 · `TOQUE`: 2109 · `NITIDEZ`: 9687 |
+| Horda | `ip`: 5667 · `rp`: 5666 · `op`: 5736 · `sp`: 5746 · `HORDE`: 2054 · `ELITES`: 5799 · `DROP`: 5807 · `WAVE_COMBOS`: 5763 · `up`: 5778 · `cp`: 5756 · `em`: 5829 · `RUN_UPS`: 5848 · `tm`: 5850 · `PODERES`: 5870 · `BONUS`: 5890 · `ghostBonus`: 6053 · `ghostShare`: 6055 · `dm`: 6056 · `eh`: 8110 · `dh`: 8737 · `RunHud`: 8453 · `Controles`: 8402 · `TOQUE`: 2109 · `NITIDEZ`: 9761 |
 | Almas | `SOUL_RARITY`: 2070 · `SOUL_FORCA`: 2072 · `SOUL_ASPECTOS`: 2075 · `FUSAO_CUSTO`: 2086 · `SOUL_PRICE`: 2110 · `novaAlma`: 2097 · `soulSoma`: 2101 · `soulInfoText`: 2200 · `soulIconEl`: 2403 · `SOUL_TIPOS`: 2174 · `nivelHorda`: 2068 · `SANTA`: 5904 · `SERVO_GOLPES`: 2186 · `SOUL_POWER`: 2170 · `fillSoulTip`: 2145 |
 | Sprites | `PIXEL`: 354 · `PODER_FR`: 5886 · `HORDE_SKINS`: 1906 · `MON_ANIMS`: 1929 · `HERO`: 2209 · `heroUpdate`: 2243 · `uf`: 5274 |
 

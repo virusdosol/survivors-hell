@@ -393,3 +393,8 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
   .toque .ficha>*{grid-column:2}
   .toque .ficha>.ficha-info{grid-column:1;grid-row:1/span 9}
 }
+
+.contador-ms { position: fixed; left: 50%; bottom: 2px; transform: translateX(-50%); z-index: 50; pointer-events: none; font: 12px monospace; color: #cfe; background: #000a; padding: 1px 6px; }
+.contador-ms[hidden] { display: none; }
+.menu-pausa .lado-a-lado { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.menu-pausa .lado-a-lado button { min-width: 0; }
