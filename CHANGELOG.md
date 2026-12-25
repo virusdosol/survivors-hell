@@ -2,6 +2,9 @@
 
 ## [Não lançado]
 
+### Arquivo do jogo quase pela metade
+- O `jogar.html` caiu de 6,33 MB para 3,46 MB. Cada imagem entra uma vez só (a arte da tela de entrada ia três vezes), em WebP sem perda com os mesmos pixels, e o código gerado é compactado. Os arquivos que se editam não mudaram.
+
 ### Jogo mais leve, sem mudar nada na tela
 - A placa de vídeo não pinta mais a borda transparente dos sprites (`aparaQuadros`). Os 1332 quadros comparados ficaram idênticos, pixel a pixel. Com 31 monstros, o quadro caiu de 85 para 32 ms na medição sem placa de vídeo.
 - Desligados o MSAA e os efeitos do Phaser, que o jogo não usa.

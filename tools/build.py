@@ -1,25 +1,58 @@
 #!/usr/bin/env python3
 """Gera jogar.html (arquivo único, dá duplo clique e joga) e atualiza a versão do sw.js (jogo instalado).
 
-Lê dev.html, embute vendor/phaser.min.js, src/styles/style.css e src/game/game.js e troca os caminhos
-assets/sprites/*.png pelos data URIs correspondentes.
+Lê dev.html e embute vendor/phaser.min.js, src/styles/style.css, src/game/game.js e as imagens citadas.
+Cada imagem entra uma vez só, em WebP sem perda (quando fica menor que o PNG), e o código é compactado.
 
-Uso: python tools/build.py
+Uso: python tools/build.py   (requer Pillow; a compactação usa o esbuild via npx e é pulada se não houver Node)
 """
-import base64, hashlib, pathlib, re
+import base64, hashlib, io, pathlib, re, shutil, subprocess
+from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 html = (ROOT / "dev.html").read_text(encoding="utf-8")
 css = (ROOT / "src/styles/style.css").read_text(encoding="utf-8")
 js = (ROOT / "src/game/game.js").read_text(encoding="utf-8")
 
-# Embute todo PNG de assets/ que o código referencia (sprites e monstros).
-for rel in sorted(set(re.findall(r"assets/[\w/.-]+\.(?:png|jpg)", js))):
+
+
+def imagem(rel):
+    """Data URI da imagem: WebP sem perda, com os mesmos pixels, ou o arquivo original se for menor."""
+    dados = (ROOT / rel).read_bytes()
+    mime = "image/jpeg" if rel.endswith(".jpg") else "image/png"
+    if mime == "image/png":
+        original = Image.open(io.BytesIO(dados)).convert("RGBA")
+        saida = io.BytesIO()
+        original.save(saida, "WEBP", lossless=True, quality=100, method=6, exact=True)
+        assert Image.open(saida).convert("RGBA").tobytes() == original.tobytes(), f"WebP mudou os pixels de {rel}"
+        if len(saida.getvalue()) < len(dados):
+            dados, mime = saida.getvalue(), "image/webp"
+    return f"data:{mime};base64," + base64.b64encode(dados).decode("ascii")
+
+
+def compacta(codigo, tipo):
+    npx = shutil.which("npx")
+    if npx:
+        r = subprocess.run([npx, "-y", "esbuild@0.28.2", "--minify", "--charset=utf8", f"--loader={tipo}"],
+                           input=codigo, capture_output=True, encoding="utf-8")
+        if r.returncode == 0:
+            return r.stdout
+    print(f"AVISO: esbuild indisponível; o {tipo} foi sem compactar")
+    return codigo
+
+
+# Embute todo PNG de assets/ que o código referencia. Cada um vira uma constante usada em todos os lugares.
+# Os caminhos mais longos vão primeiro, para um não ser trocado dentro de outro.
+constantes = []
+for i, rel in enumerate(sorted(set(re.findall(r"assets/[\w/.-]+\.(?:png|jpg)", js)), key=lambda r: (-len(r), r))):
     if not (ROOT / rel).exists():
         raise SystemExit(f"ERRO: o código referencia {rel}, mas o arquivo não existe. Adicione o PNG em assets/.")
-    png = (ROOT / rel).read_bytes()
-    mime = "image/jpeg" if rel.endswith(".jpg") else "image/png"
-    js = js.replace(rel, f"data:{mime};base64," + base64.b64encode(png).decode("ascii"))
+    nome = f"__IMG{i}"
+    js = re.sub("([\"'])" + re.escape(rel) + r"\1", nome, js)  # o caminho sozinho entre aspas
+    js = js.replace(rel, "${" + nome + "}")  # dentro de um template
+    constantes.append(f"const {nome}=`{imagem(rel)}`;")
+js = "\n".join(constantes) + "\n" + compacta(js, "js")
+assert "</script" not in js.lower()
 
 # Embute as fontes e as peças do HUD citadas no CSS.
 for rel in sorted(set(re.findall(r"\.\./\.\./(assets/fonts/[\w.-]+\.woff2)", css))):
@@ -27,6 +60,8 @@ for rel in sorted(set(re.findall(r"\.\./\.\./(assets/fonts/[\w.-]+\.woff2)", css
 
 for rel in sorted(set(re.findall(r"\.\./\.\./(assets/ui/[\w.-]+\.png)", css))):
     css = css.replace("../../" + rel, "data:image/png;base64," + base64.b64encode((ROOT / rel).read_bytes()).decode("ascii"))
+
+css = compacta(css, "css")
 
 html = html.replace(
     '<link rel="stylesheet" href="src/styles/style.css">',

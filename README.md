@@ -19,7 +19,7 @@ O progresso fica salvo em cada aparelho. No iPhone, o jogo instalado não enxerg
 - `src/styles/style.css` — estilos.
 - `assets/` — sprites, sheets de personagens (com contorno preto), mapa da cidade (`city/`), UI.
 - `vendor/phaser.min.js` — engine.
-- `tools/build.py` — gera o `jogar.html` embutindo tudo (`python tools/build.py`).
+- `tools/build.py` — gera o `jogar.html` embutindo tudo (`python tools/build.py`; precisa de Pillow e, para compactar, de Node).
 - `tools/smoke_test.py` — teste de fumaça no navegador (Playwright).
 - `tools/slice_sheet.py` — recorta sheets de assets gerados e remove o fundo magenta.
 - `marca/` — ícone, logo, miniatura e fundo da tela inicial.
