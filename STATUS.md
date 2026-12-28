@@ -1,17 +1,18 @@
 # Situação atual do projeto
 
-Última atualização: monstros originais de volta, almas com runas, porta mística e portões de 100 em 100 (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
+Última atualização: Vale das Runas, Castelo Carmesim, três classes novas e itens de chefe refeitos (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
 
-## Onde paramos (24/12/2026)
+## Onde paramos (28/12/2026)
 
 - **Falta:** testar num celular de verdade (só houve emulação); teste com gente jogando; conferir as licenças pendentes do `CREDITOS.md`, agora também a das runas.
 - **Medição com o robô** (horda em que ele cai, uma partida por caso): sem equipamento 7; equipamento 5, Vanguarda 167, Arcanista 77 e Ceifador (absorvendo fantasmas) ainda vivo na 250; equipamentos 8 e 10, Vanguarda ainda viva na 337. Cada horda leva uns 20 s.
-- **Portões** (vitórias em 12; Vanguarda / Ceifador / Arcanista): portão 1, 12/10/5; portão 5, 12/5/12; portão 10, 5/2/1. O robô não absorve fantasmas, o que prejudica o Ceifador.
+- **Portões** (vitórias em 8, com o conjunto do chefe anterior a partir do 2º; Vanguarda / Ceifador / Arcanista): portão 1, 8/6/4; portões 2, 3, 5, 7 e 10, sempre 8/8/8, em 46 a 146 s.
+- **Aventuras** (`tools/balanceamento_aventuras.js`): do nível 8 em diante o robô vence quase sempre; no nível 1 sem equipamento, cai no Conde e vence o Guardião metade das vezes.
 - **Próximo passo:** ligar o GitHub Pages (ver `README.md`), instalar no celular e jogar até o portão 1.
 
 ## Resumo
 
-Jogo bullet heaven em Phaser 3, com cidade 2.5D, expedições em hordas, chefes e três classes.
+Jogo bullet heaven em Phaser 3, com cidade 2.5D, expedições em hordas, chefes, duas aventuras (Vale das Runas e Castelo Carmesim) e seis classes.
 O código está em `src/`; `jogar.html` é gerado por `tools/build.py` e funciona com duplo clique.
 Na v0.11 o jogo foi aberto em navegador (Chromium headless) e passou no `tools/smoke_test.py`.
 Além do teste de fumaça, `node tools/balanceamento.js` simula hordas e portais com as três classes.

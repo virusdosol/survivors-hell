@@ -8923,6 +8923,30 @@ function arenaTextura(scene, tema, chefe) {
 // ---- Formas prontas. Montar elipse e barra vetorial a cada quadro custava quase todo o desenho: cada forma é
 // pintada uma vez num atlas e depois só carimbada, em um lote junto com as outras. ----
 const FORMAS = 512;
+// Números dos comandos do Graphics no Phaser 3.90, que não os expõe.
+const CMD = { ARC: 0, BEGIN_PATH: 1, CLOSE_PATH: 2, FILL_RECT: 3, LINE_TO: 4, MOVE_TO: 5, LINE_STYLE: 6, FILL_STYLE: 7, FILL_PATH: 8, STROKE_PATH: 9, FILL_TRIANGLE: 10, STROKE_TRIANGLE: 11 };
+// Retângulo ocupado pelos comandos de um Graphics [x0, y0, x1, y1], ou null se houver comando que ela não sabe medir.
+function caixaGfx(c) {
+  const C = CMD;
+  let x0 = 1 / 0,
+    y0 = 1 / 0,
+    x1 = -1 / 0,
+    y1 = -1 / 0,
+    esp = 0,
+    p = (x, y) => (x < x0 && (x0 = x), x > x1 && (x1 = x), y < y0 && (y0 = y), y > y1 && (y1 = y));
+  for (let i = 0; i < c.length; i++)
+    switch (c[i]) {
+      case C.BEGIN_PATH: case C.CLOSE_PATH: case C.FILL_PATH: case C.STROKE_PATH: break;
+      case C.LINE_STYLE: ((esp = Math.max(esp, c[i + 1])), (i += 3)); break;
+      case C.FILL_STYLE: i += 2; break;
+      case C.LINE_TO: case C.MOVE_TO: (p(c[i + 1], c[i + 2]), (i += 2)); break;
+      case C.FILL_RECT: (p(c[i + 1], c[i + 2]), p(c[i + 1] + c[i + 3], c[i + 2] + c[i + 4]), (i += 4)); break;
+      case C.ARC: (p(c[i + 1] - c[i + 3], c[i + 2] - c[i + 3]), p(c[i + 1] + c[i + 3], c[i + 2] + c[i + 3]), (i += 7)); break;
+      case C.FILL_TRIANGLE: case C.STROKE_TRIANGLE: (p(c[i + 1], c[i + 2]), p(c[i + 3], c[i + 4]), p(c[i + 5], c[i + 6]), (i += 6)); break;
+      default: return null;
+    }
+  return x0 > x1 ? null : [x0 - esp, y0 - esp, x1 + esp, y1 + esp];
+}
 let FORMAS_ATLAS = null; // um só para a expedição e as aventuras
 function atlasFormas(scene) {
   if (FORMAS_ATLAS && scene.textures.exists(`formas`)) return FORMAS_ATLAS;
@@ -9718,6 +9742,9 @@ var dh = class extends l.default.Scene {
       r.setPosition(x * PIXEL, y * PIXEL);
       r.clear();
       r.draw(this.gfx, -x, -y);
+      // só o retângulo desenhado é misturado na tela
+      let b = caixaGfx(this.gfx.commandBuffer);
+      b ? r.setCrop(Math.floor(b[0] / PIXEL) - x - 1, Math.floor(b[1] / PIXEL) - y - 1, Math.ceil((b[2] - b[0]) / PIXEL) + 3, Math.ceil((b[3] - b[1]) / PIXEL) + 3) : r.setCrop();
     }
     // Carimbo do quadro atual, na mesma camada e ordem em que a forma era desenhada.
     carimbo(k, x, y, cor, alpha) {
@@ -9816,7 +9843,7 @@ var dh = class extends l.default.Scene {
       let R = e.auraR;
       if (R) {
         let k = Math.round((R * Math.PI * 2) / 62);
-        g.fillStyle(0xff7a2a, 0.09 + 0.03 * Math.sin(now / 200)).fillEllipse(p.sx, p.sy, R * 2, R * 2 * th, 48);
+        this.disco(p.sx, p.sy, R * 2, R * 2 * th, 0xff7a2a, 0.09 + 0.03 * Math.sin(now / 200));
         for (let i = 0; i < k; i++) {
           let a = (i / k) * Math.PI * 2 + now / 1500,
             y = p.sy + Math.sin(a) * R * th;
@@ -9828,7 +9855,7 @@ var dh = class extends l.default.Scene {
         for (let i = 0; i < lam.q; i++) {
           let a = lam.ang + (i / lam.q) * Math.PI * 2,
             y = p.sy + Math.sin(a) * lam.r * th;
-          g.fillStyle(0x0a0612, 0.3).fillEllipse(p.sx + Math.cos(a) * lam.r, y, 26, 10);
+          this.disco(p.sx + Math.cos(a) * lam.r, y, 26, 10, 0x0a0612, 0.3);
           this.px(`lamina`, Math.floor(now / 45) + i, p.sx + Math.cos(a) * lam.r, y - GOLPE_ALT, y, PIXEL);
         }
       for (let l of e.lascas) {
@@ -9848,7 +9875,7 @@ var dh = class extends l.default.Scene {
             y = p.sy + Math.sin(a) * 34 * th;
           this.px(`espectro`, f + i, p.sx + Math.cos(a) * 34, y - 24, y, PIXEL, 0.85);
         }
-      e.boons.barreira > 0 && g.lineStyle(4, 0x8fc4ff, 0.5 + 0.3 * Math.sin(now / 90)).strokeEllipse(p.sx, p.sy, 76, 34, 32).fillStyle(0x5a9bff, 0.18).fillEllipse(p.sx, p.sy, 76, 34, 32);
+      e.boons.barreira > 0 && (this.disco(p.sx, p.sy, 76, 34, 0x5a9bff, 0.18), this.disco(p.sx, p.sy, 76, 34, 0x8fc4ff, 0.5 + 0.3 * Math.sin(now / 90), 4));
       // raios giratórios dos chefes
       for (let b of e.feixes) {
         let o = ch(b.src.x, b.src.y),
@@ -9868,8 +9895,8 @@ var dh = class extends l.default.Scene {
         let q = ch(b.x, b.y),
           im = this.bonusImgs[i] || (this.bonusImgs[i] = this.makeSprite(`bonus`)),
           k = BONUS.findIndex((x) => x.id === b.k);
-        g.fillStyle(BONUS[k].cor, 0.2 + 0.1 * Math.sin(now / 200)).fillEllipse(q.sx, q.sy, 54, 24, 32);
-        g.fillStyle(0x0a0612, 0.35).fillEllipse(q.sx, q.sy, 24, 10);
+        this.disco(q.sx, q.sy, 54, 24, BONUS[k].cor, 0.2 + 0.1 * Math.sin(now / 200));
+        this.disco(q.sx, q.sy, 24, 10, 0x0a0612, 0.35);
         im.setVisible(b.t > 4 || Math.floor(now / 130) % 2 === 0).setFrame(k).setPosition(q.sx, q.sy - 20 + Math.sin(now / 240) * 3).setScale(PIXEL * 0.75).setDepth(q.sy);
       });
       for (let i = e.bonusChao.length; i < this.bonusImgs.length; i++) this.bonusImgs[i].setVisible(!1);
@@ -10143,7 +10170,7 @@ var dh = class extends l.default.Scene {
           .setPosition(t.sx, t.sy)
           .setScale(t.s * HERO.scale)
           .setAlpha(this.sim.buffs.cloak > 0 ? 0.35 : n));
-      this.sim.buffs.guard > 0 && this.gfx.lineStyle(3, 0xf2c46d, 0.7).strokeEllipse(t.sx, t.sy, 60 * t.s, 24 * t.s);
+      this.sim.buffs.guard > 0 && this.disco(t.sx, t.sy, 60, 24, 0xf2c46d, 0.7, 3);
     }
     // Áreas de perigo: o contorno mostra o alcance e o preenchimento cresce até a hora do golpe.
     drawHazards(g) {

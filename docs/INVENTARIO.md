@@ -6,7 +6,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 ## Cenas
 - `BootScene`
 - `CityScene`
-- `expedition`
 
 ## Texturas e spritesheets (23)
 - `adornos`
@@ -42,9 +41,10 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 ## Controles
 - `UP,DOWN,LEFT,RIGHT,SPACE`
 
-## Nomes de itens, melhorias e entidades (159)
+## Nomes de itens, melhorias e entidades (179)
 - ${def.name} de Campanha ${[
 - ${wn} de Campanha ${tn}
+- Abraço da Mata
 - Afinidade Elemental
 - Alcance
 - Alcance Largo
@@ -65,14 +65,17 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Bomba Caseira
 - Bracelete
 - Brutamontes
+- Bumerangue Lunar
 - Cadeia de Raios
 - Cajado
 - Cajado de Carvalho
 - Canalização
 - Carne Sombria
+- Caçador
 - Ceifa Total
 - Ceifador
 - Ceifeiro das Estações Perdidas
+- Chicote Sagrado
 - Chuva de Meteoros
 - Chuva de Meteoros de Cobre
 - Ciclo Reverso
@@ -85,7 +88,9 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Conjurador Sombrio
 - Coração Coroado de Estrelas Mortas
 - Coração de Gravidade Invertida
+- Coração do Bosque
 - Coroa de Relâmpagos Cegos
+- Corrente
 - Corte Largo
 - Cota de Malha
 - Couraça
@@ -95,6 +100,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Dardos Arcanos
 - Domínio
 - Dreno Vital
+- Druida
 - Eco
 - Eco Sem Rosto
 - Elementos Vivos
@@ -102,6 +108,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Elmo de Campanha ${tn}
 - Elmo de Couro
 - Elmo de Ferro
+- Enxame de Morcegos
 - Esmagador
 - Espada
 - Espada de Ferro
@@ -113,6 +120,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Estilhaço
 - Explosivo
 - Explosão Arcana
+- Fada Guardiã
 - Febre do Ouro
 - Fenda do Vazio
 - Fio Afiado
@@ -134,6 +142,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Golpe Traiçoeiro
 - Guarda Espectral
 - Guarda Firme
+- Instinto
 - Investida
 - Lança de Cristal
 - Limo Vivo
@@ -158,6 +167,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Olho Voador
 - Onda de Limo
 - Ossos
+- Pacto de Sangue
 - Passo Leve
 - Passo Sombrio
 - Passos Firmes
@@ -170,28 +180,35 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Punho do Colapso Estelar
 - Raio Ocular
 - Ratazana Veloz
+- Raízes Vivas
 - Recuperação
 - Redemoinho Espectral
 - Rei-Corvo das Tempestades
+- Relógio de Areia
 - Retalho de Couro
 - Ritmo de Guerra
 - Santuário
 - Sede de Sangue
 - Sede Espectral
+- Seiva
 - Senhor do Vazio Dourado
 - Sentinela de Ferro Oxidado
 - Sifão de Mana
 - Singularidade Negra
 - Soldado Caído
+- Solo Consagrado
 - Sombra Veloz
 - Sugar Sangue
 - Talismã
 - Tempestade
 - Tempestade Arcana
+- Tempestade de Adagas
+- Templário
 - Tempo Congelado
 - Ticket de Troca de Classe
 - Titã de Vidro Quebrado
 - Tornado
+- Trevo de Quatro Folhas
 - Turbilhão Faminto
 - Tóxico
 - Vanguarda
@@ -200,7 +217,9 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Veterano
 - Vigor
 - Vitalidade Arcana
+- Voto de Aço
 - Véu Frio
+- Água Benta
 - Ímpeto
 
 ## Raridades
@@ -210,22 +229,36 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `rare`
 - `uncommon`
 
-## Textos da interface (463)
+## Textos da interface (572)
 -  a linha dos pés, 
 -  até 
 - +1 projétil com 55% do dano
+- +10% de crítico, esquiva 15% mais rápida e 1,5% do dano vira vida.
+- +10% de vida máxima, +10 de defesa e 1% do dano causado vira vida.
 - +12% de chance de efeito elemental e +10% de vida máxima.
 - +12% de chance de itens, moedas e bônus
+- +12% de vida máxima, 2% do dano vira vida e +8% de chance de efeito elemental.
 - +3% de vida máxima por rank
 - +4% de vida máxima por rank
 - +5% de chance de crítico por rank
+- +5% de crítico e +10% de sorte
 - +6% de chance de crítico por rank
 - +6% de chance e +12% de dano crítico
 - +6% de velocidade e esquiva 12% mais rápida
 - +6% de vida máxima por rank
+- +7% de velocidade de ataque e recargas 7% mais rápidas
 - +8% de dano e +4% de crítico
 - +8% de vida máxima, +8 de defesa e 1% do dano causado vira vida.
 - +9% de alcance e de área dos poderes
+- A cada 20 s ganha uma barreira que anula um golpe
+- A cada 4 ataques, uma onda atravessa a fila e deixa lento
+- A cada 5 ataques, 10 rebites voam para todos os lados
+- A cada 5 ataques, 5 estrelas caem sobre os inimigos
+- A cada 5 ataques, um raio salta por 6 inimigos
+- A cada 5 ataques, uma fileira de ossos sai do chão
+- A cada 6 ataques, raízes prendem e ferem 5 inimigos
+- A cada 9 ataques, um buraco dourado suga e explode
+- Abraço da Mata
 - Acessório
 - Acessório vazio
 - Acessórios
@@ -239,6 +272,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Ampulheta Partida
 - Amuleto Sagrado
 - Ao cair, renasce uma vez por expedição com metade da vida.
+- Ao ser ferido, solta 8 estilhaços em volta
 - Arauto das Brasas Eternas
 - Armadura de Couro
 - Armadura de Ossos Cristalizados
@@ -252,6 +286,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - ataca muito rápido
 - Aura de Chamas
 - Avança sem poder ser ferido, atordoa quem estiver no caminho e recebe 32% menos dano por 3 s.
+- Açoite do Juízo
 - Ação disponível só na cidade.
 - Bando de sombras
 - bankItems inválido
@@ -262,10 +297,13 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Bosque das Estações
 - Botão direito
 - Botão Relíquia
+- Braço Longo
+- Bumerangue Lunar
 - Buraco de estrela
 - Buraco dourado
 - Buraco Negro
 - Bônus para você
+- Cada abate adianta a habilidade e a relíquia em 0,15 s
 - cada mordida cura você
 - Cadeia de Raios
 - Cajado de Brotos Eternos
@@ -283,6 +321,9 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Cardume de névoa
 - Carne Sombria
 - Carteira excederia o limite.
+- Casaco Grosso
+- Castelo Carmesim
+- Caçador
 - Ceifa Total
 - Ceifeiro das Estações Perdidas
 - Cetro de Tempestade
@@ -291,6 +332,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Chapéu
 - Chefe aliado
 - Chefe derrotado!
+- Chicote Sagrado
 - Chuva de faíscas
 - Chuva de Meteoros
 - Chuva de Meteoros de Cobre
@@ -299,24 +341,35 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Cinzel, Georgia, serif
 - Ciranda de Aço
 - Classe inválida
+- Clima Vivo
 - Cogumelo Venenoso
 - Colapso: entre num círculo seguro!
 - Colheita circular
+- Colheita de Raízes
 - Colheita Noturna
 - Colosso de estilhaços
 - Colosso de Sal e Ossos
+- Com menos de 40% da vida, recebe 35% menos dano
 - Combustão
 - Cometa de brasa
+- Complete a história do Vale das Runas
+- Comunhão
 - Conjurador Sombrio
+- Consagra o chão por 6 s: cura você, fere quem entrar e reduz 25% do dano recebido lá dentro.
+- Contragolpe Elétrico
 - Coração Coroado de Estrelas Mortas
 - Coração de Gravidade Invertida
+- Coração Reserva
+- Coração Reserva: você voltou!
 - Coroa de Estilhaços
 - Coroa de Estrelas Mortas
 - Coroa de Penas Elétricas
 - Coroa de Relâmpagos Cegos
 - Coroa do Vazio
 - Coroa que devora a luz
+- Corrente Longa
 - corta em círculo e devolve vida a você
+- Corte das Fadas
 - Corte do vazio
 - Corte Largo
 - Cota de Malha
@@ -334,6 +387,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Dança de Sangue
 - Dardos Arcanos
 - Dardos mágicos que perseguem o alvo
+- de crítico
+- de vida máxima
 - deixa o chão em brasa por três segundos
 - deixa ácido no chão
 - Derrotar o chefe 1
@@ -341,14 +396,17 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Derrotar o chefe 3
 - Derrotar o chefe 4
 - Derrotar o chefe 5
+- Derrote o Conde no Castelo Carmesim
 - Descer ao labirinto
 - Deserto de Sal
 - Desistir da luta
 - Diadema das Marés
+- Dilúvio Bento
 - Domínio
 - Doze meteoros de 180% do seu dano caem sobre os inimigos.
 - Dreno Vital
 - Duplo mergulho
+- Eco Cruel
 - Eco de ruído
 - Eco Sem Rosto
 - Elementos Vivos
@@ -358,26 +416,34 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Elmo de Ferro
 - Encerrar expedição
 - Encerre a expedição pausada antes de trocar de classe.
+- Entrar no Castelo Carmesim
+- Entrar no Vale das Runas
 - Entre parênteses: diferença para o equipado
 - Enxame Arcano
+- Enxame de Morcegos
 - equipamento inválido
 - Escolha 3 almas guardadas.
 - Escolher 3 iguais
+- Escudo da Ordem
 - Espada de Cristal Fraturado
 - Espada de Ferro
 - Espada de Outono
 - Espada do Último Sol
+- Espada e fé. A cada três golpes, uma onda sagrada atravessa os inimigos.
 - Espada Flamejante Antiga
 - Espelho de Mil Ecos
+- Espinho Certo
 - Espiral de espuma
 - Esporos Ardentes
 - Esporões de Osso
 - Esqueleto Errante
 - Esta alma já está no nível máximo.
 - Esta ação só pode ser feita na cidade
+- Estala dos dois lados e fura a fila inteira
 - Este item não está à venda.
 - Este item não pode ser vendido.
 - Estilhaçamento
+- Estilhaçar
 - Estilhaço
 - Estilhaço de sal
 - Estrelas órfãs
@@ -390,16 +456,20 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Explosão Arcana
 - Explosão de 600% do seu dano que apaga projéteis e empurra tudo.
 - Explosão em toda a tela
+- Fada Guardiã
 - Faltam moedas no banco.
 - Febre do Ouro
 - Fenda do Vazio
 - Fendas cruzadas
 - Ferrugem viva
 - Fica intocável por 3 s e causa 60% mais dano.
+- Fileira de Ossos
 - Fim das Estrelas
 - Fio Afiado
 - Flecha Longa
+- Floresta Faminta
 - Fluxo Constante
+- Fluxo Dourado
 - Foco Arcano
 - Fogo que nunca apaga
 - Foice Ampla
@@ -414,13 +484,17 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Foice do Pulso Final
 - Foice que acerta tudo ao redor e almas que lutam ao seu lado.
 - Foicinhada veloz
+- Fome do Vazio
 - Forma final
 - Fornalha Eterna
 - Força
 - Força Bruta
 - Fragmento de Chefe
 - Fragmentos vivos
+- Frascos quebram e deixam chamas azuis no chão
+- Fé Inabalável
 - Fênix de Brasa Antiga
+- Fôlego
 - Fúria
 - Fúria do Trovão
 - Gancho de Corrente Úmida
@@ -446,9 +520,11 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - inventário com tamanho inválido
 - Inverno Eterno
 - Investida de vigia
+- Ira do Céu
 - Item único só pode ser adicionado em quantidade 1
 - Itens excedentes foram enviados ao banco.
 - JSON inválido
+- Juízo
 - Já existe uma atividade em andamento.
 - já existe uma expedição ativa
 - Lança de Cristal
@@ -459,30 +535,39 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Limo Vivo
 - Linha de frente. Golpes fortes em arco, muita vida e defesa.
 - Longo Alcance
+- Lua Cheia
 - Lâmina da Sentinela
 - Lâmina de Relâmpago Caído
 - Lâmina do Ocaso
 - Lâmina Espectral
+- Lâmina Jurada
 - Lâmina Ressonante
 - Lâmina Rotativa de Prisma
 - Lâminas Orbitais
 - Machados giram ao seu redor e cortam quem encostar
 - Mais dano e anel maior
 - Mais dano e atração maior
+- Mais dano e mais alcance
+- Mais dano e mais bumerangues
 - Mais dano e mais dardos
 - Mais dano e mais duração
+- Mais dano e mais frascos
 - Mais dano e mais lanças
 - Mais dano e mais machados
 - Mais dano e mais meteoros
+- Mais dano e mais morcegos
+- Mais dano e mais raízes
 - Mais dano e mais um salto
 - Mais dano e névoa maior
 - Mais dano, alcance e tempo de gelo
+- Mais dano, cura e fadas
 - Mantel de Trovão Negro
 - Manto de Ecos Partidos
 - Manto de Luz Consumida
 - Manto de Ninguém
 - Marca da Ceifa
 - Maré
+- Maré Cortante
 - Maça de Pedra Branca
 - Mergulho de tempestade
 - Minério de Ferro
@@ -495,17 +580,20 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Moedas insuficientes na carteira.
 - Montanha de tudo que foi
 - Morcego Sombrio
+- Morcegos caçam os inimigos e trazem vida de volta
 - Mortalha de Folhas Secas
 - Muralha de energia
 - Muralha Viva
 - Máscara Sem Feições
 - Mãe das Marés Cinzentas
+- Mão Leve
 - Mímico
 - Mímico Faminto
 - Mítico
 - Navegação indisponível.
 - Nenhum dano atravessa
 - Ninho da Tempestade
+- Noite Viva
 - Nova Glacial
 - Nova passiva
 - Novo poder
@@ -517,15 +605,18 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Não foi possível trocar a classe.
 - Não foi possível vender.
 - Não é possível equipar.
+- Névoa Gélida
 - Névoa que envenena e deixa lento
 - O chefe está furioso!
 - O chefe venceu desta vez. Seu progresso permanente foi preservado.
 - O fim que pulsa
+- O golpe deixa o chão em chamas sob o alvo
 - O portão continua aberto para uma segunda luta, que dá as armas.
 - O portão se fechou para sempre.
 - O que repete tua voz
 - Olhar Maldito
 - Olho Certeiro
+- Olho do Caçador
 - Olho do Furacão
 - Olho Voador
 - Onda de Limo
@@ -534,21 +625,27 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Orbe das Profundezas
 - Orbes perseguidores
 - Os 5 slots de alma estão cheios.
+- Osso Duro
 - Ossos que se erguem
+- Pacto de Sangue
 - Para instalar: Compartilhar → Adicionar à Tela de Início
 - Para instalar: menu ⋮ do Chrome → Adicionar à tela inicial → Instalar
 - Paralisa por 2 s tudo ao redor e causa 250% do seu dano.
 - Passo de colosso
+- Passo de Eco
 - Passo Leve
 - Passo Sombrio
 - Passos Firmes
+- Pele de Brasa
 - Pertence a outra classe
 - Pisada Marcial
 - Pisão de bigorna
+- Placa Forjada
 - Placas de Vidro Temperado
 - Poder Ancestral
 - Poderes e habilidades recarregam 3× mais rápido
 - Poderes, habilidade e relíquia recarregam 9% mais rápido
+- Ponta de Prata
 - Pontos redistribuídos.
 - Por 3 s um vórtice à sua frente puxa e fere monstros e engole projéteis.
 - Por 7 s cada ataque ecoa: mais dois golpes com 40% do dano.
@@ -564,33 +661,47 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Prova de vitória contra um chefe. Vale um bom preço.
 - Pulso Arcano
 - Punho do Colapso Estelar
+- Punição Divina
 - Pântano Mortal
+- Pés de Cervo
 - quantidade de XP inválida
 - Quantidade deve ser inteiro positivo
 - Quantidade insuficiente na mochila
 - Quantidade insuficiente no banco
 - Quantidade inválida.
 - Quebre os totens!
+- Queda das Estrelas
 - Queda de cacos
 - Queda de cometa
+- Queima sem parar quem chega perto
 - Quem colhe o tempo
+- Quem morre explode em 5 cacos de vidro
 - Raio giratório
 - Raio no chão
 - Raio Ocular
 - Raiz que prende
+- Raiz Rápida
 - Rajada de rebites
+- Rastro de Brasa
 - Ratazana Veloz
+- Raízes brotam sob os inimigos, ferem e prendem
+- Raízes prendem todos em volta por 2,2 s e ferem. Cura 12% da sua vida.
+- Raízes Vivas
+- Rebites Vivos
 - Recompensa não concedida
 - Recupera 25% da vida
 - Recuperação
+- Recupere a segunda runa do Vale das Runas
 - Redemoinho Espectral
 - Redistribuir todos os pontos de skill?
 - Reforçado
+- Regenera 0,8% da vida por segundo
 - Rei-Corvo das Tempestades
 - Relicário
 - Relâmpago salta entre até 7 alvos, com 250% do seu dano.
 - Relíquia
 - Relíquias
+- Relógio de Areia
 - Ressonância
 - Retalho de Couro
 - Revoada de penas
@@ -603,12 +714,16 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Saldo bancário insuficiente.
 - Saldo excederia o limite.
 - Salão dos Ecos
+- Sangue do Conde
 - Santuário
 - save não é objeto
 - Saída
 - Sede de Sangue
 - Sede Espectral
+- Seiva Eterna
 - Sem pontos.
+- Semente Bruta
+- Sementes que perseguem o alvo, raízes que prendem e cura.
 - Senhor das asas de raio
 - Senhor do Vazio Dourado
 - Sentinela de Ferro Oxidado
@@ -622,6 +737,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Sobrevivência
 - Sol Interior
 - Soldado Caído
+- Solo Consagrado
 - Solo profano
 - Solo Sagrado
 - Sombra Veloz
@@ -635,6 +751,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Tecla F
 - Teclado indisponível no Phaser.
 - Tempestade Arcana
+- Tempestade de Adagas
 - Tempestade de Cristal
 - Templário
 - Tempo Congelado
@@ -642,20 +759,29 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Titã de Vidro Quebrado
 - Todos os inimigos param
 - Totens de proteção
+- Trevo de Quatro Folhas
 - Tridente Afogado
+- Três voltas de adagas saem em todas as direções e atravessam os inimigos. Você fica intocável enquanto lança.
 - Turbilhão Faminto
 - Tóxico
 - Um anel de fogo queima os inimigos próximos
 - Um raio salta de inimigo em inimigo
 - um raio salta por até quatro inimigos
 - Um redemoinho vaga pela arena arrastando monstros
+- Uma fada atira luz e cura você aos poucos
 - uma mordida só, com o triplo do dano
+- Uma vez por partida, volta da morte com a vida cheia
 - unlockedBossPortals inválido
 - Usado no Treinador para trocar de classe.
+- Vai e volta, cortando todos nos dois sentidos
+- Vale das Runas
 - Valor da compra excede o limite.
 - Valor de depósito inválido.
 - Valor de saque inválido.
 - Vassalos de ouro
+- Vento a Favor
+- Vidro Vivo
+- Vingança
 - Vitalidade Arcana
 - Você ainda não tem 3 almas do mesmo nível guardadas.
 - Você foi marcado: corra!
@@ -664,9 +790,11 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Volta mais rápido e explode mais forte
 - Voltar à cidade
 - Voltar à cidade: a expedição fica pausada aqui
+- Voto de Aço
 - Voz que afoga
 - Vulnerável!
 - Véu Frio
+- Água Benta
 - Égide Imortal
 - Épica
 - Épico

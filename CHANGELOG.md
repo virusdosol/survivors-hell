@@ -2,6 +2,26 @@
 
 ## [Não lançado]
 
+### Dois portais novos na cidade
+- **Vale das Runas**, no bosque a sudoeste: aventura vista de cima, no estilo dos Zeldas antigos. São 53 telas, três templos e um santuário, com mato que se corta (dá item ou esconde monstro), alavancas, portas e chaves, bombas, lanterna de fogo, maré que sobe e desce, salas secretas, missões paralelas, loja e quatro chefes.
+- **Castelo Carmesim**, no cemitério a sudeste: aventura de lado, no estilo dos Castlevanias antigos. São 26 salas ligadas, com pulo, deslize, golpe para baixo que quica, quatro armas secundárias (adaga, machado, água benta e cruz), braseiros que soltam carga, paredes falsas, pêndulos, plataformas que caem, segundo pulo e névoa que abrem áreas novas, e cinco chefes com golpes próprios.
+- Sem hordas. Cada aventura tem nível, poderes e mapa próprios, salva sozinha e continua de onde parou. Armas, itens, moedas e XP de classe são os mesmos do resto do jogo. A dificuldade acompanha a força do personagem, e quem termina pode recomeçar um ciclo mais difícil.
+
+### Três classes novas
+- **Druida** (Templo da Maré), **Templário** (fim do Vale) e **Caçador** (fim do Castelo), cada uma com arma, habilidade e árvore próprias. Usam as armas do Arcanista, da Vanguarda e do Ceifador. O Treinador mostra como liberar.
+
+### Achados para a expedição
+- Seis poderes (Bumerangue, Raízes, Fada, Chicote, Água Benta e Morcegos) e quatro passivas (Coração do Bosque, Trevo, Pacto de Sangue e Relógio de Areia) só entram nos sorteios depois de encontrados em chefes e baús das aventuras.
+
+### Itens de chefe muito mais fortes
+- Agora superam o melhor da loja: atributos de duas a três vezes maiores, bônus em %, um dom em cada arma e armadura e bônus por vestir três peças do mesmo chefe. O preço subiu junto: a foice do chefe 9 vende por 335 mil, contra 18 mil da melhor da loja.
+- Os portões 2 a 10 ficaram mais fortes para acompanhar.
+
+### Tamanho e ms por quadro
+- `jogar.html` de 3,47 para 3,11 MB, já com as duas aventuras: logotipo e ícone, que são pinturas, foram para WebP com perda.
+- A camada vetorial é recortada ao que foi desenhado: a horda com 36 monstros caiu de 26 para 20 ms por quadro na medição sem placa de vídeo.
+- `build.py` converte as imagens em paralelo e guarda as prontas: de 94 s para 2 s quando só o código muda.
+
 ### Efeitos de golpe voltaram a aparecer
 - Arcos, varridas, impactos, fendas, raios e ondas dos golpes eram desenhados depois de a camada vetorial já ter sido pintada, e nunca chegavam à tela.
 

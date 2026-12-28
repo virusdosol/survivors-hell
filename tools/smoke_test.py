@@ -87,6 +87,10 @@ with sync_playwright() as p:
         assert len(pg.evaluate(f"()=>Object.keys({AV}.sim.s.visto)")) == 1, f"{id_}: a aventura não começou na primeira tela"
         pg.evaluate(f"()=>{{{fala}s.marca('teste');s.s.frag=3;s.guarda()}}")
         pg.evaluate(f"()=>{AV}.irCidade()"); cena("CityScene"); pg.wait_for_timeout(500)
+        # volta ao pé do portal: anda até ele e entra com a tecla E
+        pg.keyboard.down("w"); pg.wait_for_function("()=>window.__game.scene.getScene('CityScene').nearby", timeout=5000); pg.keyboard.up("w")
+        pg.keyboard.press("e"); cena(id_); pg.wait_for_timeout(500)
+        pg.evaluate(f"()=>{AV}.irCidade()"); cena("CityScene"); pg.wait_for_timeout(500)
         pg.reload(); cena("CityScene"); pg.wait_for_timeout(400)
         pg.evaluate(f"()=>{SESSAO}.startAventura('{id_}')"); cena(id_); pg.wait_for_timeout(500)
         assert pg.evaluate(f"()=>{AV}.sim.flag('teste')&&{AV}.sim.s.frag===3"), f"{id_}: o progresso não voltou depois de recarregar"

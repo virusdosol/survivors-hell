@@ -28,4 +28,5 @@ Confira a página de cada autor antes de publicar ou vender o jogo:
 - Orc, monstro de sangue, demônio e soldado (*Tiny RPG Character Asset Pack*).
 - Limo, mímico, rato e morcego.
 - Runas das almas (`assets/fontes/runas/`), do pacote `runas.zip` enviado pelo dono; parecem ser do *Raven Fantasy Icons*.
+- `assets/sprites/city-scene.png` e `pack-wall-*`, de onde saem os recortes de `assets/aventura/` (árvores, pedras, caixotes, baús, muros); o resto dessa pasta vem do Dungeon Crawl.
 - Poste e portal principal da cidade, `assets/ui/logo.png`, `assets/ui/title-bg.png` e `assets/exp/exp-ground.png`.

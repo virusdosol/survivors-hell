@@ -817,11 +817,9 @@ export function criaCastelo(G, base) {
         let k = velho.texture.key;
         (velho.destroy(), this.textures.remove(k));
       }
-      this.cameras.main.fadeIn(de && !corte ? 170 : 320, 0, 0, 0);
+      this.clareia(de && !corte ? 170 : 320);
       let q = this.alvoCam();
       ((this.camX = q.x), (this.camY = q.y));
-      s.area !== this.areaAntes && this.banner(s.nome, `#f0c8c0`, 1100, 20);
-      this.areaAntes = s.area;
       for (let b of this.gente) b.destroy();
       this.gente = sim.coisas
         .filter((o) => o.k === `npc`)
@@ -838,7 +836,7 @@ export function criaCastelo(G, base) {
         cam = this.cameras.main,
         w = cam.width / cam.zoom / 2,
         h = cam.height / cam.zoom / 2;
-      return { x: Math.max(w, Math.min(s.W - w, p.x + this.sim.corpo.olha * 40)), y: Math.max(h, Math.min(s.H - h, p.y - 40)) };
+      return { x: Math.max(w, Math.min(s.W - w, p.x + this.sim.corpo.olha * 40)), y: h * 2 > s.H ? s.H / 2 + (h * 2 - s.H) * 0.08 : Math.max(h, Math.min(s.H - h, p.y - 40)) };
     }
     updateCamera() {
       let q = this.alvoCam();
@@ -848,7 +846,8 @@ export function criaCastelo(G, base) {
     applyZoom() {
       let W = this.scale.width,
         H = this.scale.height;
-      this.cameras.main.setZoom(Math.max(W / (CW * TILE), H / (CH * TILE)) * (TOQUE ? 1.12 : 1));
+      // celular em pé: a altura toda da sala no alto da tela, com os controles embaixo
+      this.cameras.main.setZoom(H > W ? W / 440 : Math.max(W / (CW * TILE), H / (CH * TILE)) * (TOQUE ? 1.12 : 1));
     }
     drawPlayer() {
       let e = this.sim.player,
@@ -860,7 +859,7 @@ export function criaCastelo(G, base) {
       r.heroX = e.x;
       let n = c.desliza > 0 && this.sim.flag(`tem:nevoa`) ? 0.4 : e.invuln > 0 && c.desliza <= 0 && Math.floor(this.time.now / 70) % 2 === 0 ? 0.7 : 1;
       r.setVisible(!0).setDepth(2e4).setPosition(e.x, e.y).setScale(G.HERO.scale).setAlpha(this.sim.buffs.cloak > 0 ? 0.35 : n);
-      this.sim.buffs.guard > 0 && this.gfx.lineStyle(3, 0xf2c46d, 0.7).strokeEllipse(e.x, e.y - 24, 60, 64);
+      this.sim.buffs.guard > 0 && this.disco(e.x, e.y - 24, 60, 64, 0xf2c46d, 0.7, 3);
     }
     desenhaSala(g) {
       let sim = this.sim,

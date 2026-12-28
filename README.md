@@ -15,7 +15,7 @@ Depois, abra o endereço no celular:
 O progresso fica salvo em cada aparelho. No iPhone, o jogo instalado não enxerga o progresso feito no Safari.
 
 ## Estrutura
-- `src/game/game.js` — todo o jogo (cidade, expedição, UI, mapa).
+- `src/game/game.js` — cidade, expedição, portões, UI. `vale.js` e `castelo.js` (com `aventura.js` e os `-mapa.js`) — as duas aventuras.
 - `src/styles/style.css` — estilos.
 - `assets/` — sprites, sheets de personagens (com contorno preto), mapa da cidade (`city/`), UI.
 - `vendor/phaser.min.js` — engine.
@@ -33,4 +33,6 @@ O progresso fica salvo em cada aparelho. No iPhone, o jogo instalado não enxerg
 - Tela inicial: Enter, Espaço ou clique em Jogar
 - Celular: detectado sozinho. Direcional à esquerda, botões à direita e toque no item para ver as ações. No computador, `?celular=1` no endereço mostra a mesma interface.
 - Movimento: setas / WASD. Interagir e pegar itens: E. Esquiva: Espaço.
+- Vale das Runas: J ou clique ataca, K ou botão direito usa a ferramenta, T troca, C bebe o frasco, M abre o mapa.
+- Castelo Carmesim: Espaço pula (segurar vai mais alto), S + Espaço desce, Shift desliza, J ou clique ataca, K usa a arma secundária.
 - Habilidade da classe: Q. Relíquia de chefe: F. Absorver fantasmas (Ceifador): segurar R. Mochila: H. Pausa: Esc. Voltar à cidade sem perder a expedição: ícone da casa, no canto.

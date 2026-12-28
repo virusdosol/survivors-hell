@@ -798,9 +798,8 @@ export function criaVale(G, base) {
         this.time.delayedCall(340, tira);
       } else {
         tira();
-        refaz || this.cameras.main.fadeIn(corte ? 260 : 120, 0, 0, 0);
+        refaz || this.clareia(corte ? 260 : 120);
       }
-      refaz || this.banner(t.nome, `#f0dfb8`, 1100, 20);
       for (let b of this.gente) b.destroy();
       this.gente = [];
       for (let o of sim.coisas)

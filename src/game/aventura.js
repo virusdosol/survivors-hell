@@ -350,7 +350,15 @@ export function criaAventura(G) {
         (this.mini = Z(`canvas`, { class: `av-mini`, role: `button`, "aria-label": `Abrir mapa`, onclick: () => c.abreMapa() })),
         (this.caixa = d(`av-fala some`)),
       );
-      this.caixa.addEventListener(`pointerdown`, (ev) => (ev.preventDefault(), c.time.now > (this.falaEm ?? 0) && (c.avancaFala = !0)));
+      // durante uma fala, tocar em qualquer lugar avança (os controles somem)
+      this.el.addEventListener(
+        `pointerdown`,
+        (ev) => {
+          if (!c.sim.fala || ev.target.closest(`.canto-dir`)) return;
+          (ev.preventDefault(), ev.stopPropagation(), c.time.now > (this.falaEm ?? 0) && (c.avancaFala = !0));
+        },
+        !0,
+      );
       this.selosAv = {};
       s.def.bolsa(s).forEach(([id, ico, dica]) => {
         let q = (this.selosAv[id] = { el: Z(`span`, { class: `av-item` }), n: Z(`b`) });
@@ -375,7 +383,7 @@ export function criaAventura(G) {
     // Conversa, placa ou achado.
     pintaFala() {
       let f = this.c.sim.fala;
-      poeCls(this.caixa, `some`, !f);
+      (poeCls(this.caixa, `some`, !f), poeCls(this.el, `falando`, !!f));
       if (!f) return;
       this.falaEm = this.c.time.now + 220;
       poeCls(this.caixa, `achado`, !!f.achado);
@@ -570,6 +578,11 @@ export function criaAventura(G) {
     guarda() {
       let s = this.sim;
       this.sceneData.onGuarda?.(s.progresso(), { totalXp: s.totalXp, runCoins: s.runCoins, runKills: s.runKills });
+    }
+    // Clareia ao trocar de sala. Terminado, desliga: senão o Phaser segue pintando um véu transparente na tela toda.
+    clareia(ms) {
+      let cam = this.cameras.main;
+      cam.fadeIn(ms, 0, 0, 0, (_, k) => k === 1 && this.time.delayedCall(0, () => cam.fadeEffect.isRunning || cam.fadeEffect.reset()));
     }
     irCidade(forca) {
       let s = this.sim;
