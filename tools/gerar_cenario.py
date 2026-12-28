@@ -106,9 +106,14 @@ def tiros():
 
 # lugares da cidade em células de 32 (os mesmos pontos de CITY_MAP no game.js)
 PRACA, LUGARES = (16, 16.5), [(16, 6), (7, 16), (25, 16), (9.5, 24), (22.5, 24), (16, 22)]
-CID_W, CID_H = 50, 32
+CID_W, CID_H = 50, 50
 # trilha que sai da cidade para leste e a clareira da porta do labirinto
 TRILHA, CLAREIRA = [(19, 19), (25, 20.6), (31, 20.6), (35.5, 18), (39, 16.5)], (42.5, 15.5)
+
+
+# as trilhas das duas aventuras, ao sul: bosque claro do Vale e estrada de sangue do Castelo
+TRILHA_V, CLAREIRA_V = [(13, 27), (12.4, 31), (9.5, 35), (8, 39)], (8, 41.6)
+TRILHA_C, CLAREIRA_C = [(21, 26), (25, 30), (30.5, 33.5), (35, 37)], (37.5, 40.4)
 
 
 def dist(x, y, a, b):
@@ -129,6 +134,8 @@ def mapa_cidade():
             u, v = x + 0.5, y + 0.5
             cidade, clareira = np.hypot(u - 16, v - 16), np.hypot(u - CLAREIRA[0], v - CLAREIRA[1])
             trilha = min(dist(u, v, a, b) for a, b in zip(TRILHA, TRILHA[1:]))
+            clar_v, clar_c = np.hypot(u - CLAREIRA_V[0], v - CLAREIRA_V[1]), np.hypot(u - CLAREIRA_C[0], v - CLAREIRA_C[1])
+            perto_v, perto_c = (min(dist(u, v, a, b) for a, b in zip(t, t[1:])) for t in (TRILHA_V, TRILHA_C))
             c = " "
             if cidade <= 13.7:
                 praca = np.hypot(u - PRACA[0], v - PRACA[1])
@@ -139,11 +146,23 @@ def mapa_cidade():
                     c = ":"
                 else:
                     c = "."
+                if perto_v < 1.1 and v > 22:
+                    c = "V"
+                if perto_c < 1.1 and v > 22:
+                    c = "C"
+            elif clar_v < 6 or perto_v < 2.4:
+                c = "V" if perto_v < 0.9 or clar_v < 1.9 or 3.4 < clar_v < 4.4 and gasto[y, x] < 0.8 else "v"
+            elif clar_c < 6 or perto_c < 2.4:
+                c = "C" if (perto_c < 1 or clar_c < 4.2) and gasto[y, x] < 0.93 else "c"
             elif clareira < 5.7:
                 # círculo de pedras gastas em volta da porta
                 c = "*" if (clareira < 1.6 or 3 < clareira < 4.1) and gasto[y, x] < 0.85 else ":" if clareira < 4.6 else "."
             elif trilha < 2.1:
                 c = ("*" if gasto[y, x] < 0.35 else ":") if trilha < 0.9 else ":" if trilha < 1.3 and gasto[y, x] < 0.6 else "."
+            elif clar_v < 6.9 or perto_v < 3.3:
+                c = "%"
+            elif clar_c < 6.9 or perto_c < 3.3:
+                c = "&"
             elif cidade <= 14.6 or clareira < 6.6 or trilha < 3:
                 c = "#"
             tipo[y + 1][x + 1] = c
@@ -160,10 +179,31 @@ def chao():
     out = np.zeros((CID_H * 16, CID_W * 16, 4), np.uint8)
     rng = np.random.default_rng(7)
     sorte = rng.integers(0, 1000, (CID_H, CID_W))
+    ter = Image.open(RAIZ / "assets/aventura/terreno.png").convert("RGBA")
+    ter = [np.array(ter.crop((i * 32, 0, i * 32 + 32, 32))) for i in range(8)]
+    sangue = [np.array(Image.open(dcss.FONTES / f"d/floor/{n}.png").convert("RGBA")) for n in ("cobble_blood1", "cobble_blood6", "cobble_blood10")]
     for y in range(CID_H):
         for x in range(CID_W):
             t = tipo[y + 1][x + 1]
             if t == " ":
+                continue
+            if t in "VvCc%&":
+                s = sorte[y // 2, x // 2]
+                corte = lambda im: im[y % 2 * 16:y % 2 * 16 + 16, x % 2 * 16:x % 2 * 16 + 16].copy()
+                q = corte(ter[0 if s % 100 < 70 else 1 + s % 3]) if t in "Vv" else corte(sangue[s % 3])
+                f = q[..., :3].astype(float)
+                if t == "V":
+                    l = corte(ter[4 + s % 2])
+                    f = l[..., :3].astype(float)
+                if t in "%&":
+                    f = np.array(Image.fromarray(lad["borda"][0]).resize((16, 16), Image.Resampling.BOX))[..., :3].astype(float) * ([0.62, 0.74, 0.42] if t == "%" else [0.62, 0.36, 0.4])
+                elif t in "Vv":
+                    f *= [0.66, 0.78, 0.74]
+                else:
+                    f *= [0.85, 0.6, 0.66] if t == "C" else [0.5, 0.34, 0.42]
+                q[..., :3] = f
+                q[..., 3] = 255
+                out[y * 16:y * 16 + 16, x * 16:x * 16 + 16] = q
                 continue
             if t == "#":
                 q = np.array(Image.fromarray(lad["borda"][0]).resize((16, 16), Image.Resampling.BOX))

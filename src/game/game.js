@@ -1,3 +1,6 @@
+import { criaAventura } from "./aventura.js";
+import { criaVale } from "./vale.js";
+import { criaCastelo } from "./castelo.js";
 var e = Object.create,
   t = Object.defineProperty,
   n = Object.getOwnPropertyDescriptor,
@@ -143,7 +146,81 @@ const ITEM_W = {
 };
 const DROP_LEVEL = [0, 2, 4, 6, 8]; // drop de tier 1 a 5 equivale a estes níveis da loja
 const ACC_LEVEL = [0, 2, 4, 6, 8, 9];
-const bossLevel = (n) => 4 + 0.7 * (n - 1);
+// Item de chefe começa acima do melhor da loja (nível 9) e custa bem mais. Além dos atributos, traz bônus em % (`mods`) e um dom.
+const bossLevel = (n) => 10.5 + 0.35 * (n - 1);
+const BOSS_W = {
+  helmet: { vit: 3.4, str: 1.2, agi: 1.2, int: 1.2 },
+  armor: { vit: 6.4, str: 1.2, agi: 1.2, int: 1.2 },
+  relic: { str: 2.4, agi: 2.4, int: 2.4, vit: 2.6 },
+  weapon: { vanguard: { str: 7.4, vit: 1.8 }, reaper: { str: 4.5, agi: 3.8, vit: 1.4 }, arcanist: { int: 8.2, vit: 1.6 } },
+};
+const BOSS_PRECO = 1.5; // sobre a curva de preço comum
+// Por portão (1 a 10): bônus do elmo, da armadura e da arma. Valores do portão 1; crescem 7% por portão.
+const BOSS_MODS = [
+  { helmet: { defensePct: 10, cooldownReductionPct: 6 }, armor: { maxHpPct: 10, defensePct: 10 }, weapon: { damagePct: 14, critChancePct: 5 } },
+  { helmet: { cooldownReductionPct: 9, maxHpPct: 6 }, armor: { maxHpPct: 9, lifestealPct: 1 }, weapon: { damagePct: 12, rangePct: 10 } },
+  { helmet: { critChancePct: 6, dashCooldownReductionPct: 10 }, armor: { dashCooldownReductionPct: 12, damagePct: 6 }, weapon: { attackSpeedPct: 10, critChancePct: 6 } },
+  { helmet: { critChancePct: 7, damagePct: 5 }, armor: { defensePct: 14, critChancePct: 3 }, weapon: { critChancePct: 8, damagePct: 10 } },
+  { helmet: { attackSpeedPct: 9, critChancePct: 4 }, armor: { attackSpeedPct: 7, maxHpPct: 7 }, weapon: { attackSpeedPct: 12, damagePct: 9 } },
+  { helmet: { lifestealPct: 1, maxHpPct: 7 }, armor: { maxHpPct: 12, lifestealPct: 1 }, weapon: { damagePct: 12, lifestealPct: 1.2 } },
+  { helmet: { damagePct: 8, maxHpPct: 5 }, armor: { damagePct: 7, maxHpPct: 9 }, weapon: { damagePct: 17, effectChancePct: 5 } },
+  { helmet: { maxHpPct: 10, defensePct: 9 }, armor: { maxHpPct: 13, defensePct: 12 }, weapon: { damagePct: 14, maxHpPct: 7 } },
+  { helmet: { cooldownReductionPct: 10, damagePct: 6 }, armor: { cooldownReductionPct: 9, defensePct: 11 }, weapon: { damagePct: 14, cooldownReductionPct: 8 } },
+  { helmet: { damagePct: 9, critChancePct: 5, maxHpPct: 6 }, armor: { maxHpPct: 12, defensePct: 12, damagePct: 6 }, weapon: { damagePct: 16, attackSpeedPct: 8, critChancePct: 5 } },
+];
+const RELIC_MODS = { damagePct: 6, maxHpPct: 6, cooldownReductionPct: 5 };
+const bossMods = (slot, n) => Object.fromEntries(Object.entries(slot === `relic` ? RELIC_MODS : BOSS_MODS[n - 1][slot]).map(([k, v]) => [k, Math.round(v * (1 + 0.07 * (n - 1)) * 10) / 10]));
+// Dom de cada arma e de cada armadura de chefe. O efeito está em `donArma` e `donFerido`/`tickDons` da simulação.
+const DONS = {
+  weapon: [
+    [`Rebites Vivos`, `A cada 5 ataques, 10 rebites voam para todos os lados`],
+    [`Maré Cortante`, `A cada 4 ataques, uma onda atravessa a fila e deixa lento`],
+    [`Eco Cruel`, `25% de chance de o ataque se repetir com 80% do dano`],
+    [`Estilhaçar`, `Quem morre explode em 5 cacos de vidro`],
+    [`Ira do Céu`, `A cada 5 ataques, um raio salta por 6 inimigos`],
+    [`Colheita de Raízes`, `A cada 6 ataques, raízes prendem e ferem 5 inimigos`],
+    [`Rastro de Brasa`, `O golpe deixa o chão em chamas sob o alvo`],
+    [`Fileira de Ossos`, `A cada 5 ataques, uma fileira de ossos sai do chão`],
+    [`Fome do Vazio`, `A cada 9 ataques, um buraco dourado suga e explode`],
+    [`Queda das Estrelas`, `A cada 5 ataques, 5 estrelas caem sobre os inimigos`],
+  ],
+  armor: [
+    [`Placa Forjada`, `A cada 20 s ganha uma barreira que anula um golpe`],
+    [`Névoa Gélida`, `Ao ser ferido, congela quem está em volta (a cada 6 s)`],
+    [`Passo de Eco`, `15% de chance de o golpe passar sem ferir`],
+    [`Vidro Vivo`, `Ao ser ferido, solta 8 estilhaços em volta`],
+    [`Contragolpe Elétrico`, `Ao ser ferido, um raio atinge 5 inimigos (a cada 3 s)`],
+    [`Seiva Eterna`, `Regenera 0,8% da vida por segundo`],
+    [`Pele de Brasa`, `Queima sem parar quem chega perto`],
+    [`Osso Duro`, `Com menos de 40% da vida, recebe 35% menos dano`],
+    [`Fluxo Dourado`, `Cada abate adianta a habilidade e a relíquia em 0,15 s`],
+    [`Coração Reserva`, `Uma vez por partida, volta da morte com a vida cheia`],
+  ],
+};
+// Três peças do mesmo chefe (elmo, armadura, arma ou relíquia) despertam o conjunto.
+const CONJUNTO = { damagePct: 20, maxHpPct: 15, critChancePct: 5 };
+const chefeDoItem = (id) => +(/^(?:boss|relic)-(\d+)/.exec(id ?? ``)?.[1] ?? 0);
+function conjuntoAtivo(eq) {
+  let n = {};
+  for (let k of [`helmet`, `armor`, `weapon`, `relic`]) {
+    let c = chefeDoItem(eq?.[k]?.itemId);
+    c && (n[c] = (n[c] ?? 0) + 1);
+  }
+  return +(Object.keys(n).find((c) => n[c] >= 3) ?? 0);
+}
+// Soma dos bônus em % do que está equipado.
+function modsDoEquipamento(eq) {
+  let t = {};
+  for (let i of Object.values(eq ?? {})) for (let [k, v] of Object.entries(ea[i?.itemId]?.mods ?? {})) t[k] = (t[k] ?? 0) + v;
+  if (conjuntoAtivo(eq)) for (let [k, v] of Object.entries(CONJUNTO)) t[k] = (t[k] ?? 0) + v;
+  return t;
+}
+const donsDoEquipamento = (eq) => ({ arma: chefeDoItem(eq?.weapon?.itemId), armadura: chefeDoItem(eq?.armor?.itemId) });
+const MOD_TXT = {
+  maxHpPct: `de vida máxima`, damagePct: `de dano`, attackSpeedPct: `de velocidade de ataque`, cooldownReductionPct: `de recarga da habilidade`, dashCooldownReductionPct: `de recarga da esquiva`,
+  defensePct: `de defesa`, effectChancePct: `de chance de efeito`, critChancePct: `de crítico`, rangePct: `de alcance`, lifestealPct: `do dano vira vida`,
+};
+const modTxt = (k, v) => `${/Reduction/.test(k) ? `−` : `+`}${String(v).replace(`.`, `,`)}% ${MOD_TXT[k]}`;
 function itemStats(w, nivel) {
   return Object.fromEntries(Object.entries(w).map(([k, v]) => [k, Math.max(1, Math.round(v * ITEM_POW(nivel)))]));
 }
@@ -179,6 +256,9 @@ function p() {
     bankedRunIds: [],
     classProgress: {},
     pendingRun: null,
+    classesLivres: [], // classes de aventura já liberadas
+    descobertas: [], // poderes e passivas da expedição achados nas aventuras
+    aventuras: {}, // progresso do Vale e do Castelo
   };
 }
 var m = {},
@@ -285,7 +365,7 @@ function S(e) {
 }
 var CITY_MAP = {
   W: 1600,
-  H: 1024,
+  H: 1600,
   ground: "assets/city/chao.png",
   spawn: [512, 704],
   santa: [512, 536], // estátua no centro da praça
@@ -296,6 +376,17 @@ var CITY_MAP = {
   merchant: [800, 512],
   banker: [304, 768],
   tecela: [720, 768],
+  // Os dois portais das aventuras, cada um no fim da sua trilha ao sul da praça.
+  vale: [256, 1330],
+  castelo: [1200, 1290],
+  luzesVale: [[404, 960], [330, 1050], [196, 1150], [360, 1210], [120, 1260], [400, 1350], [230, 1440]],
+  luzesCastelo: [[770, 960], [880, 1040], [1000, 1120], [1090, 1190], [1330, 1200], [1080, 1330], [1320, 1370]],
+  // [x, y, folha, quadro, escala]: recortes que já existem no projeto
+  pecas: [
+    [120, 1190, `av-grandes`, 0, 1.4], [410, 1240, `av-grandes`, 0, 1.4], [110, 1400, `av-grandes`, 0, 1.4], [400, 1420, `av-grandes`, 0, 1.4], [330, 980, `av-grandes`, 0, 1.2], [476, 1060, `av-grandes`, 0, 1.2],
+    [180, 1290, `av-pecas`, `pedraviva`, 2], [332, 1290, `av-pecas`, `pedraviva`, 2], [210, 1200, `av-pecas`, `arbusto`, 1.6], [320, 1440, `av-pecas`, `arbusto`, 1.6], [170, 1440, `av-pecas`, `pedrarruna`, 1.8], [396, 1130, `av-pecas`, `letreiro`, 1.8], [270, 1120, `av-pecas`, `arbusto`, 1.6],
+    [1120, 1260, `becos`, 4, 2], [1280, 1260, `becos`, 4, 2], [1060, 1240, `av-pecas`, `lapide`, 1.8], [1340, 1290, `av-pecas`, `lapide`, 1.8], [1090, 1400, `av-pecas`, `caixao`, 1.7], [1320, 1430, `av-pecas`, `lapide`, 1.8], [1210, 1440, `becos`, 1, 2], [930, 1130, `av-pecas`, `lapide`, 1.8], [860, 960, `av-grandes`, 2, 1.2], [1040, 1070, `av-grandes`, 2, 1.2],
+  ],
   // [x, y, quadro de adornos.png]: 0-1 coluna e árvore, 6 estátua, 33-35 árvores, 36 fonte
   enfeites: [
     [416, 216, 0], [608, 216, 0], [256, 336, 34], [184, 392, 33], [768, 336, 33], [848, 400, 35], [352, 248, 35], [672, 240, 34], [160, 640, 35], [416, 832, 33], [560, 864, 34], [608, 816, 35], [896, 780, 34], [464, 900, 35],
@@ -380,6 +471,8 @@ LAB.portoes[10].y = PORTAO_FINAL_Y;
 var P = [
   { id: `main-portal`, lugar: `cidade`, label: `Portal de expedição`, x: CITY_MAP.portal[0], y: CITY_MAP.portal[1] },
   { id: `labirinto`, lugar: `cidade`, label: `Descer ao labirinto`, x: CITY_MAP.porta[0], y: CITY_MAP.porta[1] },
+  { id: `vale`, lugar: `cidade`, label: `Entrar no Vale das Runas`, x: CITY_MAP.vale[0], y: CITY_MAP.vale[1] },
+  { id: `castelo`, lugar: `cidade`, label: `Entrar no Castelo Carmesim`, x: CITY_MAP.castelo[0], y: CITY_MAP.castelo[1] },
   { id: `trainer`, lugar: `cidade`, label: `Treinador`, x: CITY_MAP.trainer[0], y: CITY_MAP.trainer[1] },
   { id: `shop`, lugar: `cidade`, label: `Mercador`, x: CITY_MAP.merchant[0], y: CITY_MAP.merchant[1] },
   { id: `bank`, lugar: `cidade`, label: `Banco`, x: CITY_MAP.banker[0], y: CITY_MAP.banker[1] },
@@ -400,6 +493,8 @@ function R(lugar) {
     ...CITY_MAP.enfeites.map(([x, y]) => F(x, y - 10, 44, 20)),
     ...[`trainer`, `merchant`, `banker`, `tecela`].map((k) => F(CITY_MAP[k][0], CITY_MAP[k][1], 32, 28)),
     F(CITY_MAP.portal[0], CITY_MAP.portal[1], 40, 24),
+    ...[`vale`, `castelo`].map((k) => F(CITY_MAP[k][0], CITY_MAP[k][1] - 12, 96, 20)),
+    ...CITY_MAP.pecas.map(([x, y, f]) => (f === `av-grandes` ? F(x, y - 6, 26, 14) : F(x, y - 10, 46, 20))),
     F(CITY_MAP.porta[0], CITY_MAP.porta[1] - 12, 84, 20),
     F(CITY_MAP.santa[0], CITY_MAP.santa[1] - 16, 74, 34),
   ];
@@ -639,6 +734,20 @@ function en(e, lugar) {
       });
     });
     placa(dx, dy - 112, `Labirinto`, dy + 2);
+    // os portais das aventuras: um arco de cipó no bosque claro e um portão gótico entre túmulos
+    for (let [x, y, f, q, esc] of CITY_MAP.pecas) a(e.add.image(x, y + 4, f, typeof q == `string` ? base.AV_FR[q] : q).setOrigin(0.5, 1).setScale(esc).setDepth(y));
+    [[`vale`, 0, 0x9fe85a, `Vale das Runas`, CITY_MAP.luzesVale, 0xc8ff8a], [`castelo`, 1, 0xff3a4a, `Castelo Carmesim`, CITY_MAP.luzesCastelo, 0xff7a6a]].forEach(([k, q, cor, nome, luzes, corV]) => {
+      let [x, y] = CITY_MAP[k],
+        halo = luz(x, y - 50, cor, 2.2, 2.2, 0.3, y + 1),
+        poca = luz(x, y + 10, cor, 2.6, 0.8, 0.3, X + 1);
+      a(e.add.image(x, y + 4, `av-arcos`, q).setOrigin(0.5, 1).setScale(PIXEL * 1.15).setDepth(y));
+      ups.push((t) => (halo.setAlpha(0.26 + 0.12 * Math.sin(t / 500 + q)), poca.setAlpha(0.28 + 0.1 * Math.sin(t / 700))));
+      luzes.forEach(([u, v], i) => {
+        let f = a(e.add.sprite(u, v, `tiros`, 9).setScale(PIXEL).setTint(corV).setDepth(v + 40));
+        ups.push((t) => f.setPosition(u + Math.sin(t / 1500 + i * 2) * 30, v - 30 + Math.sin(t / 900 + i * 3) * 14).setAlpha(0.45 + 0.45 * Math.sin(t / 560 + i * 1.7)));
+      });
+      placa(x, y - 158, nome, y + 2);
+    });
   } else {
     a(e.add.image(0, 0, labTextura(e)).setOrigin(0, 0).setScale(PIXEL).setDepth(X));
     // escuridão em degraus que acompanha o herói
@@ -849,7 +958,25 @@ function er(e, t, n) {
   let r = 1 - (1 - E.followLerp) ** (n * 60);
   return e + (t - e) * r;
 }
-var tr = [`vanguard`, `reaper`, `arcanist`],
+// As três primeiras são as iniciais; as outras se liberam nas aventuras e usam as armas de uma inicial (`ARMA_DE`).
+const CLASSES_INICIAIS = [`vanguard`, `reaper`, `arcanist`],
+  ARMA_DE = { templar: `vanguard`, hunter: `reaper`, druid: `arcanist` },
+  armaDe = (c) => ARMA_DE[c] ?? c,
+  classeLivre = (p, c) => CLASSES_INICIAIS.includes(c) || (p.classesLivres ?? []).includes(c),
+  serveNaClasse = (d, c) => !d.classRestriction || d.classRestriction === armaDe(c),
+  nomesDaArma = (c) => tr.filter((x) => armaDe(x) === c).map((x) => nr[x].name).join(`, `);
+// Árvore das classes de aventura: em cada ramo, um nó pede dois pontos no anterior. Os IDs (`t_1`, `t_2`…) ficam no save.
+function arvoreNova(cls, pre, nos) {
+  let ant = {};
+  return nos.map(([branch, name, maxRank, perRank, cond], i) => {
+    let id = `${pre}_${i + 1}`,
+      requires = ant[branch] ? [{ skillId: ant[branch], rank: 2 }] : [];
+    ant[branch] = id;
+    let [[k, v]] = Object.entries(perRank);
+    return { id, name, description: `${modTxt(k, v)} por ponto`, branch, cls, maxRank, costPerRank: 1, requires, perRank, ...(cond ? { cond } : {}) };
+  });
+}
+var tr = [`vanguard`, `reaper`, `arcanist`, `templar`, `druid`, `hunter`],
   nr = {
     vanguard: {
       id: `vanguard`,
@@ -920,6 +1047,66 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
         description: `+12% de chance de efeito elemental e +10% de vida máxima.`,
         modifiers: { effectChancePct: 12, maxHpPct: 10 },
       },
+    },
+    templar: {
+      id: `templar`,
+      name: `Templário`,
+      description: `Espada e fé. A cada três golpes, uma onda sagrada atravessa os inimigos.`,
+      accentColor: `#e8c860`,
+      weaponType: `sword`,
+      baseWeaponItemId: `weapon_vanguard_iron_sword`,
+      baseAttributes: { strength: 6, agility: 3, intellect: 2, vitality: 6 },
+      onde: `Complete a história do Vale das Runas`,
+      activeAbility: {
+        id: `templar_ground`,
+        name: `Solo Consagrado`,
+        description: `Consagra o chão por 6 s: cura você, fere quem entrar e reduz 25% do dano recebido lá dentro.`,
+        cooldownSeconds: 11,
+        durationSeconds: 6,
+        damageMultiplier: 0.75,
+        effect: `consagrar`,
+      },
+      passive: { name: `Voto de Aço`, description: `+10% de vida máxima, +10 de defesa e 1% do dano causado vira vida.`, modifiers: { maxHpPct: 10, defensePct: 10, lifestealPct: 1 } },
+    },
+    druid: {
+      id: `druid`,
+      name: `Druida`,
+      description: `Sementes que perseguem o alvo, raízes que prendem e cura.`,
+      accentColor: `#6fbf4a`,
+      weaponType: `staff`,
+      baseWeaponItemId: `weapon_arcanist_oak_staff`,
+      baseAttributes: { strength: 1, agility: 3, intellect: 6, vitality: 5 },
+      onde: `Recupere a segunda runa do Vale das Runas`,
+      activeAbility: {
+        id: `druid_roots`,
+        name: `Abraço da Mata`,
+        description: `Raízes prendem todos em volta por 2,2 s e ferem. Cura 12% da sua vida.`,
+        cooldownSeconds: 10,
+        durationSeconds: 0,
+        damageMultiplier: 2.6,
+        effect: `raizes`,
+      },
+      passive: { name: `Seiva`, description: `+12% de vida máxima, 2% do dano vira vida e +8% de chance de efeito elemental.`, modifiers: { maxHpPct: 12, lifestealPct: 2, effectChancePct: 8 } },
+    },
+    hunter: {
+      id: `hunter`,
+      name: `Caçador`,
+      description: `Corrente longa que fura a fila; a ponta fere mais. Rápido e certeiro.`,
+      accentColor: `#c8503a`,
+      weaponType: `scythe`,
+      baseWeaponItemId: `weapon_reaper_iron_scythe`,
+      baseAttributes: { strength: 4, agility: 6, intellect: 1, vitality: 4 },
+      onde: `Derrote o Conde no Castelo Carmesim`,
+      activeAbility: {
+        id: `hunter_barrage`,
+        name: `Tempestade de Adagas`,
+        description: `Três voltas de adagas saem em todas as direções e atravessam os inimigos. Você fica intocável enquanto lança.`,
+        cooldownSeconds: 9,
+        durationSeconds: 0.6,
+        damageMultiplier: 1.1,
+        effect: `adagas`,
+      },
+      passive: { name: `Instinto`, description: `+10% de crítico, esquiva 15% mais rápida e 1,5% do dano vira vida.`, modifiers: { critChancePct: 10, dashCooldownReductionPct: 15, lifestealPct: 1.5 } },
     },
   },
   rr = {
@@ -1329,6 +1516,42 @@ var tr = [`vanguard`, `reaper`, `arcanist`],
       requires: [{ skillId: `a_hp`, rank: 2 }],
       perRank: { lifestealPct: 3 },
     },
+    ...arvoreNova(`templar`, `t`, [
+      [`ataque`, `Lâmina Jurada`, 5, { damagePct: 6 }],
+      [`ataque`, `Zelo`, 4, { attackSpeedPct: 5 }],
+      [`ataque`, `Juízo`, 3, { critChancePct: 5 }],
+      [`ataque`, `Punição Divina`, 3, { damagePct: 9 }, { type: `boss`, value: 1, label: `Derrotar o chefe 1` }],
+      [`utilidade`, `Braço Longo`, 3, { rangePct: 8 }],
+      [`utilidade`, `Prece`, 4, { cooldownReductionPct: 6 }],
+      [`utilidade`, `Marcha`, 3, { dashCooldownReductionPct: 8 }],
+      [`sobrevivencia`, `Fé Inabalável`, 5, { maxHpPct: 4 }],
+      [`sobrevivencia`, `Escudo da Ordem`, 4, { defensePct: 5 }],
+      [`sobrevivencia`, `Comunhão`, 3, { lifestealPct: 1 }],
+    ]),
+    ...arvoreNova(`druid`, `d`, [
+      [`ataque`, `Semente Bruta`, 5, { damagePct: 6 }],
+      [`ataque`, `Brotar`, 4, { attackSpeedPct: 5 }],
+      [`ataque`, `Clima Vivo`, 4, { effectChancePct: 6 }],
+      [`ataque`, `Espinho Certo`, 2, { critChancePct: 6 }, { type: `boss`, value: 1, label: `Derrotar o chefe 1` }],
+      [`utilidade`, `Vento a Favor`, 3, { rangePct: 8 }],
+      [`utilidade`, `Raiz Rápida`, 4, { cooldownReductionPct: 7 }],
+      [`utilidade`, `Pés de Cervo`, 3, { dashCooldownReductionPct: 8 }],
+      [`sobrevivencia`, `Tronco`, 5, { maxHpPct: 4 }],
+      [`sobrevivencia`, `Casca`, 4, { defensePct: 4 }],
+      [`sobrevivencia`, `Orvalho`, 3, { lifestealPct: 2 }],
+    ]),
+    ...arvoreNova(`hunter`, `h`, [
+      [`ataque`, `Ponta de Prata`, 5, { damagePct: 7 }],
+      [`ataque`, `Olho do Caçador`, 3, { critChancePct: 5 }],
+      [`ataque`, `Mão Leve`, 4, { attackSpeedPct: 6 }],
+      [`ataque`, `Sangue do Conde`, 3, { damagePct: 9 }, { type: `boss`, value: 2, label: `Derrotar o chefe 2` }],
+      [`utilidade`, `Corrente Longa`, 3, { rangePct: 8 }],
+      [`utilidade`, `Rolamento`, 3, { dashCooldownReductionPct: 9 }],
+      [`utilidade`, `Arsenal`, 4, { cooldownReductionPct: 6 }],
+      [`sobrevivencia`, `Casaco Grosso`, 4, { defensePct: 5 }],
+      [`sobrevivencia`, `Fôlego`, 4, { maxHpPct: 5 }],
+      [`sobrevivencia`, `Vingança`, 3, { lifestealPct: 2 }],
+    ]),
   ],
   or = { sellRatio: 0.5, minSellValue: 1, maxQuantityPerTransaction: 99 },
   sr = Object.freeze([
@@ -1795,8 +2018,9 @@ var dr = `material-boss-shard`,
       };
     }
     for (let t of si) {
-      let lv = bossLevel(+t.bossId.slice(5)),
-        n = itemStats(t.slot === `weapon` && t.classId ? ITEM_W.weapon[t.classId] : ITEM_W[t.slot].base, lv);
+      let portao = +t.bossId.slice(5),
+        lv = bossLevel(portao),
+        n = itemStats(t.slot === `weapon` ? BOSS_W.weapon[t.classId] : BOSS_W[t.slot], lv);
       e[t.id] = {
         id: t.id,
         name: t.name,
@@ -1806,7 +2030,10 @@ var dr = `material-boss-shard`,
         stackMax: 1,
         stats: n,
         price: 0,
-        value: itemPrice(t.slot, lv),
+        value: Math.round(itemPrice(t.slot, lv) * BOSS_PRECO),
+        mods: bossMods(t.slot, portao),
+        don: DONS[t.slot]?.[portao - 1],
+        chefe: portao,
         unique: !0,
         ...(t.classId ? { classRestriction: t.classId } : {}),
       };
@@ -2043,6 +2270,8 @@ CHEFE_SHEETS.forEach((file, i) => {
     anims: { idle: q(0, 3, 6, true), walk: q(4, 9, 9, true), cast: q(10, 12, 7), attack: q(13, 16, 12), hurt: q(17, 18, 12), death: q(19, 25, 8) },
   };
 });
+// Cores dos golpes dos chefes das aventuras (11 a 19). Eles usam os sprites de monstros e chefes que já existem.
+const CHEFE_AV_COR = { 11: 0x8fe05a, 12: 0x5ac8ff, 13: 0xff8a2a, 14: 0xb48cff, 15: 0x9fc0ff, 16: 0xc05cf0, 17: 0xf2c43a, 18: 0xff4a5a, 19: 0xff2a3a };
 // Totem que protege os chefes: um desenho parado.
 {
   let q = { file: `assets/bosses/totem.png`, fw: 48, fh: 64, start: 0, end: 0, fps: 1, loop: true };
@@ -2269,7 +2498,9 @@ const MOD_GLYPH = {
   cooldownReductionPct: `cooldown`, maxHpPct: `hp`, defensePct: `defense`, lifestealPct: `leech`, effectChancePct: `effect`,
 };
 const skillGlyph = (x) => MOD_GLYPH[Object.keys(x.perRank)[0]] ?? `effect`;
-const CLASS_WEAPON_FAM = { vanguard: `sword`, reaper: `scythe`, arcanist: `staff` };
+const CLASS_WEAPON_FAM = { vanguard: `sword`, reaper: `scythe`, arcanist: `staff`, templar: `sword`, druid: `staff`, hunter: `scythe` };
+const CLASS_ICO = { templar: 8, druid: 5, hunter: 13 }; // arma que representa a classe; as iniciais usam a 3
+const classeIco = (c, lado = 40) => icoEl(CLASS_WEAPON_FAM[c], CLASS_ICO[c] ?? 3, lado);
 const loadSheet = (src) => {
   let i = new Image();
   return ((i.src = src), i);
@@ -2311,9 +2542,11 @@ function icUrl(id) {
   return cellUrl(id, iconCell(id));
 }
 // <img> de uma célula de icones.png (glifos, moedas, silhuetas).
+// Ícones dos poderes das aventuras: bumerangue, raízes, fada, chicote, água benta e morcegos (células já existentes).
+const PODER_CEL = [45, 158, 282, 43, 92, 102];
 function icoEl(fam, i = 0, size = 32, cls = ``) {
   let k = fam === `glyph` && typeof i == `string` ? GLYPH[i] : i,
-    u = cellUrl(`${fam}#${k}`, { img: ICONES_IMG, cell: icone(fam, k), size: 32, cols: ICONE_COLS }),
+    u = cellUrl(`${fam}#${k}`, { img: ICONES_IMG, cell: fam === `cel` ? k : fam === `poder` && k > 11 ? PODER_CEL[k - 12] : icone(fam, k), size: 32, cols: ICONE_COLS }),
     el = document.createElement(`img`);
   u && (el.src = u);
   el.width = el.height = size;
@@ -2436,10 +2669,10 @@ function fillItemTip(t, itemId, o = {}) {
       return n;
     };
   t.replaceChildren(line(d.name, `font-weight:bold;color:${RARITY_COLOR[rar] || `#fff`}`));
-  t.append(line(`${SLOT_LABEL[d.slot || d.type] || ``} · ${RARITY_LABEL[rar] || rar}${d.classRestriction ? ` · ${nr[d.classRestriction].name}` : ``}`, `font-size:11px;color:#9a93b5`));
+  t.append(line(`${SLOT_LABEL[d.slot || d.type] || ``} · ${RARITY_LABEL[rar] || rar}${d.classRestriction ? ` · ${nomesDaArma(d.classRestriction)}` : ``}`, `font-size:11px;color:#9a93b5`));
   let p = TIP_PROFILE?.(),
     cur = null;
-  if (p && d.slot && !o.equipped && (!d.classRestriction || d.classRestriction === p.classId)) {
+  if (p && d.slot && !o.equipped && serveNaClasse(d, p.classId)) {
     let keys = d.slot === `accessory` ? ACC_SLOTS : [d.slot];
     // acessório: compara com o espaço que receberia o item
     cur = keys.some((k) => !p.equipment[k]) ? {} : ea[p.equipment[keys[0]].itemId]?.stats || {};
@@ -2460,6 +2693,14 @@ function fillItemTip(t, itemId, o = {}) {
       box.append(row);
     }
     cur && box.append(line(`Entre parênteses: diferença para o equipado`, `font-size:10px;color:#8a83a6;margin-top:3px`));
+    t.append(box);
+  }
+  if (d.mods) {
+    let box = line(``, `margin-top:6px;border-top:1px solid #333;padding-top:4px;color:#9fe0b0`);
+    for (let [k, v] of Object.entries(d.mods)) box.append(line(modTxt(k, v)));
+    d.don && box.append(line(d.don[0], `margin-top:5px;font-weight:bold;color:#f2c46b`), line(d.don[1], `color:#e8d9b8`));
+    let on = p && conjuntoAtivo(p.equipment) === d.chefe;
+    box.append(line(`Conjunto (3 peças deste chefe): ${Object.entries(CONJUNTO).map(([k, v]) => modTxt(k, v)).join(`, `)}`, `margin-top:5px;font-size:11px;color:${on ? `#7fd18a` : `#8a83a6`}`));
     t.append(box);
   }
   let rel = ri.get(itemId);
@@ -2793,8 +3034,8 @@ var ca = [
                 Z(
                   `button`,
                   {
-                    class: `icon-btn${cur ? ` on` : ``}`,
-                    title: c.name,
+                    class: `icon-btn${cur ? ` on` : ``}${classeLivre(p, id) ? `` : ` off`}`,
+                    title: classeLivre(p, id) ? c.name : `${c.name}: ${c.onde}`,
                     type: `button`,
                     onclick: () => {
                       if (cur) return;
@@ -2806,7 +3047,7 @@ var ca = [
                         render());
                     },
                   },
-                  icoEl(CLASS_WEAPON_FAM[id], 3, 40),
+                  classeIco(id),
                 ),
               );
             }
@@ -2814,6 +3055,7 @@ var ca = [
               t.body.append(
                 Z(`p`, {}, `${cls.name}: ${cls.description}`),
                 Z(`p`, {}, `Tickets de troca: ${this.s.tickets()}`),
+                ...tr.filter((id) => !classeLivre(p, id)).map((id) => Z(`p`, { class: `falta` }, `${nr[id].name}: ${nr[id].onde}.`)),
               ));
           } else if (tab === `atributos`) {
             t.body.append(Z(`h3`, {}, `Pontos disponíveis: ${p.unspentAttributePoints}`));
@@ -2851,7 +3093,7 @@ var ca = [
                         ((sub = id), render());
                       },
                     },
-                    icoEl(CLASS_WEAPON_FAM[id], 3, 40),
+                    classeIco(id),
                   ),
                 ),
                 ia(
@@ -3151,7 +3393,7 @@ var ca = [
       n();
     }
     canEquip(d) {
-      return !!d.slot && (!d.classRestriction || d.classRestriction === this.s.getProfile().classId);
+      return !!d.slot && serveNaClasse(d, this.s.getProfile().classId);
     }
     confirmDrop(id) {
       let run = this.s.inRun();
@@ -3270,7 +3512,7 @@ var ca = [
     showShop(e) {
       let t = this.open(`Loja`, { wide: !0, onClose: e }),
         tab = `weapon`,
-        cls = this.s.getProfile().classId,
+        cls = armaDe(this.s.getProfile().classId),
         n = () => {
           hideItemTip();
           let gold = this.s.getProfile().bankGold,
@@ -3286,11 +3528,11 @@ var ca = [
               Z(
                 `div`,
                 { class: `cls-row` },
-                ...tr.map((id) =>
+                ...CLASSES_INICIAIS.map((id) =>
                   Z(
                     `button`,
-                    { class: `icon-btn${cls === id ? ` on` : ``}`, title: nr[id].name, type: `button`, onclick: () => ((cls = id), n()) },
-                    icoEl(CLASS_WEAPON_FAM[id], 3, 40),
+                    { class: `icon-btn${cls === id ? ` on` : ``}`, title: nomesDaArma(id), type: `button`, onclick: () => ((cls = id), n()) },
+                    classeIco(id),
                   ),
                 ),
               ),
@@ -3410,13 +3652,13 @@ var ca = [
         step2 = (gender) => {
           (b.replaceChildren(), b.append(Z(`p`, {}, `Escolha a classe inicial:`)));
           let list = Z(`div`, { class: `option-list` });
-          for (let id of tr) {
+          for (let id of CLASSES_INICIAIS) {
             let c = nr[id];
             list.append(
               Z(
                 `button`,
                 { class: `btn option`, type: `button`, onclick: () => (panel.close(), done({ gender: gender, classId: id })) },
-                icoEl(CLASS_WEAPON_FAM[id], 3, 40),
+                classeIco(id),
                 Z(`span`, {}, Z(`strong`, {}, c.name), c.description),
               ),
             );
@@ -3785,6 +4027,7 @@ var nc = class {
     changeClass(e, free) {
       let t = this.requireCity();
       if (!t.ok) return t;
+      if (tr.includes(e) && !classeLivre(this.ports.store.getProfile(), e)) return os(`LOCKED`, `${nr[e].name} ainda não foi liberado: ${nr[e].onde}.`);
       if (!free && this.ports.tickets.count() < 1)
         return os(`NO_TICKET`, `Você precisa de um Ticket de Troca de Classe.`);
       if (!tr.includes(e)) return os(ss.UNKNOWN_CLASS, `Classe desconhecida: ${e}`);
@@ -3984,7 +4227,7 @@ function il(e, t, n) {
     let t = l(m[e]);
     if (!t) continue;
     let { def: n } = t,
-      r = !n.classRestriction || n.classRestriction === i;
+      r = serveNaClasse(n, i);
     if (!slotFits(n.slot, e) || !r || (n.unique && s.has(n.id))) {
       let e = lc(a, t.itemId, t.quantity, n.stackMax);
       e > 0 ? ((c = !0), u(t.itemId, e, n)) : d(n);
@@ -4107,8 +4350,7 @@ var al = class {
       let t = this.getItemDef(e);
       if (!t) return Q(`INVALID_ITEM`, `Item desconhecido: ${e}`);
       if (!t.slot) return Q(`NOT_EQUIPPABLE`, `${t.name} não pode ser equipado`);
-      if (t.classRestriction && t.classRestriction !== this.state.classId)
-        return Q(`CLASS_MISMATCH`, `${t.name} só pode ser usado por ${nr[t.classRestriction].name}.`);
+      if (!serveNaClasse(t, this.state.classId)) return Q(`CLASS_MISMATCH`, `${t.name} só pode ser usado por: ${nomesDaArma(t.classRestriction)}.`);
       let n = nl(this.state.bag),
         r = rl(this.state.bank);
       if (uc(n, e, 1) !== 0) {
@@ -4178,7 +4420,7 @@ var al = class {
         let a = this.state.equipped[i];
         if (!a) continue;
         let o = this.catalog[a.itemId];
-        if (o.classRestriction && o.classRestriction !== e) {
+        if (!serveNaClasse(o, e)) {
           let e = this.stash(n, r, a.itemId, a.quantity, o);
           ((this.state.equipped[i] = null), t.push({ slot: i, location: e }));
         }
@@ -4300,7 +4542,7 @@ var al = class {
       }
       return (this.deps.events.emit(`economy:changed`, { bankGold: t - e }), ol(t - e));
     }
-    settleRun(e, t) {
+    settleRun(e, t, calado = !1) {
       if (typeof e != `string` || e.length === 0) return $(`invalid-run`, `Identificador de run inválido.`);
       if (this.settledRuns.has(e)) return ol({ credited: 0, duplicate: !0 });
       if (!cl(t)) return $(`invalid-amount`, `Moedas da run inválidas.`);
@@ -4314,7 +4556,7 @@ var al = class {
       return (
         this.settledRuns.add(e),
         this.deps.events.emit(`economy:changed`, { bankGold: n }),
-        t > 0 && this.notify(`+${t} moedas depositadas no banco.`, `info`),
+        t > 0 && !calado && this.notify(`+${t} moedas depositadas no banco.`, `info`),
         ol({ credited: t, duplicate: !1 })
       );
     }
@@ -4540,6 +4782,10 @@ var rd = () => ({ ok: !0, value: void 0 }),
           return (this.deps.lugar(`labirinto`), rd());
         case `saida`:
           return (this.deps.lugar(`cidade`), rd());
+        case `aventura`: {
+          let n = this.deps.aventura(e.id);
+          return n.ok ? (this.enterRun(), rd()) : (this.notify(n.message, `warning`), n);
+        }
         case `expedition`:
           return this.startExpedition();
         case `boss`:
@@ -4629,6 +4875,12 @@ var rd = () => ({ ok: !0, value: void 0 }),
       projectileRadius: 6,
       color: 6543103,
     },
+    // `onda` = a cada quantos golpes sai a onda sagrada
+    templar: { id: `longsword`, classId: `templar`, name: `Espada`, kind: `arc`, damage: 19, cooldown: 0.62, range: 98, arcHalfAngle: 1.15, projectileSpeed: 0, projectileRadius: 0, color: 0xffe08a, onda: 3 },
+    // `tiros` sementes por disparo, cada uma com `parte` do dano
+    druid: { id: `staff`, classId: `druid`, name: `Cajado`, kind: `bolt`, damage: 15, cooldown: 0.62, range: 350, arcHalfAngle: 0, projectileSpeed: 300, projectileRadius: 6, color: 0x8fe070, tiros: 3, parte: 0.44, persegue: 4.5 },
+    // corrente: linha reta de `largura`, com a ponta mais forte
+    hunter: { id: `scythe`, classId: `hunter`, name: `Corrente`, kind: `lash`, damage: 19, cooldown: 0.66, range: 178, arcHalfAngle: 0, projectileSpeed: 0, projectileRadius: 0, color: 0xff9a6a, largura: 26 },
   };
 function cd(e) {
   return sd[e] ?? sd.vanguard;
@@ -4661,7 +4913,7 @@ function ef(e) {
     i = lo(nr[e.classId].baseAttributes),
     a = sd[e.classId],
     // Ceifador: a foice usa Força e Agilidade.
-    power = (st, agi) => (a.kind === `bolt` ? st.magicDamage : st.physicalDamage + (a.kind === `sweep` ? agi * 1.5 : 0)),
+    power = (st, agi) => (a.kind === `bolt` ? st.magicDamage : st.physicalDamage + (a.kind === `sweep` || a.kind === `lash` ? agi * 1.5 : 0)),
     o =
       (power(r, e.effectiveAttributes.agility + n.agility) / power(i, nr[e.classId].baseAttributes.agility)) *
       (1 + t.damagePct / 100),
@@ -4703,6 +4955,7 @@ function of(e) {
   if (e === `trainer`) return { ...t, id: e, kind: `trainer` };
   if (e === `shop`) return { ...t, id: e, kind: `shop` };
   if ([`bank`, `tecela`, `labirinto`, `saida`].includes(e)) return { ...t, id: e, kind: e };
+  if (e === `vale` || e === `castelo`) return { ...t, id: e, kind: `aventura` };
   let n = Number(e.replace(`boss-portal-`, ``));
   return { ...t, id: e, kind: `boss`, portal: n };
 }
@@ -4803,6 +5056,7 @@ var sf = class {
           classes: { openTrainer: (e) => this.ui?.showTrainer(e) },
           economy: { openShop: (e) => this.ui?.showShop(e), openBank: (e) => this.ui?.showBank(e), openTecela: (e) => this.ui?.showTecela(e) },
           lugar: (e) => this.vaiPara(e),
+          aventura: (e) => this.startAventura(e),
           events: { subscribe: (e, t) => this.bus.on(e, t), emit: (e, t) => this.bus.emit(e, t) },
         })),
         this.unsubs.push(
@@ -4839,12 +5093,12 @@ var sf = class {
       }));
     }
     // Passa para o perfil só o que ainda não tinha sido guardado.
-    bancaParcial(e, wave) {
+    bancaParcial(e, wave, calado = !1) {
       let b = this.bancado,
         id = `${this.runId}#${++b.n}`,
         ganho = { xp: Math.max(0, e.totalXp - b.xp), coins: Math.max(0, e.runCoins - b.coins), kills: Math.max(0, e.runKills - b.kills) };
       Object.assign(b, { xp: e.totalXp, coins: e.runCoins, kills: e.runKills });
-      this.settleRunResult(id, { totalXp: ganho.xp, runCoins: ganho.coins, runKills: ganho.kills }, wave);
+      this.settleRunResult(id, { totalXp: ganho.xp, runCoins: ganho.coins, runKills: ganho.kills }, wave, calado);
       return ganho;
     }
     get pausada() {
@@ -4957,14 +5211,14 @@ var sf = class {
       this.bus.emit(`expedition:souls`, { souls: eq.filter(Boolean) });
       return (this.store.update((t) => ({ ...t, soulBag: bag, soulEquipped: eq })), tf(void 0));
     }
-    settleRunResult(t, e, wave) {
+    settleRunResult(t, e, wave, calado = !1) {
       this.bankSouls(e.souls || []);
       let r = rf(this.prog(() => this.progression.bankRunProgress({ id: t, xp: e.totalXp })));
       r.ok
         ? r.value.levelsGained > 0 &&
           this.notify(`Nível ${this.store.getProfile().profileLevel}! Distribua seus pontos no Treinador.`, `success`)
         : this.notify(r.message, `warning`);
-      let i = this.economy.settleRun(t, e.runCoins);
+      let i = this.economy.settleRun(t, e.runCoins, calado);
       i.ok || this.notify(i.message, `warning`);
       this.store.update((p) => ({
         ...p,
@@ -5094,9 +5348,44 @@ var sf = class {
         tf(void 0)
       );
     }
+    // ===== Aventuras (Vale das Runas e Castelo Carmesim) =====
+    // O progresso fica em `profile.aventuras[id]`; XP e moedas vão para o perfil a cada passo guardado.
+    startAventura(id) {
+      if (!this.nav) return nf(`no-navigator`, `Navegação indisponível.`);
+      if (this.mode !== `city`) return nf(`busy`, `Já existe uma atividade em andamento.`);
+      ((this.mode = `aventura`), (this.runId = `${id}-${Date.now()}-${++this.runSeq}`), (this.bancado = { xp: 0, coins: 0, kills: 0, n: 0 }));
+      let r = this.currentStats(),
+        p = this.store.getProfile();
+      this.nav.toAventura(id, {
+        bus: this.bus,
+        classId: p.classId,
+        maxHp: r.maxHp,
+        bonuses: r.bonuses,
+        ...this.runLoadout(),
+        progresso: p.aventuras?.[id] ?? null,
+        onGuarda: (prog, t) => this.guardaAventura(id, prog, t),
+        onDescobre: (x) => this.store.update((t) => ({ ...t, descobertas: [...new Set([...(t.descobertas ?? []), x])] })),
+        onClasse: (c) => this.store.update((t) => ({ ...t, classesLivres: [...new Set([...(t.classesLivres ?? []), c])] })),
+        ouro: () => this.store.getProfile().bankGold,
+        onGasta: (v) => this.spendBankGold(v).ok,
+        onSai: () => this.saiAventura(id),
+        onEnd: () => this.saiAventura(id),
+      });
+      return tf(void 0);
+    }
+    guardaAventura(id, prog, t) {
+      if (this.runId === null) return;
+      let b = this.bancado;
+      (t.totalXp > b.xp || t.runCoins > b.coins || t.runKills > b.kills) && this.bancaParcial(t, 0, !0);
+      this.store.update((q) => ({ ...q, aventuras: { ...q.aventuras, [id]: prog } }));
+    }
+    saiAventura(id) {
+      ((this.runId = null), (this.mode = `city`), (this.lugar = `cidade`), (this.portalUsado = id));
+      this.nav?.toCity();
+    }
     runLoadout() {
       let p = this.store.getProfile();
-      return { souls: p.soulEquipped.filter(Boolean), relicId: p.equipment.relic?.itemId ?? null };
+      return { souls: p.soulEquipped.filter(Boolean), relicId: p.equipment.relic?.itemId ?? null, dons: donsDoEquipamento(p.equipment), achados: p.descobertas ?? [] };
     }
     // Equipamento trocado durante a luta passa a valer na hora.
     refreshRun() {
@@ -5182,7 +5471,7 @@ var sf = class {
         classId: e.classId,
         effectiveAttributes: this.classes.getEffectiveAttributes(),
         equipment: e.equipment,
-        modifiers: this.classes.getActiveModifiers(),
+        modifiers: Object.entries(modsDoEquipamento(e.equipment)).reduce((m, [k, v]) => ((m[k] += v), m), this.classes.getActiveModifiers()),
       });
     }
     setProfile(e) {
@@ -5218,7 +5507,7 @@ var sf = class {
         let t = rf(this.inv(() => this.inventory.addItem(e, 1, `manual`)));
         if (!t.ok) return t;
       }
-      t.classRestriction && this.inv(() => this.inventory.onClassChanged(t.classRestriction));
+      t.classRestriction && armaDe(this.inventory.getClassId()) !== t.classRestriction && this.inv(() => this.inventory.onClassChanged(t.classRestriction));
       let n = rf(this.inv(() => this.inventory.equip(e)));
       return n.ok ? tf(void 0) : n;
     }
@@ -5290,6 +5579,8 @@ var uf = class extends l.default.Scene {
       this.load.image(`poste`, `assets/city/poste.png`);
       this.load.image(`arenas`, `assets/exp/arenas.png`);
       this.load.image(`lab-ladrilhos`, `assets/maze/ladrilhos.png`);
+      this.load.spritesheet(`cast-tijolos`, `assets/maze/ladrilhos.png`, { frameWidth: 32, frameHeight: 32 });
+      this.load.spritesheet(`cast-blocos`, `assets/maze/ladrilhos.png`, { frameWidth: 16, frameHeight: 7, spacing: 0 });
       this.load.spritesheet(`portoes`, `assets/maze/portoes.png`, { frameWidth: 96, frameHeight: 96 });
       this.load.spritesheet(`porta`, `assets/maze/porta.png`, { frameWidth: 48, frameHeight: 48 });
       this.load.spritesheet(`braseiro`, `assets/maze/braseiro.png`, { frameWidth: 40, frameHeight: 48 });
@@ -5301,6 +5592,11 @@ var uf = class extends l.default.Scene {
       this.load.spritesheet(`almas`, `assets/sprites/almas.png`, { frameWidth: 32, frameHeight: 32 });
       this.load.spritesheet(`adornos`, `assets/exp/adornos.png`, { frameWidth: 52, frameHeight: 52 });
       this.load.spritesheet(`efeitos`, `assets/sprites/efeitos.png`, { frameWidth: 32, frameHeight: 32 });
+      // recortes de tools/recortar_aventuras.py
+      this.load.spritesheet(`av-pecas`, `assets/aventura/pecas.png`, { frameWidth: 48, frameHeight: 48 });
+      this.load.spritesheet(`av-grandes`, `assets/aventura/grandes.png`, { frameWidth: 112, frameHeight: 144 });
+      this.load.spritesheet(`av-arcos`, `assets/aventura/arcos.png`, { frameWidth: 64, frameHeight: 64 });
+      this.load.image(`av-terreno`, `assets/aventura/terreno.png`);
       (this.load.spritesheet(`portalSwirl`, `assets/city/portal.png`, {
           frameWidth: 48,
           frameHeight: 48,
@@ -5314,7 +5610,7 @@ var uf = class extends l.default.Scene {
       (te(this), ne(this), re(this));
       // pixel art nítida: só os sprites; chão pintado e brilhos continuam suaves
       for (let k of this.textures.getTextureKeys())
-        /^(mon-|hero-|portoes|porta|braseiro|becos|tecela|poderes|bonus|saque|almas|city-ground-map|adornos|efeitos|portais|tiros|poste|statueImg|santaPreta|portalSwirl|knightIdle|vikingIdle|koboldIdle|monSoul|icones)/.test(k) &&
+        /^(av-|cast-|mon-|hero-|portoes|porta|braseiro|becos|tecela|poderes|bonus|saque|almas|city-ground-map|adornos|efeitos|portais|tiros|poste|statueImg|santaPreta|portalSwirl|knightIdle|vikingIdle|koboldIdle|monSoul|icones)/.test(k) &&
           this.textures.get(k).setFilter(l.default.Textures.FilterMode.NEAREST);
       aparaQuadros(this.textures);
       for (let h of HERO.sheets)
@@ -5546,6 +5842,7 @@ var uf = class extends l.default.Scene {
         // longe o bastante do portão para não entrar de novo sem querer
         return { x: q.x, y: q.y + 64 };
       }
+      if (portal === `vale` || portal === `castelo`) return { x: CITY_MAP[portal][0], y: CITY_MAP[portal][1] + 80 };
       return veio === `labirinto` ? { x: CITY_MAP.porta[0], y: CITY_MAP.porta[1] + 36 } : { x: CITY_MAP.spawn[0], y: CITY_MAP.spawn[1] };
     }
     update(e, t) {
@@ -5853,14 +6150,19 @@ var tm = [
   { id: `crit`, glyph: `crit`, name: `Olho Certeiro`, description: `+6% de chance e +12% de dano crítico`, max: 5, add: { crit: 0.06, critDmg: 0.12 } },
   { id: `reach`, glyph: `range`, name: `Alcance`, description: `+9% de alcance e de área dos poderes`, max: 4, add: { range: 0.09 } },
   { id: `mastery`, glyph: `cooldown`, name: `Domínio`, description: `Poderes, habilidade e relíquia recarregam 9% mais rápido`, max: 5, add: { ability: 0.09 } },
-  { id: `multishot`, glyph: `damage`, name: `Projétil Extra`, description: `+1 projétil com 55% do dano`, max: 3, classes: [`arcanist`], add: { shots: 1 } },
-  { id: `war_cry`, glyph: `defense`, name: `Bastião`, description: `−8% de dano recebido e +6% de dano`, max: 4, classes: [`vanguard`], add: { guard: 0.08, dmg: 0.06 } },
-  { id: `reaping`, glyph: `effect`, name: `Marca da Ceifa`, description: `+8% de dano e +4% de crítico`, max: 4, classes: [`reaper`], add: { dmg: 0.08, crit: 0.04 } },
+  { id: `multishot`, glyph: `damage`, name: `Projétil Extra`, description: `+1 projétil com 55% do dano`, max: 3, classes: [`arcanist`, `druid`], add: { shots: 1 } },
+  { id: `war_cry`, glyph: `defense`, name: `Bastião`, description: `−8% de dano recebido e +6% de dano`, max: 4, classes: [`vanguard`, `templar`], add: { guard: 0.08, dmg: 0.06 } },
+  { id: `reaping`, glyph: `effect`, name: `Marca da Ceifa`, description: `+8% de dano e +4% de crítico`, max: 4, classes: [`reaper`, `hunter`], add: { dmg: 0.08, crit: 0.04 } },
   { id: `swift`, glyph: `dash`, name: `Passo Leve`, description: `+6% de velocidade e esquiva 12% mais rápida`, max: 5, add: { speed: 0.06, dash: 0.12 } },
   { id: `vigor`, glyph: `hp`, name: `Vigor`, description: `+12% de vida máxima (cura o mesmo valor)`, max: 5, add: { hp: 0.12 } },
   { id: `hide`, glyph: `defense`, name: `Couro Reforçado`, description: `−4% de dano recebido e regenera 0,2% da vida por segundo`, max: 5, add: { guard: 0.04, regen: 0.002 } },
   { id: `vampire`, glyph: `leech`, name: `Sede de Sangue`, description: `+1,2% do dano causado vira vida`, max: 4, add: { leech: 1.2 } },
   { id: `luck`, glyph: `effect`, name: `Fortuna`, description: `+12% de chance de itens, moedas e bônus`, max: 4, add: { luck: 0.12 } },
+  // `achado`: só aparecem depois de encontradas na aventura indicada
+  { id: `coracao`, glyph: `hp`, name: `Coração do Bosque`, description: `+9% de vida máxima e regenera 0,25% da vida por segundo`, max: 4, achado: `vale`, add: { hp: 0.09, regen: 0.0025 } },
+  { id: `trevo`, glyph: `crit`, name: `Trevo de Quatro Folhas`, description: `+5% de crítico e +10% de sorte`, max: 4, achado: `vale`, add: { crit: 0.05, luck: 0.1 } },
+  { id: `pacto`, glyph: `leech`, name: `Pacto de Sangue`, description: `+13% de dano e +0,6% do dano vira vida`, max: 4, achado: `castelo`, add: { dmg: 0.13, leech: 0.6 } },
+  { id: `ampulheta`, glyph: `cooldown`, name: `Relógio de Areia`, description: `+7% de velocidade de ataque e recargas 7% mais rápidas`, max: 4, achado: `castelo`, add: { haste: 0.07, ability: 0.07 } },
 ];
 // Poderes: agem sozinhos. Do nível 1 ao 5 crescem aos poucos; o nível 6 é a forma final.
 const PODER_POT = [0, 1, 1.35, 1.75, 2.2, 2.7, 3.7],
@@ -5880,11 +6182,22 @@ const PODERES = [
   { id: `santuario`, name: `Santuário`, final: `Solo Sagrado`, cd: 15, desc: `Círculo que cura você e protege de 25% do dano`, up: `Cura mais e dura mais` },
   { id: `fenda`, name: `Fenda do Vazio`, final: `Buraco Negro`, cd: 11, desc: `Suga os inimigos para um ponto e explode`, up: `Mais dano e atração maior` },
   { id: `guarda`, name: `Guarda Espectral`, final: `Égide Imortal`, cd: 17, desc: `Barreira que anula um golpe e explode ao quebrar`, up: `Volta mais rápido e explode mais forte` },
+  // achados do Vale das Runas
+  { id: `bumerangue`, achado: `vale`, name: `Bumerangue Lunar`, final: `Lua Cheia`, cd: 2.4, desc: `Vai e volta, cortando todos nos dois sentidos`, up: `Mais dano e mais bumerangues` },
+  { id: `raizes`, achado: `vale`, name: `Raízes Vivas`, final: `Floresta Faminta`, cd: 4.2, desc: `Raízes brotam sob os inimigos, ferem e prendem`, up: `Mais dano e mais raízes` },
+  { id: `fada`, achado: `vale`, name: `Fada Guardiã`, final: `Corte das Fadas`, cd: 1.1, desc: `Uma fada atira luz e cura você aos poucos`, up: `Mais dano, cura e fadas` },
+  // achados do Castelo Carmesim
+  { id: `chicote`, achado: `castelo`, name: `Chicote Sagrado`, final: `Açoite do Juízo`, cd: 1.6, desc: `Estala dos dois lados e fura a fila inteira`, up: `Mais dano e mais alcance` },
+  { id: `aguabenta`, achado: `castelo`, name: `Água Benta`, final: `Dilúvio Bento`, cd: 3.4, desc: `Frascos quebram e deixam chamas azuis no chão`, up: `Mais dano e mais frascos` },
+  { id: `morcegos`, achado: `castelo`, name: `Enxame de Morcegos`, final: `Noite Viva`, cd: 2.6, desc: `Morcegos caçam os inimigos e trazem vida de volta`, up: `Mais dano e mais morcegos` },
 ];
+const naoAchado = (x, achados) => x.achado && !achados.includes(x.id);
 // Quadros de assets/sprites/poderes.png: [primeiro, quantos]. Séries de 8 são direções (0 = norte, sentido horário).
 // <poderes> gerado por tools/gerar_poderes.py
 const PODER_FR = { lamina: [0, 8], cristal: [8, 8], gelo: [16, 8], flecha: [24, 8], onda: [32, 8], dardo: [40, 4], brasa: [44, 4], veneno: [48, 3], frio: [51, 3], espectro: [54, 3], fenda: [57, 3], tornado: [60, 4], arcano: [64, 4], estouro: [68, 4], santo: [72, 1], pedra: [73, 1], bomba: [74, 1], osso: [75, 3], estrela: [78, 2], acido: [80, 3] };
 // </poderes>
+// Séries dos poderes das aventuras: as mesmas folhas, com outra cor.
+const PODER_ALIAS = { lua: [`lamina`, 0xcfe4ff], raiz: [`osso`, 0x8fce5a], fada: [`arcano`, 0x9fe8ff], luz: [`arcano`, 0xffe58a], bento: [`frio`, 0x8fd0ff] };
 const PODER_IDX = Object.fromEntries(PODERES.map((p, i) => [p.id, i]));
 // Bônus momentâneos: frascos que caem no chão e valem por alguns segundos. A ordem é a de assets/sprites/bonus.png.
 const BONUS = [
@@ -6037,9 +6350,16 @@ const BOSS_KIT = [
   { w: { stomp: 3, summon: 2, slam: 2, charge: 1, cross: 2 }, fase: { 1: { totem: 6 }, 2: { wall: 3 }, 3: { nova: 6, mark: 2 } }, keep: 0, speed: 0.85 },
   { w: { pull: 3, fan: 2, blink: 1, slam: 1, orbs: 2 }, fase: { 1: { laser: 3, clones: 4 }, 2: { spiral: 3, totem: 4 }, 3: { nova: 7 } }, keep: 120, speed: 1.05 },
   { w: { rain: 2, fan: 2, pull: 2, stomp: 1, orbs: 2, cross: 2 }, fase: { 1: { totem: 7, laser: 3, wall: 2 }, 2: { clones: 6, spiral: 3, mark: 3 }, 3: { nova: 8, pools: 2, blink: 2 }, 4: { spiral: 3, laser: 3, nova: 4 } }, keep: 140, speed: 1.05 },
+  // chefes do Vale das Runas (11 a 14); os do Castelo (15 a 19) têm golpes próprios em castelo.js
+  { w: { stomp: 3, fan: 2, pools: 2, summon: 2 }, fase: { 1: { rain: 3 }, 2: { spiral: 2 } }, keep: 0, speed: 0.55 },
+  { w: { charge: 4, slam: 2, volley: 2, rain: 1 }, fase: { 1: { wall: 3 }, 2: { orbs: 2, stomp: 2 } }, keep: 0, speed: 1.15 },
+  { w: { fan: 2, rain: 3, blink: 2, slam: 1 }, fase: { 1: { laser: 3, pools: 2 }, 2: { cross: 2, charge: 2 } }, keep: 150, speed: 1.1 },
+  { w: { slam: 2, cross: 2, volley: 2, charge: 2, mark: 1 }, fase: { 1: { totem: 5, spiral: 2 }, 2: { clones: 4, laser: 3, nova: 5 } }, keep: 60, speed: 1.05 },
 ];
+// Golpe que não está em BOSS_MOVES (os do Castelo) diz a própria pose.
+const b_anim = (b) => b.poseGolpe ?? `cast`;
 // Cor dos golpes: a do chefe do portão ou a do tipo de monstro.
-const e_glow = (b) => (b.skin.startsWith(`chefe`) ? oi.get(b.design).palette.accent : SOUL_TIPOS[b.design - 1].cor);
+const e_glow = (b) => CHEFE_AV_COR[b.design] ?? (b.skin.startsWith(`chefe`) ? oi.get(b.design).palette.accent : SOUL_TIPOS[b.design - 1].cor);
 const PORTAL_ARENA_R = 520;
 // Trocas de fase, em fração da vida.
 const bossMarcas = (portal) => (portal >= 10 ? [0.8, 0.6, 0.4, 0.2] : portal >= 7 ? [0.75, 0.5, 0.25] : [0.66, 0.33]);
@@ -6106,6 +6426,11 @@ var dm = class {
     escudos = 0;
     colheita = 0;
     colheitaT = 0;
+    dons = {}; // número do chefe da arma e da armadura equipadas
+    donT = {}; // relógios dos dons
+    achados = [];
+    adagas = null;
+    aventura = null; // preenchido pelas aventuras (Vale e Castelo)
     trocas = 2; // trocas das opções de melhoria
     almas = soulSoma([]);
     ended = !1;
@@ -6123,6 +6448,8 @@ var dm = class {
       this.bossCount = 0;
       this.base = { ...RUN_BASE, ...(e.bonuses || {}) };
       this.relicId = e.relicId ?? null;
+      this.dons = e.dons ?? {};
+      this.achados = e.achados ?? [];
       this.almas = soulSoma(e.souls || []);
       this.recalc();
       ((this.player = {
@@ -6144,10 +6471,14 @@ var dm = class {
         (this.projectiles = Array.from({ length: sp.maxProjectiles }, lm)),
         e.boss ? this.beginPortalFight(e.boss) : e.salvo ? this.restaura(e.salvo) : this.beginWave(Math.max(1, e.startWave ?? 1)),
         this.push({ type: `health`, current: this.player.hp, max: this.maxHp }),
-        this.push({ type: `run-xp`, current: this.runXp, needed: cp(this.runLevel), level: this.runLevel }));
+        this.push({ type: `run-xp`, current: this.runXp, needed: this.xpNivel(this.runLevel), level: this.runLevel }));
     }
     get maxHp() {
       return this.baseMaxHp + this.mods.maxHpBonus;
+    }
+    // XP para sair do nível `n` da partida (as aventuras têm a própria curva).
+    xpNivel(n) {
+      return cp(n);
     }
     trackPlayer(e, t) {
       let p = this.player,
@@ -6177,15 +6508,17 @@ var dm = class {
       m.maxHpBonus = Math.round(this.baseMaxHp * (u.hp + (3.5 * s.ossos) / 100));
       m.extraProjectiles = u.shots;
       m.effectChance = Math.min(0.6, b.effectChance + u.effect);
-      m.regen = u.regen + (0.12 * s.mare) / 100;
+      m.regen = u.regen + (0.12 * s.mare) / 100 + (this.dons?.armadura === 6 ? 0.008 : 0);
       m.luck = 1 + u.luck;
     }
     // Trocar equipamento no meio da expedição vale na hora.
-    setBase({ maxHp, bonuses, relicId }) {
+    setBase({ maxHp, bonuses, relicId, dons, achados }) {
       let k = this.player.hp / this.maxHp;
       this.baseMaxHp = maxHp;
       this.base = { ...RUN_BASE, ...bonuses };
       this.relicId = relicId ?? null;
+      dons && (this.dons = dons);
+      achados && (this.achados = achados);
       this.recalc();
       this.player.hp = Math.max(1, Math.min(this.maxHp, this.maxHp * k));
       this.push({ type: `health`, current: this.player.hp, max: this.maxHp });
@@ -6263,6 +6596,7 @@ var dm = class {
           this.tickFeixes(n),
           this.tickZonas(n),
           this.tickPoderes(n),
+          this.tickDons(n),
           this.tickBonus(n),
           this.updateProjectiles(n));
       }
@@ -6316,7 +6650,12 @@ var dm = class {
         this.estouraGuarda();
         return !1;
       }
-      let i = Math.max(1, Math.round(e * this.mods.incomingDamageMult * (this.buffs.guard > 0 ? 0.68 : 1) * (this.noSantuario ? 0.75 : 1)));
+      if (this.dons.armadura === 3 && this.rng.next() < 0.15) {
+        r.invuln = 0.35;
+        this.addEffect({ kind: `damage`, x: r.x, y: r.y - 20, life: 0.6, color: 0xd9c7ff, text: `Eco` });
+        return !1;
+      }
+      let i = Math.max(1, Math.round(e * this.mods.incomingDamageMult * (this.dons.armadura === 8 && r.hp < this.maxHp * 0.4 ? 0.65 : 1) * (this.buffs.guard > 0 ? 0.68 : 1) * (this.noSantuario ? 0.75 : 1)));
       ((r.hp = Math.max(0, r.hp - i)), (r.invuln = op.invulnSeconds));
       let a = Math.hypot(r.x - t, r.y - n) || 1;
       ((r.kbX += ((r.x - t) / a) * op.knockback), (r.kbY += ((r.y - n) / a) * op.knockback));
@@ -6324,6 +6663,7 @@ var dm = class {
       this.push({ type: `health`, current: r.hp, max: this.maxHp });
       this.push({ type: `ferido`, k: i / this.maxHp });
       r.hp <= 0 && (this.tryRebirth() || this.end(`death`));
+      this.ended || this.donFerido();
       // Muralha devolve parte do golpe
       quem?.active && this.almas.muralha > 0 && this.damageEnemy(quem, (i * 0.4 * this.almas.muralha) / 1, r.x, r.y);
       return !0;
@@ -6343,7 +6683,7 @@ var dm = class {
         kinds = Object.keys(ACC_KINDS),
         id =
           slot === `weapon`
-            ? `drop_weapon_${this.classId}_${tier}`
+            ? `drop_weapon_${armaDe(this.classId)}_${tier}`
             : slot === `accessory`
               ? `drop_acc_${kinds[Math.floor(this.rng.next() * kinds.length)]}_${tier}`
               : `drop_${slot}_${tier}`;
@@ -6536,7 +6876,8 @@ var dm = class {
         (i.clone = !1),
         (i.lamT = 0),
         (i.horde = !1),
-        (i.skin = null),
+        (i.skin = i.tinta = i.dorme = null),
+        (i.forte = i.semPremio = !1),
         (i.archetype = e),
         (i.x = t),
         (i.y = n),
@@ -6891,7 +7232,8 @@ var dm = class {
         this.addEffect({ kind: h.shape === `line` ? `fenda` : `quake`, len: h.len, w: h.w, x: h.x, y: h.y, radius: h.r, r0: h.r0, shape: h.shape, angle: h.ang, halfArc: h.half, life: 0.35, color: h.color });
         if (h.friendly) {
           h.osso && this.addEffect({ kind: `sobe`, fr: `osso`, x: h.x, y: h.y, life: 0.5 });
-          for (let m of this.enemies) m.active && this.hazardHits(h, m.x, m.y, m.radius) && this.damageEnemy(m, h.dmg, h.x, h.y);
+          h.raiz && this.addEffect({ kind: `sobe`, fr: `raiz`, x: h.x, y: h.y, life: 0.7 });
+          for (let m of this.enemies) m.active && this.hazardHits(h, m.x, m.y, m.radius) && (h.prende && this.stun(m, h.prende), this.damageEnemy(m, h.dmg, h.x, h.y));
           h.fogo && this.addZona({ tipo: `fogo`, amigo: !0, x: h.x, y: h.y, r: h.r * 0.9, t: 3, dano: h.dmg * 0.12 });
         } else {
           h.r >= 120 && this.push({ type: `shake`, power: 0.006 });
@@ -6906,6 +7248,15 @@ var dm = class {
     }
     tryRebirth() {
       let r = this.relicDef;
+      if (this.dons.armadura === 10 && !this.donT.reserva) {
+        let p = this.player;
+        ((this.donT.reserva = 1), (p.hp = this.maxHp), (p.invuln = 2.5));
+        this.clearHostileShots();
+        this.addEffect({ kind: `burst`, x: p.x, y: p.y, radius: 180, life: 0.6, color: 0xc86bff });
+        this.push({ type: `health`, current: p.hp, max: this.maxHp });
+        this.push({ type: `notice`, text: `Coração Reserva: você voltou!` });
+        return !0;
+      }
       if (this.rebirthUsed || r?.effect.kind !== `ember-rebirth`) return !1;
       this.rebirthUsed = !0;
       let p = this.player;
@@ -7059,7 +7410,7 @@ var dm = class {
     }
     moveEnemy(e, t, n, r) {
       // contorna a estátua da santa em vez de empacar nela
-      if (r > 0 && !this.portalBoss && Math.abs(e.x) < 90 && Math.abs(e.y - SANTA.y) < 90 && !arenaLivre(e.x + t * 16, e.y + n * 16)) {
+      if (r > 0 && !this.portalBoss && !this.aventura && Math.abs(e.x) < 90 && Math.abs(e.y - SANTA.y) < 90 && !arenaLivre(e.x + t * 16, e.y + n * 16)) {
         let lado = 1.25 * e.strafeSign,
           c = Math.cos(lado),
           q = Math.sin(lado);
@@ -7093,8 +7444,14 @@ var dm = class {
           (c.hostile = s),
           (c.ghost = !1),
           (c.homing = 0),
+          (c.volta = 0),
+          (c.voltou = !1),
+          (c.cura = 0),
+          (c.g = 0),
           (c.fura = null),
           (c.lento = 0),
+          (c.peso = 0),
+          (c.passa = c.bento = !1),
           (c.spr = null),
           (c.color = color),
           (c.crit = crit),
@@ -7106,9 +7463,21 @@ var dm = class {
       for (let n of this.projectiles) {
         if (!n.active || (n.hostile && (this.buffs.timeStop > 0 || this.boons.gelo > 0))) continue;
         n.homing && this.persegue(n, e);
+        if (n.volta && n.life < n.volta) {
+          // bumerangue: na volta persegue o herói e corta todos de novo
+          n.voltou || ((n.voltou = !0), n.fura.clear());
+          let dx = t.x - n.x,
+            dy = t.y - n.y,
+            d = Math.hypot(dx, dy) || 1;
+          if (d < 24) {
+            n.active = !1;
+            continue;
+          }
+          ((n.vx = (dx / d) * 430), (n.vy = (dy / d) * 430));
+        }
         ((n.x += n.vx * e), (n.y += n.vy * e), (n.life -= e));
-        let r = Math.hypot(n.x, n.y) > (this.arenaR || ARENA_R) + 80;
-        if (n.life <= 0 || r) n.active = !1;
+        let r = Math.hypot(n.x, n.y) > (this.raioMundo || this.arenaR || ARENA_R) + 80;
+        if (n.life <= 0 || r || (this.aventura && this.bateParede(n))) n.active = !1;
         else if (n.hostile)
           Math.hypot(t.x - n.x, t.y - n.y) <= op.radius + n.radius &&
             ((n.active = !1), this.damagePlayer(n.damage, n.x, n.y));
@@ -7119,7 +7488,7 @@ var dm = class {
                 (n.fura.add(e), n.lento && (e.chill = Math.max(e.chill, n.lento)), this.damageEnemy(e, n.damage, n.x, n.y));
                 continue;
               }
-              (this.damageEnemy(e, n.damage, n.x, n.y, { crit: n.crit, proc: !n.ghost }), (n.active = !1));
+              (this.damageEnemy(e, n.damage, n.x, n.y, { crit: n.crit, proc: !n.ghost }), n.cura && this.healPlayer(this.maxHp * n.cura), (n.active = !1));
               break;
             }
       }
@@ -7131,6 +7500,12 @@ var dm = class {
           (this.fireWeapon() &&
             ((t.attackCooldown = (this.weapon.cooldown * this.mods.cooldownMult) / (this.boons.pressa > 0 ? 1.35 : 1)), (t.attackId = (t.attackId || 0) + 1), this.aposAtaque())));
     }
+    // Direção do golpe: o inimigo mais próximo ao alcance. As aventuras trocam por mira manual.
+    mira(r) {
+      let p = this.player,
+        i = this.nearestEnemy(p.x, p.y, r);
+      return i ? Math.atan2(i.y - p.y, i.x - p.x) : null;
+    }
     fireWeapon(eco = 1) {
       let e = this.player,
         t = this.weapon,
@@ -7141,9 +7516,8 @@ var dm = class {
         r = t.range * this.mods.rangeMult;
       switch (t.kind) {
         case `arc`: {
-          let i = this.nearestEnemy(e.x, e.y, r);
-          if (!i) return !1;
-          let a = Math.atan2(i.y - e.y, i.x - e.x);
+          let a = this.mira(r);
+          if (a === null) return !1;
           ((e.facingX = Math.cos(a)), (e.facingY = Math.sin(a)));
           for (let i of this.enemies)
             i.active &&
@@ -7171,7 +7545,7 @@ var dm = class {
               Math.hypot(t.x - e.x, t.y - e.y) - t.radius <= r &&
               (this.damageEnemy(t, n * echo, e.x, e.y, o), i++);
           return (
-            i !== 0 &&
+            (i !== 0 || !!this.aventura) &&
             (this.addEffect({
               kind: `sweep`,
               x: e.x,
@@ -7185,11 +7559,28 @@ var dm = class {
             !0)
           );
         }
+        case `lash`: {
+          // corrente: linha reta que fura a fila; quem está na ponta recebe 40% a mais
+          let a = this.mira(r);
+          if (a === null) return !1;
+          let ux = Math.cos(a),
+            uy = Math.sin(a),
+            w = t.largura * this.mods.area;
+          ((e.facingX = ux), (e.facingY = uy));
+          for (let m of this.near(e.x, e.y, r)) {
+            let dx = m.x - e.x,
+              dy = m.y - e.y,
+              l = dx * ux + dy * uy;
+            l > -m.radius && Math.abs(dy * ux - dx * uy) <= w + m.radius && this.damageEnemy(m, n * echo * (l > r * 0.62 ? 1.4 : 1), e.x, e.y, o);
+          }
+          this.addEffect({ kind: `corrente`, x: e.x, y: e.y, angle: a, radius: r, life: 0.18, color: t.color });
+          return !0;
+        }
         case `bolt`: {
-          let i = this.nearestEnemy(e.x, e.y, r);
-          if (!i) return !1;
-          let a = Math.atan2(i.y - e.y, i.x - e.x),
-            o = 1 + this.mods.extraProjectiles + (this.buffs.echo > 0 ? 2 : 0),
+          let a = this.mira(r);
+          if (a === null) return !1;
+          let base = t.tiros ?? 1,
+            o = base + this.mods.extraProjectiles + (this.buffs.echo > 0 ? 2 : 0),
             s = (r + 40) / t.projectileSpeed,
             c = !1;
           for (let r = 0; r < o; r++) {
@@ -7197,7 +7588,8 @@ var dm = class {
             let i = a + Math.ceil(r / 2) * (r % 2 ? 1 : -1) * 0.14,
               l = Math.cos(i) * t.projectileSpeed,
               u = Math.sin(i) * t.projectileSpeed;
-            this.spawnProjectile(e.x, e.y, l, u, r ? n * 0.55 : n, t.projectileRadius, s, !1, null, crit) && (c = !0);
+            let q = this.spawnProjectile(e.x, e.y, l, u, n * (r < base ? (t.parte ?? 1) : 0.55 * (t.parte ?? 1)), t.projectileRadius, s, !1, null, crit);
+            q && ((c = !0), t.persegue && ((q.homing = t.persegue), (q.alvo = null)));
           }
           return (c && ((e.facingX = Math.cos(a)), (e.facingY = Math.sin(a))), c);
         }
@@ -7237,7 +7629,7 @@ var dm = class {
     }
     // Efeito por chance: Arcanista queima, gela ou eletrocuta; as outras classes dão um corte espectral.
     procEffect(e, dmg) {
-      if (this.classId !== `arcanist`) {
+      if (armaDe(this.classId) !== `arcanist`) {
         this.addEffect({ kind: `burst`, x: e.x, y: e.y, radius: 26, life: 0.25, color: 0xb36cff });
         return this.damageEnemy(e, dmg * 0.6, e.x, e.y);
       }
@@ -7265,13 +7657,19 @@ var dm = class {
       e.active = !1;
       this.aliveEnemies--;
       this.runKills++;
-      this.push({ type: `enemy-killed`, enemyId: e.archetype, typeId: e.isBoss || e.horde ? e.skin : TYPE_OF[e.archetype], x: e.x, y: e.y, big: !!e.isBoss });
+      this.push({ type: `enemy-killed`, enemyId: e.archetype, typeId: e.skin ?? TYPE_OF[e.archetype], x: e.x, y: e.y, big: !!e.isBoss });
       this.addEffect({ kind: `burst`, x: e.x, y: e.y, radius: e.radius * 2.2, life: 0.3, color: t.accent });
       e.isBoss && this.bossReward(e);
       this.aspectoAbate(e);
+      this.dons.armadura === 9 && ((this.abilityCd = Math.max(0, this.abilityCd - 0.15)), (this.relicCd = Math.max(0, this.relicCd - 0.15)));
+      if (this.dons.arma === 4 && this.elapsed > (this.donT.caco ?? 0)) {
+        this.donT.caco = this.elapsed + 0.2;
+        this.roda(e, 5, 380, this.hitPower * 0.8, `cristal`, 11, 0.6);
+      }
       if (e.elite === `explosivo`) this.addHazard(null, { shape: `circle`, x: e.x, y: e.y, r: 95, t: 0.8, bruto: e.damage * 1.2, color: 0xff7a3a });
       if (e.totem || e.clone) return;
-      if (run) {
+      if (this.aventura) this.premio(e);
+      else if (run) {
         this.reward(e.x, e.y, `xp`, t.xp * 3 * (e.elite ? 6 : 1));
         let ouro = this.boons.ouro > 0 ? 2 : 1;
         if (e.elite || this.rng.next() < sp.coinChance * t.coinMultiplier * sorte * ouro) this.reward(e.x + 10, e.y + 10, `coin`, lp(nivelHorda(this.wave)) * 3 * ouro * (e.elite ? 3 : 1));
@@ -7292,9 +7690,70 @@ var dm = class {
         this.cadeia--;
       }
     }
+    // Tiros aliados em roda, a partir de `o`.
+    roda(o, n, vel, dano, spr, raio = 10, vida = 0.7, giro = this.rng.next() * 6.28) {
+      for (let i = 0; i < n; i++) this.tiroAliado(o, giro + (i / n) * Math.PI * 2, vel, dano, raio, vida, spr, { fura: new Set() });
+    }
+    // Dom da arma de chefe, depois de cada ataque.
+    donArma(d, n) {
+      let p = this.player,
+        k = this.hitPower,
+        g = Math.atan2(p.facingY, p.facingX),
+        perto = () => this.near(p.x, p.y, 460).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+      if (d === 1) n % 5 || this.roda(p, 10, 440, k * 0.8, `flecha`);
+      else if (d === 2) n % 4 || this.tiroAliado(p, g, 380, k * 1.7, 30, 1.1, `onda`, { fura: new Set(), lento: 1.6 });
+      else if (d === 3) {
+        if (this.ecoando || this.rng.next() >= 0.25) return;
+        ((this.ecoando = !0), this.fireWeapon(0.8), (this.ecoando = !1));
+      } else if (d === 5) n % 5 || this.cadeiaDeRaios(6, k * 1.2, 0xa7b4ff);
+      else if (d === 6) {
+        if (n % 6) return;
+        for (let m of perto().slice(0, 5)) (this.stun(m, 0.9), this.addHazard(null, { shape: `circle`, friendly: !0, raiz: !0, x: m.x, y: m.y, r: 44, t: 0.15, dmg: k * 1.3, color: 0x8fce5a }));
+      } else if (d === 7) {
+        let m = this.elapsed > (this.donT.brasa ?? 0) && this.nearestEnemy(p.x, p.y, 420);
+        m && ((this.donT.brasa = this.elapsed + 1.5), this.addZona({ tipo: `fogo`, amigo: !0, x: m.x, y: m.y, r: 66, t: 2.6, dano: k * 0.32 }));
+      } else if (d === 8) {
+        if (n % 5) return;
+        for (let i = 1; i <= 6; i++) this.addHazard(null, { shape: `circle`, friendly: !0, osso: !0, x: p.x + Math.cos(g) * i * 56, y: p.y + Math.sin(g) * i * 56, r: 42, t: 0.09 * i, dmg: k * 1.3, color: 0xe8e2d0 });
+      } else if (d === 9) {
+        let q = n % 9 === 0 && this.grupo(440, 120);
+        q && this.addZona({ tipo: `fenda`, amigo: !0, x: q.x, y: q.y, r: 90, t: 1.8, dano: k * 0.2, fimDano: k * 2.4 });
+      } else if (d === 10) {
+        if (n % 5) return;
+        let l = perto();
+        for (let i = 0; i < 5 && l.length; i++) {
+          let m = l[Math.floor(this.rng.next() * l.length)];
+          this.addHazard(null, { shape: `circle`, friendly: !0, meteoro: !0, estrela: !0, x: m.x + (this.rng.next() - 0.5) * 40, y: m.y + (this.rng.next() - 0.5) * 40, r: 60, t: 0.4 + i * 0.1, dmg: k * 1.2, color: 0xe6b8ff });
+        }
+      }
+    }
+    // Dom da armadura de chefe quando você é ferido.
+    donFerido() {
+      let d = this.dons.armadura,
+        p = this.player;
+      if (d === 2 && this.elapsed > (this.donT.gelo ?? 0)) {
+        this.donT.gelo = this.elapsed + 6;
+        this.addEffect({ kind: `poder`, fr: `frio`, x: p.x, y: p.y, radius: 170, life: 0.5, color: 0xffffff });
+        for (let m of this.near(p.x, p.y, 170)) this.stun(m, 1.6);
+      } else if (d === 4) this.roda(p, 8, 400, this.hitPower * 0.9, `cristal`);
+      else if (d === 5 && this.elapsed > (this.donT.raio ?? 0)) ((this.donT.raio = this.elapsed + 3), this.cadeiaDeRaios(5, this.hitPower * 1.6, 0xa7b4ff));
+    }
+    tickDons(e) {
+      let d = this.dons.armadura,
+        t = this.donT,
+        p = this.player;
+      if (d === 1) (t.placa = this.escudos > 0 ? 20 : (t.placa ?? 6) - e) <= 0 && this.escudos++;
+      else if (d === 7 && (t.pele = (t.pele ?? 0) - e) <= 0) {
+        t.pele = 0.5;
+        for (let m of this.near(p.x, p.y, 96)) ((m.burn = 1.5), (m.burnDps = Math.max(m.burnDps, this.hitPower * 0.35)));
+      }
+    }
     aposAtaque() {
       let s = this.almas,
-        n = this.player.attackId || 0;
+        n = this.player.attackId || 0,
+        w = this.weapon;
+      if (w.onda && n % w.onda === 0) this.tiroAliado(this.player, Math.atan2(this.player.facingY, this.player.facingX), 400, this.hitPower, 28 * this.mods.area, 0.95, `onda`, { fura: new Set() });
+      this.dons.arma && this.donArma(this.dons.arma, n);
       if (s.eco > 0 && !this.ecoando && this.rng.next() < Math.min(0.6, 0.04 * s.eco)) {
         this.ecoando = !0;
         this.fireWeapon(0.6);
@@ -7471,6 +7930,14 @@ var dm = class {
       if (!n) return null;
       return { q: n === PODER_MAX ? 7 : 2 + Math.floor(n / 2), r: (92 + 4 * n) * this.mods.area, ang: this.elapsed * (2.6 + 0.12 * n) };
     }
+    get fadas() {
+      let n = this.poderes.fada ?? 0;
+      return n && (n === PODER_MAX ? 4 : 1 + Math.floor(n / 3));
+    }
+    fadaPos(i) {
+      let g = this.elapsed * 1.8 + (i / this.fadas) * Math.PI * 2;
+      return { x: this.player.x + Math.cos(g) * 44, y: this.player.y - 26 + Math.sin(g) * 22 };
+    }
     get auraR() {
       return this.poderes.chamas ? (74 + 9 * this.poderes.chamas) * this.mods.area : 0;
     }
@@ -7593,6 +8060,76 @@ var dm = class {
             this.addZona({ tipo: `fenda`, amigo: !0, x: q.x, y: q.y, r: (84 + 7 * n) * area, t: 2.6, dano: dano * 0.12 * pot, fimDano: dano * 1.9 * pot });
             break;
           }
+          case `bumerangue`: {
+            let m = this.nearestEnemy(p.x, p.y, 420);
+            if (!m) {
+              s.t = 0.3;
+              break;
+            }
+            let g = Math.atan2(m.y - p.y, m.x - p.x),
+              q = max ? 6 : 1 + Math.floor(n / 2);
+            for (let i = 0; i < q; i++) this.tiroAliado(p, max ? g + (i / q) * Math.PI * 2 : g + (i - (q - 1) / 2) * 0.5, 430, dano * 0.62 * pot * (max ? 0.75 : 1), 19 * area, 3, `lua`, { fura: new Set(), volta: 2.35 });
+            break;
+          }
+          case `raizes`: {
+            let vivos = this.near(p.x, p.y, 420);
+            if (!vivos.length) {
+              s.t = 0.4;
+              break;
+            }
+            for (let i = 0, q = 2 + n + (max ? 4 : 0); i < q && vivos.length; i++) {
+              let [m] = vivos.splice(Math.floor(this.rng.next() * vivos.length), 1);
+              this.addHazard(null, { shape: `circle`, friendly: !0, raiz: !0, prende: 0.6 + 0.12 * n, x: m.x, y: m.y, r: (42 + 3 * n) * area, t: 0.25 + i * 0.05, dmg: dano * 0.8 * pot, color: 0x8fce5a });
+            }
+            break;
+          }
+          case `fada`: {
+            let m = this.nearestEnemy(p.x, p.y, 460);
+            this.healPlayer(this.maxHp * 0.0012 * n);
+            if (!m) break;
+            for (let i = 0, q = this.fadas; i < q; i++) {
+              let o = this.fadaPos(i);
+              this.tiroAliado(o, Math.atan2(m.y - o.y, m.x - o.x), 420, dano * 0.34 * pot, 8, 1.4, `luz`, { homing: 3, alvo: m });
+            }
+            break;
+          }
+          case `chicote`: {
+            let r = (150 + 14 * n) * area,
+              w = 30 * area,
+              lados = max ? [0, Math.PI, Math.PI / 2, -Math.PI / 2] : [0, Math.PI];
+            for (let g of lados) {
+              let ux = Math.cos(g),
+                uy = Math.sin(g);
+              this.addEffect({ kind: `corrente`, x: p.x, y: p.y, angle: g, radius: r, life: 0.2, color: 0xfff0b8 });
+              for (let m of this.near(p.x, p.y, r)) {
+                let dx = m.x - p.x,
+                  dy = m.y - p.y;
+                dx * ux + dy * uy > 0 && Math.abs(dy * ux - dx * uy) <= w + m.radius && this.damageEnemy(m, dano * 0.62 * pot, p.x, p.y);
+              }
+            }
+            break;
+          }
+          case `aguabenta`: {
+            let q = this.grupo(380, 90);
+            if (!q) {
+              s.t = 0.5;
+              break;
+            }
+            for (let i = 0, k = 1 + Math.floor(n / 2) + (max ? 2 : 0); i < k; i++) {
+              let g = this.rng.next() * 6.28,
+                d = i ? 60 + this.rng.next() * 60 : 0;
+              this.addZona({ tipo: `bento`, amigo: !0, x: q.x + Math.cos(g) * d, y: q.y + Math.sin(g) * d, r: (50 + 4 * n) * area, t: 3, dano: dano * 0.3 * pot });
+            }
+            break;
+          }
+          case `morcegos`: {
+            if (!this.nearestEnemy(p.x, p.y, 480)) {
+              s.t = 0.4;
+              break;
+            }
+            for (let i = 0, q = 2 + Math.ceil(n / 2) + (max ? 4 : 0); i < q; i++) this.tiroAliado(p, this.rng.next() * 6.28, 260, dano * 0.46 * pot, 11, 3, `morcego`, { homing: 5, alvo: null, cura: 0.0025 });
+            break;
+          }
           case `guarda`:
             this.escudos < (max ? 2 : 1) ? this.escudos++ : (s.t = 1);
             s.t *= 1 - 0.06 * n;
@@ -7624,12 +8161,16 @@ var dm = class {
         }));
     }
     addXp(e) {
-      for (this.totalXp += e, this.runXp += e; this.runXp >= cp(this.runLevel); ) ((this.runXp -= cp(this.runLevel)), this.runLevel++, this.pendingLevelUps++);
-      this.push({ type: `run-xp`, current: this.runXp, needed: cp(this.runLevel), level: this.runLevel });
+      for (this.totalXp += e, this.runXp += e; this.runXp >= this.xpNivel(this.runLevel); ) ((this.runXp -= this.xpNivel(this.runLevel)), this.runLevel++, this.pendingLevelUps++);
+      this.push({ type: `run-xp`, current: this.runXp, needed: this.xpNivel(this.runLevel), level: this.runLevel });
       this.pendingLevelUps > 0 && this.levelChoice === null && this.openLevelChoice();
     }
     nivelDe(id) {
       return id in PODER_IDX ? (this.poderes[id] ?? 0) : this.temporaryUpgrades.reduce((n, x) => n + (x === id ? 1 : 0), 0);
+    }
+    // Poder que ainda não é seu pode aparecer na escolha? As aventuras só oferecem os já achados nos baús.
+    ofereceNovo(x) {
+      return !naoAchado(x, this.achados);
     }
     // Três opções: sempre um poder e uma passiva quando existem; o que você já tem aparece mais.
     openLevelChoice() {
@@ -7640,8 +8181,8 @@ var dm = class {
           let n = this.nivelDe(id);
           return n < max && (n > 0 || !cheio);
         },
-        poder = PODERES.filter((x) => vale(x.id, PODER_MAX, donos >= PODER_SLOTS)).map((x) => x.id),
-        passiva = tm.filter((u) => (!u.classes || u.classes.includes(this.classId)) && vale(u.id, u.max, tipos >= PASSIVA_SLOTS)).map((u) => u.id),
+        poder = PODERES.filter((x) => (this.poderes[x.id] || this.ofereceNovo(x)) && vale(x.id, PODER_MAX, donos >= PODER_SLOTS)).map((x) => x.id),
+        passiva = tm.filter((u) => (this.nivelDe(u.id) || !naoAchado(u, this.achados)) && (!u.classes || u.classes.includes(this.classId)) && vale(u.id, u.max, tipos >= PASSIVA_SLOTS)).map((u) => u.id),
         out = [],
         pega = (l) => {
           l = l.filter((x) => !out.includes(x));
@@ -8049,6 +8590,16 @@ var dm = class {
           .sort((g, h) => Math.hypot(g.x - p.x, g.y - p.y) - Math.hypot(h.x - p.x, h.y - p.y))
           .slice(0, 5)
           .forEach((o) => this.whirls.push({ o, left: a.durationSeconds, tick: 0.2, k: a.damageMultiplier * 0.25, r: 80 }));
+      } else if (a.effect === `consagrar`) {
+        this.addZona({ tipo: `santuario`, amigo: !0, x: p.x, y: p.y, r: 135 * this.mods.area, t: a.durationSeconds, cura: 0.022, dano: dmg * 0.8 });
+        this.addEffect({ kind: `burst`, x: p.x, y: p.y, radius: 135, life: 0.4, color: this.weapon.color });
+      } else if (a.effect === `raizes`) {
+        this.healPlayer(this.maxHp * 0.12);
+        this.addEffect({ kind: `burst`, x: p.x, y: p.y, radius: 90, life: 0.4, color: this.weapon.color });
+        for (let m of this.near(p.x, p.y, 260)) (this.stun(m, 2.2), this.addHazard(null, { shape: `circle`, friendly: !0, raiz: !0, x: m.x, y: m.y, r: 30 + m.radius, t: 0.12, dmg, color: 0x8fce5a }));
+      } else if (a.effect === `adagas`) {
+        p.invuln = Math.max(p.invuln, a.durationSeconds);
+        this.adagas = { n: 3, t: 0, dmg };
       } else {
         // Explosão Arcana: procura o grupo mais denso ao alcance
         let live = this.near(p.x, p.y, 420),
@@ -8066,6 +8617,12 @@ var dm = class {
     }
     tickAbility(e) {
       this.abilityCd = Math.max(0, this.abilityCd - e);
+      let ad = this.adagas;
+      if (ad && (ad.t -= e) <= 0) {
+        ad.t = 0.2;
+        this.roda(this.player, 12, 470, ad.dmg, `flecha`, 12, 0.75, ad.n * 0.13);
+        --ad.n <= 0 && (this.adagas = null);
+      }
       for (let w of this.whirls) {
         ((w.left -= e), (w.tick -= e));
         if (w.tick <= 0) {
@@ -8127,7 +8684,7 @@ var dm = class {
         this.sim.setSouls(e.souls || []);
       }
       return (
-        (this.sim ??= new dm({
+        (this.sim ??= (e.cria ?? ((c) => new dm(c)))({
           classId: e.classId,
           salvo: e.salvo,
           maxHp: e.maxHp,
@@ -8136,7 +8693,10 @@ var dm = class {
           bonuses: e.bonuses,
           souls: e.souls,
           relicId: e.relicId,
+          dons: e.dons,
+          achados: e.achados,
           boss: e.boss,
+          ciclo: e.ciclo,
         })),
         (this.sim.onPickup = (id) => this.bus.emit(`expedition:pickup`, { itemId: id })),
         (this.sim.onSoulPick = (soul) => this.bus.emit(`expedition:soul`, { soul })),
@@ -8223,7 +8783,7 @@ var dm = class {
     stroke: `#000000`,
     strokeThickness: 3,
   },
-  sh = { vanguard: `Vanguarda`, reaper: `Ceifador`, arcanist: `Arcanista` };
+  sh = Object.fromEntries(tr.map((c) => [c, nr[c].name]));
 // Tom vermelho progressivo: quanto maior a wave, mais o monstro puxa para o vermelho.
 function heatTint(w) {
   let f = Math.min(0.6, Math.max(0, (w - 1) * 0.02)),
@@ -8234,8 +8794,13 @@ function mixHex(a, b, k) {
   let c = (s) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k);
   return (c(16) << 16) | (c(8) << 8) | c(0);
 }
+// Inclinação do chão na tela: 0,8 visto de cima; o Castelo, visto de lado, usa 1.
+let ESC_FUNDO = 0.08;
+function perspectiva(lado) {
+  ((th = lado ? 1 : 0.8), (ESC_FUNDO = lado ? 0 : 0.08));
+}
 function ch(e, t) {
-  return { sx: e, sy: t * th, s: 1 + (t / ap.halfHeight) * 0.08 };
+  return { sx: e, sy: t * th, s: 1 + (t / ap.halfHeight) * ESC_FUNDO };
 }
 function lh(e, t) {
   return new l.default.Math.Vector2(e, t);
@@ -8450,6 +9015,16 @@ class Controles {
     host.append(this.el);
   }
 }
+// Preferências de imagem do menu de pausa.
+function botoesPref(c) {
+  let refaz = () => c.clearOverlay();
+  return Z(
+    `div`,
+    { class: `lado-a-lado` },
+    ia(`Economia: ${DESEMPENHO ? `sim` : `não`}`, () => ((DESEMPENHO = !DESEMPENHO), guardaPref(`survivors:desempenho`, DESEMPENHO), ajustaTela(c.game), refaz()), `ghost`),
+    ia(`Ver ms: ${MOSTRA_MS ? `sim` : `não`}`, () => ((MOSTRA_MS = !MOSTRA_MS), guardaPref(`survivors:ms`, MOSTRA_MS), refaz()), `ghost`),
+  );
+}
 class RunHud {
   constructor(c) {
     ((this.c = c), (this.chefe = !!c.sceneData.boss), (this.lag = 1), (this.bossLag = null), (this.selos = new Map()));
@@ -8507,19 +9082,19 @@ class RunHud {
     );
     // habilidades: no computador, encaixes no rodapé; no toque, botões redondos à direita
     if (TOQUE) {
-      this.controles = new Controles(this.el, [
+      this.controles = new Controles(this.el, this.botoesToque([
         { id: `dash`, cls: `tq-esquiva`, nome: `Esquiva`, ico: icoEl(`glyph`, GLYPH.dash, 32), aperta: fila(`dash`) },
         { id: `ability`, cls: `tq-q`, nome: `Habilidade`, ico: icoQ(), aperta: fila(`ability`) },
         ...(rel === null ? [] : [{ id: `relic`, cls: `tq-f`, nome: `Relíquia`, ico: icoF(), aperta: fila(`relic`) }]),
         ...(cls === `reaper` ? [{ id: `consume`, cls: `tq-r`, nome: `Absorver`, ico: icoEl(`glyph`, GLYPH.soul ?? 15, 32), segura: !0 }] : []),
         { id: `pick`, cls: `tq-e`, nome: `Pegar`, ico: icoEl(`hud`, 2, 32), aperta: fila(`pick`) },
-      ]);
+      ], fila));
     } else {
-      this.habs = [
+      this.habs = this.listaHabs([
         { id: `ability`, tecla: `Q`, ico: icoQ(), dica: `${def.name}\n${def.description}` },
         ...(rel === null ? [] : [{ id: `relic`, tecla: `F`, ico: icoF(), dica: `${ta(s.relicId)}\n${ea[s.relicId]?.description ?? ``}` }]),
         { id: `dash`, tecla: `␣`, ico: icoEl(`glyph`, GLYPH.dash, 32), dica: `Esquiva: atravessa golpes sem se ferir` },
-      ];
+      ], fila);
       this.el.append(
         d(
           `habs`,
@@ -8565,15 +9140,13 @@ class RunHud {
     poeEst(this.vLag, `width`, pct(this.lag));
     poeCls(this.vCheia, `critica`, vida < 0.3);
     poeTxt(this.vTxt, `${Math.ceil(e.player.hp)} / ${e.maxHp}`);
-    poeEst(this.xp, `width`, this.chefe ? `0%` : pct(e.runXp / cp(e.runLevel)));
+    poeEst(this.xp, `width`, this.chefe ? `0%` : pct(e.runXp / e.xpNivel(e.runLevel)));
     poeTxt(this.nivel, this.chefe ? sh[e.classId] : `${sh[e.classId]} · ${e.runLevel}`);
     poeTxt(this.dano, `${Math.round(e.hitPower)}`);
     poeTxt(this.crit, `${Math.round((e.mods.critChance || 0) * 100)}%`);
     poeEst(this.ferida, `opacity`, String(Math.round(Math.max(vida < 0.3 ? 0.45 + 0.15 * Math.sin(this.c.time.now / 180) : 0, this.c.ferida * 0.8) * 50) / 50));
     // horda, moedas e abates
-    let resta = up(e.wave).durationSeconds - e.waveElapsed;
-    poeTxt(this.horda, this.chefe ? `` : `Horda ${e.wave}`);
-    poeTxt(this.tempo, this.chefe ? `` : boss ? (resta <= 0 ? `Derrote o chefe` : ``) : `${Math.max(0, resta).toFixed(0)} s`);
+    this.pintaTopo(e, boss, pct);
     this.ouro && poeTxt(this.ouro, String(e.runCoins));
     poeTxt(this.abates, String(e.runKills));
     this.barraChefe(boss, pct);
@@ -8608,6 +9181,18 @@ class RunHud {
     });
     for (let q of this.selos.values()) q.vez !== this.vez && poeCls(q.el, `some`, !0);
   }
+  pintaTopo(e, boss) {
+    let resta = up(e.wave).durationSeconds - e.waveElapsed;
+    poeTxt(this.horda, this.chefe ? `` : `Horda ${e.wave}`);
+    poeTxt(this.tempo, this.chefe ? `` : boss ? (resta <= 0 ? `Derrote o chefe` : ``) : `${Math.max(0, resta).toFixed(0)} s`);
+  }
+  // As aventuras acrescentam ataque, ferramenta, frasco e mapa.
+  botoesToque(l) {
+    return l;
+  }
+  listaHabs(l) {
+    return l;
+  }
   // Barra do chefe: nome, vida com marcas de fase e o golpe que está vindo.
   barraChefe(b, pct) {
     poeCls(this.bBox, `some`, !b);
@@ -8615,7 +9200,7 @@ class RunHud {
     if (!b) return void (this.bossLag = null);
     let k = Math.max(0, b.hp / b.maxHp),
       a = b.ai,
-      rotulos = b.skin.startsWith(`chefe`) ? oi.get(b.design).labels : GOLPE_HORDA;
+      rotulos = oi.get(b.skin.startsWith(`chefe`) ? b.design : 0)?.labels ?? GOLPE_HORDA;
     this.bossLag = Math.max(k, (this.bossLag ?? 1) - 0.004);
     poeEst(this.bCheia, `width`, pct(k));
     poeEst(this.bLag, `width`, pct(this.bossLag));
@@ -8624,7 +9209,7 @@ class RunHud {
     let marcas = a.marcas.join();
     this.marcas !== marcas && ((this.marcas = marcas), this.bMarcas.replaceChildren(...a.marcas.map((m) => Z(`i`, { style: `left:${m * 100}%` }))));
     poeTxt(this.bNome, b.bossName);
-    poeTxt(this.bGolpe, a.state === `tele` ? (GOLPE_NOME[a.move] ?? rotulos[BOSS_MOVES[a.move].label]) : a.state === `rec` ? `Vulnerável!` : ``);
+    poeTxt(this.bGolpe, a.state === `tele` ? (b.nomeGolpe ?? GOLPE_NOME[a.move] ?? rotulos[BOSS_MOVES[a.move].label]) : a.state === `rec` ? `Vulnerável!` : ``);
     poeCls(this.bGolpe, `aberto`, a.state === `rec`);
   }
   // Faixa de aviso no terço de cima da tela.
@@ -8699,12 +9284,7 @@ class RunHud {
         Z(`h2`, {}, `Pausa`),
         item(`Continuar`, () => ((s.paused = !1), telaCheia()), `primary`),
         item(`Inventário`, () => ((s.paused = !1), c.abreMochila())),
-        Z(
-          `div`,
-          { class: `lado-a-lado` },
-          item(`Economia: ${DESEMPENHO ? `sim` : `não`}`, () => ((DESEMPENHO = !DESEMPENHO), guardaPref(`survivors:desempenho`, DESEMPENHO), ajustaTela(c.game), c.clearOverlay())),
-          item(`Ver ms: ${MOSTRA_MS ? `sim` : `não`}`, () => ((MOSTRA_MS = !MOSTRA_MS), guardaPref(`survivors:ms`, MOSTRA_MS), c.clearOverlay())),
-        ),
+        botoesPref(c),
         !this.chefe && item(`Voltar à cidade`, () => c.irCidade()),
         podeInstalar() && ia(TOQUE ? `Instalar no celular` : `Instalar o jogo`, (e) => ((e?.currentTarget ?? e?.target)?.remove(), pedeInstalacao()), `ghost`),
         item(this.chefe ? `Desistir da luta` : `Encerrar expedição`, () => ((s.paused = !1), s.end(`returned`), c.finish()), `danger`),
@@ -8751,8 +9331,13 @@ var dh = class extends l.default.Scene {
     overlayKey = null;
     finished = !1;
     playerSprite = null;
-    constructor() {
-      super({ key: `expedition` });
+    constructor(key = `expedition`) {
+      super({ key });
+    }
+    // Ganchos das aventuras: o que desenhar além da luta e qual HUD usar.
+    desenhaExtra() {}
+    criaHud() {
+      return new RunHud(this);
     }
     init(e) {
       ((this.sceneData = e),
@@ -8788,7 +9373,11 @@ var dh = class extends l.default.Scene {
           bonuses: this.sceneData.bonuses,
           souls: this.sceneData.souls,
           relicId: this.sceneData.relicId,
+          dons: this.sceneData.dons,
+          achados: this.sceneData.achados,
           boss: this.sceneData.boss,
+          cria: this.sceneData.cria,
+          ciclo: this.sceneData.ciclo,
         })),
         (this.worldLayer = this.add.container(0, 0)),
         corDeFundo(this, 0x0d0f1a));
@@ -8863,7 +9452,7 @@ var dh = class extends l.default.Scene {
       }
       this.dashGfx = this.add.graphics().setDepth(1e5);
       this.worldLayer.add(this.dashGfx);
-      this.hud = new RunHud(this);
+      this.hud = this.criaHud();
       // sair da aba ou bloquear o celular pausa a luta
       let some = () => document.hidden && !this.sim.ended && !this.sim.levelChoice && (this.sim.paused = !0);
       document.addEventListener(`visibilitychange`, some);
@@ -8919,7 +9508,7 @@ var dh = class extends l.default.Scene {
     }
     // relíquia trocada na mochila: refaz o HUD para o botão dela aparecer, sumir ou mudar de ícone
     trocouReliquia() {
-      this.hud.relicId !== this.sim.relicId && (this.hud.destroy(), (this.hud = new RunHud(this)));
+      this.hud.relicId !== this.sim.relicId && (this.hud.destroy(), (this.hud = this.criaHud()));
     }
     abreMochila() {
       let n = this.sim;
@@ -9156,8 +9745,12 @@ var dh = class extends l.default.Scene {
     px(nome, i, x, y, depth, esc = PIXEL, alpha = 1, cor = 0xffffff) {
       if (this.npx >= 360) return;
       let im = this.poderImgs[this.npx] || (this.poderImgs[this.npx] = this.makeSprite(`poderes`)),
-        [b, n] = PODER_FR[nome];
+        ap = PODER_ALIAS[nome],
+        [b, n] = PODER_FR[ap?.[0] ?? nome] ?? [0, 11];
+      ap && (cor = ap[1]);
       this.npx++;
+      if (nome === `morcego`) (im.setTexture(`mon-bat-walk.png`), (esc *= 0.6));
+      else im.texture.key !== `poderes` && im.setTexture(`poderes`);
       im.setVisible(!0).setFrame(b + (((i % n) + n) % n)).setPosition(x, y).setScale(esc).setAlpha(alpha).setTint(cor).setDepth(depth);
     }
     // Quadro da direção (0 = norte, sentido horário) para as séries de 8.
@@ -9189,7 +9782,7 @@ var dh = class extends l.default.Scene {
           g.fillStyle(mixHex(z.cor, 0x200010, 0.45), 0.45 * al).fillEllipse(q.sx, q.sy, d, d * th, 40);
           g.lineStyle(3, z.cor, 0.7 * al).strokeEllipse(q.sx, q.sy, d, d * th, 40);
           this.espalha(`acido`, z, Math.min(9, k), 0.55 * al, mixHex(z.cor, 0xffffff, 0.3), 4);
-        } else if (z.tipo === `fogo`) this.espalha(`brasa`, z, Math.min(9, k), 0.9 * al);
+        } else if (z.tipo === `fogo` || z.tipo === `bento`) this.espalha(z.tipo === `bento` ? `bento` : `brasa`, z, Math.min(9, k), 0.9 * al);
         else if (z.tipo === `veneno`) {
           g.fillStyle(0x3f7a2a, 0.3 * al).fillEllipse(q.sx, q.sy, d, d * th, 40);
           this.espalha(`veneno`, z, Math.min(16, k), 0.7 * al);
@@ -9241,6 +9834,12 @@ var dh = class extends l.default.Scene {
           q = ch(l.x + Math.cos(l.ang) * d, l.y + Math.sin(l.ang) * d);
         this.px(l.fr, this.dir8(Math.cos(l.ang), Math.sin(l.ang)), q.sx, q.sy - GOLPE_ALT, q.sy, PIXEL, Math.min(1, l.t * 5));
       }
+      for (let i = 0; i < (e.fadas ?? 0); i++) {
+        let o = e.fadaPos(i),
+          q = ch(o.x, o.y);
+        this.disco(q.sx, q.sy - 34, 30, 30, 0xbff0ff, 0.25);
+        this.px(`fada`, f + i, q.sx, q.sy - 34 + Math.sin(now / 160 + i * 2) * 5, q.sy + 1, PIXEL * 0.75);
+      }
       if (e.escudos > 0)
         for (let i = 0; i < 3 * e.escudos; i++) {
           let a = -now / 500 + (i / (3 * e.escudos)) * Math.PI * 2,
@@ -9278,6 +9877,7 @@ var dh = class extends l.default.Scene {
         t = this.gfx;
       t.clear();
       this.nfx = this.npx = this.nforma = 0;
+      this.desenhaExtra(t);
       this.drawHazards(t);
       this.drawPoderes(t);
       for (let i = 0; i < e.corpses.length; i++) {
@@ -9292,7 +9892,8 @@ var dh = class extends l.default.Scene {
         im.setVisible(!0).setPosition(q.sx, gy).setScale(q.s * 2.1).setDepth(q.sy);
       }
       for (let i = e.corpses.length; i < this.corpseImgs.length; i++) this.corpseImgs[i].visible && this.corpseImgs[i].setVisible(!1);
-      let tm = this.time.now;
+      let tm = this.time.now,
+        heroi = ch(e.player.x, e.player.y);
       // itens no chão: um baú na cor da raridade
       e.loot.forEach((l, i) => {
         let q = ch(l.x, l.y),
@@ -9318,8 +9919,8 @@ var dh = class extends l.default.Scene {
         let q = ch(np.o.x, np.o.y),
           id = np.kind === `loot` ? np.o.id : null,
           key = id && pickIconKey(this, id),
-          nome = id ? ta(id) : np.kind === `soul` ? soulNome(np.o.soul) : `Chamar fantasma`;
-        this.pickPrompt.setPosition(q.sx - 30, q.sy - 26);
+          nome = np.txt ?? (id ? ta(id) : np.kind === `soul` ? soulNome(np.o.soul) : `Chamar fantasma`);
+        this.pickPrompt.setPosition(q.sx - 30, q.sy - 26 - (np.alto ?? 0));
         this.pickLabel.setText(nome).setColor(id ? RARITY_COLOR[ea[id]?.rarity || `common`] : np.kind === `soul` ? uh(soulColorOf(np.o.soul)) : `#bfe9ff`);
         this.pickIcon.setVisible(!!key);
         key && this.pickIcon.setTexture(key).setPosition(0, -80).setScale(1.25);
@@ -9333,7 +9934,7 @@ var dh = class extends l.default.Scene {
           return;
         }
         let q = ch(m.x, m.y),
-          tid = m.isBoss || m.horde ? m.skin : TYPE_OF[m.archetype],
+          tid = m.skin ?? TYPE_OF[m.archetype],
           ma = MON_ANIMS[tid],
           dxs = im.lastSx === void 0 ? 0 : q.sx - im.lastSx,
           moved = im.lastSx !== void 0 && Math.abs(dxs) + Math.abs(q.sy - im.lastSy) > 0.4,
@@ -9344,7 +9945,7 @@ var dh = class extends l.default.Scene {
           st;
         if (m.isBoss) {
           // a pose segue o estado da luta, então dá para ler o golpe pelo corpo do chefe
-          let mv = a.move && BOSS_MOVES[a.move];
+          let mv = (a.move && BOSS_MOVES[a.move]) || { anim: b_anim(m) };
           st =
             a.state === `roar`
               ? `cast`
@@ -9398,7 +9999,7 @@ var dh = class extends l.default.Scene {
           .setOrigin(0.5, ma.footY)
           .setPosition(q.sx + ox, q.sy + (m.isBoss ? 6 * q.s : 0))
           .setScale(sx, sy)
-          .setTint(m.frozen > 0 || m.chill > 0 ? 0x9fdcff : m.flash > 0 ? 0xff9a9a : m.burn > 0 ? 0xffb070 : m.isBoss ? (a.enraged ? 0xffb0a0 : 0xffffff) : m.totem ? 0xffffff : m.clone ? 0xb79aff : m.horde ? 0xff7a7a : m.elite ? mixHex(ELITES.find((x) => x.id === m.elite).cor, 0xffffff, 0.35) : heatTint(e.wave))
+          .setTint(m.frozen > 0 || m.chill > 0 ? 0x9fdcff : m.flash > 0 ? 0xff9a9a : m.burn > 0 ? 0xffb070 : m.isBoss ? (a.enraged ? 0xffb0a0 : (m.tinta ?? 0xffffff)) : m.totem ? 0xffffff : m.clone ? 0xb79aff : m.horde ? 0xff7a7a : m.elite ? mixHex(ELITES.find((x) => x.id === m.elite).cor, 0xffffff, 0.35) : heatTint(e.wave))
           .setAlpha(m.clone ? 0.6 : 1)
           .setDepth(q.sy);
         if (m.burn > 0 || m.frozen > 0 || e.boons.gelo > 0) {
@@ -9417,7 +10018,7 @@ var dh = class extends l.default.Scene {
           } else {
             // atirador: a carga brilha antes do disparo
             this.disco(q.sx, q.sy - TIRO_ALT * q.s, (8 + 20 * k) * q.s, (8 + 20 * k) * q.s, sp.accent, 0.25 + 0.35 * k);
-            t.lineStyle(1.5, sp.accent, 0.2 + 0.35 * k).lineBetween(q.sx, q.sy - TIRO_ALT * q.s, q.sx + (n.sx - q.sx) * 0.4, q.sy + (n.sy - q.sy) * 0.4 - TIRO_ALT * q.s);
+            t.lineStyle(1.5, sp.accent, 0.2 + 0.35 * k).lineBetween(q.sx, q.sy - TIRO_ALT * q.s, q.sx + (heroi.sx - q.sx) * 0.4, q.sy + (heroi.sy - q.sy) * 0.4 - TIRO_ALT * q.s);
           }
         }
         if (m.hp < m.maxHp) {
@@ -9606,7 +10207,7 @@ var dh = class extends l.default.Scene {
         n = t.sy - TIRO_ALT * t.s;
       if (e.spr) {
         this.disco(t.sx, t.sy, 24, 9, 0x0a0612, 0.3);
-        this.px(e.spr, e.spr === `dardo` ? Math.floor(this.time.now / 70) + i : this.dir8(e.vx, e.vy), t.sx, n, t.sy);
+        this.px(e.spr, (PODER_FR[e.spr]?.[1] ?? 1) < 8 ? Math.floor(this.time.now / 70) + i : this.dir8(e.vx, e.vy), t.sx, n, t.sy);
         this.shotImgs[i]?.setVisible(!1);
         return;
       }
@@ -9658,6 +10259,20 @@ var dh = class extends l.default.Scene {
           e.shape === `ring` || t.fillStyle(e.color, 0.45 * n).fillEllipse(r.sx, r.sy, e.radius * 2 * k, e.radius * 2 * k * th, 48);
           t.lineStyle(8 * n, 0xffffff, 0.8 * n).strokeEllipse(r.sx, r.sy, e.radius * 2 * k, e.radius * 2 * k * th, 48);
         }
+      } else if (e.kind === `corrente`) {
+        // chicote ou corrente: linha ondulada que estica e recolhe, com a ponta brilhando
+        let ux = Math.cos(e.angle),
+          uy = Math.sin(e.angle) * th,
+          L = e.radius * Math.min(1, (1 - n) * 3.5 + 0.35),
+          y = r.sy - GOLPE_ALT - 4,
+          pts = Array.from({ length: 13 }, (_, i) => {
+            let l = (L * i) / 12,
+              o = Math.sin(i * 1.1 + n * 9) * 7 * n * (1 - i / 14);
+            return lh(r.sx + ux * l - uy * o, y + uy * l + ux * o);
+          });
+        t.lineStyle(9, e.color, 0.35 * n + 0.1).strokePoints(pts);
+        t.lineStyle(4, 0xffffff, 0.5 + 0.5 * n).strokePoints(pts);
+        this.fx(0, pts[12].x, pts[12].y, r.sy + 2, PIXEL * 0.7, e.color, 0.9);
       } else if (e.kind === `fenda`) {
         let ux = Math.cos(e.angle),
           uy = Math.sin(e.angle),
@@ -9673,7 +10288,7 @@ var dh = class extends l.default.Scene {
           y = r.sy - GOLPE_ALT * 0.6,
           k = Math.min(14, Math.max(5, Math.round(e.radius / 12))),
           d = e.radius * (0.3 + 0.65 * p),
-          q = Math.floor(p * PODER_FR[e.fr][1] * 0.99),
+          q = Math.floor(p * (PODER_FR[PODER_ALIAS[e.fr]?.[0] ?? e.fr]?.[1] ?? 1) * 0.99),
           al = Math.min(1, n * 2.5);
         this.px(e.fr, q, r.sx, y, r.sy + 1, PIXEL, al);
         for (let i = 0; i < k; i++) {
@@ -9838,6 +10453,16 @@ medeNitidez();
 function ajustaTela(g) {
   (medeNitidez(), g.scale.setZoom(1 / NITIDEZ), g.scale.resize(Math.round(innerWidth * NITIDEZ), Math.round(innerHeight * NITIDEZ)));
 }
+// Peças do jogo que as aventuras usam (aventura.js, vale.js e castelo.js).
+const G = {
+  Phaser: l.default, dm, dh, RunHud, Z, ia, icoEl, icone, folhaEl, BONUS_IMG, itemEl: icEl, ligaDica, GLYPH, PODERES, PODER_IDX, PODER_MAX, tm, ea, ta, ch, maskOk, livrePerto, anda, op, sp, ip, TYPE_OF, MON_ANIMS, PIXEL, TIRO_ALT, TOQUE, ELITES,
+  poeTxt, poeEst, poeCls, perspectiva, corDeFundo, mixHex, uh, nr, CHAO, botoesPref, CLASS_WEAPON_FAM, CLASS_ICO, HERO, heroUpdate, BOSS_KIT, BOSS_MOVES, disco: null,
+  NPCS: { kobold: NPCS.banker, knight: NPCS.trainer, viking: NPCS.merchant },
+  setMask: (m) => (ARENA_MASK = m),
+};
+const base = criaAventura(G),
+  vale = criaVale(G, base),
+  castelo = criaCastelo(G, base);
 function i_(e) {
   return {
     type: l.default.AUTO,
@@ -9849,7 +10474,7 @@ function i_(e) {
     disablePreFX: !0,
     disablePostFX: !0,
     input: { keyboard: !0, mouse: !0, touch: { capture: !0 } },
-    scene: [uf, np, dh],
+    scene: [uf, np, dh, vale.ValeCena, castelo.CasteloCena],
     callbacks: {
       preBoot: (t) => {
         t.registry.set(cf, e);
@@ -9951,11 +10576,17 @@ new (class {
           salvo: e.salvo,
           souls: e.souls,
           relicId: e.relicId,
+          dons: e.dons,
+          achados: e.achados,
           boss: e.boss,
           onEnd: e.onEnd,
           onPausa: e.onPausa,
         };
         this.switchTo(`expedition`, t);
+      },
+      toAventura: (id, e) => {
+        let m = id === `vale` ? (c) => new vale.ValeSim(c, vale.VALE) : (c) => new castelo.CasteloSim(c, castelo.CASTELO);
+        this.switchTo(id, { ...e, cria: (c) => m({ ...c, progresso: e.progresso }) });
       },
     };
   }

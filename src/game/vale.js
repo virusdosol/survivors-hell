@@ -1,0 +1,1021 @@
+// Vale das Runas: aventura vista de cima, tela por tela, no estilo dos Zeldas antigos.
+// Mapa em vale-mapa.js; o que é comum às duas aventuras está em aventura.js.
+import { montaMapa, abertura, vizinha, MONSTRO, COLS, LINS } from "./vale-mapa.js";
+
+const L = 64, // largura do ladrilho no mundo
+  A = 80, // altura do ladrilho no mundo (64 na tela, pela inclinação do chão)
+  MX = (COLS * L) / 2,
+  MY = (LINS * A) / 2,
+  CEL = 16; // célula da máscara de passagem
+const cx = (c) => (c + 0.5) * L - MX,
+  cy = (l) => (l + 0.5) * A - MY;
+const FERRAMENTAS = [`bomba`, `chama`];
+// Objetos por letra do mapa. solido = barra o herói; tiro = barra projétil; corta = some com um golpe.
+const OBJ = {
+  '"': { k: `mato`, corta: 1 },
+  o: { k: `arbusto`, solido: 1, corta: 1 },
+  p: { k: `vaso`, solido: 1, corta: 1 },
+  T: { k: `arvore`, solido: 1, tiro: 1 },
+  R: { k: `pedra`, solido: 1, tiro: 1 },
+  X: { k: `racha`, solido: 1, tiro: 1 },
+  "^": { k: `espinho`, solido: 1 },
+  B: { k: `bloco`, solido: 1, tiro: 1 },
+  _: { k: `placa` },
+  t: { k: `tocha`, solido: 1 },
+  w: { k: `tocha`, solido: 1, acesa: 1, fixa: 1 },
+  V: { k: `alavanca`, solido: 1 },
+  x: { k: `lamina` },
+  u: { k: `lapide`, solido: 1, tiro: 1 },
+  h: { k: `coluna`, solido: 1, tiro: 1 },
+  "[": { k: `cor`, cor: 1 },
+  "]": { k: `cor`, cor: 0 },
+};
+const CHEFES = {
+  raiz: { id: `raiz`, n: 11, nome: `Micélia, a Mãe-Raiz`, skin: `mushroom`, tinta: 0xb8f08a, hp: 950, dano: 13, vel: 1.7, servo: `mushroom`, servoTipo: `mushroom`, runa: 0, da: `poder:raizes`, moedas: 220 },
+  mare: { id: `mare`, n: 12, nome: `Gosmarém, o Rei da Maré`, skin: `slime`, tinta: 0x7ac8ff, hp: 1500, dano: 14, vel: 1.7, servo: `slime`, servoTipo: `slime`, runa: 1, da: `passiva:coracao`, moedas: 380 },
+  brasa: { id: `brasa`, n: 13, nome: `Ignar, o Senhor da Forja`, skin: `demon`, tinta: 0xffb070, hp: 2100, dano: 15, vel: 1.7, servo: `blood`, servoTipo: `swarmer`, runa: 2, da: `drop:5`, moedas: 560 },
+  sant: { id: `sant`, n: 14, nome: `O Guardião Oco`, skin: `chefe4`, tinta: 0xc79aff, hp: 3600, dano: 16, vel: 1.7, servo: `skeleton`, servoTipo: `skeleton`, da: `drop:5`, moedas: 1500 },
+};
+const RUNAS = [`Runa da Raiz`, `Runa da Maré`, `Runa da Brasa`];
+const NPCS = {
+  eremita: { nome: `Eremita`, sprite: `kobold` },
+  mercador: { nome: `Mercador Kobold`, sprite: `kobold` },
+  cavaleiro: { nome: `Dama do Escudo`, sprite: `knight` },
+  viking: { nome: `Viking Náufrago`, sprite: `viking` },
+  eco: { nome: `Voz do Mirante`, sprite: `pedraviva` },
+};
+
+export function criaVale(G, base) {
+  const { AvSim, AvCena } = base,
+    { ch, maskOk, livrePerto, setMask, op, TOQUE, ELITES, PIXEL, mixHex } = G;
+  const TELAS = montaMapa();
+
+  class ValeSim extends AvSim {
+    // ===== Entrada =====
+    comeca() {
+      this.mortos ??= {};
+      if (this.tela) return void this.entra(this.tela.id, { x: this.player.x, y: this.player.y });
+      this.voltaAoPonto();
+      !this.flag(`intro`) && (this.marca(`intro`), this.diz(`Vale das Runas`, [`Um vale que a cidade esqueceu. Três templos dormem aqui, e algo sem rosto guarda o quarto.`, TOQUE ? `O botão grande ataca. Corte o mato, quebre vasos e converse com quem encontrar.` : `Clique ou J ataca na direção em que você olha. E conversa e abre. C bebe um frasco. K usa a ferramenta. M mostra o mapa.`]));
+    }
+    get area() {
+      return this.tela?.area ?? 1;
+    }
+    get lugar() {
+      return this.tela?.mapa ?? `vale`;
+    }
+    get nomeSala() {
+      return this.tela?.nome ?? this.def.nome;
+    }
+    get nomeLugar() {
+      return { vale: `Vale das Runas`, gruta: `Gruta`, raiz: `Templo da Raiz`, mare: `Templo da Maré`, brasa: `Forja da Brasa`, sant: `Santuário` }[this.lugar];
+    }
+    voltaAoPonto() {
+      this.mortos = {};
+      let p = this.s.ponto ?? { id: `vale:2,3`, x: 0, y: 120 };
+      this.descansa();
+      this.entra(p.id, p, { corte: !0 });
+    }
+    // Troca de tela. `de` é o lado por onde se entrou; sem ele, usa o ponto dado.
+    entra(id, ponto, { de = null, corte = !1 } = {}) {
+      let t = TELAS[id],
+        p = this.player,
+        s = this.s;
+      this.limpaCampo();
+      ((this.tela = t), (this.tempoSala = 0), (this.lutando = !1), (this.bombasArmadas = []), (this.fogos = []));
+      s.visto[id] = 1;
+      this.montaCoisas();
+      this.refazMascara();
+      if (de) {
+        let d = { n: [0, -1], s: [0, 1], o: [-1, 0], l: [1, 0] }[de];
+        ((p.x = d[0] ? d[0] * (MX - 30) : Math.max(-MX + 40, Math.min(MX - 40, p.x))), (p.y = d[1] ? d[1] * (MY - 34) : Math.max(-MY + 40, Math.min(MY - 40, p.y))));
+      } else ((p.x = ponto.x), (p.y = ponto.y));
+      let q = livrePerto(this.livre, p.x, p.y);
+      ((p.x = p.okX = q.x), (p.y = p.okY = q.y), (p.kbX = p.kbY = 0), (p.dashTimer = 0), (p.invuln = Math.max(p.invuln, 0.7)));
+      for (let g of [...this.allies, ...this.soulAllies, ...this.soulMinions]) ((g.x = p.x), (g.y = p.y), (g.okX = void 0));
+      this.povoa(de);
+      this.confere(!0);
+      ((this.para = de ? 0.32 : 0.12), this.push({ type: `av-sala`, de, corte }));
+      this.guarda();
+    }
+    telas = TELAS;
+    livre = (x, y) => maskOk(this.mascara, x, y);
+    montaCoisas() {
+      let t = this.tela,
+        f = this.s.flags,
+        out = [];
+      t.g.forEach((lin, l) =>
+        lin.forEach((k, c) => {
+          let x = cx(c),
+            y = cy(l),
+            id = `${t.id}@${c},${l}`,
+            m = OBJ[k];
+          if (m) {
+            if (f[`fim:${id}`]) return;
+            let o = { ...m, id, c, l, x, y };
+            if (k === `V`) o.lig = !!f[`lig:${id}`];
+            if (k === `B` && f[`abre:${t.id}`]) return; // pedra já no lugar: fica sobre a placa
+            if (k === `_` && f[`abre:${t.id}`]) ((o.apertada = !0), out.push({ ...OBJ.B, id: `${id}b`, c, l, x, y, preso: !0 }));
+            if (k === `t` && f[`abre:${t.id}`]) ((o.acesa = 1), (o.fixa = 1));
+            out.push(o);
+          } else if (/\d/.test(k)) this.montaItem(t.itens[k], { id, c, l, x, y }, out);
+        }),
+      );
+      // portas das passagens
+      for (let [lado, s] of Object.entries(t.saidas))
+        if (s.tipo && !f[s.flag]) for (let [c, l] of abertura(lado, t.mapa === `vale`)) out.push({ k: { X: `racha`, R: `pedra`, "^": `espinho` }[s.tipo] ?? `porta`, tipo: s.tipo, flag: s.flag, porta: 1, lado, solido: 1, tiro: s.tipo !== `^`, id: `${s.flag}@${c},${l}`, c, l, x: cx(c), y: cy(l) });
+      this.coisas = out;
+      ((this.grade = {}), out.forEach((o) => (this.grade[`${o.c},${o.l}`] = o)));
+    }
+    montaItem(d, b, out) {
+      let f = this.s.flags,
+        o = { ...b, ...d };
+      if (d.bau) {
+        let q = `bau:${b.id}`;
+        Object.assign(o, { k: `bau`, tem: d.bau, flag: q, aberto: !!f[q], solido: 1 });
+        d.surge && !f[`abre:${this.tela.id}`] && !o.aberto && ((o.some = !0), (o.solido = 0));
+      } else if (d.npc) Object.assign(o, { k: `npc`, solido: 1, ...NPCS[d.npc], alto: 44 });
+      else if (d.letreiro) Object.assign(o, { k: `letreiro`, solido: 1, txt: d.letreiro });
+      else if (d.fonte) Object.assign(o, { k: `fonte`, solido: 1, tiro: 1 });
+      else if (d.marco) Object.assign(o, { k: `marco`, lig: !!f[`marco:${this.tela.id}`] });
+      else if (d.templo) Object.assign(o, { k: `templo` });
+      else if (d.saida) Object.assign(o, { k: `saida` });
+      else if (d.alavanca) Object.assign(o, { k: `alavanca`, solido: 1, geral: d.alavanca, lig: !!f[`geral:${d.alavanca}`] });
+      else if (d.lapide) Object.assign(o, { k: `lapide`, solido: 1, tiro: 1, move: 1, movida: !!f[`fim:${b.id}`] });
+      else if (d.forte) return; // nasce com os monstros
+      if (d.desce) {
+        let aberta = !!f[`fim:${b.id}`];
+        out.push({ ...b, k: `escada`, desce: d.desce, some: !aberta });
+        if (d.sob && !aberta) out.push({ ...OBJ[d.sob], ...b, id: b.id });
+        if (d.lapide) out.push({ ...o, x: aberta ? o.x + L : o.x, c: aberta ? o.c + 1 : o.c });
+        return;
+      }
+      out.push(o);
+    }
+    // ===== Paredes =====
+    chaoEm(c, l) {
+      let t = this.tela;
+      if (l < 0 || c < 0 || l >= LINS || c >= COLS) {
+        // só dá para sair pelas passagens abertas
+        let lado = l < 0 ? `n` : l >= LINS ? `s` : c < 0 ? `o` : `l`,
+          s = t.saidas[lado],
+          cc = Math.max(0, Math.min(COLS - 1, c)),
+          ll = Math.max(0, Math.min(LINS - 1, l));
+        return s && t.g[ll][cc] === `.` ? `.` : `#`;
+      }
+      return t.g[l][c];
+    }
+    bloqueia(c, l, voando) {
+      let k = this.chaoEm(c, l);
+      if (k === `#`) return !0;
+      if (!voando) {
+        if (k === `~`) return !0;
+        if (k === `O` && !this.voa) return !0;
+        if (k === `=` && !this.flag(`geral:mare`)) return !0;
+        if (k === `%` && this.flag(`geral:mare`)) return !0;
+      }
+      let o = this.grade[`${c},${l}`];
+      if (!o || o.some) {
+        // uma cela pode guardar escada e pedra: a última empilhada manda
+        return !1;
+      }
+      if (o.k === `cor`) return o.cor ? this.flag(`geral:cor`) : !this.flag(`geral:cor`);
+      return voando ? !!o.tiro : !!o.solido;
+    }
+    refazMascara() {
+      let w = (COLS + 2) * 4,
+        h = (LINS + 2) * 5,
+        a = new Uint8Array(w * h);
+      for (let l = -1; l <= LINS; l++)
+        for (let c = -1; c <= COLS; c++) {
+          if (this.bloqueia(c, l)) continue;
+          for (let j = 0; j < 5; j++) for (let i = 0; i < 4; i++) a[((l + 1) * 5 + j) * w + (c + 1) * 4 + i] = 255;
+        }
+      // com o chefe na sala, as passagens se fecham
+      if (this.lutando) for (let lado in this.tela.saidas) for (let [c, l] of abertura(lado, this.tela.mapa === `vale`)) for (let j = 0; j < 5; j++) for (let i = 0; i < 4; i++) a[((l + 1) * 5 + j) * w + (c + 1) * 4 + i] = 0;
+      this.mascara = { a, w, h, cel: CEL, cx: 0, cy: 0, ox: MX + L, oy: MY + A, sy: 1 };
+      setMask(this.mascara);
+    }
+    bateParede(n) {
+      let c = Math.floor((n.x + MX) / L),
+        l = Math.floor((n.y + MY) / A);
+      if (!n.hostile) {
+        let o = this.grade[`${c},${l}`];
+        if (o && !o.some && (o.corta || o.k === `alavanca`)) {
+          this.golpeia(o);
+          if (!n.fura && o.solido) return !0;
+        }
+      }
+      return this.bloqueia(c, l, !0);
+    }
+    assenta(i) {
+      if (this.livre(i.x, i.y)) ((i.okX = i.x), (i.okY = i.y));
+      else if (i.okX !== void 0) ((i.x = i.okX), (i.y = i.okY), (i.vx = i.vy = 0));
+    }
+    // ===== Monstros =====
+    povoa(de) {
+      let t = this.tela,
+        morto = this.mortos[t.id],
+        feito = t.abre === `limpa` && this.flag(`abre:${t.id}`);
+      if (t.chefe) return void (this.flag(`chefe-caiu:${t.chefe}`) || this.chamaChefe(CHEFES[t.chefe]));
+      if (feito || (morto !== undefined && (t.mapa !== `vale` || this.s.tempo - morto < 75))) return;
+      t.g.forEach((lin, l) =>
+        lin.forEach((k, c) => {
+          let tipo = MONSTRO[k],
+            it = t.itens[k];
+          if (it?.forte) {
+            let m = this.poe(it.forte, cx(c), cy(l), { hp: 7, dano: 1.35, vel: 1.15 });
+            m && ((m.forte = !0), (m.elite = `blindado`), (m.nomeForte = it.nome));
+          } else if (tipo) {
+            let m = this.poe(tipo, cx(c), cy(l));
+            m && ((m.dorme = !t.tranca), (m.rumo = this.rng.next() * 6.28));
+          }
+        }),
+      );
+      t.tranca && this.aliveEnemies && ((this.lutando = !0), this.refazMascara());
+    }
+    chamaChefe(d) {
+      let b = this.poeChefe(d, 0, -140);
+      b.minionTipo = d.servoTipo;
+      ((this.lutando = !0), this.refazMascara());
+    }
+    chefeCaiu(b) {
+      let d = CHEFES[b.idChefe];
+      (this.marca(`chefe-caiu:${d.id}`), (this.lutando = !1), this.refazMascara());
+      for (let m of this.enemies) m.active && !m.isBoss && m.horde && (m.active = !1, this.aliveEnemies--);
+      this.reward(b.x, b.y, `coin`, Math.round(d.moedas * (1 + 0.5 * (this.s.ciclo - 1))));
+      this.reward(b.x, b.y - 20, `xp`, Math.round(120 * this.area));
+      for (let i = 0; i < 4; i++) this.solta(`vida`, b.x, b.y);
+      let base = { k: `premio`, x: 0, y: -40, c: -9, l: -9, tem: d.da, d };
+      this.coisas.push(base);
+      this.guarda();
+    }
+    moveEnemy(m, dx, dy, r) {
+      if (m.dorme) {
+        // só acorda quem vê o herói por perto ou leva um golpe
+        let p = this.player;
+        if (m.hp < m.maxHp || Math.hypot(m.x - p.x, m.y - p.y) < 300) m.dorme = !1;
+        else {
+          m.rumo += (this.rng.next() - 0.5) * 0.25;
+          ((dx = Math.cos(m.rumo)), (dy = Math.sin(m.rumo)), (r *= 0.35));
+          this.livre(m.x + dx * 22, m.y + dy * 22) || (m.rumo += 1.7);
+        }
+      }
+      super.moveEnemy(m, dx, dy, r);
+    }
+    // ===== Quadro =====
+    updatePlayer(e, t) {
+      let p = this.player,
+        ax = p.x,
+        ay = p.y,
+        antes = p.dashTimer;
+      this.voa = this.flag(`tem:botas`) && p.dashTimer > 0;
+      super.updatePlayer(e, t);
+      if (this.flag(`tem:botas`)) {
+        if (p.dashTimer > 0 && antes <= 0) ((p.dashTimer *= 1.4), (this.beira = { x: ax, y: ay }), (this.voa = !0), this.refazMascara());
+        if (antes > 0 && p.dashTimer <= 0) {
+          ((this.voa = !1), this.refazMascara());
+          if (!this.livre(p.x, p.y)) {
+            // caiu no buraco: volta à beirada
+            let q = livrePerto(this.livre, p.x, p.y),
+              perto = Math.hypot(q.x - p.x, q.y - p.y) < 34;
+            perto || (q = this.beira);
+            ((p.x = p.okX = q.x), (p.y = p.okY = q.y));
+            perto || ((p.hp = Math.max(1, p.hp - this.maxHp * 0.06)), this.push({ type: `ferido`, k: 0.06 }), (p.invuln = 0.8));
+          }
+        }
+      }
+      let anda = Math.hypot(t.moveX, t.moveY) > 0.3,
+        parou = Math.hypot(p.x - ax, p.y - ay) < 1.2;
+      anda && parou ? this.empurra(e, t) : (this.forca = 0);
+      this.saiu();
+    }
+    saiu() {
+      let p = this.player,
+        lado = p.x > MX - 6 ? `l` : p.x < -MX + 6 ? `o` : p.y > MY - 8 ? `s` : p.y < -MY + 8 ? `n` : null,
+        s = lado && this.tela.saidas[lado];
+      if (!s) return;
+      if (s.para === `sobe`) {
+        let v = this.s.volta?.[this.lugar] ?? { id: `vale:2,3`, x: 0, y: 0 };
+        return this.entra(v.id, v, { corte: !0 });
+      }
+      this.entra(s.para, null, { de: { n: `s`, s: `n`, l: `o`, o: `l` }[lado] });
+    }
+    // Empurrar pedra: insistir contra ela um instante.
+    empurra(e, t) {
+      let p = this.player,
+        dx = Math.abs(t.moveX) > Math.abs(t.moveY) ? Math.sign(t.moveX) : 0,
+        dy = dx ? 0 : Math.sign(t.moveY),
+        c = Math.floor((p.x + dx * 34 + MX) / L),
+        l = Math.floor((p.y + dy * 40 + MY) / A),
+        o = this.grade[`${c},${l}`];
+      if (!o || o.some || o.preso || o.desliza || !(o.k === `bloco` || (o.move && !o.movida))) return void (this.forca = 0);
+      if ((this.forca = (this.forca ?? 0) + e) < 0.28) return;
+      let nc = c + dx,
+        nl = l + dy,
+        v = this.grade[`${nc},${nl}`];
+      this.forca = 0;
+      if (nc < 1 || nl < 1 || nc >= COLS - 1 || nl >= LINS - 1 || !/[.,"_\d]/.test(this.chaoEm(nc, nl)) || (v && !v.some && v.k !== `placa` && v.k !== `mato`)) return;
+      if (this.grade[`${c},${l}`] === o) {
+        let baixo = this.coisas.find((q) => q !== o && q.c === c && q.l === l);
+        baixo ? (this.grade[`${c},${l}`] = baixo) : delete this.grade[`${c},${l}`];
+        baixo?.k === `escada` && (baixo.some = !1);
+      }
+      ((o.c = nc), (o.l = nl), (o.desliza = 0.22), (o.dx = o.x), (o.dy = o.y), (this.grade[`${nc},${nl}`] = o));
+      o.move && ((o.movida = !0), this.marca(`fim:${o.id}`), this.push({ type: `notice`, text: `Uma escada desce no escuro` }));
+      v?.k === `mato` && (v.some = !0);
+      this.refazMascara();
+    }
+    tickSala(e) {
+      let p = this.player,
+        t = this.tela;
+      for (let o of this.coisas) {
+        if (o.desliza > 0) {
+          let k = 1 - Math.max(0, (o.desliza -= e)) / 0.22;
+          ((o.x = o.dx + (cx(o.c) - o.dx) * k), (o.y = o.dy + (cy(o.l) - o.dy) * k));
+          o.desliza <= 0 && ((o.desliza = 0), (o.x = cx(o.c)), (o.y = cy(o.l)), this.confere());
+        }
+        if (o.k === `placa` && !o.apertada) {
+          let em = this.coisas.some((q) => q.k === `bloco` && q.c === o.c && q.l === o.l && !q.desliza);
+          em !== !!o.funda && ((o.funda = em), this.confere());
+        }
+        if (o.k === `tocha` && o.acesa && !o.fixa && (o.queima -= e) <= 0) o.acesa = 0;
+        if (o.k === `lamina`) this.tickLamina(o, e);
+        if (o.k === `escada` && !o.some && Math.hypot(o.x - p.x, (o.y - p.y) * 0.8) < 22 && this.tempoSala > 0.6) return this.desce(o);
+        if (o.k === `templo` && Math.hypot(o.x - p.x, (o.y - p.y) * 0.8) < 34 && this.tempoSala > 0.5) {
+          if (o.runas && RUNAS.some((_, i) => !this.flag(`runa:${i}`))) {
+            if (this.tempoSala > (this.avisou ?? 0)) ((this.avisou = this.tempoSala + 4), this.push({ type: `notice`, text: `Faltam runas para abrir o Santuário` }));
+          } else return this.desce({ ...o, desce: o.templo, y: o.y + 90 });
+        }
+        if (o.k === `marco` && !o.lig && Math.hypot(o.x - p.x, o.y - p.y) < 60) {
+          ((o.lig = !0), this.marca(`marco:${t.id}`));
+          this.push({ type: `notice`, text: `Marco aceso: ${o.marco}` });
+          this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 60, life: 0.4, color: 0x6fe0f0 });
+          this.fixaPonto(o);
+        }
+        if (o.k === `premio` && Math.hypot(o.x - p.x, o.y - p.y) < 40) ((o.some = !0), this.pegaPremio(o));
+      }
+      this.coisas = this.coisas.filter((o) => !(o.k === `premio` && o.some));
+      for (let b of this.bombasArmadas) (b.t -= e) <= 0 && this.explode(b);
+      this.bombasArmadas = this.bombasArmadas.filter((b) => b.t > 0);
+      this.fogoCd = Math.max(0, (this.fogoCd ?? 0) - e);
+      for (let f of this.fogos) (f.t -= e), (f.x += f.vx * e), (f.y += f.vy * e), this.queima(f.x, f.y, 40);
+      this.fogos = this.fogos.filter((f) => f.t > 0);
+      if (!this.aliveEnemies && !this.limpou && this.tempoSala > 0.4) {
+        this.limpou = !0;
+        this.mortos[t.id] = this.s.tempo;
+        this.lutando && !t.chefe && ((this.lutando = !1), this.refazMascara());
+        this.confere();
+      }
+      this.aliveEnemies && (this.limpou = !1);
+    }
+    desce(o) {
+      let mapa = o.desce.split(`:`)[0];
+      (this.s.volta ??= {})[mapa] = { id: this.tela.id, x: o.x, y: Math.min(MY - 60, o.y + (o.templo ? 0 : 70)) };
+      this.entra(o.desce, { x: 0, y: MY - 120 }, { corte: !0 });
+      mapa !== `gruta` && this.fixaPonto({ x: 0, y: MY - 130 });
+    }
+    fixaPonto(o) {
+      this.s.ponto = { id: this.tela.id, x: o.x, y: o.y + 40 };
+      this.guarda();
+    }
+    // Lâmina: espera o herói cruzar a linha dela, corre até a parede e volta devagar.
+    tickLamina(o, e) {
+      let p = this.player;
+      ((o.bx ??= o.x), (o.by ??= o.y));
+      if (!o.est) {
+        let mx = Math.abs(p.y - o.y) < 34,
+          my = Math.abs(p.x - o.x) < 28;
+        if (this.tempoSala > 0.8 && (mx || my) && (o.espera = (o.espera ?? 0) - e) <= 0) ((o.est = `vai`), (o.vx = mx ? Math.sign(p.x - o.x) : 0), (o.vy = mx ? 0 : Math.sign(p.y - o.y)));
+      } else {
+        let v = o.est === `vai` ? 430 : 120,
+          nx = o.x + o.vx * v * e,
+          ny = o.y + o.vy * v * e;
+        if (o.est === `vai` && (this.bloqueia(Math.floor((nx + o.vx * 24 + MX) / L), Math.floor((ny + o.vy * 28 + MY) / A), !0) || Math.abs(nx) > MX - L || Math.abs(ny) > MY - A)) ((o.est = `volta`), (o.vx = -o.vx), (o.vy = -o.vy));
+        else ((o.x = nx), (o.y = ny));
+        if (o.est === `volta` && (o.x - o.bx) * o.vx + (o.y - o.by) * o.vy >= 0) ((o.x = o.bx), (o.y = o.by), (o.est = null), (o.espera = 0.6));
+      }
+      Math.hypot(p.x - o.x, p.y - o.y) < 34 && this.damagePlayer(11 * this.escala.dano, o.x, o.y);
+    }
+    // ===== Ferramentas =====
+    trocaFerramenta() {
+      let tem = FERRAMENTAS.filter((f) => this.flag(`tem:${f}`));
+      if (tem.length < 2) return;
+      this.s.ferramenta = tem[(tem.indexOf(this.s.ferramenta) + 1) % tem.length];
+    }
+    usaFerramenta() {
+      let p = this.player,
+        s = this.s;
+      if (s.ferramenta === `bomba`) {
+        if (s.bombas <= 0 || this.bombasArmadas.length > 2) return;
+        s.bombas--;
+        let q = { x: p.x + p.facingX * 34, y: p.y + p.facingY * 34 };
+        this.livre(q.x, q.y) || (q = { x: p.x, y: p.y });
+        this.bombasArmadas.push({ ...q, t: 1.35 });
+      } else if (s.ferramenta === `chama` && !(this.fogoCd > 0)) {
+        this.fogoCd = 0.9;
+        this.fogos.push({ x: p.x + p.facingX * 26, y: p.y + p.facingY * 26, vx: p.facingX * 230, vy: p.facingY * 230, t: 0.5 });
+        this.addZona({ tipo: `fogo`, amigo: !0, x: p.x + p.facingX * 80, y: p.y + p.facingY * 80, r: 52, t: 1.6, dano: this.hitPower * 0.5 });
+      }
+    }
+    explode(b) {
+      this.addEffect({ kind: `poder`, fr: `estouro`, x: b.x, y: b.y, radius: 125, life: 0.5, color: 0xffffff });
+      this.push({ type: `shake`, power: 0.008 });
+      for (let m of this.near(b.x, b.y, 125)) this.damageEnemy(m, this.hitPower * 5, b.x, b.y);
+      Math.hypot(this.player.x - b.x, this.player.y - b.y) < 80 && this.damagePlayer(this.maxHp * 0.12, b.x, b.y);
+      for (let o of [...this.coisas]) if (Math.hypot(o.x - b.x, (o.y - b.y) * 0.85) < 108 && !o.some) (o.k === `pedra` || o.k === `racha`) ? this.tira(o, !0) : o.corta && this.golpeia(o);
+    }
+    queima(x, y, r) {
+      for (let o of [...this.coisas]) {
+        if (o.some || Math.hypot(o.x - x, (o.y - y) * 0.85) > r + 26) continue;
+        if (o.k === `espinho`) this.tira(o, !0);
+        else if (o.k === `mato` || o.k === `arbusto`) this.golpeia(o);
+        else if (o.k === `tocha` && !o.acesa) ((o.acesa = 1), (o.queima = this.lugar === `sant` ? 60 : 16), this.confere());
+      }
+    }
+    // ===== Cortar, quebrar e acionar =====
+    fireWeapon(eco = 1) {
+      let ok = super.fireWeapon(eco);
+      ok && this.corta();
+      return ok;
+    }
+    corta() {
+      let p = this.player,
+        w = this.weapon,
+        r = w.kind === `bolt` ? 62 : Math.min(150, w.range * this.mods.rangeMult),
+        g = Math.atan2(p.facingY, p.facingX);
+      for (let o of [...this.coisas]) {
+        if (o.some || !(o.corta || o.k === `alavanca`)) continue;
+        let dx = o.x - p.x,
+          dy = (o.y - p.y) * 0.85,
+          d = Math.hypot(dx, dy);
+        if (d - 26 > r) continue;
+        if (w.kind !== `sweep` && d > 40 && Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - g), Math.cos(Math.atan2(dy, dx) - g))) > (w.kind === `lash` ? 0.45 : 1.15)) continue;
+        this.golpeia(o);
+      }
+    }
+    golpeia(o) {
+      if (o.k === `alavanca`) return this.elapsed > (o.trava ?? 0) && this.puxa(o);
+      if (!o.corta || o.some) return;
+      this.tira(o);
+      let a = this.rng.next() / this.mods.luck,
+        vaso = o.k === `vaso`,
+        perto = this.aliveEnemies < 14;
+      this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 26, life: 0.22, color: vaso ? 0xc89a6a : 0x9fcf4a });
+      if (a < (vaso ? 0.2 : 0.07)) this.solta(`vida`, o.x, o.y);
+      else if (a < (vaso ? 0.62 : 0.24)) this.solta(`moeda`, o.x, o.y, this.valorMoeda());
+      else if (a < (vaso ? 0.74 : 0.27) && this.flag(`tem:bomba`)) this.solta(`bomba`, o.x, o.y);
+      else if (a < (vaso ? 0.755 : 0.278)) this.grantDrop(this.dropTier(), o.x, o.y);
+      else if (perto && this.rng.next() < (vaso ? 0.12 : 0.05)) {
+        // nem todo mato está vazio
+        let tipo = [`slime`, `rat`, `bat`, this.area > 2 ? `goblin` : `slime`][Math.floor(this.rng.next() * 4)],
+          m = this.poe(tipo, o.x, o.y, { hp: 0.8 });
+        m && this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 44, life: 0.35, color: 0xff7a5a });
+      }
+    }
+    // Some com um objeto. `sempre` = não volta quando se reentra na tela.
+    tira(o, sempre) {
+      o.some = !0;
+      if (sempre) {
+        this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 50, life: 0.35, color: o.k === `espinho` ? 0xff9a3a : 0xb8b0a0 });
+        this.marca(o.porta ? o.flag : `fim:${o.id}`);
+        if (o.porta) for (let q of this.coisas) q.flag === o.flag && (q.some = !0);
+        let esc = this.coisas.find((q) => q.k === `escada` && q.c === o.c && q.l === o.l);
+        esc && ((esc.some = !1), (this.grade[`${o.c},${o.l}`] = esc), this.marca(`fim:${esc.id}`));
+        this.guarda();
+      }
+      this.refazMascara();
+    }
+    puxa(o) {
+      ((o.lig = !o.lig), (o.trava = this.elapsed + 0.6));
+      this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 34, life: 0.25, color: 0xffe08a });
+      if (o.geral) {
+        this.marca(`geral:${o.geral}`, o.lig ? 1 : 0);
+        this.refazMascara();
+        this.push({ type: `notice`, text: o.geral === `mare` ? (o.lig ? `A maré baixou` : `A maré subiu`) : `As barreiras trocaram de cor` });
+        this.push({ type: `av-sala`, refaz: !0 });
+        let p = this.player,
+          q = livrePerto(this.livre, p.x, p.y);
+        ((p.x = p.okX = q.x), (p.y = p.okY = q.y));
+      } else (this.marca(`lig:${o.id}`, o.lig ? 1 : 0), this.confere());
+      this.guarda();
+    }
+    // O enigma da tela foi resolvido? Abre as portas e mostra o que estava escondido.
+    confere(calado) {
+      let t = this.tela,
+        k = `abre:${t.id}`;
+      if (!t.abre || this.flag(k)) return;
+      let de = (tipo) => this.coisas.filter((o) => o.k === tipo),
+        ok = { limpa: () => !calado && !this.aliveEnemies && this.tempoSala > 0.4, placas: () => de(`placa`).every((o) => o.funda), tochas: () => de(`tocha`).every((o) => o.acesa), alavancas: () => de(`alavanca`).filter((o) => !o.geral).every((o) => o.lig) }[t.abre]();
+      if (!ok) return;
+      this.marca(k);
+      for (let o of this.coisas) {
+        if (o.k === `bau` && o.surge && o.some) ((o.some = !1), (o.solido = 1), this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 60, life: 0.45, color: 0xffe08a }));
+        if (o.porta && o.flag === k) o.some = !0;
+        if (o.k === `tocha`) o.fixa = 1;
+        if (o.k === `bloco`) o.preso = !0;
+      }
+      this.refazMascara();
+      let p = this.player,
+        q = livrePerto(this.livre, p.x, p.y);
+      ((p.x = p.okX = q.x), (p.y = p.okY = q.y));
+      this.push({ type: `notice`, text: `Algo se abriu` });
+      this.guarda();
+    }
+    // ===== Tecla E =====
+    acao(o) {
+      switch (o.k) {
+        case `bau`:
+          return o.aberto ? null : `Abrir baú`;
+        case `npc`:
+          return `Falar com ${o.nome}`;
+        case `letreiro`:
+        case `lapide`:
+          return o.txt || o.lapide ? `Ler` : null;
+        case `fonte`:
+          return `Beber da fonte`;
+        case `marco`:
+          return `Viajar pelos marcos`;
+        case `alavanca`:
+          return `Puxar`;
+        case `saida`:
+          return `Voltar à cidade`;
+        case `porta`:
+          return o.tipo === `L` ? ((this.s.chaves[this.lugar] ?? 0) > 0 ? `Usar chave` : `Trancada`) : o.tipo === `G` ? (this.flag(`chefe:${this.lugar}`) ? `Abrir a porta do guardião` : `Falta a chave do guardião`) : null;
+      }
+      return null;
+    }
+    usa(o) {
+      if (o.k === `bau`) {
+        ((o.aberto = !0), this.marca(o.flag));
+        this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 56, life: 0.4, color: 0xffe08a });
+        this.da(o.tem, o.esp ? `Baú antigo` : `Baú`);
+        this.guarda();
+      } else if (o.k === `npc`) this.conversa(o);
+      else if (o.k === `letreiro` || o.k === `lapide`) this.diz(o.k === `lapide` ? `Lápide` : `Placa`, o.txt ?? o.lapide);
+      else if (o.k === `fonte`) (this.descansa(), this.fixaPonto(o), this.push({ type: `notice`, text: `Vida e frascos cheios` }), this.addEffect({ kind: `burst`, x: this.player.x, y: this.player.y, radius: 70, life: 0.5, color: 0x8fe0ff }));
+      else if (o.k === `marco`) (this.descansa(), this.fixaPonto(o), this.push({ type: `av-lista`, qual: `marcos` }));
+      else if (o.k === `alavanca`) this.elapsed > (o.trava ?? 0) && this.puxa(o);
+      else if (o.k === `saida`) this.push({ type: `av-lista`, qual: `saida` });
+      else if (o.k === `porta`) {
+        let abre = o.tipo === `G` ? this.flag(`chefe:${this.lugar}`) : (this.s.chaves[this.lugar] ?? 0) > 0;
+        if (!abre) return void this.diz(`Porta`, o.tipo === `G` ? `O ferro vermelho não cede. A chave do guardião está em algum baú deste templo.` : `Trancada. Uma chave pequena resolveria.`);
+        o.tipo === `L` && this.s.chaves[this.lugar]--;
+        this.tira(o, !0);
+      }
+    }
+    daProprio(k, v, acha) {
+      if (k === `ferramenta`) {
+        this.marca(`tem:${v}`);
+        if (v === `botas`) return acha(`Botas do Vento`, `A esquiva vai mais longe e passa por cima de buracos.`, [`cel`, 170]);
+        this.s.ferramenta = v;
+        if (v === `bomba`) return ((this.s.bombas = 8), acha(`Bolsa de bombas`, `${TOQUE ? `O botão de ferramenta` : `K ou botão direito`} deixa uma bomba. Ela abre paredes rachadas e pedras.`, [`bomba`, 0]));
+        acha(`Lanterna de Chama`, `${TOQUE ? `O botão de ferramenta` : `K`} lança fogo: queima espinhos e acende tochas. ${TOQUE ? `Trocar` : `T`} alterna com as bombas.`, [`av`, `lanterna`]);
+      } else if (k === `quest`) (this.marca(`quest:${v}`), acha(`Lanterna do Zelador`, `Ainda morna. Alguém na praia procurava uma luz.`, [`av`, `lanterna`]));
+    }
+    pegaPremio(o) {
+      let d = o.d,
+        fim = d.id === `sant`;
+      if (d.runa !== undefined) {
+        this.marca(`runa:${d.runa}`);
+        this.diz(d.nome, `A pedra antiga se aquece na sua mão.`, {
+          achado: RUNAS[d.runa],
+          ico: [`av`, `runa${d.runa}`],
+          fim: () => {
+            this.da(d.da, d.nome);
+            if (d.runa === 1) this.fala.fim = () => this.liberaClasse(`druid`, `Druida`, `As águas devolvem um nome esquecido. A classe Druida está liberada na cidade.`);
+          },
+        });
+      } else {
+        this.marca(`fim`);
+        this.diz(`O Guardião Oco`, [`A armadura cai vazia. Dentro dela só havia uma promessa: guardar o vale até alguém melhor aparecer.`, `Você guardou o vale. Ele agora guarda você.`], {
+          fim: () => {
+            this.da(d.da, d.nome);
+            this.fala.fim = () => this.s.ciclo > 1 || this.liberaClasse(`templar`, `Templário`, `O juramento do Guardião passa adiante. A classe Templário está liberada na cidade.`);
+          },
+        });
+      }
+      this.fixaPonto({ x: 0, y: 100 });
+    }
+    liberaClasse(id, nome, txt) {
+      this.push({ type: `av-classe`, id });
+      this.diz(`Vale das Runas`, txt, { achado: `Nova classe: ${nome}`, ico: [`glyph`, 0] });
+      this.guarda();
+    }
+    // ===== Gente do vale =====
+    conversa(o) {
+      let f = (k) => this.flag(k),
+        diz = (txt, fim) => this.diz(o.nome, txt, { fim });
+      if (o.npc === `eremita`) {
+        if (f(`fim`)) return diz([`O vale respira de novo.`, `Se quiser, posso contar a história outra vez. Ela fica mais dura a cada volta.`], () => this.push({ type: `av-lista`, qual: `ciclo` }));
+        if (!f(`eremita`)) return (this.marca(`eremita`), diz([`Enfim alguém com braço. O Guardião do Santuário perdeu o rosto e esqueceu de que lado está.`, `Três runas abrem a escadaria dele: a da Raiz, a da Maré e a da Brasa. Cada uma dorme num templo.`, `Comece pela Raiz: siga pela mata a noroeste, depois do bosque. Beba da fonte sempre que precisar.`]));
+        return diz(this.objetivo(!0));
+      }
+      if (o.npc === `mercador`) return diz(`Tudo tem preço, amigo. O meu é justo.`, () => this.push({ type: `av-lista`, qual: `loja` }));
+      if (o.npc === `cavaleiro`) {
+        if (f(`cacada`)) return diz(`O vale dorme melhor por sua causa. Mantenha o escudo alto.`);
+        if (this.s.abates >= 40) return (this.marca(`cacada`), diz(`Quarenta monstros a menos. Fique com isto, você fez por merecer.`, () => this.da(`frasco`, o.nome)));
+        return diz(`Jurei proteger esta vila, mas são muitos. Derrube 40 monstros no vale e dou o meu melhor frasco. Até agora: ${this.s.abates}.`);
+      }
+      if (o.npc === `viking`) {
+        if (f(`viking`)) return diz(`Com essa luz eu enxergo até o fundo. Obrigado.`);
+        if (f(`quest:lanterna`)) return (this.marca(`viking`), diz([`A lanterna do velho zelador! Meu irmão a deixou na cripta.`, `Tome isto. Achei no casco do navio.`], () => this.da(`frag`, o.nome)));
+        return diz([`Meu barco virou nestas pedras. Sem luz não acho o caminho de volta.`, `Havia uma lanterna na cripta do cemitério, a oeste da vila. Uma das lápides de lá sai do lugar.`]);
+      }
+      if (o.npc === `eco`) return diz([`Eu repito o que o vale esconde.`, `Fogo abre o jardim a oeste daqui. Pólvora abre a pedra ao meu lado. O vento leva à ilha, depois da praia.`]);
+    }
+    objetivo(conversa) {
+      let f = (k) => this.flag(k);
+      if (f(`fim`)) return `O vale está salvo`;
+      if (!f(`eremita`) && !conversa) return `Fale com o Eremita na Nascente`;
+      if (!f(`runa:0`)) return f(`tem:bomba`) ? `Ache a chave do guardião e vença o Templo da Raiz` : `Encontre o Templo da Raiz, a noroeste`;
+      if (!f(`runa:1`)) return this.lugar === `mare` ? `Domine a maré e vença o rei dela` : `Abra as pedras do brejo, a leste, com bombas`;
+      if (!f(`runa:2`)) return this.lugar === `brasa` ? `Atravesse a forja e vença o senhor dela` : `Queime os espinhos ao norte da Terra Queimada`;
+      return `Suba ao Santuário: ao norte do Planalto Partido`;
+    }
+    resumo() {
+      let b = Object.keys(this.s.flags),
+        n = (p) => b.filter((k) => k.startsWith(p) && this.s.flags[k]).length,
+        total = Object.values(TELAS).reduce((q, t) => q + Object.values(t.itens).filter((i) => i.bau).length, 0);
+      return [
+        [`Runas`, `${n(`runa:`)}/3`],
+        [`Baús`, `${n(`bau:`)}/${total}`],
+        [`Telas`, `${Object.keys(this.s.visto).length}/${Object.keys(TELAS).length}`],
+        [`Fragmentos`, String(this.s.frag)],
+        [`Quedas`, String(this.s.mortes)],
+      ];
+    }
+    chaveMapa() {
+      return `${this.tela.id}|${Object.keys(this.s.visto).length}|${Object.keys(this.s.flags).length}`;
+    }
+    recomeca() {
+      let s = this.s;
+      s.ciclo++;
+      let guarda = [`tem:bomba`, `tem:chama`, `tem:botas`, `eremita`, `intro`, `cacada`, `viking`, `quest:lanterna`];
+      s.flags = Object.fromEntries(guarda.filter((k) => s.flags[k]).map((k) => [k, 1]));
+      // o que aumenta vida e frascos fica; o resto dos baús volta
+      for (let t of Object.values(TELAS)) t.g.forEach((lin, l) => lin.forEach((k, c) => /^(frag|frasco|bolsa|ferramenta)/.test(t.itens[k]?.bau ?? ``) && (s.flags[`bau:${t.id}@${c},${l}`] = 1)));
+      ((s.chaves = {}), (s.ponto = null), (s.volta = {}));
+      this.voltaAoPonto();
+    }
+  }
+
+  const COR_MAPA = { vale: [0x7f8a2a, 0x3e7a66, 0x7a5648, 0xc8a868], gruta: [0x6a5a7a], raiz: [0x4e8a4a], mare: [0x3a8a90], brasa: [0xa04a2a], sant: [0x8a7ab0] };
+  const VALE = {
+    id: `vale`,
+    nome: `Vale das Runas`,
+    municao: `bomba`,
+    ferramentas: (s) => FERRAMENTAS.filter((f) => s.flag(`tem:${f}`)).length,
+    inicio: () => ({ bombas: 0 }),
+    ajuda: `WASD anda · J ou clique ataca · K ou botão direito usa a ferramenta · T troca · C frasco · E conversa e abre · M mapa · Espaço esquiva · Q habilidade`,
+    ajudaToque: `Arraste à esquerda para andar. O botão grande ataca; os menores usam frasco e ferramenta. Toque no mapa para ampliá-lo.`,
+    bolsa: (s) => [
+      [`frascos`, [`frasco`, 0], `Frascos de cura (C)`, () => `${s.s.frascos}/${s.s.frascosMax}`],
+      [`bomba`, [`bomba`, 0], `Bombas: abrem pedras e paredes rachadas`, () => (s.flag(`tem:bomba`) ? s.s.bombas : null)],
+      [`chama`, [`av`, `lanterna`], `Lanterna de Chama: queima espinhos e acende tochas`, () => (s.flag(`tem:chama`) ? `` : null)],
+      [`chave`, [`av`, `chave`], `Chaves pequenas deste templo`, () => s.s.chaves[s.lugar] || null],
+      [`chavechefe`, [`av`, `chavechefe`], `Chave do guardião deste templo`, () => (s.flag(`chefe:${s.lugar}`) ? `` : null)],
+      ...RUNAS.map((n, i) => [`runa${i}`, [`av`, `runa${i}`], n, () => (s.flag(`runa:${i}`) ? `` : null)]),
+    ],
+    pintaMapa(cv, sim, px) {
+      let mapa = sim.lugar,
+        ids = Object.keys(TELAS).filter((k) => k.startsWith(`${mapa}:`) && (mapa !== `gruta` || k === sim.tela.id)),
+        pos = (k) => (mapa === `gruta` ? [0, 0] : k.split(`:`)[1].split(`,`).map(Number)),
+        cols = Math.max(...ids.map((k) => pos(k)[0])) + 1,
+        lins = Math.max(...ids.map((k) => pos(k)[1])) + 1,
+        w = 8 * px,
+        h = 5 * px,
+        g = cv.getContext(`2d`),
+        hex = (n) => `#${n.toString(16).padStart(6, `0`)}`;
+      ((cv.width = cols * w + px), (cv.height = lins * h + px));
+      for (let k of ids) {
+        let [c, l] = pos(k),
+          t = TELAS[k],
+          x = c * w + px,
+          y = l * h + px,
+          visto = sim.s.visto[k],
+          cor = COR_MAPA[mapa];
+        g.fillStyle = visto ? hex(cor[t.clima ?? 0] ?? cor[0]) : `rgba(255,255,255,.07)`;
+        g.fillRect(x, y, w - px, h - px);
+        if (!visto) continue;
+        g.fillStyle = hex(mixHex(cor[t.clima ?? 0] ?? cor[0], 0xffffff, 0.35));
+        for (let [d, s] of Object.entries(t.saidas)) {
+          if (s.tipo && !sim.s.flags[s.flag]) g.fillStyle = `#e05a4a`;
+          else g.fillStyle = hex(mixHex(cor[t.clima ?? 0] ?? cor[0], 0xffffff, 0.35));
+          d === `n` ? g.fillRect(x + w / 2 - px * 1.5, y - px, px * 2, px) : d === `o` ? g.fillRect(x - px, y + h / 2 - px * 1.5, px, px * 2) : d === `s` ? g.fillRect(x + w / 2 - px * 1.5, y + h - px, px * 2, px) : g.fillRect(x + w - px, y + h / 2 - px * 1.5, px, px * 2);
+        }
+        // baú que ficou para trás e chefe vencido
+        let falta = t.g.some((lin, j) => lin.some((q, i) => t.itens[q]?.bau && !sim.s.flags[`bau:${k}@${i},${j}`]));
+        falta && ((g.fillStyle = `#ffd86a`), g.fillRect(x + px, y + px * 0.8, px, px));
+        t.chefe && ((g.fillStyle = sim.s.flags[`chefe-caiu:${t.chefe}`] ? `#8fe08a` : `#ff5a5a`), g.fillRect(x + w - px * 3, y + px * 0.8, px, px));
+        Object.values(t.itens).some((i) => i.marco && sim.s.flags[`marco:${k}`]) && ((g.fillStyle = `#7fe8ff`), g.fillRect(x + px, y + h - px * 3, px, px));
+        k === sim.tela.id && ((g.strokeStyle = `#ffffff`), (g.lineWidth = Math.max(1, px * 0.6)), g.strokeRect(x, y, w - px, h - px));
+      }
+    },
+  };
+
+  // ===== Cena =====
+  class ValeCena extends AvCena {
+    constructor() {
+      super(`vale`);
+    }
+    init(e) {
+      (super.init(e), (this.desliza = null), (this.chaoVale = null), (this.gente = []));
+    }
+    // Desenha o chão da tela numa textura só.
+    montaSala({ de, corte, refaz }) {
+      let sim = this.sim,
+        t = sim.tela,
+        key = `avs-vale-${(this.nSala = (this.nSala ?? 0) + 1)}`,
+        W = COLS * 32,
+        H = LINS * 32,
+        tex = this.textures.createCanvas(key, W, H),
+        g = tex.getContext(),
+        fora = t.clima !== undefined,
+        terreno = this.textures.get(`av-terreno`).getSourceImage(),
+        arenas = this.textures.get(`arenas`).getSourceImage(),
+        rnd = (c, l, n) => Math.abs(Math.sin((c * 12.9898 + l * 78.233 + t.id.length) * 43758.5453) * n) | 0,
+        poe = (img, i, lin, c, l) => g.drawImage(img, i * 32, lin * 32, 32, 32, c * 32, l * 32, 32, 32),
+        parede = (c, l) => l >= LINS || c < 0 || c >= COLS || (l >= 0 && t.g[l][c] === `#`) || l < 0;
+      for (let l = 0; l < LINS; l++)
+        for (let c = 0; c < COLS; c++) {
+          let k = t.g[l][c],
+            r = rnd(c, l, 100);
+          if (fora) {
+            let q = t.clima;
+            if (k === `#`) {
+              poe(terreno, 6, q, c, l);
+              if (!parede(c, l + 1)) poe(terreno, 7, q, c, l);
+              else {
+                parede(c - 1, l) || (g.save(), g.translate((c + 0.22) * 32, 0), g.scale(-1, 1), g.drawImage(terreno, 9 * 32, q * 32, 7, 32, 0, l * 32, 7, 32), g.restore());
+                parede(c + 1, l) || g.drawImage(terreno, 9 * 32, q * 32, 7, 32, c * 32 + 25, l * 32, 7, 32);
+              }
+              continue;
+            }
+            poe(terreno, r < 70 ? 0 : r < 82 ? 1 : r < 92 ? 2 : 3, q, c, l);
+            k === `,` && poe(terreno, 4 + (r & 1), q, c, l);
+          } else {
+            let q = t.tema;
+            if (k === `#`) {
+              poe(arenas, parede(c, l + 1) ? 15 : 14, q, c, l);
+              if (parede(c, l + 1)) ((g.fillStyle = `rgba(6,4,12,.55)`), g.fillRect(c * 32, l * 32, 32, 32));
+              continue;
+            }
+            poe(arenas, l > 2 && l < LINS - 3 && c > 5 && c < COLS - 6 ? 9 + (r % 3) : r % 6, q, c, l);
+          }
+          if (k === `~` || k === `=` || k === `%`) {
+            let seco = (k === `=` && sim.flag(`geral:mare`)) || (k === `%` && !sim.flag(`geral:mare`));
+            if (k === `~` || !seco) poe(arenas, 12 + (r & 1), fora ? (t.clima === 2 ? 7 : 2) : t.tema === 9 ? 3 : t.tema, c, l);
+            else ((g.fillStyle = `rgba(190,235,240,.28)`), g.fillRect(c * 32 + 1, l * 32 + 1, 30, 30));
+            if (k !== `~` && !seco) ((g.fillStyle = `rgba(255,255,255,.12)`), g.fillRect(c * 32 + 3, l * 32 + 3, 26, 26));
+            // margem escura onde a água encosta no chão
+            let acima = l > 0 && !`~=%`.includes(t.g[l - 1][c]);
+            acima && ((g.fillStyle = `rgba(0,0,0,.35)`), g.fillRect(c * 32, l * 32, 32, 5));
+          }
+          if (k === `O`) {
+            ((g.fillStyle = `#08060e`), g.fillRect(c * 32, l * 32, 32, 32));
+            t.g[l - 1]?.[c] !== `O` && ((g.fillStyle = `rgba(150,130,120,.5)`), g.fillRect(c * 32, l * 32, 32, 5));
+          }
+          // sombra da parede de cima
+          l > 0 && t.g[l - 1][c] === `#` && ((g.fillStyle = `rgba(0,0,0,.28)`), g.fillRect(c * 32, l * 32, 32, 7));
+        }
+      tex.refresh();
+      let velho = this.chaoVale,
+        im = this.add.image(0, 0, key).setScale(PIXEL).setDepth(-1e6 + 1);
+      (this.worldLayer.add(im), (this.chaoVale = im));
+      let tira = () => {
+        if (!velho) return;
+        let k = velho.texture.key;
+        (velho.destroy(), this.textures.remove(k));
+      };
+      if (de && velho) {
+        // a tela nova entra pelo lado e a câmera corre até ela
+        let d = { n: [0, -1], s: [0, 1], o: [-1, 0], l: [1, 0] }[de];
+        ((this.desliza = { x: d[0] * COLS * L, y: d[1] * LINS * L, t: 0.32 }), velho.setPosition(this.desliza.x, this.desliza.y));
+        this.time.delayedCall(340, tira);
+      } else {
+        tira();
+        refaz || this.cameras.main.fadeIn(corte ? 260 : 120, 0, 0, 0);
+      }
+      refaz || this.banner(t.nome, `#f0dfb8`, 1100, 20);
+      for (let b of this.gente) b.destroy();
+      this.gente = [];
+      for (let o of sim.coisas)
+        if (o.k === `npc` && o.sprite !== `pedraviva`) {
+          let q = ch(o.x, o.y),
+            n = G.NPCS[o.sprite],
+            s = this.add.sprite(q.sx, q.sy + 6, n.tex, 0).setOrigin(0.5, n.oy).setScale(n.esc).setDepth(q.sy);
+          (s.play(n.anim, !0), this.worldLayer.add(s), this.gente.push(s));
+        }
+    }
+    updateCamera() {
+      let q = ch(this.sim.player.x, this.sim.player.y),
+        cam = this.cameras.main,
+        w = cam.width / cam.zoom,
+        h = cam.height / cam.zoom,
+        lx = Math.max(0, (COLS * L - w) / 2),
+        ly = Math.max(0, (LINS * L - h) / 2),
+        x = Math.max(-lx, Math.min(lx, q.sx)),
+        y = Math.max(-ly, Math.min(ly, q.sy)),
+        d = this.desliza;
+      if (d) {
+        d.t -= this.game.loop.delta / 1e3;
+        let k = Math.max(0, d.t / 0.32);
+        k = k * k * (3 - 2 * k);
+        ((x += (d.x - 0) * k), (y += d.y * k));
+        d.t <= 0 && (this.desliza = null);
+        ((this.camX = x), (this.camY = y));
+      } else ((this.camX += (x - this.camX) * 0.2), (this.camY += (y - this.camY) * 0.2));
+      cam.centerOn(this.camX, this.camY);
+    }
+    applyZoom() {
+      // a tela inteira cabe no computador; no celular a câmera chega perto e segue o herói
+      let W = this.scale.width,
+        H = this.scale.height,
+        cabe = Math.min(W / (COLS * L), H / (LINS * L)),
+        cobre = Math.max(W / (COLS * L), H / (LINS * L));
+      this.cameras.main.setZoom(TOQUE ? Math.max(W, H) / 860 : Math.min(cobre, cabe * 1.2));
+    }
+    desenhaSala(g) {
+      let sim = this.sim,
+        now = this.time.now,
+        clima = sim.tela.clima ?? (sim.lugar === `mare` ? 1 : sim.lugar === `brasa` ? 2 : 0),
+        suf = clima === 1 ? `1` : clima === 2 ? `2` : ``,
+        fora = sim.tela.clima !== undefined;
+      for (let o of sim.coisas) {
+        let q = ch(o.x, o.y),
+          x = q.sx,
+          y = q.sy,
+          b = y + 26; // base do ladrilho
+        if (o.some) {
+          o.k === `mato` && this.ob(`toco`, x, b - 6, CHAO_OB, { alpha: 0.7, esc: 1.5 });
+          continue;
+        }
+        switch (o.k) {
+          case `mato`:
+            this.ob(`moita${suf}`, x - 13, b - 12, y - 8, { esc: 1.6 });
+            this.ob(`moita${suf}`, x + 13, b, y + 10, { esc: 1.6, vira: 1 });
+            break;
+          case `arbusto`:
+            this.ob(`arbusto${suf}`, x, b, y + 8, { esc: 1.6 });
+            break;
+          case `arvore`:
+            this.disco(x, b - 6, 60, 22, 0x0a0612, 0.3);
+            this.ob(clima === 3 ? 0 : clima, x, b, y + 10, { folha: `av-grandes`, esc: 1.25, vira: (o.c + o.l) & 1 });
+            break;
+          case `vaso`:
+            this.ob((o.c * 3 + o.l) % 3 === 0 ? `barril` : (o.c + o.l) % 2 ? `jarra` : `anfora`, x, b - 4, y + 6, { esc: 1.5 });
+            break;
+          case `pedra`:
+            this.ob(`rochedo`, x, b + 2, y + 8, { esc: 1.5, vira: o.c & 1 });
+            break;
+          case `racha`:
+            this.ob(fora ? `rochedo` : `bloco`, x, b + 6, y + 4, { esc: fora ? 1.5 : 1.75, cor: 0xb8a898 });
+            g.lineStyle(3, 0x14101a, 0.95).beginPath().moveTo(x - 12, y - 22).lineTo(x + 2, y - 8).lineTo(x - 6, y + 4).lineTo(x + 8, y + 20).strokePath();
+            this.disco(x + 1, y - 6, 8, 26, 0x120c18, 0.8);
+            break;
+          case `espinho`:
+            this.ob(`espinho`, x, b, y + 8, { esc: 1.6, vira: o.c & 1 });
+            break;
+          case `bloco`:
+            this.disco(x, b - 4, 60, 20, 0x0a0612, 0.35);
+            this.ob(`bloco`, x, b + 2, y + 4, { esc: 1.6 });
+            break;
+          case `placa`:
+            this.ob(o.funda || o.apertada ? `placa1` : `placa0`, x, y + 26, CHAO_OB, { esc: 1.8 });
+            break;
+          case `tocha`:
+            this.ob(0, x, b, y + 4, { folha: `braseiro`, esc: 1.5, oy: 1 });
+            o.acesa ? this.fogo(x, b - 34, y + 5, now + o.c * 90) : 0;
+            break;
+          case `alavanca`:
+            this.disco(x, b - 8, 34, 14, 0x0a0612, 0.4);
+            this.ob(o.lig ? `alavanca1` : `alavanca0`, x, b - 2, y + 6, { esc: 1.8 });
+            break;
+          case `lamina`:
+            this.disco(x, y + 14, 44, 16, 0x0a0612, 0.4);
+            this.px(`lamina`, Math.floor(now / (o.est === `vai` ? 30 : 90)), x, y, y + 6, 1.7, 1, o.est === `vai` ? 0xffb0a0 : 0xffffff);
+            break;
+          case `lapide`:
+            this.ob(`lapide`, x, b, y + 6, { esc: 1.5 });
+            break;
+          case `coluna`:
+            fora ? this.ob(`pedraviva`, x, b + 2, y + 8, { esc: 1.7 }) : this.ob(sim.tela.tema * 3, x, b + 4, y + 8, { folha: `adornos`, esc: 1.5 });
+            break;
+          case `cor`: {
+            let viva = o.cor ? sim.flag(`geral:cor`) : !sim.flag(`geral:cor`);
+            viva ? this.ob(`bloco`, x, b + 2, y + 4, { esc: 1.7, cor: o.cor ? 0x6a9aff : 0xff6a6a }) : this.disco(x, y + 8, 46, 34, o.cor ? 0x6a9aff : 0xff6a6a, 0.35);
+            break;
+          }
+          case `bau`:
+            this.disco(x, b - 6, 60, 22, 0x0a0612, 0.4);
+            o.esp && !o.aberto && this.disco(x, b - 10, 92 + 8 * Math.sin(now / 260), 40, 0xffd86a, 0.22);
+            this.ob((o.esp ? 4 : 1) * 4 + (o.aberto ? 3 : 0), x, b, y + 6, { folha: `saque`, esc: 1.6, cor: o.aberto ? 0x8a8494 : 0xffffff });
+            break;
+          case `letreiro`:
+            this.ob(`letreiro`, x, b, y + 6, { esc: 1.6 });
+            break;
+          case `fonte`:
+            this.ob(7, x, b + 10, y + 8, { folha: `adornos`, esc: 2 });
+            break;
+          case `marco`:
+            this.ob(o.lig ? `marco1` : `marco0`, x, y + 24, CHAO_OB, { esc: 2, escY: 1.4 });
+            o.lig && this.disco(x, y + 4, 84 + 8 * Math.sin(now / 300), 48, 0x6fe0f0, 0.18);
+            break;
+          case `escada`:
+            this.disco(x, y + 6, 54, 38, 0x05030a, 1);
+            this.disco(x, y + 6, 58, 42, 0xb8a890, 0.8, 4);
+            break;
+          case `templo`: {
+            let aberto = !o.runas || [0, 1, 2].every((i) => sim.flag(`runa:${i}`));
+            this.ob({ raiz: 5, mare: 3, brasa: 6, sant: 8 }[o.templo.split(`:`)[0]] ?? 7, x + 32, y + 34, y - 30, { folha: `portais`, esc: 3, cor: aberto ? 0xffffff : 0x8a8498 });
+            o.runas && [0, 1, 2].forEach((i) => this.ob(`runa${i}`, x - 8 + i * 40, y - 96, y - 29, { esc: 1.2, alpha: sim.flag(`runa:${i}`) ? 1 : 0.25 }));
+            break;
+          }
+          case `saida`:
+            this.ob(0, x + 32, y + 30, y - 20, { folha: `av-arcos`, esc: 1.75 });
+            break;
+          case `porta`:
+            this.ob({ L: `porta1`, G: `porta2`, D: `porta3` }[o.tipo], x, b + 6, y + 8, { esc: 2 });
+            break;
+          case `npc`:
+            this.disco(x, y + 8, 44, 16, 0x0a0612, 0.4);
+            o.sprite === `pedraviva` && this.ob(`pedraviva`, x, b, y + 6, { esc: 1.8 });
+            break;
+          case `premio`: {
+            let r = o.d.runa,
+              s = Math.sin(now / 240) * 5;
+            this.disco(x, y + 10, 110 + s * 3, 60, 0xffe08a, 0.25);
+            r === undefined ? this.ob(5 * 4, x, y + 14, y, { folha: `saque`, esc: 2 }) : this.ob(`runa${r}`, x, y + s, y, { esc: 2 });
+          }
+        }
+      }
+      if (sim.lutando)
+        for (let lado in sim.tela.saidas)
+          for (let [c, l] of abertura(lado, sim.tela.mapa === `vale`)) {
+            let q = ch(cx(c), cy(l));
+            this.ob(`porta3`, q.sx, q.sy + 32, q.sy + 8, { esc: 2 });
+          }
+      for (let b of sim.bombasArmadas ?? []) {
+        let q = ch(b.x, b.y),
+          pisca = b.t < 0.5 && Math.floor(now / 60) % 2;
+        this.disco(q.sx, q.sy + 4, 30, 12, 0x0a0612, 0.4);
+        this.px(`bomba`, 0, q.sx, q.sy - 10, q.sy, 2 + (pisca ? 0.3 : 0), 1, pisca ? 0xff8a6a : 0xffffff);
+      }
+      for (let f of sim.fogos ?? []) {
+        let q = ch(f.x, f.y);
+        this.px(`brasa`, Math.floor(now / 60), q.sx, q.sy - 16, q.sy + 4, 2.4);
+      }
+    }
+    fogo(x, y, d, t) {
+      this.fx(4 + (Math.floor(t / 110) % 3), x, y, d, 1.7);
+      this.disco(x, y + 34, 130, 90, 0xffa04a, 0.1);
+    }
+    listaDe(qual) {
+      let sim = this.sim,
+        s = sim.s;
+      if (qual === `saida`) return this.irCidade();
+      if (qual === `marcos`) {
+        let l = Object.values(TELAS).filter((t) => t.id !== sim.tela.id && sim.flag(`marco:${t.id}`));
+        if (!l.length) return void sim.push({ type: `notice`, text: `Descanso feito. Acenda outros marcos para viajar` });
+        return this.abreLista(
+          `Marcos do Vale`,
+          `Vida e frascos cheios. Para onde?`,
+          l.map((t) => {
+            let [k, i] = Object.entries(t.itens).find(([, q]) => q.marco),
+              l0 = t.g.findIndex((r) => r.includes(k)),
+              c0 = t.g[l0].indexOf(k);
+            return { nome: i.marco, txt: t.nome, ico: [`av`, `marco1`], faz: () => (this.fechaLista(), sim.entra(t.id, { x: cx(c0), y: cy(l0) + 50 }, { corte: !0 })) };
+          }),
+        );
+      }
+      if (qual === `ciclo`)
+        return this.abreLista(`A história recomeça?`, `Os monstros ficam mais fortes e os baús voltam. Nível, poderes, ferramentas e fragmentos ficam com você.`, [{ nome: `Começar o ciclo ${s.ciclo + 1}`, txt: `Monstros com mais vida e dano; moedas de chefe +50% por ciclo`, ico: [`glyph`, 4], faz: () => (this.fechaLista(), sim.recomeca()) }], `Ainda não`);
+      if (qual === `loja`) this.loja();
+    }
+    loja() {
+      let sim = this.sim,
+        s = sim.s,
+        c = (s.compras ??= {}),
+        k = 1 + 0.6 * (s.ciclo - 1),
+        ouro = (this.guarda(), this.sceneData.ouro?.()) ?? 0,
+        itens = [
+          { id: `bombas`, nome: `5 bombas`, txt: `Você leva ${s.bombas} de ${s.bombasMax}`, ico: [`bomba`, 0], preco: 60, nao: !sim.flag(`tem:bomba`) || s.bombas >= s.bombasMax, da: () => (s.bombas = Math.min(s.bombasMax, s.bombas + 5)) },
+          { id: `frasco`, nome: `Frasco de cura`, txt: `Mais um gole por descanso`, ico: [`frasco`, 0], preco: 450 * 2 ** (c.frasco ?? 0), nao: (c.frasco ?? 0) >= 2, da: () => (s.frascosMax++, (s.frascos = s.frascosMax)) },
+          { id: `frag`, nome: `Fragmento vital`, txt: `+6% de vida nesta aventura`, ico: [`av`, `fragmento`], preco: 600 * 2 ** (c.frag ?? 0), nao: (c.frag ?? 0) >= 3, da: () => (s.frag++, sim.recalc(), sim.healPlayer(sim.maxHp * 0.06)) },
+          { id: `troca`, nome: `Duas trocas`, txt: `Para sortear de novo as escolhas de nível`, ico: [`glyph`, 4], preco: 150, da: () => (sim.trocas += 2) },
+          { id: `caixa`, nome: `Caixa surpresa`, txt: `Um equipamento de nível alto para a área`, ico: [`misc`, 4], preco: 300 + 150 * (c.caixa ?? 0), da: () => sim.grantDrop(sim.dropTier(2), sim.player.x, sim.player.y) },
+        ];
+      this.abreLista(
+        `Mercador Kobold`,
+        `Você tem ${base.num(ouro)} moedas no banco.`,
+        itens.map((i) => {
+          let preco = Math.round(i.preco * k);
+          return { ...i, preco, nao: i.nao || ouro < preco, faz: () => this.sceneData.onGasta?.(preco) && ((c[i.id] = (c[i.id] ?? 0) + 1), i.da(), sim.guarda(), this.loja()) };
+        }),
+      );
+    }
+  }
+  const CHAO_OB = -7e5;
+  return { ValeSim, ValeCena, VALE, TELAS };
+}

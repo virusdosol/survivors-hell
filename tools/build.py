@@ -1,24 +1,52 @@
 #!/usr/bin/env python3
 """Gera jogar.html (arquivo único, dá duplo clique e joga) e atualiza a versão do sw.js (jogo instalado).
 
-Lê dev.html e embute vendor/phaser.min.js, src/styles/style.css, src/game/game.js e as imagens citadas.
+Lê dev.html e embute vendor/phaser.min.js, src/styles/style.css, src/game/game.js (com os módulos que ele importa) e as imagens citadas.
 Cada imagem entra uma vez só, em WebP sem perda (quando fica menor que o PNG), e o código é compactado.
 
 Uso: python tools/build.py   (requer Pillow; a compactação usa o esbuild via npx e é pulada se não houver Node)
 """
-import base64, hashlib, io, pathlib, re, shutil, subprocess
+import base64, hashlib, io, pathlib, re, shutil, subprocess, tempfile
+from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 html = (ROOT / "dev.html").read_text(encoding="utf-8")
 css = (ROOT / "src/styles/style.css").read_text(encoding="utf-8")
-js = (ROOT / "src/game/game.js").read_text(encoding="utf-8")
 
+
+def junta(caminho):
+    """Código do módulo com cada `import { a } from "./b.js"` trocado pelo próprio b.js, fechado numa função."""
+    def troca(m):
+        filho = junta(caminho.parent / m[2])
+        nomes = re.findall(r"^export (?:const|let|function|class) (\w+)", filho, re.M)
+        filho = re.sub(r"^export ", "", filho, flags=re.M)
+        return f"const {{{m[1]}}} = (() => {{\n{filho}\nreturn {{ {', '.join(nomes)} }};\n}})();\n"
+    return re.sub(r'^import \{([^}]*)\} from "(\./[\w-]+\.js)";\n', troca, caminho.read_text(encoding="utf-8"), flags=re.M)
+
+
+js = junta(ROOT / "src/game/game.js")
+assert not re.search(r"^(import|export) ", js, re.M)
+
+
+
+# imagens já convertidas, pelo conteúdo: só o que mudou é convertido de novo
+CACHE = pathlib.Path(tempfile.gettempdir()) / "survivors-build"
+CACHE.mkdir(exist_ok=True)
 
 
 def imagem(rel):
     """Data URI da imagem: WebP sem perda, com os mesmos pixels, ou o arquivo original se for menor."""
     dados = (ROOT / rel).read_bytes()
+    guardada = CACHE / f"{hashlib.sha256(dados).hexdigest()[:24]}.txt"
+    if guardada.exists():
+        return guardada.read_text()
+    uri = converte(rel, dados)
+    guardada.write_text(uri)
+    return uri
+
+
+def converte(rel, dados):
     mime = "image/jpeg" if rel.endswith(".jpg") else "image/png"
     if mime == "image/png":
         original = Image.open(io.BytesIO(dados)).convert("RGBA")
@@ -44,13 +72,17 @@ def compacta(codigo, tipo):
 # Embute todo PNG de assets/ que o código referencia. Cada um vira uma constante usada em todos os lugares.
 # Os caminhos mais longos vão primeiro, para um não ser trocado dentro de outro.
 constantes = []
-for i, rel in enumerate(sorted(set(re.findall(r"assets/[\w/.-]+\.(?:png|jpg)", js)), key=lambda r: (-len(r), r))):
+citadas = sorted(set(re.findall(r"assets/[\w/.-]+\.(?:png|jpg)", re.sub(r"^\s*//.*$", "", js, flags=re.M))), key=lambda r: (-len(r), r))
+for rel in citadas:
     if not (ROOT / rel).exists():
         raise SystemExit(f"ERRO: o código referencia {rel}, mas o arquivo não existe. Adicione o PNG em assets/.")
+with ThreadPoolExecutor() as ex:
+    uris = list(ex.map(imagem, citadas))
+for i, rel in enumerate(citadas):
     nome = f"__IMG{i}"
     js = re.sub("([\"'])" + re.escape(rel) + r"\1", nome, js)  # o caminho sozinho entre aspas
     js = js.replace(rel, "${" + nome + "}")  # dentro de um template
-    constantes.append(f"const {nome}=`{imagem(rel)}`;")
+    constantes.append(f"const {nome}=`{uris[i]}`;")
 js = "\n".join(constantes) + "\n" + compacta(js, "js")
 assert "</script" not in js.lower()
 
