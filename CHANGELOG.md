@@ -2,6 +2,30 @@
 
 ## [Não lançado]
 
+### Cada mundo com as próprias habilidades
+- As melhorias, os poderes e as almas da expedição agora só agem na expedição. Entre os mundos e a cidade passam só equipamento, moedas e XP de classe.
+- **Castelo Carmesim:** três habilidades próprias para cada uma das seis classes (Q, R e X), que se abrem nos níveis 1, 3 e 6. Os achados do castelo viram selos passivos.
+- **Vale das Runas:** cinco poderes de runa com barra de energia; você escolhe quais ficam nos três botões.
+- Cada nível da aventura dá 1 ponto para habilidades, Força, Vigor ou Foco, que pode ser redistribuído. Jogos salvos são convertidos sozinhos, com os pontos dos níveis já ganhos.
+
+### Vale das Runas: moradores e missões
+- Doze moradores para conversar, com retrato, e sete pedidos com recompensa.
+- Missão principal em 20 passos: seta dourada na tela, marca no mapa e o próximo passo escrito no alto. "!" indica quem tem algo a dizer, "?" quem espera a entrega.
+- Livro do herói com Mapa (M), Missões (L) e Poderes (P).
+
+### Ceifador
+- O Q explode todas as almas do chão, fere os monstros em volta e soma cada alma como dano. Só as almas pegas com o E viram fantasmas.
+
+### HUD e menus refeitos
+- Traço fino, fundo escuro e cantos de ouro no lugar das molduras pesadas, em todos os menus e telas.
+- Botões de poder com recarga que gira, segundos, custo de energia e nível exigido. No celular, eles formam um arco em volta do ataque.
+
+### Corrigido
+- Nas aventuras, a loja, a viagem pelos marcos e a escolha de novo ciclo não respondiam ao clique.
+- O toque dado um instante antes de a recarga acabar não se perde mais.
+- "Pular" na escolha de nível mostrava um valor e pagava outro.
+- No celular, botões ficavam vermelhos depois do toque e "Economia: não" quebrava em duas linhas.
+
 ### Botão Atualizar na tela de entrada
 - Quando sai versão nova no site, o botão Jogar vira **Atualizar**: um clique baixa o jogo novo e já abre nele, sem mexer no progresso. Antes, a primeira abertura depois de uma atualização ainda mostrava o jogo antigo. Se o site falhar, o botão volta e dá para jogar a versão que está no aparelho.
 - Com o jogo em dia, a tela de entrada diz "Você está na versão mais nova".

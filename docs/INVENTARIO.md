@@ -229,7 +229,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `rare`
 - `uncommon`
 
-## Textos da interface (577)
+## Textos da interface (576)
 -  a linha dos pés, 
 -  até 
 - +1 projétil com 55% do dano
@@ -483,7 +483,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Foice de Rebite
 - Foice de Silêncio
 - Foice do Pulso Final
-- Foice que acerta tudo ao redor e almas que lutam ao seu lado.
+- Foice que acerta tudo ao redor. As almas dos mortos explodem ou lutam ao seu lado.
 - Foicinhada veloz
 - Fome do Vazio
 - Forma final
@@ -500,7 +500,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Fúria do Trovão
 - Gancho de Corrente Úmida
 - Geleira Partida
-- Gira a foice por 3 s, ferindo tudo ao redor, e recolhe as almas do chão. Os fantasmas mais próximos giram junto.
 - Giro Rápido
 - Goblin Saqueador
 - Golpe Pesado

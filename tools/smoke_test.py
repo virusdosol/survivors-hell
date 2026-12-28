@@ -82,9 +82,19 @@ with sync_playwright() as p:
     pg.evaluate(f"()=>{SESSAO}.vaiPara('cidade')"); cena("CityScene"); pg.wait_for_timeout(500)
     for id_, chefe, classe in (("vale", "sant", "templar"), ("castelo", "conde", "hunter")):
         AV = f"window.__game.scene.getScene('{id_}')"
-        fala = f"const s={AV}.sim;for(let i=0;i<60&&(s.fala||s.levelChoice);i++)s.fala?s.fechaFala():s.chooseUpgrade(s.levelChoice[0]);"
+        fala = f"const s={AV}.sim;for(let i=0;i<60&&s.fala;i++)s.fechaFala();"
         pg.evaluate(f"()=>{SESSAO}.startAventura('{id_}')"); cena(id_); pg.wait_for_timeout(900)
         assert len(pg.evaluate(f"()=>Object.keys({AV}.sim.s.visto)")) == 1, f"{id_}: a aventura não começou na primeira tela"
+        # habilidades próprias do mundo: gastar ponto com o mouse e usar com a tecla Q
+        pg.evaluate(f"()=>{{{fala}s.da('dom:centelha');for(let i=0;s.fala;i++)s.fechaFala();s.addXp(400)}}" if id_ == "vale" else f"()=>{{{fala}s.addXp(400)}}")
+        pontos = pg.evaluate(f"()=>{AV}.sim.s.pontos"); assert pontos > 1, f"{id_}: subir de nível não deu pontos"
+        assert pg.evaluate(f"()=>{AV}.sim.levelChoice===null"), f"{id_}: abriu a escolha de melhorias da expedição"
+        pg.evaluate("()=>document.querySelectorAll('#title-screen,.panel-backdrop').forEach(e=>e.remove())")  # tela de entrada e janela de vitória ficam por cima
+        pg.wait_for_timeout(300); pg.click(".av-pontos"); pg.click(".p-habs .mais"); pg.click(".atributos .mais")
+        assert pg.evaluate(f"()=>{AV}.sim.s.pontos") == pontos - 2, f"{id_}: os botões + não gastaram os pontos"
+        pg.click("text=Fechar"); pg.wait_for_timeout(300)
+        pg.keyboard.press("q", delay=150); pg.wait_for_timeout(100)
+        assert pg.evaluate(f"()=>Object.values({AV}.sim.cds).some(v=>v>0)"), f"{id_}: a tecla Q não usou a habilidade"
         pg.evaluate(f"()=>{{{fala}s.marca('teste');s.s.frag=3;s.guarda()}}")
         pg.evaluate(f"()=>{AV}.irCidade()"); cena("CityScene"); pg.wait_for_timeout(500)
         # volta ao pé do portal: anda até ele e entra com a tecla E

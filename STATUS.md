@@ -7,7 +7,7 @@
 - **Falta:** testar num celular de verdade (só houve emulação); teste com gente jogando; conferir as licenças pendentes do `CREDITOS.md`, agora também a das runas.
 - **Medição com o robô** (horda em que ele cai, uma partida por caso): sem equipamento 7; equipamento 5, Vanguarda 167, Arcanista 77 e Ceifador (absorvendo fantasmas) ainda vivo na 250; equipamentos 8 e 10, Vanguarda ainda viva na 337. Cada horda leva uns 20 s.
 - **Portões** (vitórias em 8, com o conjunto do chefe anterior a partir do 2º; Vanguarda / Ceifador / Arcanista): portão 1, 8/6/4; portões 2, 3, 5, 7 e 10, sempre 8/8/8, em 46 a 146 s.
-- **Aventuras** (`tools/balanceamento_aventuras.js`): do nível 8 em diante o robô vence quase sempre; no nível 1 sem equipamento, cai no Conde e vence o Guardião metade das vezes.
+- **Aventuras** (`tools/balanceamento_aventuras.js`, 6 lutas por caso): o robô vence quase todas, inclusive no nível 1 sem equipamento, onde sobra menos vida e menos frascos. Com as habilidades novas os últimos chefes ficaram mais fáceis do que antes.
 - **Próximo passo:** ligar o GitHub Pages (ver `README.md`), instalar no celular e jogar até o portão 1.
 
 ## Resumo

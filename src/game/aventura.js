@@ -1,5 +1,7 @@
 // Base das aventuras (Vale das Runas e Castelo Carmesim): o que os dois mapas têm em comum.
-// A luta, os poderes, as almas e o desenho vêm de `dm` e `dh` (game.js); aqui entram exploração, objetos, progresso e HUD.
+// A luta e o desenho vêm de `dm` e `dh` (game.js); aqui entram exploração, objetos, progresso, habilidades e HUD.
+// Melhorias, poderes e almas da expedição não entram aqui: cada mundo tem as próprias habilidades, compradas com pontos de nível.
+// Só o equipamento e o XP da classe são os mesmos em todo lugar.
 // `cria(G)` recebe do game.js as peças de que precisa e devolve as classes que vale.js e castelo.js estendem.
 
 // Quadros de assets/aventura/pecas.png — gerado por tools/recortar_aventuras.py
@@ -10,14 +12,24 @@ const EXPO = 0.72;
 // XP do nível `n` da aventura.
 const xpAventura = (n) => Math.round(45 + 26 * n ** 1.45);
 
+// Habilidades vão até o nível 5; atributos, até 10.
+export const HAB_MAX = 5,
+  ATR_MAX = 10;
+const ATRIBUTOS = [
+  { id: `forca`, nome: `Força`, txt: `+5% de dano`, ico: [`glyph`, 0] },
+  { id: `vigor`, nome: `Vigor`, txt: `+7% de vida máxima`, ico: [`glyph`, 6] },
+  { id: `foco`, nome: `Foco`, txt: `+6% de recarga e energia`, ico: [`glyph`, 5] },
+];
+export const TECLAS_HAB = [`Q`, `R`, `X`];
+
 export function criaAventura(G) {
-  const { dm, dh, RunHud, Phaser, Z, ia, icoEl, ligaDica, GLYPH, PODERES, PODER_IDX, PODER_MAX, tm, ea, ch, ip, op, TYPE_OF, TOQUE, poeTxt, poeEst, poeCls, mixHex, uh, ta, CHAO, folhaEl, BONUS_IMG } = G;
+  const { dm, dh, RunHud, Phaser, Z, ia, icoEl, ligaDica, GLYPH, PODERES, PODER_IDX, tm, ch, ip, TOQUE, poeTxt, poeEst, poeCls, ta, folhaEl, BONUS_IMG } = G;
   const num = (v) => Math.round(v).toLocaleString(`pt-BR`);
 
   // ===== Simulação =====
   class AvSim extends dm {
     constructor(cfg, def) {
-      super({ ...cfg, boss: undefined, salvo: undefined });
+      super({ ...cfg, souls: [], boss: undefined, salvo: undefined });
       ((this.def = def), (this.aventura = def.id));
       this.itens = []; // corações, moedas e bombas soltos no chão
       this.coisas = []; // objetos da sala
@@ -25,11 +37,24 @@ export function criaAventura(G) {
       this.para = 0; // pausa curta das trocas de sala
       this.quer = 0;
       this.tempoSala = 0;
-      let s = (this.s = { v: 1, ciclo: 1, nivel: 1, xp: 0, passivas: [], poderes: {}, trocas: 2, frascosMax: 3, frascos: 3, frag: 0, bombas: 0, bombasMax: 10, flags: {}, chaves: {}, visto: {}, pega: [], ferramenta: null, tempo: 0, mortes: 0, abates: 0, ...def.inicio(), ...(cfg.progresso ?? {}) });
-      ((this.runLevel = s.nivel), (this.runXp = s.xp), (this.poderes = { ...s.poderes }), (this.temporaryUpgrades = [...s.passivas]), (this.trocas = s.trocas));
-      for (let id of this.temporaryUpgrades) for (let [k, v] of Object.entries(tm.find((x) => x.id === id)?.add ?? {})) this.ups[k] += v;
+      this.cds = {}; // recarga de cada habilidade
+      this.agendados = []; // golpes que saem um pouco depois
+      this.querHab = null;
+      let salvo = cfg.progresso ?? {},
+        s = (this.s = { ciclo: 1, nivel: 1, xp: 0, pontos: 0, hab: {}, atr: {}, dom: {}, frascosMax: 3, frascos: 3, frag: 0, bombas: 0, bombasMax: 10, flags: {}, chaves: {}, visto: {}, pega: [], ferramenta: null, tempo: 0, mortes: 0, abates: 0, ...def.inicio(), ...salvo });
+      // jogo salvo antes das habilidades próprias: os achados ficam e cada nível vira um ponto
+      if (cfg.progresso && salvo.v !== 2) {
+        for (let id of [...Object.keys(salvo.poderes ?? {}), ...(salvo.passivas ?? [])]) def.doms[id] && (s.dom[id] = 1);
+        s.pontos = s.nivel - 1;
+        def.migra?.(s);
+      }
+      s.v = 2;
+      for (let k of [`poderes`, `passivas`, `trocas`]) delete s[k];
+      ((this.runLevel = s.nivel), (this.runXp = s.xp));
+      this.energiaMax = 100;
       this.recalc();
       this.player.hp = this.maxHp;
+      this.energia = this.energiaMax;
       this.wave = 1;
     }
     beginWave() {}
@@ -37,13 +62,99 @@ export function criaAventura(G) {
     xpNivel(n) {
       return xpAventura(n);
     }
-    // Só poderes já achados nos baús e nos chefes entram nas escolhas de nível.
-    ofereceNovo() {
-      return !1;
-    }
+    // As almas equipadas só lutam na expedição.
+    setSouls() {}
     recalc() {
       super.recalc();
-      this.s && (this.mods.maxHpBonus += Math.round(this.baseMaxHp * 0.06 * this.s.frag));
+      let s = this.s,
+        m = this.mods;
+      if (!s) return;
+      let n = this.runLevel - 1,
+        a = s.atr,
+        d = s.dom;
+      m.damageMult *= 1 + 0.02 * n + 0.05 * (a.forca ?? 0) + (d.pacto ? 0.15 : 0);
+      m.maxHpBonus += Math.round(this.baseMaxHp * (0.02 * n + 0.07 * (a.vigor ?? 0) + 0.06 * s.frag + (d.coracao ? 0.1 : 0)));
+      m.habCd = Math.max(0.35, (m.abilityCdMult * (d.ampulheta ? 0.8 : 1)) / (1 + 0.06 * (a.foco ?? 0)));
+      m.regen += d.coracao ? 0.004 : 0;
+    }
+    // ===== Habilidades =====
+    // Lista das que cabem no herói: `{ id, nome, txt, ico, cd | custo, nv | dom }`. Cada mundo define a sua.
+    get habs() {
+      return this.def.habs(this);
+    }
+    // As três dos botões Q, R e X.
+    get habsUso() {
+      return this.habs.slice(0, 3);
+    }
+    temHab(h) {
+      return (!h.nv || this.runLevel >= h.nv) && (!h.dom || !!this.s.dom[h.dom]);
+    }
+    nivelHab(id) {
+      return 1 + (this.s.hab[id] ?? 0);
+    }
+    useAbility() {
+      this.pedeHab(0);
+    }
+    // Apertar um instante antes da hora também vale: o pedido espera até 0,3 s.
+    pedeHab(i) {
+      this.querHab = { i, t: 0.3, novo: !0 };
+    }
+    tickHabs(e) {
+      for (let k in this.cds) this.cds[k] > 0 && (this.cds[k] = Math.max(0, this.cds[k] - e));
+      let q = this.querHab;
+      if (q) {
+        this.usaHab(q.i, q.novo) || (q.t -= e) <= 0 ? this.querHab === q && (this.querHab = null) : (q.novo = !1);
+      }
+      if (!this.agendados.length) return;
+      for (let a of this.agendados) a.t -= e;
+      let ja = this.agendados.filter((a) => a.t <= 0);
+      this.agendados = this.agendados.filter((a) => a.t > 0);
+      for (let a of ja) a.faz();
+    }
+    agenda(t, faz) {
+      this.agendados.push({ t, faz });
+    }
+    // Devolve verdadeiro quando o pedido acabou: habilidade usada ou impossível de usar.
+    usaHab(i, avisa = !0) {
+      let h = this.habsUso[i],
+        diz = (text) => (avisa && this.push({ type: `av-negou`, i, text }), !0);
+      if (!h) return diz(this.def.semHab ?? `Nenhuma habilidade neste botão`);
+      if (!this.temHab(h)) return diz(`${h.nome}: liberada no nível ${h.nv}`);
+      if (this.cds[h.id] > 0.3) return diz(null);
+      if (this.cds[h.id] > 0) return !1;
+      let custo = h.custo ?? 0;
+      if (this.energia < custo) return diz(`Falta energia`);
+      let n = this.nivelHab(h.id);
+      if (this.habilidade(h.id, this.hitPower * (1 + 0.2 * (n - 1)), n) === !1) return diz(`Ninguém ao alcance`);
+      this.energia -= custo;
+      this.cds[h.id] = (h.cd ?? 0.6) * (h.custo ? 1 : this.mods.habCd * (1 - 0.04 * (n - 1)));
+      this.player.attackId = (this.player.attackId || 0) + 1;
+      this.s.dom.pacto && this.healPlayer(this.maxHp * 0.03);
+      return !0;
+    }
+    habilidade() {}
+    // Gasta um ponto numa habilidade (`hab`) ou num atributo (`atr`).
+    melhora(tipo, id) {
+      let s = this.s,
+        n = s[tipo][id] ?? 0,
+        h = tipo === `hab` && this.habs.find((x) => x.id === id);
+      if (s.pontos <= 0 || n >= (tipo === `hab` ? HAB_MAX - 1 : ATR_MAX) || (h && !this.temHab(h))) return !1;
+      let antes = this.maxHp;
+      (s.pontos--, (s[tipo][id] = n + 1), this.recalc());
+      this.player.hp += Math.max(0, this.maxHp - antes);
+      this.guarda();
+      return !0;
+    }
+    redistribui() {
+      let s = this.s,
+        k = this.player.hp / this.maxHp;
+      s.pontos += [...Object.values(s.hab), ...Object.values(s.atr)].reduce((n, v) => n + v, 0);
+      ((s.hab = {}), (s.atr = {}), this.recalc(), (this.player.hp = Math.min(this.maxHp, Math.max(1, this.maxHp * k))));
+      this.guarda();
+    }
+    killEnemy(e) {
+      super.killEnemy(e);
+      this.dons.armadura === 9 && Object.keys(this.cds).forEach((k) => (this.cds[k] = Math.max(0, this.cds[k] - 0.15)));
     }
     // Quanto a sala fica mais forte: área do mapa, ciclo e parte da força do herói.
     get escala() {
@@ -96,10 +207,11 @@ export function criaAventura(G) {
         t.frasco && this.bebe();
         t.troca && this.trocaFerramenta();
         t.ferramenta && this.usaFerramenta();
+        (t.hab1 && this.pedeHab(1), t.hab2 && this.pedeHab(2));
       }
       let ev = super.step(e, t);
       if (vivo && !this.ended) {
-        (this.tickItens(e), this.tickSala(e));
+        (this.tickHabs(e), this.tickItens(e), this.tickSala(e));
         // cura, falas e níveis que nasceram agora saem no mesmo quadro
         ev = [...ev, ...this.drain()];
       }
@@ -134,13 +246,15 @@ export function criaAventura(G) {
     // ===== Vida e queda =====
     bebe() {
       let s = this.s;
-      if (s.frascos <= 0 || this.player.hp >= this.maxHp) return;
+      if (s.frascos <= 0) return void this.push({ type: `av-negou`, i: `frasco`, text: `Os frascos acabaram: descanse para encher` });
+      if (this.player.hp >= this.maxHp) return void this.push({ type: `av-negou`, i: `frasco`, text: `A vida já está cheia` });
       s.frascos--;
       this.healPlayer(this.maxHp * 0.45);
       this.addEffect({ kind: `burst`, x: this.player.x, y: this.player.y, radius: 46, life: 0.4, color: 0xff6a7a });
+      this.bebeu?.();
     }
     descansa() {
-      ((this.s.frascos = this.s.frascosMax), this.healPlayer(this.maxHp));
+      ((this.energia = this.energiaMax), (this.cds = {}), (this.s.frascos = this.s.frascosMax), this.healPlayer(this.maxHp));
     }
     revive() {
       ((this.ended = !1), (this.endReason = null), (this.rebirthUsed = !1));
@@ -155,7 +269,7 @@ export function criaAventura(G) {
     limpaCampo() {
       for (let m of this.enemies) m.active = !1;
       for (let q of this.projectiles) q.active = !1;
-      ((this.aliveEnemies = 0), (this.hazards = []), (this.zonas = []), (this.feixes = []), (this.lascas = []), (this.itens = []), (this.corpses = []), (this.whirls = []), (this.hordeActive = !1));
+      ((this.aliveEnemies = 0), (this.hazards = []), (this.zonas = []), (this.feixes = []), (this.lascas = []), (this.itens = []), (this.corpses = []), (this.whirls = []), (this.agendados = []), (this.adagas = null), (this.hordeActive = !1));
     }
     // ===== Prêmios =====
     premio(e) {
@@ -238,19 +352,15 @@ export function criaAventura(G) {
       else if (k === `bombas`) ((s.bombas = Math.min(s.bombasMax, s.bombas + +v)), acha(`${v} bombas`, `Racham paredes e pedras.`, [`bomba`, 0]));
       else if (k === `bolsa`) ((s.bombasMax += 10), (s.bombas = s.bombasMax), acha(`Bolsa maior`, `Agora cabem ${s.bombasMax} bombas.`, [`bomba`, 0]));
       else if (k === `cargas`) ((s.cargasMax += +v), (s.cargas = s.cargasMax), acha(`Relicário maior`, `Agora cabem ${s.cargasMax} cargas para as armas secundárias.`, [`cel`, 98]));
-      else if (k === `poder`) {
-        let d = PODERES[PODER_IDX[v]],
-          novo = !this.poderes[v];
-        this.poderes[v] = Math.min(PODER_MAX, (this.poderes[v] ?? 0) + (novo ? 1 : 2));
-        this.descobre(v, d.achado);
-        acha(d.name, `${d.desc} ${d.achado ? `Também passa a aparecer nas escolhas da expedição.` : `Já está ativo nesta aventura.`}`, [`poder`, PODER_IDX[v]]);
-      } else if (k === `passiva`) {
-        let d = tm.find((x) => x.id === v),
+      else if (k === `poder` || k === `passiva`) {
+        // o achado vale de um jeito aqui e abre uma opção nova nos níveis da expedição
+        let x = PODERES[PODER_IDX[v]] ?? tm.find((q) => q.id === v),
+          d = this.def.doms[v],
           antes = this.maxHp;
-        (this.temporaryUpgrades.push(v), Object.entries(d.add).forEach(([q, n]) => (this.ups[q] += n)), this.recalc());
-        p.hp += Math.max(0, this.maxHp - antes);
-        this.descobre(v, d.achado);
-        acha(d.name, `${d.description}. Também passa a aparecer nas escolhas da expedição.`, [`glyph`, GLYPH[d.glyph]]);
+        ((s.dom[v] = 1), this.recalc(), (p.hp += Math.max(0, this.maxHp - antes)));
+        this.achaDom?.(v);
+        this.descobre(v, x.achado);
+        acha(d.nome ?? x.name, `${d.txt} Na expedição, ${x.name} passa a aparecer nas escolhas de nível.`, d.ico);
       } else if (k === `item` || k === `drop`) {
         k === `drop` ? this.grantDrop(Math.min(5, +v), p.x, p.y) : this.addLoot(v, p.x, p.y);
         let l = this.loot.pop();
@@ -287,7 +397,7 @@ export function criaAventura(G) {
     // ===== Progresso =====
     progresso() {
       let s = this.s;
-      ((s.nivel = this.runLevel), (s.xp = this.runXp), (s.passivas = [...this.temporaryUpgrades]), (s.poderes = { ...this.poderes }), (s.trocas = this.trocas));
+      ((s.nivel = this.runLevel), (s.xp = this.runXp));
       return JSON.parse(JSON.stringify(s));
     }
     guarda() {
@@ -299,11 +409,16 @@ export function criaAventura(G) {
     marca(k, v = 1) {
       this.s.flags[k] = v;
     }
+    // Subir de nível não abre menu: dá um ponto, um pouco de vida e segue o jogo.
     openLevelChoice() {
-      // subir de nível também devolve um pouco de vida
+      let n = this.pendingLevelUps,
+        antes = this.maxHp;
+      ((this.pendingLevelUps = 0), (this.s.pontos += n), this.recalc());
+      this.player.hp += Math.max(0, this.maxHp - antes);
       this.healPlayer(this.maxHp * 0.2);
-      super.openLevelChoice();
-      this.runLevel % 5 === 0 && this.trocas++;
+      this.addEffect({ kind: `burst`, x: this.player.x, y: this.player.y, radius: 80, life: 0.5, color: 0xffd86a });
+      let nova = this.habs.find((h) => h.nv && h.nv > this.runLevel - n && h.nv <= this.runLevel);
+      this.push({ type: `notice`, text: `Nível ${this.runLevel}\n${nova ? `Nova habilidade: ${nova.nome}` : `+${n} ponto${n > 1 ? `s` : ``} de habilidade`}` });
     }
     bossReward(b) {
       this.addEffect({ kind: `quake`, x: b.x, y: b.y, radius: 220, r0: 0, shape: `circle`, life: 0.7, color: this.bossGlow(b) });
@@ -348,8 +463,15 @@ export function criaAventura(G) {
       this.el.append(
         (this.bolsa = d(`av-bolsa`)),
         (this.mini = Z(`canvas`, { class: `av-mini`, role: `button`, "aria-label": `Abrir mapa`, onclick: () => c.abreMapa() })),
+        (this.pts = Z(`button`, { class: `av-pontos some`, type: `button`, "aria-label": `Gastar pontos de habilidade`, onclick: () => c.abreMapa(`habs`) }, icoEl(`glyph`, GLYPH.effect, 24), Z(`b`))),
         (this.caixa = d(`av-fala some`)),
       );
+      ligaDica(this.pts, (t) => t.replaceChildren(`Pontos de habilidade para gastar (P)`));
+      if (s.def.energia) {
+        this.eBox = this.vTxt.parentNode;
+        (this.eBox.classList.add(`com-energia`), this.eBox.append(d(`cano energia`, (this.en = Z(`i`, { class: `cheia` })))));
+      }
+      this.kHabs = c.chaveHabs();
       // durante uma fala, tocar em qualquer lugar avança (os controles somem)
       this.el.addEventListener(
         `pointerdown`,
@@ -375,9 +497,18 @@ export function criaAventura(G) {
           q = this.selosAv[id];
         (poeCls(q.el, `some`, v === null), v !== null && poeTxt(q.n, String(v)), poeCls(q.el, `ativa`, e.s.ferramenta === id));
       }
-      let b = this.controles?.botoes,
-        tem = e.def.ferramentas(e);
-      if (b) (poeCls(b.ferramenta.el, `some`, !tem), poeCls(b.troca.el, `some`, tem < 2));
+      let tem = e.def.ferramentas(e),
+        b = this.botao(`ferramenta`);
+      poeCls(b.el, `some`, !tem);
+      this.controles && poeCls(this.controles.botoes.troca.el, `some`, tem < 2);
+      if (tem && this.kFerra !== e.s.ferramenta) {
+        this.kFerra = e.s.ferramenta;
+        let i = qualEl(e.def.icoFerramenta(e.s.ferramenta), 32);
+        (b.icoEl.replaceWith(i), (b.icoEl = i));
+      }
+      poeCls(this.pts, `some`, !e.s.pontos);
+      poeTxt(this.pts.lastChild, String(e.s.pontos));
+      this.en && poeEst(this.en, `width`, `${Math.round((e.energia / e.energiaMax) * 200) / 2}%`);
       this.pintaMini(e);
     }
     // Conversa, placa ou achado.
@@ -388,9 +519,37 @@ export function criaAventura(G) {
       this.falaEm = this.c.time.now + 220;
       poeCls(this.caixa, `achado`, !!f.achado);
       this.caixa.replaceChildren(
-        ...(f.ico ? [qualEl(f.ico, 48)] : []),
+        ...(f.ico ? [qualEl(f.ico, 48)] : f.retrato ? [this.retrato(f.retrato, f.cor)] : []),
         Z(`div`, {}, Z(`strong`, {}, f.achado ?? f.quem), Z(`p`, {}, f.txt[f.i]), Z(`small`, {}, TOQUE ? `Toque para continuar` : `E ou clique para continuar`)),
       );
+    }
+    // Rosto de quem fala, recortado do próprio sprite.
+    retrato(nome, cor) {
+      let cv = document.createElement(`canvas`),
+        n = G.NPCS[nome],
+        q = this.c.textures.getFrame(n?.tex ?? `av-pecas`, n ? 0 : AV_FR.pedraviva),
+        g = cv.getContext(`2d`);
+      ((cv.width = cv.height = 64), (cv.className = `retrato`));
+      if (!q) return cv;
+      // acha o desenho dentro do quadro e enquadra a parte de cima
+      let t = document.createElement(`canvas`),
+        h = t.getContext(`2d`, { willReadFrequently: !0 });
+      ((t.width = q.realWidth), (t.height = q.realHeight));
+      h.drawImage(q.source.image, q.cutX, q.cutY, q.cutWidth, q.cutHeight, q.x, q.y, q.cutWidth, q.cutHeight);
+      if (cor) ((h.globalCompositeOperation = `multiply`), (h.fillStyle = `#${cor.toString(16).padStart(6, `0`)}`), h.fillRect(0, 0, t.width, t.height), (h.globalCompositeOperation = `destination-in`), h.drawImage(q.source.image, q.cutX, q.cutY, q.cutWidth, q.cutHeight, q.x, q.y, q.cutWidth, q.cutHeight));
+      let d = h.getImageData(0, 0, t.width, t.height).data,
+        x0 = 1e9,
+        x1 = 0,
+        y0 = 1e9,
+        y1 = 0,
+        cheio = (x, y) => d[(y * t.width + x) * 4 + 3] > 40;
+      for (let y = 0; y < t.height; y++) for (let x = 0; x < t.width; x++) cheio(x, y) && ((y0 = Math.min(y0, y)), (y1 = Math.max(y1, y)));
+      // a largura vem só da metade de cima, onde fica o rosto
+      for (let y = y0; y < (y0 + y1) / 2; y++) for (let x = 0; x < t.width; x++) cheio(x, y) && ((x0 = Math.min(x0, x)), (x1 = Math.max(x1, x)));
+      let lado = Math.max(16, Math.min(x1 - x0 + 4, (y1 - y0) * 0.8));
+      g.imageSmoothingEnabled = !1;
+      g.drawImage(t, (x0 + x1) / 2 - lado / 2, y0 - 1, lado, lado, 0, 0, 64, 64);
+      return cv;
     }
     pintaMini(e) {
       let k = e.chaveMapa();
@@ -398,24 +557,82 @@ export function criaAventura(G) {
       this.kMini = k;
       e.def.pintaMapa(this.mini, e, 3);
     }
-    menuMapa() {
+    // Livro do herói: mapa, missões e habilidades em abas.
+    menuMapa(aba = `mapa`) {
       let c = this.c,
         s = c.sim,
-        tela = Z(`canvas`, { class: `av-mapa` }),
-        q = s.resumo();
-      s.def.pintaMapa(tela, s, TOQUE ? 7 : 10);
+        abas = [[`mapa`, `Mapa`, `M`], ...(s.missoes ? [[`missoes`, `Missões`, `L`]] : []), [`habs`, s.def.nomeHabs ?? `Habilidades`, `P`]],
+        corpo = { mapa: () => this.abaMapa(), missoes: () => this.abaMissoes(), habs: () => this.abaHabs() }[aba];
       this.menu(
         `menu-mapa`,
         Z(
           `div`,
-          { class: `caixa` },
-          Z(`h2`, {}, s.nomeLugar ?? s.def.nome),
-          tela,
-          Z(`p`, {}, s.objetivo()),
-          Z(`div`, { class: `av-resumo` }, ...q.map(([n, v]) => Z(`span`, {}, n, Z(`b`, {}, v)))),
-          ia(`Fechar o mapa`, () => c.fechaMapa(), `primary`),
+          { class: `caixa livro` },
+          Z(
+            `div`,
+            { class: `abas`, role: `tablist` },
+            ...abas.map(([id, nome, k]) => Z(`button`, { class: `aba ${id === aba ? `ativa` : ``}`, type: `button`, role: `tab`, "aria-selected": String(id === aba), onclick: () => this.menuMapa(id) }, nome, TOQUE ? `` : Z(`kbd`, {}, k), id === `habs` && s.s.pontos ? Z(`b`, { class: `bolha` }, String(s.s.pontos)) : ``)),
+          ),
+          Z(`div`, { class: `pagina p-${aba}` }, ...corpo()),
+          ia(`Fechar`, () => c.fechaMapa(), `primary`),
         ),
       );
+      c.aba = aba;
+    }
+    abaMapa() {
+      let s = this.c.sim,
+        tela = Z(`canvas`, { class: `av-mapa` });
+      s.def.pintaMapa(tela, s, TOQUE ? 7 : 10, !0);
+      return [
+        Z(`h2`, {}, s.nomeLugar ?? s.def.nome),
+        tela,
+        Z(`p`, { class: `objetivo` }, s.objetivo()),
+        s.def.legenda ? Z(`div`, { class: `legenda` }, ...s.def.legenda.map(([cor, t]) => Z(`span`, {}, Z(`i`, { style: `background:${cor}` }), t))) : ``,
+        Z(`div`, { class: `av-resumo` }, ...s.resumo().map(([n, v]) => Z(`span`, {}, n, Z(`b`, {}, v)))),
+      ];
+    }
+    abaMissoes() {
+      let l = this.c.sim.missoes(),
+        linha = (m) =>
+          Z(
+            `div`,
+            { class: `missao ${m.feita ? `feita` : ``} ${m.principal ? `principal` : ``}` },
+            m.ico ? qualEl(m.ico, 32) : ``,
+            Z(`span`, {}, Z(`strong`, {}, m.nome), Z(`small`, {}, m.feita ? m.fim ?? `Concluída` : m.txt), m.premio && !m.feita ? Z(`em`, {}, `Recompensa: ${m.premio}`) : ``),
+            m.feita ? Z(`b`, {}, `✓`) : m.de ? Z(`b`, {}, `${m.n}/${m.de}`) : ``,
+          );
+      return [Z(`div`, { class: `av-lista` }, ...l.map(linha)), l.length < 2 ? Z(`p`, {}, `Converse com os moradores: quem tem um “!” sobre a cabeça precisa de ajuda.`) : ``];
+    }
+    abaHabs() {
+      let c = this.c,
+        s = c.sim,
+        t = s.s,
+        equipa = !!s.equipa,
+        refaz = () => this.menuMapa(`habs`),
+        mais = (tipo, id, n, max, pode) => Z(`button`, { class: `mais`, type: `button`, disabled: !pode || t.pontos <= 0 || n >= max, "aria-label": `Gastar 1 ponto`, onclick: () => (s.melhora(tipo, id), refaz()) }, n >= max ? `Máx.` : `+`),
+        pinos = (n, max) => Z(`span`, { class: `pinos` }, ...Array.from({ length: max }, (_, i) => Z(`i`, { class: i < n ? `cheio` : `` })));
+      return [
+        Z(`p`, { class: `saldo` }, t.pontos ? `${t.pontos} ponto${t.pontos > 1 ? `s` : ``} para gastar` : `Cada nível dá 1 ponto`),
+        Z(
+          `div`,
+          { class: `av-lista` },
+          ...s.habs.map((h, i) => {
+            let tem = s.temHab(h),
+              n = s.nivelHab(h.id);
+            return Z(
+              `div`,
+              { class: `habil ${tem ? `` : `trancada`}` },
+              qualEl(h.ico, 40),
+              Z(`span`, {}, Z(`strong`, {}, h.nome, !equipa && !TOQUE ? Z(`kbd`, {}, TECLAS_HAB[i]) : ``), Z(`small`, {}, tem ? h.txt : h.nv ? `Libera no nível ${h.nv}. ${h.txt}` : h.onde), tem ? Z(`em`, {}, h.custo ? `${h.custo} de energia` : `Recarga ${Math.round(h.cd * s.mods.habCd * (1 - 0.04 * (n - 1)) * 10) / 10} s`.replace(`.`, `,`), pinos(n, HAB_MAX)) : ``),
+              tem && equipa ? Z(`span`, { class: `encaixes` }, ...TECLAS_HAB.map((k, j) => Z(`button`, { class: t.eq[j] === h.id ? `ativo` : ``, type: `button`, "aria-label": `Usar no botão ${j + 1}`, onclick: () => (s.equipa(h.id, j), refaz()) }, TOQUE ? String(j + 1) : k))) : ``,
+              tem ? mais(`hab`, h.id, n, HAB_MAX, !0) : icoEl(`glyph`, GLYPH.lock, 24),
+            );
+          }),
+          ...Object.entries(s.def.doms).filter(([id, d]) => !d.ativa && t.dom[id]).map(([, d]) => Z(`div`, { class: `habil passiva` }, qualEl(d.ico, 40), Z(`span`, {}, Z(`strong`, {}, d.nome), Z(`small`, {}, d.txt)))),
+        ),
+        Z(`div`, { class: `atributos` }, ...ATRIBUTOS.map((a) => Z(`div`, { class: `habil` }, qualEl(a.ico, 24), Z(`span`, {}, Z(`strong`, {}, `${a.nome} ${t.atr[a.id] ?? 0}`), Z(`small`, {}, a.txt)), mais(`atr`, a.id, t.atr[a.id] ?? 0, ATR_MAX, !0)))),
+        Object.keys({ ...t.hab, ...t.atr }).length ? ia(`Redistribuir pontos`, () => (s.redistribui(), refaz()), `ghost`) : ``,
+      ];
     }
     // Lista de escolhas: loja, viagem ou ciclo novo.
     menuLista(titulo, texto, opcoes, fecha = `Sair`) {
@@ -448,6 +665,7 @@ export function criaAventura(G) {
           Z(`h2`, {}, `Pausa`),
           item(`Continuar`, () => (s.paused = !1), `primary`),
           Z(`div`, { class: `lado-a-lado` }, item(`Inventário`, () => ((s.paused = !1), c.abreMochila())), item(`Mapa`, () => ((s.paused = !1), c.abreMapa()))),
+          Z(`div`, { class: `lado-a-lado` }, item(s.def.nomeHabs ?? `Habilidades`, () => ((s.paused = !1), c.abreMapa(`habs`))), s.missoes ? item(`Missões`, () => ((s.paused = !1), c.abreMapa(`missoes`))) : ``),
           G.botoesPref(c),
           item(`Voltar ao último ponto de descanso`, () => ((s.paused = !1), s.voltaAoPonto(), c.clearOverlay())),
           item(`Salvar e ir para a cidade`, () => c.irCidade()),
@@ -473,20 +691,56 @@ export function criaAventura(G) {
         ),
       );
     }
-    listaHabs(l, fila) {
+    // Botão pelo nome, seja do computador, seja do toque.
+    botao(id) {
+      return this.controles?.botoes[id] ?? this.habs.find((h) => h.id === id);
+    }
+    // Botões das habilidades: os três de Q, R e X, com o ícone de cada uma.
+    botoesHab() {
       let s = this.c.sim;
-      return [{ id: `ataca`, tecla: `J`, ico: icoEl(G.CLASS_WEAPON_FAM[s.classId], G.CLASS_ICO[s.classId] ?? 3, 32), dica: `Atacar (J ou clique)` }, ...l, { id: `frasco`, tecla: `C`, ico: frascoEl(!1), dica: `Frasco de cura: devolve 45% da vida. Enche nas fontes e nos descansos.` }].map((h) => ({ ...h, fila }));
+      return TECLAS_HAB.map((tecla, i) => {
+        let h = s.habsUso[i];
+        return { id: `hab${i}`, tecla, cls: `habilidade tq-h${i}`, nome: h?.nome ?? `Vazio`, ico: h ? qualEl(h.ico, 32) : Z(`i`, { class: `ico vazio` }), dica: h ? `${h.nome}\n${h.txt}\n${s.temHab(h) ? (h.custo ? `${h.custo} de energia` : `Recarga de ${Math.round(h.cd * s.mods.habCd)} s`) : `Libera no nível ${h.nv}`}` : `Encaixe vazio: escolha um poder na tela Poderes (P)` };
+      });
+    }
+    listaHabs(l, fila) {
+      let s = this.c.sim,
+        q = (id) => l.filter((h) => h.id === id);
+      return [...this.botoesHab(), ...q(`relic`), { id: `ferramenta`, tecla: `K`, ico: qualEl(s.def.icoFerramenta(s.s.ferramenta), 32), dica: () => s.def.dicaFerramenta(s) }, { id: `frasco`, tecla: `C`, ico: frascoEl(!1), dica: `Frasco de cura: devolve 45% da vida. Enche nos descansos.` }, ...q(`dash`)];
     }
     botoesToque(l, fila) {
       let s = this.c.sim;
       return [
-        ...l,
+        ...l.filter((b) => b.id === `dash` || b.id === `relic` || b.id === `pick`),
+        ...this.botoesHab().map((b) => ({ ...b, aperta: fila(b.id) })),
         ...(this.c.botoesExtra?.() ?? []),
         { id: `ataca`, cls: `tq-ataca`, nome: `Atacar`, ico: icoEl(G.CLASS_WEAPON_FAM[s.classId], G.CLASS_ICO[s.classId] ?? 3, 32), segura: !0 },
         { id: `frasco`, cls: `tq-frasco`, nome: `Frasco`, ico: frascoEl(!1), aperta: fila(`frasco`) },
-        { id: `ferramenta`, cls: `tq-ferra`, nome: `Usar`, ico: icoEl(`misc`, 1, 32), aperta: fila(`ferramenta`) },
+        { id: `ferramenta`, cls: `tq-ferra`, nome: `Usar`, ico: qualEl(s.def.icoFerramenta(s.s.ferramenta), 32), aperta: fila(`ferramenta`) },
         { id: `troca`, cls: `tq-troca`, nome: `Trocar`, ico: icoEl(`hud`, 4, 32), aperta: fila(`troca`) },
       ];
+    }
+    // Recarga, quantidade e impedimento de cada botão.
+    faltas(e) {
+      let r = super.faltas(e),
+        s = e.s;
+      delete r.ability;
+      e.habsUso.forEach((h, i) => {
+        if (!h) return;
+        let t = e.cds[h.id] ?? 0,
+          total = (h.cd ?? 0.6) * (h.custo ? 1 : e.mods.habCd * (1 - 0.04 * (e.nivelHab(h.id) - 1))),
+          tem = e.temHab(h);
+        r[`hab${i}`] = { f: t / total, s: t, sem: !tem || e.energia < (h.custo ?? 0), qtd: tem ? (h.custo ?? null) : `Nv ${h.nv}`, preso: !tem };
+      });
+      r.frasco = { f: 0, qtd: s.frascos, sem: !s.frascos };
+      let q = e.def.qtdFerramenta(e);
+      r.ferramenta = { f: 0, qtd: q, sem: q === 0 };
+      return r;
+    }
+    negou(i) {
+      let el = this.botao(typeof i === `number` ? `hab${i}` : i)?.el;
+      if (!el) return;
+      (el.classList.remove(`negou`), void el.offsetWidth, el.classList.add(`negou`));
     }
   }
 
@@ -499,7 +753,7 @@ export function criaAventura(G) {
       ((this.obImgs = []), (this.nob = 0), (this.mapaAberto = !1), (this.lista = null), (this.avancaFala = !1));
       super.create();
       let r = this.input.keyboard;
-      r && (this.teclas = r.addKeys({ ataca: `J`, ferramenta: `K`, frasco: `C`, troca: `T`, mapa: `M`, enter: `ENTER` }));
+      r && (this.teclas = r.addKeys({ ataca: `J`, ferramenta: `K`, frasco: `C`, troca: `T`, mapa: `M`, missoes: `L`, habs: `P`, hab2: `X`, n1: `ONE`, n2: `TWO`, n3: `THREE`, enter: `ENTER` }));
       this.input.mouse?.disableContextMenu();
       this.clique = (p) => {
         if (TOQUE || this.finished) return;
@@ -524,6 +778,15 @@ export function criaAventura(G) {
       this.enfeites = [];
     }
     trocaArena() {}
+    // O que decide os botões de habilidade: mudou, o HUD é refeito.
+    chaveHabs() {
+      let s = this.sim;
+      return s.habsUso.map((h) => (h ? h.id + +s.temHab(h) : `-`)).join();
+    }
+    trocouReliquia() {
+      if (this.mapaAberto || this.lista) return;
+      this.hud.kHabs !== this.chaveHabs() ? (this.hud.destroy(), (this.hud = this.criaHud())) : super.trocouReliquia();
+    }
     readInput() {
       let r = super.readInput(),
         q = this.filaAv ?? {},
@@ -534,13 +797,19 @@ export function criaAventura(G) {
       this.filaAv = {};
       let rato = !TOQUE && p.leftButtonDown() && !this.sobreHud(p);
       ((r.ataca = !!t?.ataca.isDown || rato || !!c?.seguro.ataca || !!q.ataca), (r.ferramenta = !!q.ferramenta || !!(t && JD(t.ferramenta))), (r.frasco = !!q.frasco || !!(t && JD(t.frasco))), (r.troca = !!q.troca || !!(t && JD(t.troca))));
+      let tecla = (k) => !!t && JD(t[k]);
+      ((r.ability = r.ability || !!q.hab0 || tecla(`n1`)), (r.hab1 = !!q.hab1 || tecla(`n2`) || (!!this.keys && JD(this.keys.consume))), (r.hab2 = !!q.hab2 || tecla(`n3`) || tecla(`hab2`)), (r.consume = !1));
       if (rato) {
         let w = this.cameras.main.getWorldPoint(p.x, p.y);
         ((r.miraX = w.x), (r.miraY = w.y / this.inclina + (this.inclina < 1 ? 20 : 26)));
       }
       r.avanca = this.avancaFala || !!(t && JD(t.enter)) || (!!this.sim.fala && (r.pick || r.dash));
       this.sim.fala && this.time.now < (this.hud.falaEm ?? 0) && (r.avanca = !1);
-      ((this.avancaFala = !1), t && JD(t.mapa) && (this.mapaAberto ? this.fechaMapa() : this.abreMapa()));
+      this.avancaFala = !1;
+      for (let [k, aba] of [[`mapa`, `mapa`], [`habs`, `habs`], [`missoes`, `missoes`]]) {
+        if (!tecla(k) || (aba === `missoes` && !this.sim.missoes)) continue;
+        this.mapaAberto ? (this.aba === aba ? this.fechaMapa() : this.hud.menuMapa(aba)) : this.abreMapa(aba);
+      }
       return r;
     }
     get inclina() {
@@ -562,9 +831,9 @@ export function criaAventura(G) {
       let s = this.sim;
       return !(s.ended || s.levelChoice || s.fala || this.invOpen || s.paused || this.lista);
     }
-    abreMapa() {
+    abreMapa(aba) {
       if (!this.livreParaMenu()) return;
-      ((this.mapaAberto = !0), (this.sim.paused = !0), this.hud.menuMapa());
+      ((this.mapaAberto = !0), (this.sim.paused = !0), this.hud.menuMapa(aba));
     }
     fechaMapa() {
       ((this.mapaAberto = !1), (this.sim.paused = !1), this.hud.fechaMenu(), (this.overlayKey = null));
@@ -594,6 +863,10 @@ export function criaAventura(G) {
     onSimEvent(ev) {
       if (ev.type === `av-fala`) return this.hud.pintaFala();
       if (ev.type === `av-guarda`) return this.guarda();
+      if (ev.type === `av-negou`) {
+        this.hud.negou(ev.i);
+        return ev.text && this.time.now > (this.avisouEm ?? 0) + 900 ? ((this.avisouEm = this.time.now), this.banner(ev.text, `#d8c8a8`, 1100, 18)) : void 0;
+      }
       if (ev.type === `av-descobre`) return this.sceneData.onDescobre?.(ev.id);
       if (ev.type === `av-classe`) return this.sceneData.onClasse?.(ev.id);
       if (ev.type === `av-sala`) return this.montaSala(ev);
@@ -628,5 +901,5 @@ export function criaAventura(G) {
     desenhaSala() {}
     montaSala() {}
   }
-  return { AvSim, AvHud, AvCena, AV_FR, avEl, num };
+  return { AvSim, AvHud, AvCena, AV_FR, TECLAS_HAB, avEl, qualEl, num };
 }

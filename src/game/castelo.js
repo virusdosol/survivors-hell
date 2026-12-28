@@ -35,6 +35,48 @@ const MOV = {
   invoca: { rot: `Chama a revoada`, tele: 0.6, act: 0.3, rec: 0.8 },
   nova: { rot: `Explosão`, tele: 0.65, act: 0.3, rec: 0.8 },
 };
+// Habilidades do castelo: três por classe, só de recarga. A segunda vem no nível 3 e a terceira no 6. Efeito em `habilidade()`.
+const HABS = {
+  vanguard: [
+    { id: `ariete`, nome: `Carga de Aríete`, txt: `Avança com o escudo, atropela e atordoa quem estiver no caminho.`, ico: [`glyph`, 2], cd: 6 },
+    { id: `muralha`, nome: `Muralha de Ferro`, txt: `Por 4 s recebe menos dano e o escudo pulsa, empurrando quem chega perto.`, ico: [`poder`, 11], cd: 14 },
+    { id: `quebrachao`, nome: `Quebra-Chão`, txt: `Bate no chão e solta uma onda para cada lado. No ar, desce de uma vez.`, ico: [`poder`, 4], cd: 8 },
+  ],
+  reaper: [
+    { id: `roda`, nome: `Roda da Foice`, txt: `Gira a foice por 2 s enquanto você anda e pula.`, ico: [`scythe`, 19], cd: 7 },
+    { id: `gemeas`, nome: `Foices Gêmeas`, txt: `Uma foice vai para cada lado, atravessa tudo e volta.`, ico: [`scythe`, 11], cd: 6 },
+    { id: `colheita`, nome: `Colheita`, txt: `Arranca vida de todos em volta e devolve a você, até cinco inimigos.`, ico: [`glyph`, 15], cd: 13 },
+  ],
+  arcanist: [
+    { id: `orbe`, nome: `Orbe Arcano`, txt: `Um orbe lento que atravessa paredes e fere várias vezes.`, ico: [`poder`, 7], cd: 6 },
+    { id: `anel`, nome: `Anel de Gelo`, txt: `Congela por 2 s todos em volta.`, ico: [`poder`, 2], cd: 11 },
+    { id: `raios`, nome: `Colunas de Raio`, txt: `Cinco raios caem do teto sobre os inimigos mais próximos.`, ico: [`poder`, 3], cd: 9 },
+  ],
+  templar: [
+    { id: `cruzes`, nome: `Cruz Sagrada`, txt: `Quatro cruzes saem do seu corpo, vão e voltam.`, ico: [`poder`, 9], cd: 7 },
+    { id: `bencao`, nome: `Bênção`, txt: `Cura um quarto da vida e reduz o dano recebido por 4 s.`, ico: [`glyph`, 6], cd: 18 },
+    { id: `juizo`, nome: `Juízo`, txt: `A luz cai do alto sobre os cinco inimigos mais próximos.`, ico: [`bossrelic`, 1], cd: 9 },
+  ],
+  druid: [
+    { id: `espinhos`, nome: `Muralha de Espinhos`, txt: `Raízes correm pelo chão à frente, ferem e prendem.`, ico: [`bossrelic`, 5], cd: 7 },
+    { id: `enxame`, nome: `Enxame`, txt: `Seis sementes vivas caçam os inimigos.`, ico: [`poder`, 6], cd: 8 },
+    { id: `seiva`, nome: `Seiva Viva`, txt: `Cura aos poucos por 5 s e prende quem estiver colado em você.`, ico: [`glyph`, 6], cd: 17 },
+  ],
+  hunter: [
+    { id: `leque`, nome: `Leque de Adagas`, txt: `Sete adagas de uma vez, abertas em leque.`, ico: [`poder`, 5], cd: 5 },
+    { id: `salto`, nome: `Salto Noturno`, txt: `Salta alto sem se ferir e faz chover facas embaixo.`, ico: [`bossrelic`, 6], cd: 9 },
+    { id: `marca`, nome: `Marca da Presa`, txt: `Marca um inimigo por 8 s: ele recebe 40% a mais. Se cair marcado, a recarga volta.`, ico: [`glyph`, 1], cd: 12 },
+  ],
+};
+for (let l of Object.values(HABS)) (l[1].nv = 3), (l[2].nv = 6);
+// Selos: achados que valem para qualquer classe, sem botão.
+const SELOS = {
+  chicote: { nome: `Chicote Sagrado`, txt: `A cada 4 ataques, um chicote estala dos dois lados.`, ico: [`poder`, 15] },
+  aguabenta: { nome: `Água Benta`, txt: `Deslizar e beber um frasco deixam fogo azul no chão.`, ico: [`poder`, 16] },
+  morcegos: { nome: `Enxame de Morcegos`, txt: `Quem cai pode soltar um morcego que caça outro inimigo e cura você.`, ico: [`poder`, 17] },
+  pacto: { nome: `Pacto de Sangue`, txt: `+15% de dano, e cada habilidade usada cura 3% da vida.`, ico: [`glyph`, 8] },
+  ampulheta: { nome: `Relógio de Areia`, txt: `As habilidades recarregam 20% mais rápido.`, ico: [`bossrelic`, 0] },
+};
 // Cor de cada ala: tijolo, fundo e nome no mapa.
 const COR = { 1: 0x9a8f9c, 2: 0x8f86a8, 3: 0xa88a6c, 4: 0x7f93b8, 5: 0x86936c, 6: 0xb0606a };
 
@@ -74,6 +116,7 @@ export function criaCastelo(G, base) {
         p = this.player,
         c = this.corpo;
       this.limpaCampo();
+      ((this.carga = null), (this.esmaga = 0));
       ((this.sala = t), (this.tempoSala = 0), (this.lutando = !1), (this.s.visto[id] = 1));
       this.montaCoisas();
       this.refazGrade();
@@ -188,6 +231,7 @@ export function criaCastelo(G, base) {
         ((c.desliza = FIS.dashT), (c.dirDash = c.olha), (p.dashTimer = FIS.dashT), (p.invuln = Math.max(p.invuln, FIS.dashT + 0.05)));
         p.dashCooldown = op.dashCooldown * 0.6 * this.mods.dashCooldownMult;
         this.addEffect({ kind: `burst`, x: p.x, y: p.y, radius: 24, life: 0.2, color: this.flag(`tem:nevoa`) ? 0x9fc8ff : this.weapon.color });
+        this.pingaAgua();
       }
       // a pancada empurra para trás e levanta um pouco
       if (Math.abs(p.kbX) > 60 && !p.levou) ((p.levou = !0), (c.vy = Math.min(c.vy, -190)), (c.quique = !0));
@@ -244,9 +288,155 @@ export function criaCastelo(G, base) {
       this.golpeBaixo = baixo && this.weapon.kind !== `bolt`;
       let ok = super.fireWeapon(eco);
       ok && this.corta();
+      ok && this.s.dom.chicote && !this.ecoando && (this.nGolpes = (this.nGolpes ?? 0) + 1) % 4 === 0 && this.estala();
       this.golpeBaixo = !1;
       ok && !this.ecoando && Math.abs(p.facingX) > 0.4 && (this.corpo.olha = Math.sign(p.facingX));
       return ok;
+    }
+    // ===== Selos =====
+    estala() {
+      let p = this.player,
+        r = 165;
+      for (let angle of [0, Math.PI]) this.addEffect({ kind: `corrente`, x: p.x, y: p.y, angle, radius: r, life: 0.2, color: 0xffe0a0 });
+      for (let m of this.near(p.x, p.y, r)) Math.abs(m.y - p.y) < 60 && this.damageEnemy(m, this.hitPower * 1.1, p.x, p.y);
+    }
+    pingaAgua() {
+      let p = this.player;
+      this.s.dom.aguabenta && this.addZona({ tipo: `bento`, amigo: !0, x: p.x, y: p.y, r: 58, t: 2.5, dano: this.hitPower * 0.35 });
+    }
+    bebeu() {
+      this.pingaAgua();
+    }
+    killEnemy(m) {
+      super.killEnemy(m);
+      m.marca > this.elapsed && (this.cds.marca = 0);
+      this.s.dom.morcegos && this.rng.next() < 0.4 && this.nearestEnemy(m.x, m.y, 420) && this.tiroAliado(m, this.rng.next() * 6.28, 260, this.hitPower * 1.2, 11, 3, `morcego`, { homing: 5, alvo: null, cura: 0.02 });
+    }
+    // ===== Habilidades de classe =====
+    // Primeiro chão ou plataforma de cima para baixo, a partir de `y`.
+    chaoEm(x, y) {
+      for (let l = Math.floor(y / TILE); l < this.sala.lins; l++) if ([1, 2].includes(celula(this.grade, x, (l + 0.5) * TILE))) return l * TILE;
+      return null;
+    }
+    // `k` já traz o dano do herói e o nível da habilidade.
+    habilidade(id, k) {
+      let p = this.player,
+        c = this.corpo,
+        l = c.olha,
+        frente = l > 0 ? 0 : Math.PI,
+        burst = (radius, color, x = p.x, y = p.y - 20) => this.addEffect({ kind: `burst`, x, y, radius, life: 0.4, color }),
+        fere = (r, d, faz) => this.near(p.x, p.y, r).map((m) => (faz?.(m), this.damageEnemy(m, d, p.x, p.y), m)),
+        perto = (r) => this.near(p.x, p.y, r).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+      switch (id) {
+        case `ariete`:
+          ((c.desliza = 0.3), (c.dirDash = l), (p.invuln = Math.max(p.invuln, 0.45)), (this.carga = { t: 0.34, ja: new Set(), k: k * 2.6 }));
+          burst(40, 0xffd08a);
+          break;
+        case `muralha`:
+          this.buffs.guard = Math.max(this.buffs.guard, 4);
+          for (let i = 0; i < 4; i++)
+            this.agenda(0.05 + i, () => {
+              this.addEffect({ kind: `poder`, fr: `santo`, x: p.x, y: p.y, radius: 115, life: 0.4, color: 0xffffff });
+              fere(115, k * 0.9, (m) => m.isBoss || (m.kbX += Math.sign(m.x - p.x) * 320));
+            });
+          break;
+        case `quebrachao`:
+          ((this.esmaga = k), c.chao || (c.vy = 900));
+          break;
+        case `roda`:
+          this.whirls.push({ o: p, left: 2.2, tick: 0, k: (0.95 * k) / this.hitPower, r: 112 });
+          break;
+        case `gemeas`:
+          for (let g of [0, Math.PI]) this.tiroAliado(p, g, 480, k * 1.7, 26, 1.5, `lamina`, { fura: new Set(), volta: 0.95, passa: !0 });
+          break;
+        case `colheita`: {
+          let q = perto(240);
+          if (!q.length) return !1;
+          for (let m of q) (this.addEffect({ kind: `bolt`, x: m.x, y: m.y, x2: p.x, y2: p.y, life: 0.3, color: 0xc08aff }), this.damageEnemy(m, k * 1.7, p.x, p.y));
+          this.healPlayer(this.maxHp * 0.045 * Math.min(5, q.length));
+          burst(70, 0xc08aff);
+          break;
+        }
+        case `orbe`: {
+          let ja = new Set(),
+            q = this.tiroAliado(p, frente, 135, k * 0.75, 34, 3.2, `arcano`, { fura: ja, passa: !0 });
+          for (let i = 1; i < 11; i++) this.agenda(i * 0.3, () => q?.active && q.fura === ja && ja.clear());
+          break;
+        }
+        case `anel`:
+          this.addEffect({ kind: `poder`, fr: `frio`, x: p.x, y: p.y, radius: 175, life: 0.5, color: 0xffffff });
+          fere(175, k * 1.5, (m) => this.stun(m, 2));
+          break;
+        case `raios`:
+        case `juizo`: {
+          let q = perto(id === `raios` ? 520 : 460).slice(0, 5);
+          if (!q.length) return !1;
+          q.forEach((m, i) =>
+            this.agenda(0.05 + i * 0.1, () => {
+              if (!m.active) return;
+              let color = id === `raios` ? 0x9fd8ff : 0xffe08a;
+              this.addEffect({ kind: `fenda`, x: m.x, y: 64, angle: Math.PI / 2, len: Math.max(40, m.y - 64), w: 14, life: 0.3, color });
+              burst(46, color, m.x, m.y - 10);
+              for (let o of this.near(m.x, m.y, 34)) this.damageEnemy(o, k * (o === m ? 2.3 : 1), m.x, m.y);
+            }),
+          );
+          break;
+        }
+        case `cruzes`:
+          for (let i = 0; i < 4; i++) this.tiroAliado(p, (i * Math.PI) / 2, 430, k * 1.4, 22, 1.4, `santo`, { fura: new Set(), volta: 0.85, passa: !0 });
+          break;
+        case `bencao`:
+          (this.healPlayer(this.maxHp * 0.25), (this.buffs.guard = Math.max(this.buffs.guard, 4)), burst(90, 0xffe08a));
+          break;
+        case `espinhos`:
+          for (let i = 0; i < 7; i++) {
+            let x = p.x + l * (40 + i * 44),
+              y = this.chaoEm(x, p.y - 20);
+            if (celula(this.grade, x, p.y - 20) === 1) break;
+            y !== null && Math.abs(y - p.y) < 130 && this.addHazard(null, { shape: `circle`, friendly: !0, raiz: !0, prende: 1.3, x, y: y - 6, r: 38, t: 0.08 + i * 0.07, dmg: k * 1.5, color: 0x8fce5a });
+          }
+          break;
+        case `enxame`:
+          for (let i = 0; i < 6; i++) this.tiroAliado(p, -Math.PI / 2 + (i - 2.5) * 0.4, 300, k * 0.85, 11, 2.6, `fada`, { homing: 7, alvo: null });
+          break;
+        case `seiva`:
+          for (let i = 0; i < 6; i++) this.agenda(i, () => (this.healPlayer(this.maxHp * 0.055), burst(34, 0x8fe08a)));
+          fere(110, k * 0.8, (m) => this.stun(m, 1.6));
+          break;
+        case `leque`:
+          for (let i = -3; i < 4; i++) this.tiroAliado(p, frente + i * 0.13, 580, k * 0.95, 9, 0.75, `flecha`);
+          break;
+        case `salto`:
+          ((c.vy = -640), (c.quique = !0), (c.chao = !1), (p.invuln = Math.max(p.invuln, 0.7)));
+          for (let j = 0; j < 3; j++) this.agenda(0.18 + j * 0.13, () => { for (let i = -2; i < 3; i++) this.tiroAliado(p, Math.PI / 2 + i * 0.27, 520, k * 0.9, 10, 0.9, `flecha`); });
+          break;
+        case `marca`: {
+          let q = perto(460),
+            m = q.find((x) => x.isBoss) ?? q.find((x) => Math.sign(x.x - p.x) === l) ?? q[0];
+          if (!m) return !1;
+          ((m.marca = this.elapsed + 8), this.damageEnemy(m, k, p.x, p.y), burst(50, 0xff5a5a, m.x, m.y - 20));
+        }
+      }
+    }
+    tickClasse(e) {
+      let p = this.player,
+        c = this.corpo,
+        q = this.carga;
+      if (q) {
+        for (let m of this.near(p.x, p.y, 44)) {
+          if (q.ja.has(m)) continue;
+          (q.ja.add(m), this.stun(m, 1.3), m.isBoss || (m.kbX += c.olha * 260), this.damageEnemy(m, q.k, p.x - c.olha * 20, p.y));
+        }
+        (q.t -= e) <= 0 && (this.carga = null);
+      }
+      if (this.esmaga && c.chao) {
+        let k = this.esmaga;
+        this.esmaga = 0;
+        this.push({ type: `shake`, power: 0.008 });
+        this.addEffect({ kind: `quake`, x: p.x, y: p.y, radius: 95, r0: 0, shape: `circle`, life: 0.35, color: 0xffc070 });
+        for (let m of this.near(p.x, p.y, 90)) (this.stun(m, 0.8), this.damageEnemy(m, k * 2, p.x, p.y));
+        for (let g of [0, Math.PI]) this.tiroAliado(p, g, 430, k * 1.6, 22, 0.8, `onda`, { fura: new Set() });
+      }
     }
     quica() {
       let c = this.corpo;
@@ -255,6 +445,7 @@ export function criaCastelo(G, base) {
     damageEnemy(m, d, x, y, o) {
       this.golpeBaixo && m.y > this.player.y - 10 && this.quica();
       m.dorme = !1;
+      m.marca > this.elapsed && (d *= 1.4);
       return super.damageEnemy(m, d, x, y, o);
     }
     corta() {
@@ -517,6 +708,7 @@ export function criaCastelo(G, base) {
       let p = this.player,
         c = this.corpo;
       this.tickCorpos(e);
+      this.tickClasse(e);
       for (let o of [...this.coisas]) {
         if (o.k === `vela` && o.some && (o.some -= e) <= 0) o.some = 0;
         else if (o.k === `fragil`) {
@@ -640,6 +832,17 @@ export function criaCastelo(G, base) {
       if (!f(`chefe:castelo`)) return `Atravesse as grades azuis no fundo do poço e ache a cripta`;
       return f(`porta:trono`) ? `Suba até o trono e pare o Conde` : `Abra a porta de sangue no Mirante da Lua`;
     }
+    // Sala para onde a missão aponta; o mapa a marca em dourado.
+    alvoMapa() {
+      let f = (k) => this.flag(k);
+      if (f(`fim`)) return null;
+      if (!f(`chefe-caiu:armadura`)) return f(`alav:galeria`) ? `armas` : `galeria`;
+      if (!f(`tem:asas`)) return `relicario`;
+      if (!f(`chefe-caiu:relogio`)) return this.s.visto.torre ? `mostrador` : this.s.visto.biblioteca ? `torre` : `biblioteca`;
+      if (!f(`tem:nevoa`)) return `carrilhao`;
+      if (!f(`chefe:castelo`)) return `cripta`;
+      return f(`porta:trono`) ? `trono` : `mirante`;
+    }
     resumo() {
       let f = Object.keys(this.s.flags),
         baus = Object.values(SALAS).reduce((n, s) => n + s.objs.filter((o) => o.k === `bau`).length, 0),
@@ -673,10 +876,15 @@ export function criaCastelo(G, base) {
     municao: `carga`,
     ferramentas: (s) => NARM.filter((a) => s.flag(`arma:${a}`)).length,
     inicio: () => ({ cargas: 10, cargasMax: 30 }),
-    ajuda: `A e D andam · Espaço pula · S + Espaço desce · Shift desliza · J ou clique ataca (W mira para cima, S no ar golpeia para baixo) · K usa a arma secundária · T troca · C frasco · M mapa · Q habilidade`,
+    habs: (s) => HABS[s.classId],
+    doms: SELOS,
+    icoFerramenta: (k) => (!k ? [`glyph`, 14] : ARMAS[k].ico[0] === `icones` ? [`av`, `reliquia0`] : ARMAS[k].ico),
+    dicaFerramenta: (s) => (s.s.ferramenta ? `${ARMAS[s.s.ferramenta].nome}: ${ARMAS[s.s.ferramenta].txt} Gasta ${ARMAS[s.s.ferramenta].custo} de ${s.s.cargas} cargas. T troca de arma.` : `Arma secundária: ainda não achada`),
+    qtdFerramenta: (s) => (s.s.ferramenta ? Math.floor(s.s.cargas / ARMAS[s.s.ferramenta].custo) : null),
+    legenda: [[`#ffb52e`, `Objetivo`], [`#7fe8ff`, `Santa`], [`#ff5a5a`, `Chefe`], [`#ffd86a`, `Baú`]],
+    ajuda: `A e D andam · Espaço pula · S + Espaço desce · Shift desliza · J ou clique ataca (W mira para cima, S no ar golpeia para baixo) · Q, R e X habilidades · K arma secundária · T troca · C frasco · M mapa · P habilidades`,
     ajudaToque: `Arraste à esquerda para andar e mirar. Pular segurado vai mais alto; para baixo e Pular desce da plataforma.`,
     bolsa: (s) => [
-      [`frascos`, [`frasco`, 0], `Frascos de cura (C)`, () => `${s.s.frascos}/${s.s.frascosMax}`],
       [`cargas`, [`cel`, 98], `Cargas das armas secundárias: caem dos braseiros`, () => (NARM.some((a) => s.flag(`arma:${a}`)) ? `${s.s.cargas}/${s.s.cargasMax}` : null)],
       ...NARM.map((a) => [a, ARMAS[a].ico[0] === `icones` ? [`av`, `reliquia0`] : ARMAS[a].ico, `${ARMAS[a].nome}: ${ARMAS[a].txt} Custa ${ARMAS[a].custo}.`, () => (s.flag(`arma:${a}`) ? `` : null)]),
       [`asas`, DONS.asas.ico, `Botas do Vento: segundo pulo`, () => (s.flag(`tem:asas`) ? `` : null)],
@@ -707,6 +915,13 @@ export function criaCastelo(G, base) {
         s.objs.some((o) => o.k === `bau` && !sim.s.flags[`bau:${o.id}`]) && ((g.fillStyle = `#ffd86a`), g.fillRect(x + s.w * w - 2 * px, y, px, px));
         let b = s.objs.find((o) => o.k === `chefe`);
         b && ((g.fillStyle = sim.s.flags[`chefe-caiu:${b.chefe}`] ? `#8fe08a` : `#ff5a5a`), g.fillRect(x, y, px, px));
+      }
+      let alvo = SALAS[sim.alvoMapa()];
+      if (alvo) {
+        let x = alvo.x * w + px,
+          y = alvo.y * h + px;
+        sim.s.visto[alvo.id] || ((g.fillStyle = `rgba(255,181,46,.22)`), g.fillRect(x, y, alvo.w * w - px, alvo.h * h - px));
+        ((g.strokeStyle = `#ffb52e`), (g.lineWidth = Math.max(1, px * 0.45)), g.strokeRect(x, y, alvo.w * w - px, alvo.h * h - px));
       }
       let s = sim.sala,
         cx = s.x + Math.max(0, Math.min(s.w - 1, Math.floor(sim.player.x / (CW * TILE)))),
@@ -952,6 +1167,7 @@ export function criaCastelo(G, base) {
           let x = e.lado === `o` ? 16 : s.W - 16;
           for (let i = -1; i < 2; i++) g.fillStyle(0xff4a5a, 0.75).fillRect(x + i * 11 - 2, (e.cel * CH + 10) * TILE, 5, 4 * TILE);
         }
+      for (let m of sim.enemies) m.active && m.marca > sim.elapsed && this.ob(G.icone(`glyph`, GLYPH.crit), m.x, m.y - m.alto - 26 + Math.sin(now / 150) * 3, 3e4, { folha: `icones`, esc: 0.9, cor: 0xff7a6a });
       // o golpe enfraquecido mostra onde o chefe voador está
       if (sim.boss?.voa) this.disco(sim.boss.x, 14 * TILE, 70, 14, 0x000000, 0.35);
     }
@@ -972,7 +1188,7 @@ export function criaCastelo(G, base) {
         );
       }
       if (qual === `ciclo`)
-        return this.abreLista(`Sentar no trono?`, `Uma nova noite começa: os monstros ficam mais fortes e os chefes voltam. Nível, poderes, armas, relíquias e fragmentos ficam com você.`, [{ nome: `Começar a noite ${s.ciclo + 1}`, txt: `Os baús de itens e moedas voltam`, ico: [`av`, `altar1`], faz: () => (this.fechaLista(), sim.recomeca()) }]);
+        return this.abreLista(`Sentar no trono?`, `Uma nova noite começa: os monstros ficam mais fortes e os chefes voltam. Nível, habilidades, armas, relíquias e fragmentos ficam com você.`, [{ nome: `Começar a noite ${s.ciclo + 1}`, txt: `Os baús de itens e moedas voltam`, ico: [`av`, `altar1`], faz: () => (this.fechaLista(), sim.recomeca()) }]);
       if (qual === `loja`) this.loja();
     }
     loja() {
@@ -985,7 +1201,7 @@ export function criaCastelo(G, base) {
           { id: `cargas`, nome: `Relicário cheio`, txt: `Enche as cargas: ${s.cargas} de ${s.cargasMax}`, ico: [`cel`, 98], preco: 50, nao: s.cargas >= s.cargasMax, da: () => (s.cargas = s.cargasMax) },
           { id: `frasco`, nome: `Frasco de cura`, txt: `Mais um gole por descanso`, ico: [`frasco`, 0], preco: 450 * 2 ** (c.frasco ?? 0), nao: (c.frasco ?? 0) >= 2, da: () => (s.frascosMax++, (s.frascos = s.frascosMax)) },
           { id: `frag`, nome: `Fragmento vital`, txt: `+6% de vida nesta aventura`, ico: [`av`, `fragmento`], preco: 600 * 2 ** (c.frag ?? 0), nao: (c.frag ?? 0) >= 3, da: () => (s.frag++, sim.recalc(), sim.healPlayer(sim.maxHp * 0.06)) },
-          { id: `troca`, nome: `Duas trocas`, txt: `Para sortear de novo as escolhas de nível`, ico: [`glyph`, 4], preco: 150, da: () => (sim.trocas += 2) },
+          { id: `ponto`, nome: `Página de treino`, txt: `+1 ponto de habilidade`, ico: [`book`, 3], preco: 500 * 2 ** (c.ponto ?? 0), nao: (c.ponto ?? 0) >= 4, da: () => s.pontos++ },
           { id: `caixa`, nome: `Livro oco`, txt: `Um equipamento de nível alto para a área`, ico: [`misc`, 4], preco: 300 + 150 * (c.caixa ?? 0), da: () => sim.grantDrop(sim.dropTier(2), sim.player.x, sim.player.y) },
         ];
       this.abreLista(

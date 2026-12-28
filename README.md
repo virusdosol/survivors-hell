@@ -33,6 +33,7 @@ O progresso fica salvo em cada aparelho. No iPhone, o jogo instalado não enxerg
 - Tela inicial: Enter, Espaço ou clique em Jogar
 - Celular: detectado sozinho. Direcional à esquerda, botões à direita e toque no item para ver as ações. No computador, `?celular=1` no endereço mostra a mesma interface.
 - Movimento: setas / WASD. Interagir e pegar itens: E. Esquiva: Espaço.
-- Vale das Runas: J ou clique ataca, K ou botão direito usa a ferramenta, T troca, C bebe o frasco, M abre o mapa.
-- Castelo Carmesim: Espaço pula (segurar vai mais alto), S + Espaço desce, Shift desliza, J ou clique ataca, K usa a arma secundária.
-- Habilidade da classe: Q. Relíquia de chefe: F. Absorver fantasmas (Ceifador): segurar R. Mochila: H. Pausa: Esc. Voltar à cidade sem perder a expedição: ícone da casa, no canto.
+- Vale das Runas: J ou clique ataca, K ou botão direito usa a ferramenta, T troca, C bebe o frasco, M abre o mapa, L as missões e P os poderes.
+- Castelo Carmesim: Espaço pula (segurar vai mais alto), S + Espaço desce, Shift desliza, J ou clique ataca, K usa a arma secundária, M abre o mapa e P as habilidades.
+- Nas duas aventuras: Q, R e X usam as habilidades daquele mundo.
+- Na expedição, habilidade da classe: Q (no Ceifador, explode as almas do chão; o E chama fantasmas). Relíquia de chefe: F. Absorver fantasmas (Ceifador): segurar R. Mochila: H. Pausa: Esc. Voltar à cidade sem perder a expedição: ícone da casa, no canto.
