@@ -209,7 +209,7 @@ Depois registre em `CHANGELOG.md`.
 <!-- LINHAS:INICIO -->
 | Grupo | Símbolo: linha |
 |---|---|
-| Base e save | `f`: 105 · `p`: 235 · `_`: 276 · `b`: 339 |
+| Base e save | `f`: 105 · `p`: 235 · `_`: 276 · `b`: 339 · `versaoNova`: 10649 · `atualizaJogo`: 10660 |
 | Cidade e labirinto | `CITY_MAP`: 366 · `LAB_MAPA`: 402 · `LAB`: 462 · `P`: 473 · `R`: 490 · `NPCS`: 685 · `en`: 693 · `labTextura`: 808 · `trevasTextura`: 841 · `rn`: 863 · `np`: 5772 · `HubHud`: 5690 · `anda`: 6265 · `livrePerto`: 6254 |
 | Classes, skills e atributos | `tr`: 983 · `nr`: 984 · `rr`: 1116 · `ar`: 1129 · `sd`: 4842 · `lo`: 3747 · `dd`: 4895 · `ef`: 4908 · `tc`: 4001 · `is`: 3785 · `nc`: 4010 · `ARMA_DE`: 967 · `armaDe`: 968 |
 | Itens e loja | `or`: 1560 · `sr`: 1561 · `shopGen`: 1607 · `ITEM_POW`: 138 · `ITEM_COST`: 139 · `ITEM_PRICE`: 140 · `ITEM_W`: 141 · `itemPrice`: 227 · `sellValue`: 1657 · `ea`: 1978 · `al`: 4248 · `ul`: 4456 · `lc`: 4141 · `el`: 4174 · `tl`: 4185 · `il`: 4196 |

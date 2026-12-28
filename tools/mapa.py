@@ -27,7 +27,7 @@ GRUPOS = {
 def linha(codigo, nome):
     n = re.escape(nome)
     padroes = (
-        rf"^(?:var|let|const|function|class) {n}\b",
+        rf"^(?:var|let|const|(?:async )?function|class) {n}\b",
         rf"^  {n} = ",
     )
     for padrao in padroes:
