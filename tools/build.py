@@ -114,8 +114,6 @@ html = html.replace(
     "<script>" + phaser + "</script>\n  <script type=\"module\">" + js + "</script>",
 )
 assert "vendor/phaser" not in html and "src/game/game.js" not in html
-(ROOT / "jogar.html").write_text(html, encoding="utf-8")
-
 # Versão do jogo instalado: muda só quando o jogo, o manifesto ou os ícones mudam.
 h = hashlib.sha256(html.encode("utf-8"))
 for f in [ROOT / "app.webmanifest", *sorted((ROOT / "assets/app").glob("*.png"))]:
@@ -124,4 +122,8 @@ sw = ROOT / "sw.js"
 novo, n = re.subn(r'const VERSAO = "[^"]*"', f'const VERSAO = "{h.hexdigest()[:12]}"', sw.read_text(encoding="utf-8"))
 assert n == 1
 sw.write_text(novo, encoding="utf-8")
+# O jogo leva a própria versão: a tela de entrada compara com a do sw.js do site e oferece "Atualizar".
+assert html.count("<title>") == 1
+html = html.replace("<title>", f'<script>window.VERSAO_JOGO = "{h.hexdigest()[:12]}"</script>\n    <title>')
+(ROOT / "jogar.html").write_text(html, encoding="utf-8")
 print("jogar.html gerado:", len(html), "bytes")

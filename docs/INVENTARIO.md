@@ -229,7 +229,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `rare`
 - `uncommon`
 
-## Textos da interface (572)
+## Textos da interface (576)
 -  a linha dos pés, 
 -  até 
 - +1 projétil com 55% do dano
@@ -288,6 +288,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Avança sem poder ser ferido, atordoa quem estiver no caminho e recebe 32% menos dano por 3 s.
 - Açoite do Juízo
 - Ação disponível só na cidade.
+- Baixando a versão nova
 - Bando de sombras
 - bankItems inválido
 - Barreira que anula um golpe e explode ao quebrar
@@ -598,6 +599,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Nova passiva
 - Novo poder
 - Nuvem Tóxica
+- Não deu para atualizar agora. Jogue assim e tente mais tarde.
 - Não foi possível adquirir.
 - Não foi possível comprar.
 - Não foi possível guardar o item.
@@ -614,6 +616,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - O portão continua aberto para uma segunda luta, que dá as armas.
 - O portão se fechou para sempre.
 - O que repete tua voz
+- o site ainda não entregou a versão nova
 - Olhar Maldito
 - Olho Certeiro
 - Olho do Caçador
@@ -711,6 +714,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Ruínas de Ferro
 - Rúnico
 - Safra sombria
+- Saiu uma versão nova. Seu progresso continua.
 - Saldo bancário insuficiente.
 - Saldo excederia o limite.
 - Salão dos Ecos

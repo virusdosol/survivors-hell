@@ -111,9 +111,9 @@ CID_W, CID_H = 50, 50
 TRILHA, CLAREIRA = [(19, 19), (25, 20.6), (31, 20.6), (35.5, 18), (39, 16.5)], (42.5, 15.5)
 
 
-# as trilhas das duas aventuras, ao sul: bosque claro do Vale e estrada de sangue do Castelo
-TRILHA_V, CLAREIRA_V = [(13, 27), (12.4, 31), (9.5, 35), (8, 39)], (8, 41.6)
-TRILHA_C, CLAREIRA_C = [(21, 26), (25, 30), (30.5, 33.5), (35, 37)], (37.5, 40.4)
+# as trilhas das duas aventuras, que saem da ponta sul da praça: bosque claro do Vale e estrada de sangue do Castelo
+TRILHA_V, CLAREIRA_V = [(15, 21.6), (13, 27), (12.4, 31), (12.2, 40), (11, 43), (8, 43.2)], (8, 41.6)
+TRILHA_C, CLAREIRA_C = [(17, 21.6), (21, 26.4), (25, 30), (30.5, 33.5), (35, 37)], (37.5, 40.4)
 
 
 def dist(x, y, a, b):
@@ -200,7 +200,7 @@ def chao():
                 elif t in "Vv":
                     f *= [0.66, 0.78, 0.74]
                 else:
-                    f *= [0.85, 0.6, 0.66] if t == "C" else [0.5, 0.34, 0.42]
+                    f *= [1.45, 0.84, 0.92] if t == "C" else [0.5, 0.34, 0.42]
                 q[..., :3] = f
                 q[..., 3] = 255
                 out[y * 16:y * 16 + 16, x * 16:x * 16 + 16] = q

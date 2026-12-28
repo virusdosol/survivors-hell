@@ -379,17 +379,19 @@ var CITY_MAP = {
   // Os dois portais das aventuras, cada um no fim da sua trilha ao sul da praça.
   vale: [256, 1330],
   castelo: [1200, 1290],
-  luzesVale: [[404, 960], [330, 1050], [196, 1150], [360, 1210], [120, 1260], [400, 1350], [230, 1440]],
+  luzesVale: [[404, 960], [410, 1050], [196, 1190], [390, 1190], [120, 1260], [400, 1350], [230, 1440]],
   luzesCastelo: [[770, 960], [880, 1040], [1000, 1120], [1090, 1190], [1330, 1200], [1080, 1330], [1320, 1370]],
   // [x, y, folha, quadro, escala]: recortes que já existem no projeto
   pecas: [
-    [120, 1190, `av-grandes`, 0, 1.4], [410, 1240, `av-grandes`, 0, 1.4], [110, 1400, `av-grandes`, 0, 1.4], [400, 1420, `av-grandes`, 0, 1.4], [330, 980, `av-grandes`, 0, 1.2], [476, 1060, `av-grandes`, 0, 1.2],
-    [180, 1290, `av-pecas`, `pedraviva`, 2], [332, 1290, `av-pecas`, `pedraviva`, 2], [210, 1200, `av-pecas`, `arbusto`, 1.6], [320, 1440, `av-pecas`, `arbusto`, 1.6], [170, 1440, `av-pecas`, `pedrarruna`, 1.8], [396, 1130, `av-pecas`, `letreiro`, 1.8], [270, 1120, `av-pecas`, `arbusto`, 1.6],
-    [1120, 1260, `becos`, 4, 2], [1280, 1260, `becos`, 4, 2], [1060, 1240, `av-pecas`, `lapide`, 1.8], [1340, 1290, `av-pecas`, `lapide`, 1.8], [1090, 1400, `av-pecas`, `caixao`, 1.7], [1320, 1430, `av-pecas`, `lapide`, 1.8], [1210, 1440, `becos`, 1, 2], [930, 1130, `av-pecas`, `lapide`, 1.8], [860, 960, `av-grandes`, 2, 1.2], [1040, 1070, `av-grandes`, 2, 1.2],
+    [120, 1190, `av-grandes`, 0, 1.4], [458, 1216, `av-grandes`, 0, 1.4], [110, 1400, `av-grandes`, 0, 1.4], [420, 1452, `av-grandes`, 0, 1.4], [296, 984, `av-grandes`, 0, 1.2], [476, 1060, `av-grandes`, 0, 1.2],
+    [180, 1290, `av-pecas`, `pedraviva`, 2], [332, 1290, `av-pecas`, `pedraviva`, 2], [210, 1200, `av-pecas`, `arbusto`, 1.6], [320, 1440, `av-pecas`, `arbusto`, 1.6], [170, 1440, `av-pecas`, `pedrarruna`, 1.8], [322, 1158, `av-pecas`, `letreiro`, 1.8], [270, 1176, `av-pecas`, `arbusto`, 1.6],
+    [1120, 1260, `becos`, 4, 2], [1280, 1260, `becos`, 4, 2], [1104, 1098, `av-pecas`, `lapide`, 1.8], [1340, 1290, `av-pecas`, `lapide`, 1.8], [1090, 1400, `av-pecas`, `caixao`, 1.7], [1320, 1430, `av-pecas`, `lapide`, 1.8], [1210, 1440, `becos`, 1, 2], [930, 1130, `av-pecas`, `lapide`, 1.8], [860, 960, `av-grandes`, 2, 1.2], [1040, 1070, `av-grandes`, 2, 1.2],
   ],
+  // placas na entrada das duas trilhas
+  placas: [[360, 866, `Vale das Runas`], [622, 852, `Castelo Carmesim`]],
   // [x, y, quadro de adornos.png]: 0-1 coluna e árvore, 6 estátua, 33-35 árvores, 36 fonte
   enfeites: [
-    [416, 216, 0], [608, 216, 0], [256, 336, 34], [184, 392, 33], [768, 336, 33], [848, 400, 35], [352, 248, 35], [672, 240, 34], [160, 640, 35], [416, 832, 33], [560, 864, 34], [608, 816, 35], [896, 780, 34], [464, 900, 35],
+    [416, 216, 0], [608, 216, 0], [256, 336, 34], [184, 392, 33], [768, 336, 33], [848, 400, 35], [352, 248, 35], [672, 240, 34], [160, 640, 35], [256, 838, 33], [540, 924, 34], [636, 930, 35], [896, 780, 34], [800, 872, 35],
     // trilha e clareira da porta
     [1000, 700, 33], [1068, 578, 35], [1130, 712, 34], [1236, 384, 33], [1300, 348, 0], [1420, 348, 0], [1490, 396, 34], [1500, 540, 35], [1262, 604, 0], [1440, 628, 33], [1318, 668, 35],
     [408, 640, 36],
@@ -494,6 +496,7 @@ function R(lugar) {
     ...[`trainer`, `merchant`, `banker`, `tecela`].map((k) => F(CITY_MAP[k][0], CITY_MAP[k][1], 32, 28)),
     F(CITY_MAP.portal[0], CITY_MAP.portal[1], 40, 24),
     ...[`vale`, `castelo`].map((k) => F(CITY_MAP[k][0], CITY_MAP[k][1] - 12, 96, 20)),
+    ...CITY_MAP.placas.map(([x, y]) => F(x, y - 8, 40, 16)),
     ...CITY_MAP.pecas.map(([x, y, f]) => (f === `av-grandes` ? F(x, y - 6, 26, 14) : F(x, y - 10, 46, 20))),
     F(CITY_MAP.porta[0], CITY_MAP.porta[1] - 12, 84, 20),
     F(CITY_MAP.santa[0], CITY_MAP.santa[1] - 16, 74, 34),
@@ -734,6 +737,7 @@ function en(e, lugar) {
       });
     });
     placa(dx, dy - 112, `Labirinto`, dy + 2);
+    for (let [x, y, nome] of CITY_MAP.placas) (a(e.add.image(x, y + 4, `av-pecas`, base.AV_FR.letreiro).setOrigin(0.5, 1).setScale(1.8).setDepth(y)), placa(x, y - 72, nome, y + 2));
     // os portais das aventuras: um arco de cipó no bosque claro e um portão gótico entre túmulos
     for (let [x, y, f, q, esc] of CITY_MAP.pecas) a(e.add.image(x, y + 4, f, typeof q == `string` ? base.AV_FR[q] : q).setOrigin(0.5, 1).setScale(esc).setDepth(y));
     [[`vale`, 0, 0x9fe85a, `Vale das Runas`, CITY_MAP.luzesVale, 0xc8ff8a], [`castelo`, 1, 0xff3a4a, `Castelo Carmesim`, CITY_MAP.luzesCastelo, 0xff7a6a]].forEach(([k, q, cor, nome, luzes, corV]) => {
@@ -10641,6 +10645,31 @@ async function pedeInstalacao() {
   await pedido?.userChoice;
 }
 const podeInstalar = () => !!window.pedidoInstalar && !INSTALADO();
+// Versão publicada no site, se for outra que não a deste arquivo. Sem internet, ou aberto do disco, devolve nulo.
+async function versaoNova() {
+  if (!window.VERSAO_JOGO || !location.protocol.startsWith(`http`)) return null;
+  try {
+    let r = await fetch(`sw.js`, { cache: `no-store` }),
+      v = r.ok && /VERSAO = "([^"]+)"/.exec(await r.text())?.[1];
+    return v && v !== window.VERSAO_JOGO ? v : null;
+  } catch {
+    return null;
+  }
+}
+// Baixa o jogo novo, põe no lugar da cópia guardada e recarrega. O progresso fica no localStorage e não é tocado.
+async function atualizaJogo(versao) {
+  let url = new URL(`jogar.html`, location.href).href,
+    // o `?v=` faz o sw.js deixar o pedido ir ao site e fura o cache dele
+    r = await fetch(`${url}?v=${versao}`, { cache: `no-store`, signal: AbortSignal.timeout?.(9e4) });
+  if (!r.ok) throw Error(`site respondeu ${r.status}`);
+  let novo = await r.blob();
+  if (!(await novo.text()).includes(`VERSAO_JOGO = "${versao}"`)) throw Error(`o site ainda não entregou a versão nova`);
+  let resposta = () => new Response(novo, { headers: { "content-type": `text/html; charset=utf-8` } });
+  if (window.caches) for (let k of await caches.keys()) k.startsWith(`survivors-hell-`) && (await (await caches.open(k)).put(url, resposta()));
+  // sem service worker quem guarda a cópia é o cache comum do navegador
+  navigator.serviceWorker?.controller || (await fetch(url, { cache: `reload` }));
+  location.reload();
+}
 // Linha discreta na tela de entrada: abre a instalação ou, enquanto o navegador não deixa, ensina o caminho.
 function linhaInstalar() {
   let el = Z(`div`, { class: `instalar` }),
@@ -10717,13 +10746,43 @@ function linhaInstalar() {
     ),
   );
   document.body.appendChild(screen);
+  // Com versão nova no site, o botão vira "Atualizar". Se a troca falhar, ele volta a abrir o jogo que está aqui.
+  let nova = null,
+    trocando = !1;
+  const botao = screen.querySelector(`.start`),
+    aviso = screen.querySelector(`small`),
+    textos = [botao.textContent, aviso.textContent],
+    escreve = (b, t) => ((botao.textContent = b), (aviso.textContent = t));
+  const confere = async () => {
+    let v = await versaoNova();
+    if (!v || trocando || screen.classList.contains(`out`)) return;
+    nova = v;
+    escreve(`Atualizar`, `Saiu uma versão nova. Seu progresso continua.`);
+  };
+  const troca = async () => {
+    trocando = !0;
+    botao.disabled = !0;
+    escreve(`Atualizando…`, `Baixando a versão nova`);
+    try {
+      await atualizaJogo(nova);
+    } catch {
+      nova = null;
+      trocando = botao.disabled = !1;
+      escreve(textos[0], `Não deu para atualizar agora. Jogue assim e tente mais tarde.`);
+    }
+  };
+  confere();
+  const aoVoltar = () => document.hidden || nova || confere();
+  document.addEventListener(`visibilitychange`, aoVoltar);
   const start = () => {
-    if (screen.classList.contains(`out`)) return;
+    if (trocando || screen.classList.contains(`out`)) return;
+    if (nova) return void troca();
     screen.classList.add(`out`);
     telaCheia();
     navigator.storage?.persist?.().catch(() => {}); // pede para o navegador não apagar o progresso
     setTimeout(() => screen.remove(), 500);
     window.removeEventListener(`keydown`, onKey);
+    document.removeEventListener(`visibilitychange`, aoVoltar);
   };
   const onKey = (e) => {
     if ((e.key === `Enter` || e.key === ` `) && !e.target.closest?.(`.instalar`)) start();

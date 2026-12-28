@@ -2,6 +2,13 @@
 
 ## [Não lançado]
 
+### Botão Atualizar na tela de entrada
+- Quando sai versão nova no site, o botão Jogar vira **Atualizar**: um clique baixa o jogo novo e já abre nele, sem mexer no progresso. Antes, a primeira abertura depois de uma atualização ainda mostrava o jogo antigo. Se o site falhar, o botão volta e dá para jogar a versão que está no aparelho.
+
+### Caminhos dos portais das aventuras
+- Os dois caminhos agora saem da própria praça, logo abaixo de onde o herói aparece, com uma placa cada: verde para o Vale das Runas, vermelho para o Castelo Carmesim. As árvores que tapavam as entradas mudaram de lugar.
+- Corrigido: um arbusto fechava parte do caminho do Vale, que terminava atrás do portal, e uma lápide fechava a frente do portão do Castelo.
+
 ### Dois portais novos na cidade
 - **Vale das Runas**, no bosque a sudoeste: aventura vista de cima, no estilo dos Zeldas antigos. São 53 telas, três templos e um santuário, com mato que se corta (dá item ou esconde monstro), alavancas, portas e chaves, bombas, lanterna de fogo, maré que sobe e desce, salas secretas, missões paralelas, loja e quatro chefes.
 - **Castelo Carmesim**, no cemitério a sudeste: aventura de lado, no estilo dos Castlevanias antigos. São 26 salas ligadas, com pulo, deslize, golpe para baixo que quica, quatro armas secundárias (adaga, machado, água benta e cruz), braseiros que soltam carga, paredes falsas, pêndulos, plataformas que caem, segundo pulo e névoa que abrem áreas novas, e cinco chefes com golpes próprios.
