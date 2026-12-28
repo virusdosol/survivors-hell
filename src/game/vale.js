@@ -1017,6 +1017,8 @@ export function criaVale(G, base) {
           let q = ch(o.x, o.y),
             n = G.NPCS[o.sprite],
             s = this.add.sprite(q.sx, q.sy + 6, n.tex, n.fr ?? 0).setOrigin(0.5, n.oy).setScale(n.esc * (o.esc ?? 1)).setDepth(q.sy).setTint(o.cor ?? 0xffffff);
+          // altura do desenho sem a borda vazia, para o sinal ficar acima da cabeça de cada um
+          o.topo = (n.oy * s.frame.realHeight - s.frame.y) * s.scaleY + 6;
           (n.anim && s.play(n.anim, !0), this.worldLayer.add(s), this.gente.push(s));
         }
     }
@@ -1153,7 +1155,7 @@ export function criaVale(G, base) {
           case `npc`:
             this.disco(x, y + 8, 44, 16, 0x0a0612, 0.4);
             o.sprite === `pedraviva` && this.ob(`pedraviva`, x, b, y + 6, { esc: 1.25 });
-            this.poeSinal(sim.sinal(o), x, y - (o.esc ? 50 : 70) + Math.sin(now / 260) * 3);
+            this.poeSinal(sim.sinal(o), x, y - (o.topo ?? 70) + Math.sin(now / 260) * 3);
             break;
           case `achado`:
             this.disco(x, y + 8, 80 + 10 * Math.sin(now / 240), 44, 0x9fd8ff, 0.25);

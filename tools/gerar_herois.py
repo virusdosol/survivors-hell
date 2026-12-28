@@ -1,16 +1,15 @@
-"""Heróis (6 classes, 2 gêneros) e moradores do Vale, vestidos com as peças do Liberated Pixel Cup (LPC).
+"""Heróis (6 classes, 2 gêneros) e moradores do Vale, com as unidades do Battle for Wesnoth (https://www.wesnoth.org, GPL v2 ou posterior).
 
-Nada é desenhado aqui: cada personagem é uma pilha de folhas prontas do gerador LPC (corpo, roupa, cabelo, arma), só com a
-troca de paleta que o próprio LPC define. As folhas usadas ficam em assets/fontes/lpc e os créditos saem em CREDITOS-LPC.md.
+Nada é desenhado aqui: cada quadro é um arquivo pronto do Wesnoth. O gerador só tira a sombra que vem no desenho (o jogo já faz a
+dele), troca o magenta, que no Wesnoth é a "cor do time", pela cor da classe, e alinha todos pelos pés. A caminhada usa o quadro
+parado: um pé sobe de cada vez e o corpo acompanha. Todos olham para a direita, como os NPCs e os monstros; o jogo espelha.
 
-Uso: python tools/gerar_herois.py [--de PASTA_DO_CLONE_LPC] [previa.png]
-     --de copia do clone de github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator o que faltar
-Gera assets/hero/<classe>-<m|f>.png       10 colunas x 4 direções de 64x64: 2 parado, 8 andando
-     assets/hero/<classe>-<m|f>-atk.png   golpe: quadros x 4 direções, no tamanho de HERO_ATK (que este gerador escreve no game.js)
-     assets/hero/moradores.png            uma linha por morador, 2 quadros de 64x64
-Direções, de cima para baixo: up, left, down, right (a ordem do LPC). 1 pixel do desenho = 2 do mundo.
+Uso: python tools/gerar_herois.py [--de CLONE_DO_WESNOTH] [previa.png]
+     --de copia do clone para assets/fontes/wesnoth o que faltar
+Gera assets/hero/<classe>-<m|f>.png   uma linha de quadros LADO_W x LADO_H: 2 parado, 8 andando e o golpe
+     assets/hero/moradores.png        uma linha por morador, 2 quadros
+e escreve HERO_GOLPE (quadros do golpe de cada herói) no game.js. 1 pixel do desenho = 2 do mundo.
 """
-import json
 import pathlib
 import re
 import shutil
@@ -20,240 +19,229 @@ import numpy as np
 from PIL import Image
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-LPC = RAIZ / "assets/fontes/lpc"
+FONTE = RAIZ / "assets/fontes/wesnoth"
 CLONE = pathlib.Path(sys.argv[sys.argv.index("--de") + 1]) if "--de" in sys.argv else None
-CREDITOS = {}
+LADO_W, LADO_H, PE = 96, 80, 72  # PE: linha do chão no quadro
+HTTT, SUL, TDG, U = (f"data/{p}/images/units/" for p in ("campaigns/Heir_To_The_Throne", "campaigns/The_South_Guard", "campaigns/The_Deceivers_Gambit", "core"))
+
+# A rampa de magentas que o Wesnoth troca pela cor do time (data/core/team-colors.cfg)
+MAGENTA = [int(c, 16) for c in "F49AC1 3F0016 55002A 690039 7B0045 8C0051 9E005D B10069 C30074 D6007F EC008C EE3D96 EF5BA1 F172AC F287B6 F4ADCD F6C1D9 F8D4E4 FDE9F1".split()]
+# cor média, mais clara e mais escura
+VERMELHO, ROXO, AZUL, OURO, VERDE, VINHO, CEU, CINZA = (
+    ((186, 40, 36), (255, 196, 170), (40, 6, 12)), ((112, 62, 168), (222, 196, 255), (24, 8, 44)), ((46, 98, 196), (196, 228, 255), (8, 18, 60)),
+    ((214, 158, 44), (255, 240, 186), (66, 34, 8)), ((62, 142, 66), (206, 244, 176), (8, 36, 22)), ((140, 34, 54), (246, 184, 178), (36, 6, 18)),
+    ((66, 150, 190), (214, 246, 255), (10, 38, 62)), ((96, 98, 112), (214, 216, 226), (22, 22, 30)))
+
+# herói: (arquivo base, cor da classe, quadros do golpe)
+HEROIS = {
+    "vanguard-m": (U + "human-loyalists/general", VERMELHO, [f"-melee{i}" for i in range(1, 7)]),
+    "vanguard-f": (HTTT + "lisar/human-battleprincess", VERMELHO, [f"-attack-{i}" for i in range(2, 9)]),
+    "reaper-m": (U + "undead-necromancers/ancient-lich", ROXO, ["-melee-1", "-melee-2", "-magic-2"]),
+    "reaper-f": (U + "undead-necromancers/necromancer+female", ROXO, ["-attack-staff-1", "-attack-staff-2", "-magic-1"]),
+    "arcanist-m": (U + "human-magi/great-mage", AZUL, ["-attack-staff-1", "-attack-staff-2", "-attack-magic-2", "-attack-magic-1"]),
+    "arcanist-f": (U + "human-magi/great-mage+female", AZUL, ["-attack-staff-1", "-attack-staff-2", "-attack-magic-2", "-attack-magic-1"]),
+    "templar-m": (U + "human-loyalists/marshal", OURO, [f"-attack-sword{i}" for i in range(1, 6)]),
+    "templar-f": (U + "human-magi/white-cleric+female", OURO, [f"-mace-{i}" for i in range(1, 5)]),
+    "druid-m": (U + "elves-wood/high-lord-magic", VERDE, ["", "-1", "-1", ""]),
+    "druid-f": (U + "elves-wood/enchantress", VERDE, [f"-melee-{i}" for i in range(1, 7)]),
+    "hunter-m": (U + "elves-wood/avenger", VINHO, ["-sword-1", "-sword-2", "-sword-3", "-sword"]),
+    "hunter-f": (U + "human-outlaws/assassin+female", VINHO, ["-melee-1-1", "-melee-1-2", "-melee-2-1", "-melee-2-2"]),
+    "paladin-m": (U + "human-loyalists/grand-knight/grand-knight", AZUL, [f"-se-attack{i}" for i in "2 4 5 6 7 8".split()]),
+    "paladin-f": (TDG + "garard/garard", AZUL, [f"-lance{i}" for i in "2 4 5 6 7 8".split()]),
+}
+# Montados: quadro maior e galope com quadros de verdade (os da investida, sem o clarão da lança). (quadro, subida do galope)
+MONTADO = (160, 112, 100)
+GALOPE = [("9", 1), ("3", 4), ("3", 6), ("6b", 5), ("6b", 2), ("7b", 0), ("7b", 0), ("9", 0)]
+# Moradores do Vale, na ordem de MORADORES em src/game/game.js; os lagartos ficam azuis como o kobold da cidade
+MORADORES = {
+    "eremita": (HTTT + "delfador/delfador", ROXO), "mercador": (TDG + "saurian-juvenile/juvenile_backpack", OURO), "cavaleiro": (SUL + "infantry-lieutenant", VERMELHO),
+    "viking": (U + "dwarves/lord", VERMELHO), "kira": (U + "saurians/augur/augur", VINHO), "pim": (TDG + "saurian-juvenile/juvenile", CEU),
+    "boticaria": (HTTT + "alchemist/alchemist", VERDE), "jardineiro": (U + "human-peasants/peasant", VERDE), "ferreiro": (U + "dwarves/runesmith", CINZA),
+    "coveiro": (U + "undead-necromancers/adept", CINZA),
+}
+# O cajado do Ceifador vira foice: a lâmina é a do Dungeon Crawl (CC0), presa no lugar da caveira do cajado. Em cada quadro: (x, y) da
+# ponta do cajado, para onde a lâmina aponta e os retângulos (x0, y0, x1, y1) da caveira e das fitas que saem
+FOICE = {
+    "reaper-m": {"": (39, 30, "esq", (30, 18, 43, 29), (30, 28, 36, 43)), "-melee-1": (40, 25, "esq", (32, 14, 44, 24), (25, 23, 36, 36)),
+                 "-melee-2": (42, 25, "esq", (35, 14, 47, 24), (26, 22, 39, 34)), "-magic-2": (38, 28, "esq", (30, 15, 42, 27), (30, 26, 35, 41))},
+    "reaper-f": {"": (72, 36, "dir", (66, 17, 84, 36)), "-attack-staff-1": (62, 27, "dir", (51, 13, 69, 21), (59, 20, 69, 27)),
+                 "-attack-staff-2": (79, 54, "baixo", (73, 46, 92, 61)), "-magic-1": (70, 28, "dir", (60, 10, 79, 28))},
+}
+AZULADOS = ("mercador", "kira", "pim")
 
 
-def arquivo(rel):
-    """Caminho local da peça; o que faltar vem do clone."""
-    a = LPC / rel
-    if not a.exists() and CLONE and (CLONE / rel).exists():
+USADOS = set()
+
+
+def abre(rel):
+    a = FONTE / f"{rel}.png"
+    USADOS.add(a)
+    if not a.exists() and CLONE:
         a.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(CLONE / rel, a)
-    return a if a.exists() else None
+        shutil.copyfile(CLONE / f"{rel}.png", a)
+    return np.array(Image.open(a).convert("RGBA"))
 
 
-def definicao(nome):
-    """Acha a definição pelo nome do arquivo, em qualquer pasta."""
-    for base in (LPC, CLONE):
-        if base:
-            achou = sorted((base / "sheet_definitions").rglob(f"{nome}.json"))
-            if achou:
-                return json.loads(arquivo(str(achou[0].relative_to(base))).read_text(encoding="utf-8"))
-    raise SystemExit(f"peça desconhecida: {nome}")
+def sem_sombra(a):
+    """A sombra do Wesnoth é escura e meio transparente; o rastro branco das lâminas também é transparente, mas claro."""
+    a = a.copy()
+    a[(a[..., 3] < 250) & (a[..., :3].max(-1) < 90)] = 0
+    a[a[..., 3] < 60] = 0
+    return a
 
 
-def paleta(material, cor):
-    """Cor da paleta do material; se não houver, procura nas outras."""
-    for m in (material, "cloth", "metal", "body", "hair", "wood"):
-        d = json.loads(arquivo(f"palette_definitions/{m}/{m}_ulpc.json").read_text())
-        if cor in d:
-            break
-    return [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in d[cor]]
-
-
-BASE = {"cloth": "white", "body": "light", "hair": "orange", "metal": "steel", "wood": "maple", "eye": "blue"}
-
-
-def repinta(a, regra, cor):
-    """Troca a paleta de base da peça pela cor pedida: `cor` ou `material.cor`."""
-    material = regra["material"]
-    de = paleta(material, regra.get("base", BASE[material]).split(".")[-1])
-    m, c = cor.split(".") if "." in cor else (material, cor)
-    para = paleta(m, c)
+def time(a, cor):
+    """A mesma conta do Wesnoth: acima da média a cor vai para a clara; abaixo, para a escura."""
+    meio, claro, escuro = (np.array(c, float) for c in cor)
+    rgb = lambda c: np.array([c >> 16, c >> 8 & 255, c & 255])
+    media = rgb(MAGENTA[0]).sum() // 3
     s = a.copy()
-    for x, y in zip(de, para):
-        s[(np.abs(a[..., :3].astype(int) - x).max(-1) <= 1) & (a[..., 3] > 0), :3] = y
+    for c in MAGENTA:
+        v = rgb(c).sum() // 3
+        k = v / media if v <= media else (255 - v) / (255 - media)
+        s[(a[..., :3] == rgb(c)).all(-1) & (a[..., 3] > 0), :3] = np.clip(k * meio + (1 - k) * (escuro if v <= media else claro), 0, 255).round()
     return s
 
 
-def folha(camada, sexo, anim, cor, cru):
-    pasta = camada.get(sexo) or camada.get("male") or camada.get("female")
-    if camada.get("custom_animation"):
-        if camada["custom_animation"] != f"{anim}_oversize":
-            return None, 64
-        nomes, n = [f"{cru}.png", *(f"{c}.png" for c in cor[:1])], 192
-    else:
-        nomes, n = [f"{anim}/{cru}.png", f"{anim}.png"], 64
-    for x in nomes:
-        f = arquivo(f"spritesheets/{pasta}{x}".replace("//", "/"))
-        if f:
-            return np.array(Image.open(f).convert("RGBA")), n
-    return None, n
+def azula(a):
+    """Verde de lagarto -> azul de kobold: troca os canais verde e azul onde o verde manda."""
+    s, (r, g, b) = a.copy(), (a[..., i].astype(int) for i in range(3))
+    m = (g > r + 12) & (g > b + 12)
+    s[m] = np.stack([r * 0.45, b * 0.5 + g * 0.45, g, a[..., 3]], -1)[m].clip(0, 255).astype(np.uint8)
+    return s
 
 
-def monta(pecas, sexo, anim, colunas):
-    """Empilha as peças num quadro 192x192 por célula, na ordem de profundidade do LPC."""
-    camadas = []
-    for i, (nome, *cor) in enumerate(pecas):
-        d = definicao(nome)
-        for c in d["credits"]:
-            CREDITOS.setdefault(c["file"], c)
-        cru = cor[0] if cor and cor[0] in d.get("variants", []) else (d.get("variants") or [""])[0]
-        for k in range(1, 9):
-            cam = d.get(f"layer_{k}")
-            if not cam:
-                continue
-            a, n = folha(cam, sexo, anim, cor, cru)
-            if a is None:
-                continue
-            r = d.get("recolors")
-            if r and cor:
-                for regra, c in zip([r] if "material" in r else [r[x] for x in sorted(r)], cor):
-                    a = repinta(a, regra, c)
-            camadas.append((cam["zPos"], i, a, n))
-    # a arma grande do ataque substitui a pequena da mesma peça
-    grandes = {i for _, i, _, n in camadas if n == 192}
-    out = np.zeros((4, colunas, 192, 192, 4), np.uint8)
-    for z, i, a, n in sorted(camadas, key=lambda c: (c[0], c[1])):
-        if n == 64 and i in grandes:
-            continue
-        o = (192 - n) // 2
-        for y in range(4):
-            for x in range(colunas):
-                q = a[y * n:y * n + n, x * n:x * n + n]
-                if q.shape[:2] != (n, n):
-                    continue
-                alvo = out[y, x, o:o + n, o:o + n]
-                m = q[..., 3] > 127
-                alvo[m] = q[m]
-                alvo[m, 3] = 255
-    return out
+def centro(a):
+    """(x do corpo, y do chão) do quadro parado: o meio dos pés."""
+    m = a[..., 3] > 200
+    pe = np.nonzero(m.any(1))[0].max()
+    xs = np.nonzero(m[pe - 9:pe + 1].any(0))[0]
+    return (xs.min() + xs.max() + 1) // 2, pe + 1
+
+
+def quadro(a, cx, cy, tam=(LADO_W, LADO_H, PE)):
+    """Põe o desenho no quadro final, com o meio dos pés em (largura / 2, linha do chão). Quadros mais largos do Wesnoth crescem pelos dois lados."""
+    w, h, pe = tam
+    s = np.zeros((h, w, 4), np.uint8)
+    y, x = pe - cy, w // 2 - cx
+    ys, xs = np.nonzero(a[..., 3])
+    assert ys.min() + y >= 0 and ys.max() + y < h and xs.min() + x >= 0 and xs.max() + x < w, "o desenho não coube no quadro"
+    s[ys + y, xs + x] = a[ys, xs]
+    return s
+
+
+def foice(q, x, y, lado, *apaga):
+    a = np.array(Image.open(RAIZ / "assets/fontes/dcss/n/weapon/scythe2.png").convert("RGBA"))[:14, :26]
+    a[a[..., 3] < 250] = 0
+    a = a if lado == "esq" else np.rot90(a[:, ::-1], -1) if lado == "baixo" else a[:, ::-1]
+    ys, xs = np.nonzero(a[..., 3])
+    a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    h, w = a.shape[:2]
+    for x0, y0, x1, y1 in apaga:
+        q[y0:y1, x0:x1] = 0
+    x, y = {"baixo": (x + 6 - w, y - 3), "dir": (x - 3, y - h + 3), "esq": (x + 3 - w, y - h + 3)}[lado]
+    alvo = q[y:y + h, x:x + w]
+    a = a[:alvo.shape[0], :alvo.shape[1]]
+    alvo[a[..., 3] > 0] = a[a[..., 3] > 0]
+    return q
 
 
 def respira(q):
-    """Segundo quadro parado: do peito para cima, tudo desce 1 pixel."""
-    s, h = q.copy(), 64 + 42
-    s[1:h] = q[:h - 1]
+    """Segundo quadro parado: da cintura para cima, tudo desce 1 pixel."""
+    s = q.copy()
+    s[1:PE - 14] = q[:PE - 15]
     s[0] = 0
     return s
 
 
-def cola(quadros, w, h, dy=0):
-    """quadros[lin][col] de 192x192 -> folha com células w x h, alinhadas pelo centro."""
-    l, c = len(quadros), max(len(x) for x in quadros)
-    f = np.zeros((l * h, c * w, 4), np.uint8)
-    for y, lin in enumerate(quadros):
-        for x, q in enumerate(lin):
-            f[y * h:y * h + h, x * w:x * w + w] = q[96 - h // 2 + dy:96 - h // 2 + dy + h, 96 - w // 2:96 - w // 2 + w]
-    return Image.fromarray(f)
+def passo(q, esq, dire, sobe):
+    """Um quadro da caminhada: o pé que sai do chão encurta a perna; o corpo sobe junto no meio do passo."""
+    perna, meio = PE - 9, LADO_W // 2
+    s = q.copy()
+    for lado, k in ((slice(0, meio), esq), (slice(meio, None), dire)):
+        if k:
+            s[perna - k:PE + 1 - k, lado] = q[perna:PE + 1, lado]
+            s[PE + 1 - k:PE + 1, lado] = 0
+    if sobe:
+        t = s.copy()
+        s[:perna - 3] = t[sobe:perna - 3 + sobe]
+    return s
 
 
-def salva(im, nome):
+ANDA = [(0, 0, 0), (1, 0, 0), (3, 0, 1), (1, 0, 1), (0, 0, 0), (0, 1, 0), (0, 3, 1), (0, 1, 1)]
+
+
+def salva(linhas, nome):
+    im = Image.fromarray(np.concatenate([np.concatenate(l, 1) for l in linhas]))
     im.quantize(128, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(RAIZ / f"assets/hero/{nome}.png", optimize=True)
 
 
-def gente(sexo, pele, cabelo, cor_cabelo, *roupa, olhos="brown", cabeca=None):
-    return [("body", pele), (cabeca or f"heads_human_{sexo}", pele, olhos), *([(cabelo, cor_cabelo)] if cabelo else []), *roupa]
+def montado(nome):
+    """Cavaleiro: o corpo do cavalo fica parado no quadro (pelo manto, que é da cor do time) e quem anda é o jogo."""
+    base, cor, golpe = HEROIS[nome]
+    pre = golpe[0][:-1]
+    manto = [int(c, 16) if isinstance(c, str) else c for c in MAGENTA]
+
+    def poe(suf, sobe=0):
+        a = sem_sombra(abre(base + suf))
+        v = (a[..., 0].astype(int) << 16) | (a[..., 1].astype(int) << 8) | a[..., 2]
+        ys, xs = np.nonzero(np.isin(v, manto) & (a[..., 3] > 0))
+        # só o manto do cavalo: a parte de baixo da cor do time
+        k = ys > np.nonzero(a[..., 3] > 200)[0].max() - 34
+        return time(quadro(a, round((xs[k].min() + xs[k].max()) / 2) + 6, centro(a)[1] + sobe, MONTADO), cor)
+
+    salva([[poe(""), poe("-se-bob1" if nome.endswith("m") else "2"), *(poe(pre + f, y) for f, y in GALOPE), *(poe(g) for g in golpe)]], nome)
+    return len(golpe)
 
 
-M, F = "male", "female"
-# classe: (animação de ataque, quadros usados, {gênero: peças})
-HEROIS = {
-    "vanguard": ("slash", 6, {
-        M: gente(M, "light", "hair_messy1", "chestnut", ("torso_armour_plate", "steel"), ("arms_armour", "steel"), ("shoulders_pauldrons", "steel"), ("legs_armour", "steel"), ("feet_armour", "iron"), ("cape_solid", "orange"), ("weapon_sword_longsword",)),
-        F: gente(F, "light", "hair_ponytail", "ginger", ("torso_armour_plate", "steel"), ("arms_armour", "steel"), ("shoulders_pauldrons", "steel"), ("legs_armour", "steel"), ("feet_armour", "iron"), ("cape_solid", "orange"), ("weapon_sword_longsword",)),
-    }),
-    "reaper": ("slash", 6, {
-        M: gente(M, "light", None, None, ("torso_clothes_longsleeve", "purple"), ("legs_pants", "charcoal"), ("feet_boots_basic", "black"), ("belt_leather", "black"), ("cape_tattered", "black"), ("hat_hood_cloth", "black"), ("weapon_polearm_scythe",), olhos="purple"),
-        F: gente(F, "light", "hair_long_straight", "white", ("torso_clothes_longsleeve", "purple"), ("legs_skirts_plain", "black"), ("feet_boots_basic", "black"), ("belt_leather", "black"), ("cape_tattered", "black"), ("weapon_polearm_scythe",), olhos="purple"),
-    }),
-    "arcanist": ("spellcast", 7, {
-        M: gente(M, "light", "hair_parted", "white", ("torso_clothes_longsleeve", "blue"), ("legs_pants", "navy"), ("feet_boots_basic", "brown"), ("belt_sash", "sky"), ("cape_solid", "navy"), ("hat_magic_wizard", "blue"), ("weapon_magic_simple",), olhos="blue"),
-        F: gente(F, "light", "hair_long", "blonde", ("torso_clothes_robe", "blue"), ("feet_boots_basic", "brown"), ("belt_sash", "sky"), ("hat_magic_wizard", "blue"), ("weapon_magic_simple",), olhos="blue"),
-    }),
-    "templar": ("slash", 6, {
-        M: gente(M, "bronze", "hair_buzzcut", "black", ("torso_chainmail", "gray"), ("torso_jacket_tabard", "white"), ("cape_solid", "white"), ("arms_armour", "gold"), ("shoulders_pauldrons", "gold"), ("legs_armour", "steel"), ("feet_armour", "gold"), ("weapon_sword_longsword",)),
-        F: gente(F, "bronze", "hair_bob", "black", ("torso_chainmail", "gray"), ("torso_jacket_tabard", "white"), ("cape_solid", "white"), ("arms_armour", "gold"), ("shoulders_pauldrons", "gold"), ("legs_armour", "steel"), ("feet_armour", "gold"), ("weapon_sword_longsword",)),
-    }),
-    "druid": ("thrust", 8, {
-        M: gente(M, "olive", "hair_long", "dark_brown", ("torso_clothes_longsleeve", "forest"), ("legs_pants", "walnut"), ("feet_boots_basic", "brown"), ("belt_leather", "brown"), ("cape_solid", "green"), ("head_horns_curled", "cloth.tan"), ("weapon_magic_gnarled",), olhos="green"),
-        F: gente(F, "olive", "hair_braid", "redhead", ("torso_clothes_longsleeve", "forest"), ("legs_skirts_plain", "walnut"), ("feet_boots_basic", "brown"), ("belt_leather", "brown"), ("cape_solid", "green"), ("head_horns_curled", "cloth.tan"), ("weapon_magic_gnarled",), olhos="green"),
-    }),
-    "hunter": ("slash", 6, {
-        M: gente(M, "amber", "hair_bedhead", "raven", ("torso_clothes_longsleeve", "maroon"), ("torso_armour_leather", "leather"), ("legs_pants", "charcoal"), ("feet_boots_basic", "leather"), ("arms_bracers", "leather"), ("hat_cap_leather", "maroon"), ("hat_cap_leather_feather", "white"), ("weapon_blunt_flail",)),
-        F: gente(F, "amber", "hair_high_ponytail", "raven", ("torso_clothes_longsleeve", "maroon"), ("torso_armour_leather", "leather"), ("legs_pants", "charcoal"), ("feet_boots_basic", "leather"), ("arms_bracers", "leather"), ("hat_cap_leather", "maroon"), ("hat_cap_leather_feather", "white"), ("weapon_blunt_flail",)),
-    }),
-}
+def heroi(nome):
+    base, cor, golpe = HEROIS[nome]
+    if nome.startswith("paladin"):
+        return montado(nome)
+    a = sem_sombra(abre(base))
+    cx, cy = centro(a)
 
+    def vira(im, golpe=""):
+        q = time(quadro(im, cx + (im.shape[1] - a.shape[1]) // 2, cy + (im.shape[0] - a.shape[0]) // 2), cor)
+        return foice(q, *FOICE[nome][golpe]) if nome.startswith("reaper") else q
 
-# Moradores do Vale, na ordem de MORADORES em src/game/vale-historia.js: (gênero, peças)
-VELHO = "heads_human_male_elderly"
-MORADORES = {
-    "eremita": (M, gente(M, "light", "hair_long", "white", ("beards_winter", "white"), ("torso_clothes_longsleeve", "brown"), ("legs_pants", "walnut"), ("feet_sandals", "brown"), ("cape_solid", "walnut"), ("belt_leather", "brown"), ("weapon_magic_gnarled",), cabeca=VELHO)),
-    "mercador": (M, gente(M, "blue", None, None, ("torso_clothes_longsleeve", "yellow"), ("torso_clothes_vest", "maroon"), ("legs_pants", "brown"), ("feet_boots_basic", "leather"), ("belt_leather", "brown"), ("hat_cap_leather", "maroon"), cabeca="heads_lizard_male")),
-    "cavaleiro": (F, gente(F, "light", "hair_long_straight", "blonde", ("torso_armour_plate", "silver"), ("arms_armour", "silver"), ("shoulders_pauldrons", "silver"), ("legs_armour", "silver"), ("feet_armour", "silver"), ("cape_solid", "red"), ("shield_crusader",), olhos="blue")),
-    "viking": (M, gente(M, "light", "hair_long", "carrot", ("beards_medium", "carrot"), ("torso_clothes_longsleeve", "slate"), ("torso_armour_leather", "leather"), ("legs_pants", "brown"), ("feet_boots_basic", "leather"), ("hat_helmet_horned", "steel"), olhos="blue")),
-    "kira": (F, gente(F, "blue", None, None, ("torso_clothes_longsleeve", "rose"), ("legs_skirts_plain", "maroon"), ("torso_aprons_apron", "white"), ("feet_shoes_basic", "brown"), cabeca="heads_lizard_female")),
-    "pim": (F, gente(F, "blue", None, None, ("torso_clothes_longsleeve", "sky"), ("legs_pants", "navy"), cabeca="heads_lizard_female")),
-    "boticaria": (F, gente(F, "bronze", "hair_braid", "dark_brown", ("torso_clothes_longsleeve", "forest"), ("legs_skirts_plain", "forest"), ("cape_solid", "green"), ("belt_leather", "leather"), ("feet_boots_basic", "brown"), ("hat_hood_cloth", "green"), olhos="green")),
-    "jardineiro": (M, gente(M, "amber", None, None, ("beards_mustache", "gray"), ("torso_clothes_longsleeve", "white"), ("torso_aprons_overalls", "green"), ("legs_pants", "green"), ("feet_boots_basic", "brown"), ("hat_magic_wizard", "tan"))),
-    "ferreiro": (M, gente(M, "bronze", "hair_buzzcut", "black", ("beards_beard", "black"), ("torso_clothes_longsleeve", "charcoal"), ("torso_aprons_apron_full", "leather"), ("legs_pants", "brown"), ("feet_boots_basic", "black"), ("arms_gloves", "leather"), ("weapon_blunt_mace",))),
-    "coveiro": (M, gente(M, "light", None, None, ("torso_clothes_longsleeve", "charcoal"), ("legs_pants", "black"), ("feet_boots_basic", "black"), ("cape_solid", "charcoal"), ("hat_hood_cloth", "gray"), cabeca="heads_human_male_gaunt")),
-}
+    q = vira(a)
+    salva([[q, respira(q), *(passo(q, *p) for p in ANDA), *(vira(sem_sombra(abre(base + g)), g) for g in golpe)]], nome)
+    return len(golpe)
 
 
 def moradores():
     lin = []
-    for sexo, pecas in MORADORES.values():
-        q = monta(pecas, sexo, "walk", 1)[2, 0]
+    for nome, (base, cor) in MORADORES.items():
+        a = sem_sombra(abre(base))
+        q = time(quadro(a, *centro(a)), cor)
+        q = azula(q) if nome in AZULADOS else q
         lin.append([q, respira(q)])
-    salva(cola(lin, 64, 64), "moradores")
-
-
-def creditos():
-    """Autores e licenças das peças usadas, tirados das próprias definições do LPC."""
-    l = ["# Créditos das artes LPC", "",
-         "Heróis e moradores (`assets/hero/`) usam peças do Liberated Pixel Cup, montadas e recoloridas por `tools/gerar_herois.py`.",
-         "As folhas originais estão em `assets/fontes/lpc/`. As imagens geradas seguem a mesma licença: **CC-BY-SA 3.0** (http://creativecommons.org/licenses/by-sa/3.0/).",
-         "Origem: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator", ""]
-    for f, c in sorted(CREDITOS.items()):
-        l += [f"## {f}", f"- Autores: {', '.join(c['authors'])}", f"- Licenças: {', '.join(c['licenses'])}", *(f"- {u}" for u in c["urls"]), ""]
-    (RAIZ / "CREDITOS-LPC.md").write_text("\n".join(l), encoding="utf-8")
-    print(len({a for c in CREDITOS.values() for a in c["authors"]}), "autores;", sorted({x for c in CREDITOS.values() for x in c["licenses"]}))
-    ruins = [f for f, c in CREDITOS.items() if not any(x.startswith(("CC0", "CC-BY", "OGA-BY")) for x in c["licenses"])]
-    assert not ruins, ruins
-
-
-def heroi(cls, sexo):
-    atk, n, quem = HEROIS[cls]
-    a = monta(quem[sexo], sexo, "walk", 9)
-    salva(cola([[a[d, 0], respira(a[d, 0]), *a[d, 1:]] for d in range(4)], 64, 64), f"{cls}-{sexo[0]}")
-    return monta(quem[sexo], sexo, atk, n)
-
-
-def golpes(cls, folhas):
-    """Recorta o golpe no menor quadro que serve aos dois gêneros, sem tirar o herói do centro."""
-    ys, xs = np.nonzero(np.concatenate(list(folhas.values()))[..., 3].max((0, 1)))
-    w, h = (int(2 * -(-max(96 - v.min(), v.max() + 1 - 96) // 4) * 4) for v in (xs, ys))
-    for sexo, b in folhas.items():
-        salva(cola([list(b[d]) for d in range(4)], w, h), f"{cls}-{sexo[0]}-atk")
-    return [w, h, HEROIS[cls][1]]
+    salva(lin, "moradores")
 
 
 def main():
     (RAIZ / "assets/hero").mkdir(exist_ok=True)
-    tam = {c: golpes(c, {s: heroi(c, s) for s in (M, F)}) for c in HEROIS}
-    js = RAIZ / "src/game/game.js"
-    s, k = re.subn(r"const HERO_ATK = \{.*?\};", "const HERO_ATK = { " + ", ".join(f"{c}: {t}" for c, t in tam.items()) + " };", js.read_text(encoding="utf-8"))
-    assert k == 1
-    js.write_text(s, encoding="utf-8")
-    print(tam)
+    n = {k: heroi(k) for k in HEROIS}
     moradores()
-    creditos()
+    # tira do acervo o que nenhum herói usa mais
+    for f in FONTE.rglob("*.png"):
+        f in USADOS or f.unlink()
+    if CLONE:
+        shutil.copyfile(CLONE / "COPYING", FONTE / "COPYING")
+    js = RAIZ / "src/game/game.js"
+    s, k = re.subn(r"const HERO_GOLPE = \{.*?\};", "const HERO_GOLPE = { " + ", ".join(f"'{c}': {q}" for c, q in n.items()) + " };", js.read_text(encoding="utf-8"))
+    print("HERO_GOLPE", n if k else "não encontrado no game.js")
+    js.write_text(s, encoding="utf-8")
     if sys.argv[-1].endswith(".png"):
-        ims = [Image.open(RAIZ / f"assets/hero/{c}-{s}{k}.png").convert("RGBA") for c in HEROIS for s in "mf" for k in ("", "-atk")]
-        y = 0
-        P_ = Image.new("RGBA", (640 + 168 * 8, 6 * 2 * 140), (74, 78, 74, 255))
-        for i in range(0, len(ims), 2):
-            P_.alpha_composite(ims[i].crop((0, 64, 640, 192)), (0, y))
-            P_.alpha_composite(ims[i + 1].crop((0, ims[i + 1].height // 4, ims[i + 1].width, ims[i + 1].height // 2)), (640, y + 16))
-            y += 140
-        m = Image.open(RAIZ / "assets/hero/moradores.png").convert("RGBA")
-        for i in range(m.height // 64):
-            P_.alpha_composite(m.crop((0, i * 64, 64, i * 64 + 64)).resize((128, 128), 0), (1330 + i % 5 * 128, 1100 + i // 5 * 140))
-        P_.save(sys.argv[-1])
+        P, y = Image.new("RGBA", (2400, 2600), (74, 92, 74, 255)), 0
+        for c in HEROIS:
+            im = Image.open(RAIZ / f"assets/hero/{c}.png").convert("RGBA")
+            w, h = MONTADO[:2] if c.startswith("paladin") else (LADO_W, LADO_H)
+            P.alpha_composite(im.resize((im.width * 1, h), 0), (0, y))
+            P.alpha_composite(im.crop((0, 0, w, h)).resize((w * 2, h * 2), 0), (2000 if w > 100 else 1600 + (y // h % 4) * 190, y % 2000))
+            y += h
+        P.crop((0, 0, 2400, y)).save(sys.argv[-1])
 
 
 if __name__ == "__main__":

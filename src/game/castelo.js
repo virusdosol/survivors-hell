@@ -52,6 +52,11 @@ const HABS = {
     { id: `anel`, nome: `Anel de Gelo`, txt: `Congela por 2 s todos em volta.`, ico: [`poder`, 2], cd: 11 },
     { id: `raios`, nome: `Colunas de Raio`, txt: `Cinco raios caem do teto sobre os inimigos mais próximos.`, ico: [`poder`, 3], cd: 9 },
   ],
+  paladin: [
+    { id: `galopada`, nome: `Galopada`, txt: `O cavalo dispara por 1,3 s sem se ferir, atropela e joga longe quem estiver na frente. Dá para pular durante a corrida.`, ico: [`glyph`, 2], cd: 8 },
+    { id: `empinar`, nome: `Empinar`, txt: `As patas batem no chão: fere e atordoa em volta e protege você por 3 s.`, ico: [`poder`, 4], cd: 10 },
+    { id: `lancas`, nome: `Lança do Rei`, txt: `Três lanças de luz atravessam a sala na direção em que você olha.`, ico: [`poder`, 5], cd: 9 },
+  ],
   templar: [
     { id: `cruzes`, nome: `Cruz Sagrada`, txt: `Quatro cruzes saem do seu corpo, vão e voltam.`, ico: [`poder`, 9], cd: 7 },
     { id: `bencao`, nome: `Bênção`, txt: `Cura um quarto da vida e reduz o dano recebido por 4 s.`, ico: [`glyph`, 6], cd: 18 },
@@ -222,7 +227,7 @@ export function criaCastelo(G, base) {
       let p = this.player,
         c = this.corpo,
         n = Math.max(1, Math.ceil(e / 0.017)),
-        vel = op.speed * this.mods.speedMult * (this.boons.pressa > 0 ? 1.35 : 1),
+        vel = op.speed * this.mods.speedMult * this.passada * (this.boons.pressa > 0 ? 1.35 : 1),
         x = Math.abs(t.moveX) > 0.3 ? Math.sign(t.moveX) : 0,
         baixo = t.moveY > 0.5;
       ((p.invuln = Math.max(0, p.invuln - e)), (p.dashCooldown = Math.max(0, p.dashCooldown - e)));
@@ -331,6 +336,16 @@ export function criaCastelo(G, base) {
         case `ariete`:
           ((c.desliza = 0.3), (c.dirDash = l), (p.invuln = Math.max(p.invuln, 0.45)), (this.carga = { t: 0.34, ja: new Set(), k: k * 2.6 }));
           burst(40, 0xffd08a);
+          break;
+        case `galopada`:
+          this.comecaCarga(1.3, (k * 2.4) / this.hitPower);
+          burst(50, 0xcfe0ff);
+          break;
+        case `empinar`:
+          this.empina(130, k * 2.3, 1.4, 3, 0.05);
+          break;
+        case `lancas`:
+          for (let i = 0; i < 3; i++) this.agenda(i * 0.12, () => this.tiroAliado({ x: p.x, y: p.y - 6 - i * 12 }, frente, 620, k * 1.5, 16, 1.1, `cristal`, { fura: new Set(), passa: !0 }));
           break;
         case `muralha`:
           this.buffs.guard = Math.max(this.buffs.guard, 4);
@@ -1074,7 +1089,7 @@ export function criaCastelo(G, base) {
         c = this.sim.corpo,
         r = this.playerSprite,
         andou = Math.abs(e.x - (r.heroX ?? e.x)) > 0.3;
-      r.heroDir = c.olha < 0 ? `left` : `right`;
+      r.setFlipX(c.olha < 0);
       G.heroUpdate(r, 0, 0, andou || !c.chao, e.attackId, this.time.now);
       r.heroX = e.x;
       let n = c.desliza > 0 && this.sim.flag(`tem:nevoa`) ? 0.4 : e.invuln > 0 && c.desliza <= 0 && Math.floor(this.time.now / 70) % 2 === 0 ? 0.7 : 1;

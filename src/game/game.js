@@ -703,7 +703,7 @@ function posteMagico(e, bx, by, d, glow, add, ups) {
 }
 const MORADORES = [`eremita`, `mercador`, `cavaleiro`, `viking`, `kira`, `pim`, `boticaria`, `jardineiro`, `ferreiro`, `coveiro`];
 // moradores do Vale: uma linha cada em moradores.png, na ordem de tools/gerar_herois.py
-const NPCS_VALE = Object.fromEntries(MORADORES.map((k, i) => [`m-${k}`, { tex: `moradores`, fr: i * 2, anim: `morador-${i}`, esc: 2, oy: 61 / 64 }]));
+const NPCS_VALE = Object.fromEntries(MORADORES.map((k, i) => [`m-${k}`, { tex: `moradores`, fr: i * 2, anim: `morador-${i}`, esc: 2, oy: 72 / 80 }]));
 const NPCS = {
   trainer: { tex: `knightIdle`, anim: `trainer-idle`, esc: 2, oy: 0.6, nome: `Treinador` },
   merchant: { tex: `vikingIdle`, anim: `merchant-idle`, esc: 1.9, oy: 0.6, nome: `Mercador` },
@@ -921,7 +921,7 @@ var nn = { vanguard: U.classVanguard, reaper: U.classReaper, arcanist: U.classAr
   };
 function poeHeroi(cena, cls) {
   let id = heroiDe(cls),
-    sp = cena.add.sprite(0, 0, `hero-${id}`, 20).setScale(HERO.scale);
+    sp = cena.add.sprite(0, 0, `hero-${id}`, 0).setScale(HERO.scale);
   sp.heroId = id;
   return sp;
 }
@@ -979,9 +979,10 @@ function er(e, t, n) {
   let r = 1 - (1 - E.followLerp) ** (n * 60);
   return e + (t - e) * r;
 }
-// As três primeiras são as iniciais; as outras se liberam nas aventuras e usam as armas de uma inicial (`ARMA_DE`).
-const CLASSES_INICIAIS = [`vanguard`, `reaper`, `arcanist`],
-  ARMA_DE = { templar: `vanguard`, hunter: `reaper`, druid: `arcanist` },
+// Quatro se escolhem no começo; as outras se liberam nas aventuras. Só três têm armas próprias (`CLASSES_ARMA`): as demais usam as de uma delas (`ARMA_DE`).
+const CLASSES_ARMA = [`vanguard`, `reaper`, `arcanist`],
+  CLASSES_INICIAIS = [...CLASSES_ARMA, `paladin`],
+  ARMA_DE = { paladin: `vanguard`, templar: `vanguard`, hunter: `reaper`, druid: `arcanist` },
   armaDe = (c) => ARMA_DE[c] ?? c,
   classeLivre = (p, c) => CLASSES_INICIAIS.includes(c) || (p.classesLivres ?? []).includes(c),
   serveNaClasse = (d, c) => !d.classRestriction || d.classRestriction === armaDe(c),
@@ -997,7 +998,7 @@ function arvoreNova(cls, pre, nos) {
     return { id, name, description: `${modTxt(k, v)} por ponto`, branch, cls, maxRank, costPerRank: 1, requires, perRank, ...(cond ? { cond } : {}) };
   });
 }
-var tr = [`vanguard`, `reaper`, `arcanist`, `templar`, `druid`, `hunter`],
+var tr = [`vanguard`, `reaper`, `arcanist`, `paladin`, `templar`, `druid`, `hunter`],
   nr = {
     vanguard: {
       id: `vanguard`,
@@ -1067,6 +1068,36 @@ var tr = [`vanguard`, `reaper`, `arcanist`, `templar`, `druid`, `hunter`],
         description: `+12% de chance de efeito elemental e +10% de vida máxima.`,
         modifiers: { effectChancePct: 12, maxHpPct: 10 },
       },
+    },
+    paladin: {
+      id: `paladin`,
+      name: `Paladino`,
+      description: `Luta montado, de lança em riste. Sem parar de andar, o cavalo embala: corre mais, bate mais forte e atropela.`,
+      accentColor: `#7fa8ff`,
+      weaponType: `sword`,
+      baseWeaponItemId: `weapon_vanguard_iron_sword`,
+      baseAttributes: { strength: 6, agility: 4, intellect: 1, vitality: 6 },
+      activeAbility: {
+        id: `paladin_charge`,
+        name: `Carga Montada`,
+        description: `Galopa por 1,6 s sem poder ser ferido. Você guia o cavalo: ele atropela, joga longe e atordoa quem estiver na frente.`,
+        cooldownSeconds: 9,
+        durationSeconds: 1.6,
+        stunSeconds: 0.9,
+        damageMultiplier: 2.6,
+        effect: `carga`,
+      },
+      // segunda habilidade da expedição, na tecla R
+      segunda: {
+        name: `Empinar`,
+        description: `O cavalo empina e desce com tudo: fere e atordoa em volta por 1,3 s, cura 6% da vida e deixa você 3 s mais resistente.`,
+        cooldownSeconds: 12,
+        stunSeconds: 1.3,
+        guardSeconds: 3,
+        damageMultiplier: 2.4,
+        raio: 165,
+      },
+      passive: { name: `Montaria de Guerra`, description: `+8% de vida máxima, +8 de defesa e 1% do dano causado vira vida.`, modifiers: { maxHpPct: 8, defensePct: 8, lifestealPct: 1 } },
     },
     templar: {
       id: `templar`,
@@ -1536,6 +1567,18 @@ var tr = [`vanguard`, `reaper`, `arcanist`, `templar`, `druid`, `hunter`],
       requires: [{ skillId: `a_hp`, rank: 2 }],
       perRank: { lifestealPct: 3 },
     },
+    ...arvoreNova(`paladin`, `p`, [
+      [`ataque`, `Lança em Riste`, 5, { damagePct: 6 }],
+      [`ataque`, `Braço Firme`, 4, { attackSpeedPct: 5 }],
+      [`ataque`, `Ponto Fraco`, 3, { critChancePct: 5 }],
+      [`ataque`, `Choque de Cavalaria`, 3, { damagePct: 9 }, { type: `boss`, value: 1, label: `Derrotar o chefe 1` }],
+      [`utilidade`, `Haste Longa`, 3, { rangePct: 8 }],
+      [`utilidade`, `Espora`, 4, { cooldownReductionPct: 6 }],
+      [`utilidade`, `Salto do Cavalo`, 3, { dashCooldownReductionPct: 8 }],
+      [`sobrevivencia`, `Barda de Aço`, 5, { maxHpPct: 4 }],
+      [`sobrevivencia`, `Escudo do Reino`, 4, { defensePct: 5 }],
+      [`sobrevivencia`, `Voto de Cura`, 3, { lifestealPct: 1 }],
+    ]),
     ...arvoreNova(`templar`, `t`, [
       [`ataque`, `Lâmina Jurada`, 5, { damagePct: 6 }],
       [`ataque`, `Zelo`, 4, { attackSpeedPct: 5 }],
@@ -2262,8 +2305,12 @@ const MON_ANIMS = {
 // Altura, a partir do chão, por onde passam os tiros e os golpes.
 const TIRO_ALT = 26,
   GOLPE_ALT = 20;
-// Escala de cada sprite. Monstro comum fica com 45 de altura no mundo e o chefe de horda, que é o mesmo monstro maior, com 94.
-const monEsc = (tid, grande) => (MON_ANIMS[tid].corpo ? (grande ? 94 : 45) / MON_ANIMS[tid].corpo : PIXEL);
+// Altura de cada monstro no mundo: [comum, chefe de horda]. O herói a pé tem perto de 96; cada bicho fica no porte que se espera dele.
+const PORTE = {
+  slime: [25, 100], rat: [32, 92], bat: [34, 88], flyingeye: [42, 104], mimic: [44, 118], blood: [44, 100], orc: [60, 130],
+  mushroom: [62, 146], soldier: [63, 140], demon: [62, 130], goblin: [68, 150], skeleton: [86, 172],
+};
+const monEsc = (tid, grande) => (PORTE[tid] ? PORTE[tid][grande ? 1 : 0] / MON_ANIMS[tid].corpo : PIXEL);
 
 // Chefes desenhados por tools/gerar_chefes.py: 26 quadros por chefe em duas linhas; pés em 108/116 da altura.
 // Os nove primeiros têm quadros de 174x174 e o chefe final de 220x220.
@@ -2298,7 +2345,10 @@ const CHEFE_AV_COR = { 11: 0x8fe05a, 12: 0x5ac8ff, 13: 0xff8a2a, 14: 0xb48cff, 1
   MON_ANIMS.totem = { footY: 62 / 64, alt: 46, larg: 26, voa: 0, anims: { idle: q, walk: q, attack: q, hurt: q } };
 }
 // Uma textura por folha; `monTex` é a do monstro parado.
-const folhaTex = (file) => `mon-${file.split(`/`).pop()}`;
+// O nome sai do monstro e da animação, nunca do caminho: no `jogar.html` o caminho vira o código da imagem embutida.
+const FOLHA_NOME = new Map();
+for (let [tid, mt] of Object.entries(MON_ANIMS)) for (let [an, v] of Object.entries(mt.anims)) FOLHA_NOME.has(v.file) || FOLHA_NOME.set(v.file, `mon-${tid}-${an}`);
+const folhaTex = (file) => FOLHA_NOME.get(file);
 const monTex = (tid) => folhaTex(MON_ANIMS[tid].anims.idle.file);
 const HORDE = {
   every: 7, // chefe a cada 7 hordas
@@ -2455,81 +2505,79 @@ function soulInfoText(s) {
 function pickSkin(rng) {
   return HORDE_SKINS[Math.floor(rng.next() * HORDE_SKINS.length)].id;
 }
-// Quadro do golpe de cada classe: [largura, altura, quadros]. Escrito por tools/gerar_herois.py.
-const HERO_ATK = { vanguard: [168, 104, 6], reaper: [104, 72, 6], arcanist: [56, 64, 7], templar: [168, 104, 6], druid: [72, 64, 8], hunter: [112, 104, 6] };
-// Herói: um por classe e gênero (peças do LPC, montadas por tools/gerar_herois.py). Linhas = up, left, down, right.
+// Quantos quadros tem o golpe de cada herói. Escrito por tools/gerar_herois.py.
+const HERO_GOLPE = { 'vanguard-m': 6, 'vanguard-f': 7, 'reaper-m': 3, 'reaper-f': 3, 'arcanist-m': 4, 'arcanist-f': 4, 'templar-m': 5, 'templar-f': 4, 'druid-m': 4, 'druid-f': 6, 'hunter-m': 4, 'hunter-f': 4, 'paladin-m': 6, 'paladin-f': 6 };
+// Herói: um por classe e gênero (unidades do Battle for Wesnoth, preparadas por tools/gerar_herois.py).
 const HERO = {
-  lado: 64,
-  pe: 61, // linha dos pés no quadro: a posição do herói é onde ele pisa
+  w: 96,
+  h: 80,
+  pe: 72, // linha dos pés no quadro: a posição do herói é onde ele pisa
   scale: 2.0,
-  dirs: [`up`, `left`, `down`, `right`],
+  montado: { w: 160, h: 112, pe: 100 }, // quadro do Paladino, que anda a cavalo
+  // Uma linha de quadros por herói, olhando para a direita: 2 parado, 8 andando e o golpe (HERO_GOLPE). O jogo espelha.
   sheets: {
-    'vanguard-m': [`assets/hero/vanguard-m.png`, `assets/hero/vanguard-m-atk.png`],
-    'vanguard-f': [`assets/hero/vanguard-f.png`, `assets/hero/vanguard-f-atk.png`],
-    'reaper-m': [`assets/hero/reaper-m.png`, `assets/hero/reaper-m-atk.png`],
-    'reaper-f': [`assets/hero/reaper-f.png`, `assets/hero/reaper-f-atk.png`],
-    'arcanist-m': [`assets/hero/arcanist-m.png`, `assets/hero/arcanist-m-atk.png`],
-    'arcanist-f': [`assets/hero/arcanist-f.png`, `assets/hero/arcanist-f-atk.png`],
-    'templar-m': [`assets/hero/templar-m.png`, `assets/hero/templar-m-atk.png`],
-    'templar-f': [`assets/hero/templar-f.png`, `assets/hero/templar-f-atk.png`],
-    'druid-m': [`assets/hero/druid-m.png`, `assets/hero/druid-m-atk.png`],
-    'druid-f': [`assets/hero/druid-f.png`, `assets/hero/druid-f-atk.png`],
-    'hunter-m': [`assets/hero/hunter-m.png`, `assets/hero/hunter-m-atk.png`],
-    'hunter-f': [`assets/hero/hunter-f.png`, `assets/hero/hunter-f-atk.png`],
+    'vanguard-m': `assets/hero/vanguard-m.png`,
+    'vanguard-f': `assets/hero/vanguard-f.png`,
+    'reaper-m': `assets/hero/reaper-m.png`,
+    'reaper-f': `assets/hero/reaper-f.png`,
+    'arcanist-m': `assets/hero/arcanist-m.png`,
+    'arcanist-f': `assets/hero/arcanist-f.png`,
+    'paladin-m': `assets/hero/paladin-m.png`,
+    'paladin-f': `assets/hero/paladin-f.png`,
+    'templar-m': `assets/hero/templar-m.png`,
+    'templar-f': `assets/hero/templar-f.png`,
+    'druid-m': `assets/hero/druid-m.png`,
+    'druid-f': `assets/hero/druid-f.png`,
+    'hunter-m': `assets/hero/hunter-m.png`,
+    'hunter-f': `assets/hero/hunter-f.png`,
   },
   attackMs: 480,
 };
 const generoHeroi = () => (TIP_PROFILE?.()?.gender === `feminino` ? `f` : `m`),
   heroiDe = (cls, g = generoHeroi()) => `${HERO.sheets[`${cls}-${g}`] ? cls : `vanguard`}-${g}`;
+const quadroHeroi = (id) => (id.startsWith(`paladin`) ? HERO.montado : HERO);
 function carregaHerois(cena) {
-  for (let [id, [anda, golpe]] of Object.entries(HERO.sheets)) {
-    let [w, h] = HERO_ATK[id.slice(0, -2)];
-    cena.load.spritesheet(`hero-${id}`, anda, { frameWidth: HERO.lado, frameHeight: HERO.lado });
-    cena.load.spritesheet(`hero-${id}-atk`, golpe, { frameWidth: w, frameHeight: h });
-  }
+  for (let [id, folha] of Object.entries(HERO.sheets)) cena.load.spritesheet(`hero-${id}`, folha, { frameWidth: quadroHeroi(id).w, frameHeight: quadroHeroi(id).h });
 }
 function animaHerois(cena) {
   for (let id of Object.keys(HERO.sheets)) {
-    let [, h, n] = HERO_ATK[id.slice(0, -2)];
-    // os dois tamanhos de quadro têm o mesmo centro; o apoio de cada um fica na linha dos pés
-    for (let [tex, y] of [[`hero-${id}`, HERO.pe / HERO.lado], [`hero-${id}-atk`, (h / 2 + HERO.pe - HERO.lado / 2) / h]]) {
-      let t = cena.textures.get(tex);
-      for (let q of t.getFrameNames()) ((t.get(q).customPivot = !0), (t.get(q).pivotX = 0.5), (t.get(q).pivotY = y));
-    }
-    HERO.dirs.forEach((d, l) => {
-      let cria = (nome, tex, ini, qtd, fps, volta) =>
-        cena.anims.create({ key: `ad-${id}-${nome}-${d}`, frames: cena.anims.generateFrameNumbers(tex, { start: ini, end: ini + qtd - 1 }), frameRate: fps, repeat: volta });
-      cria(`idle`, `hero-${id}`, l * 10, 2, 1.8, -1);
-      cria(`run`, `hero-${id}`, l * 10 + 2, 8, 13, -1);
-      cria(`atk`, `hero-${id}-atk`, l * n, n, (n * 1000) / HERO.attackMs, 0);
-    });
+    let tex = `hero-${id}`,
+      t = cena.textures.get(tex),
+      n = HERO_GOLPE[id],
+      m = quadroHeroi(id);
+    for (let q of t.getFrameNames()) ((t.get(q).customPivot = !0), (t.get(q).pivotX = 0.5), (t.get(q).pivotY = m.pe / m.h));
+    let cria = (nome, ini, qtd, fps, volta) =>
+      cena.anims.create({ key: `ad-${id}-${nome}`, frames: cena.anims.generateFrameNumbers(tex, { start: ini, end: ini + qtd - 1 }), frameRate: fps, repeat: volta });
+    cria(`idle`, 0, 2, 1.8, -1);
+    cria(`run`, 2, 8, 13, -1);
+    cria(`atk`, 10, n, (n * 1000) / HERO.attackMs, 0);
   }
 }
 // Figura do herói para os menus: o quadro parado, de frente (anda quando a opção está em foco).
 function heroEl(cls, g, esc = 2) {
-  let el = Z(`span`, { class: `figura`, "aria-hidden": `true` });
-  el.style.cssText = `--f:${HERO.lado * esc}px;background-image:url("${HERO.sheets[heroiDe(cls, g)][0]}")`;
+  let id = heroiDe(cls, g),
+    el = Z(`span`, { class: `figura${quadroHeroi(id) === HERO ? `` : ` montado`}`, "aria-hidden": `true` });
+  el.style.cssText = `--e:${esc};background-image:url("${HERO.sheets[id]}")`;
   return el;
 }
-// Direção pelo movimento NA TELA (o que a câmera vê): para cima mostra as costas.
-function heroDirFromDelta(dx, dy) {
-  if (Math.abs(dy) >= Math.abs(dx) * 0.6) return dy < 0 ? `up` : `down`;
-  return dx < 0 ? `left` : `right`;
+// Lado para onde o herói olha, pelo movimento na tela. Andar só para cima ou para baixo mantém o lado em que ele já estava.
+function viraHeroi(sp, dx) {
+  if (Math.abs(dx) > 0.05) sp.setFlipX(dx < 0);
 }
 // Escolhe e toca a animação do herói (parado, andando ou golpe). `mira` = para onde vai o golpe.
 function heroUpdate(sp, dx, dy, moving, attackId, now, mira) {
-  if (moving && (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05)) sp.heroDir = heroDirFromDelta(dx, dy);
+  if (moving) viraHeroi(sp, dx);
   if (attackId !== undefined && attackId !== sp.heroAtkSeen) {
     // golpes seguidos encurtam a animação, para cada um aparecer inteiro
     let ms = Math.max(170, Math.min(HERO.attackMs, now - (sp.heroAtkAt ?? 0)));
     ((sp.heroAtkSeen = attackId), (sp.heroAtkAt = now), (sp.heroAtkUntil = now + ms));
-    mira && (sp.heroDir = heroDirFromDelta(mira.x, mira.y * th));
-    sp.play(`ad-${sp.heroId}-atk-${sp.heroDir || `down`}`, !1);
+    mira && viraHeroi(sp, mira.x);
+    sp.play(`ad-${sp.heroId}-atk`, !1);
     sp.anims.timeScale = HERO.attackMs / ms;
     return;
   }
   if (now < (sp.heroAtkUntil || 0)) return;
-  let key = `ad-${sp.heroId}-${moving ? `run` : `idle`}-${sp.heroDir || `down`}`;
+  let key = `ad-${sp.heroId}-${moving ? `run` : `idle`}`;
   if (sp.anims.currentAnim?.key !== key) ((sp.anims.timeScale = 1), sp.play(key, !0));
 }
 // Ícones: todos vêm de icones.png (tools/gerar_icones.py), na ordem das famílias abaixo.
@@ -2537,7 +2585,7 @@ const ICONES_SRC = `assets/sprites/icones.png`,
   ICONE_COLS = 20,
   ICONE_FAMILIAS = [
     [`sword`, 26], [`scythe`, 26], [`staff`, 26], [`relicario`, 10], [`orbe`, 10], [`amuleto`, 10], [`bossrelic`, 10],
-    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`helmet`, 47], [`armor`, 47], [`misc`, 6], [`glyph`, 16], [`poder`, 12], [`hud`, 6],
+    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`helmet`, 47], [`armor`, 47], [`misc`, 6], [`glyph`, 16], [`poder`, 18], [`hud`, 6],
   ],
   ICONE_BASE = {};
 ICONE_FAMILIAS.reduce((n, [k, q]) => ((ICONE_BASE[k] = n), n + q), 0);
@@ -2548,10 +2596,11 @@ const MOD_GLYPH = {
   cooldownReductionPct: `cooldown`, maxHpPct: `hp`, defensePct: `defense`, lifestealPct: `leech`, effectChancePct: `effect`,
 };
 const skillGlyph = (x) => MOD_GLYPH[Object.keys(x.perRank)[0]] ?? `effect`;
-const CLASS_WEAPON_FAM = { vanguard: `sword`, reaper: `scythe`, arcanist: `staff`, templar: `sword`, druid: `staff`, hunter: `scythe` };
-const CLASS_ICO = { templar: 8, druid: 5, hunter: 13 }; // arma que representa a classe; as iniciais usam a 3
+const CLASS_WEAPON_FAM = { vanguard: `sword`, reaper: `scythe`, arcanist: `staff`, paladin: `sword`, templar: `sword`, druid: `staff`, hunter: `scythe` };
+const CLASS_ICO = { paladin: 25, templar: 8, druid: 5, hunter: 13 }; // arma que representa a classe; as iniciais usam a 3
 // Ícone da habilidade Q de cada classe na expedição, diferente do ícone da arma.
-const CLASS_HAB = { vanguard: [`poder`, 11], reaper: [`poder`, 10], arcanist: [`poder`, 7], templar: [`poder`, 9], druid: [`bossrelic`, 5], hunter: [`scythe`, 19] };
+const CLASS_HAB = { vanguard: [`poder`, 11], reaper: [`poder`, 10], arcanist: [`poder`, 7], paladin: [`glyph`, 2], templar: [`poder`, 9], druid: [`bossrelic`, 5], hunter: [`scythe`, 19] };
+const CLASS_HAB2 = { paladin: [`poder`, 4] }; // segunda habilidade (tecla R), de quem tem
 const classeIco = (c, lado = 40) => icoEl(CLASS_WEAPON_FAM[c], CLASS_ICO[c] ?? 3, lado);
 const loadSheet = (src) => {
   let i = new Image();
@@ -3591,7 +3640,7 @@ var ca = [
               Z(
                 `div`,
                 { class: `cls-row` },
-                ...CLASSES_INICIAIS.map((id) =>
+                ...CLASSES_ARMA.map((id) =>
                   Z(
                     `button`,
                     { class: `icon-btn${cls === id ? ` on` : ``}`, title: nomesDaArma(id), type: `button`, onclick: () => ((cls = id), n()) },
@@ -4943,6 +4992,8 @@ var rd = () => ({ ok: !0, value: void 0 }),
     templar: { id: `longsword`, classId: `templar`, name: `Espada`, kind: `arc`, damage: 19, cooldown: 0.62, range: 98, arcHalfAngle: 1.15, projectileSpeed: 0, projectileRadius: 0, color: 0xffe08a, onda: 3 },
     // `tiros` sementes por disparo, cada uma com `parte` do dano
     druid: { id: `staff`, classId: `druid`, name: `Cajado`, kind: `bolt`, damage: 15, cooldown: 0.62, range: 350, arcHalfAngle: 0, projectileSpeed: 300, projectileRadius: 6, color: 0x8fe070, tiros: 3, parte: 0.44, persegue: 4.5 },
+    // lança: a mesma linha reta da corrente, mais curta e mais larga
+    paladin: { id: `longsword`, classId: `paladin`, name: `Lança`, kind: `lash`, damage: 18, cooldown: 0.66, range: 138, arcHalfAngle: 0, projectileSpeed: 0, projectileRadius: 0, color: 0xcfe0ff, largura: 34, lanca: !0 },
     // corrente: linha reta de `largura`, com a ponta mais forte
     hunter: { id: `scythe`, classId: `hunter`, name: `Corrente`, kind: `lash`, damage: 19, cooldown: 0.66, range: 178, arcHalfAngle: 0, projectileSpeed: 0, projectileRadius: 0, color: 0xff9a6a, largura: 26 },
   };
@@ -5636,7 +5687,7 @@ var uf = class extends l.default.Scene {
       this.load.spritesheet(`tiros`, `assets/sprites/tiros.png`, { frameWidth: 16, frameHeight: 16 });
       this.load.spritesheet(`icones`, ICONES_SRC, { frameWidth: 32, frameHeight: 32 });
       carregaHerois(this);
-      this.load.spritesheet(`moradores`, `assets/hero/moradores.png`, { frameWidth: 64, frameHeight: 64 });
+      this.load.spritesheet(`moradores`, `assets/hero/moradores.png`, { frameWidth: HERO.w, frameHeight: HERO.h });
       this.load.image(`city-ground-map`, CITY_MAP.ground);
       this.load.spritesheet(`moveis`, `assets/city/moveis.png`, { frameWidth: 64, frameHeight: 96 });
       this.load.image(`statueImg`, `assets/sprites/statueImg.png`);
@@ -6491,6 +6542,10 @@ var dm = class {
     donT = {}; // relógios dos dons
     achados = [];
     adagas = null;
+    galope = 0; // embalo do cavalo do Paladino, de 0 a 1
+    cargaT = 0; // tempo que falta da Carga Montada
+    segCd = 0; // recarga da segunda habilidade
+    pisados = new Map(); // inimigo -> quando pode ser atropelado de novo
     aventura = null; // preenchido pelas aventuras (Vale e Castelo)
     trocas = 2; // trocas das opções de melhoria
     almas = soulSoma([]);
@@ -6545,6 +6600,8 @@ var dm = class {
       let p = this.player,
         x = p.x,
         y = p.y;
+      // na carga o cavalo não para: sem direção, segue em frente
+      this.cargaT > 0 && Math.hypot(t.moveX, t.moveY) < 0.35 && (t = { ...t, moveX: p.facingX, moveY: p.facingY });
       this.updatePlayer(e, t);
       ((p.vx = Math.max(-260, Math.min(260, (p.x - x) / e))), (p.vy = Math.max(-260, Math.min(260, (p.y - y) / e))));
     }
@@ -6622,7 +6679,7 @@ var dm = class {
     }
     // Dano de um golpe comum, sem crítico.
     get hitPower() {
-      let k = (this.buffs.cloak > 0 ? 1.6 : 1) * (this.boons.furia > 0 ? 1.5 : 1) * (1 + (this.colheita * 0.35 * this.almas.colheita) / 100);
+      let k = (this.buffs.cloak > 0 ? 1.6 : 1) * (this.boons.furia > 0 ? 1.5 : 1) * (1 + (this.colheita * 0.35 * this.almas.colheita) / 100) * (1 + 0.25 * this.galope);
       return (this.weapon.damage + ghostBonus(this.ghostForce)) * this.mods.damageMult * k;
     }
     fit(o) {
@@ -6644,9 +6701,11 @@ var dm = class {
           this.separateSouls(),
           this.consumeGhosts(n, !!t.consume),
           t.ability && this.useAbility(),
+          t.consume && this.usaSegunda(),
           t.relic && this.useRelic(),
           t.pick && this.pickup(),
           this.trackPlayer(n, t),
+          this.tickGalope(n, t),
           this.updateWave(n),
           this.updateAttack(n),
           this.updateEnemies(n),
@@ -6875,7 +6934,7 @@ var dm = class {
             color: this.weapon.color,
           }));
       else {
-        let t = op.speed * this.mods.speedMult * (this.boons.pressa > 0 ? 1.35 : 1);
+        let t = op.speed * this.mods.speedMult * this.passada * (this.boons.pressa > 0 ? 1.35 : 1);
         ((n.x += i * o * t * e), (n.y += a * o * t * e), r > 0 && ((n.facingX = i), (n.facingY = a)));
       }
       ((n.x += n.kbX * e), (n.y += n.kbY * e));
@@ -7638,7 +7697,7 @@ var dm = class {
               l = dx * ux + dy * uy;
             l > -m.radius && Math.abs(dy * ux - dx * uy) <= w + m.radius && this.damageEnemy(m, n * echo * (l > r * 0.62 ? 1.4 : 1), e.x, e.y, o);
           }
-          this.addEffect({ kind: `corrente`, x: e.x, y: e.y, angle: a, radius: r, life: 0.18, color: t.color });
+          this.addEffect({ kind: t.lanca ? `lanca` : `corrente`, x: e.x, y: e.y, angle: a, radius: r, life: 0.18, color: t.color });
           return !0;
         }
         case `bolt`: {
@@ -8412,6 +8471,63 @@ var dm = class {
           ((a.x -= ux * push * wa), (a.y -= uy * push * wa), (b.x += ux * push * (1 - wa)), (b.y += uy * push * (1 - wa)));
         }
     }
+    // ===== Paladino: tudo a cavalo =====
+    // Velocidade do galope, que entra na conta do movimento nos três mundos.
+    get passada() {
+      return this.classId !== `paladin` ? 1 : this.cargaT > 0 ? 2.3 : 1 + 0.2 * this.galope;
+    }
+    // O embalo cresce com o cavalo andando e some em meio segundo parado. Cheio, o cavalo atropela quem encostar.
+    tickGalope(e, t) {
+      if (this.classId !== `paladin`) return;
+      let p = this.player,
+        anda = Math.hypot(p.vx, p.vy) > 60,
+        carga = this.cargaT > 0;
+      this.segCd = Math.max(0, this.segCd - e);
+      this.galope = Math.max(0, Math.min(1, this.galope + (anda ? e / 1.4 : -e / 0.5)));
+      if (carga) {
+        ((this.cargaT = Math.max(0, this.cargaT - e)), (this.galope = 1), (p.invuln = Math.max(p.invuln, 0.15)));
+        (this.rastroT = (this.rastroT ?? 0) - e) <= 0 && ((this.rastroT = 0.09), this.addEffect({ kind: `burst`, x: p.x, y: p.y, radius: 34, life: 0.3, color: 0xcfe0ff }));
+        if (this.cargaT <= 0) (p.invuln = Math.max(p.invuln, 0.35)), this.addEffect({ kind: `quake`, x: p.x, y: p.y, radius: 80, r0: 0, shape: `circle`, life: 0.3, color: 0xcfe0ff });
+      }
+      if (this.galope < 1) return;
+      let a = nr.paladin.activeAbility,
+        v = Math.hypot(p.vx, p.vy) || 1;
+      for (let m of this.near(p.x, p.y, carga ? 58 : 34)) {
+        if ((this.pisados.get(m) ?? 0) > this.elapsed) continue;
+        this.pisados.set(m, this.elapsed + (carga ? 0.5 : 0.8));
+        if (!m.isBoss && !m.totem) {
+          // sai de lado, para abrir caminho (no Castelo, visto de lado, só para a frente)
+          let f0 = carga ? 420 : 200;
+          if (this.corpo) m.kbX += (Math.sign(p.vx) || 1) * f0;
+          else {
+          let lado = Math.sign((m.x - p.x) * -p.vy + (m.y - p.y) * p.vx) || 1,
+            f = f0;
+          ((m.kbX += ((-p.vy / v) * lado + (p.vx / v) * 0.6) * f), (m.kbY += ((p.vx / v) * lado + (p.vy / v) * 0.6) * f));
+          }
+        }
+        carga && this.stun(m, a.stunSeconds);
+        this.damageEnemy(m, this.hitPower * (carga ? (this.cargaK ?? a.damageMultiplier) : 0.55), p.x, p.y);
+      }
+      this.pisados.size > 400 && this.pisados.clear();
+    }
+    comecaCarga(seg, k) {
+      ((this.cargaT = seg), (this.cargaK = k), (this.galope = 1), this.pisados.clear(), (this.player.invuln = Math.max(this.player.invuln, 0.3)));
+    }
+    // Segunda habilidade da expedição (tecla R). Hoje só o Paladino tem uma: Empinar.
+    usaSegunda() {
+      let a = nr[this.classId].segunda,
+        p = this.player;
+      if (!a || this.aventura || this.segCd > 0) return;
+      this.segCd = a.cooldownSeconds * this.mods.abilityCdMult;
+      p.attackId = (p.attackId || 0) + 1;
+      this.empina(a.raio * this.mods.area, this.hitPower * a.damageMultiplier, a.stunSeconds, a.guardSeconds, 0.06);
+    }
+    empina(raio, dmg, atordoa, guarda, cura) {
+      let p = this.player;
+      (this.healPlayer(this.maxHp * cura), (this.buffs.guard = Math.max(this.buffs.guard, guarda)), this.push({ type: `shake`, power: 0.008 }));
+      this.addEffect({ kind: `quake`, x: p.x, y: p.y, radius: raio, r0: 0, shape: `circle`, life: 0.4, color: 0xcfe0ff });
+      for (let m of this.near(p.x, p.y, raio)) (this.stun(m, atordoa), this.damageEnemy(m, dmg, p.x, p.y));
+    }
     consumeGhosts(e, held) {
       if (!held || !this.allies.length) {
         this.consumeAcc = 0;
@@ -8669,6 +8785,8 @@ var dm = class {
         this.healPlayer(this.maxHp * 0.12);
         this.addEffect({ kind: `burst`, x: p.x, y: p.y, radius: 90, life: 0.4, color: this.weapon.color });
         for (let m of this.near(p.x, p.y, 260)) (this.stun(m, 2.2), this.addHazard(null, { shape: `circle`, friendly: !0, raiz: !0, x: m.x, y: m.y, r: 30 + m.radius, t: 0.12, dmg, color: 0x8fce5a }));
+      } else if (a.effect === `carga`) {
+        this.comecaCarga(a.durationSeconds, a.damageMultiplier);
       } else if (a.effect === `adagas`) {
         p.invuln = Math.max(p.invuln, a.durationSeconds);
         this.adagas = { n: 3, t: 0, dmg };
@@ -9206,11 +9324,13 @@ class RunHud {
         { id: `ability`, cls: `tq-q`, nome: `Habilidade`, ico: icoQ(), aperta: fila(`ability`) },
         ...(rel === null ? [] : [{ id: `relic`, cls: `tq-f`, nome: `Relíquia`, ico: icoF(), aperta: fila(`relic`) }]),
         ...(cls === `reaper` ? [{ id: `consume`, cls: `tq-r`, nome: `Absorver`, ico: icoEl(`glyph`, GLYPH.soul ?? 15, 32), segura: !0 }] : []),
+        ...(CLASS_HAB2[cls] ? [{ id: `segunda`, cls: `tq-r`, nome: nr[cls].segunda.name, ico: icoEl(...CLASS_HAB2[cls], 32), aperta: fila(`consume`) }] : []),
         { id: `pick`, cls: `tq-e`, nome: `Pegar`, ico: icoEl(`hud`, 2, 32), aperta: fila(`pick`) },
       ], fila));
     } else {
       this.habs = this.listaHabs([
         { id: `ability`, tecla: `Q`, ico: icoQ(), dica: `${def.name}\n${def.description}` },
+        ...(CLASS_HAB2[cls] ? [{ id: `segunda`, tecla: `R`, ico: icoEl(...CLASS_HAB2[cls], 32), dica: `${nr[cls].segunda.name}\n${nr[cls].segunda.description}` }] : []),
         ...(rel === null ? [] : [{ id: `relic`, tecla: `F`, ico: icoF(), dica: `${ta(s.relicId)}\n${ea[s.relicId]?.description ?? ``}` }]),
         { id: `dash`, tecla: `␣`, ico: icoEl(`glyph`, GLYPH.dash, 32), dica: `Esquiva: atravessa golpes sem se ferir` },
       ], fila);
@@ -9220,7 +9340,7 @@ class RunHud {
           `habs`,
           ...this.habs.map((h) => {
             let dica = () => (typeof h.dica === `function` ? h.dica() : h.dica);
-            h.el = Z(`button`, { class: `hab ${h.cls ?? ``}`, type: `button`, "aria-label": dica(), onclick: (ev) => (ev.currentTarget.blur(), fila(h.id)()) }, (h.icoEl = h.ico), (h.sombra = i(`sombra`)), (h.seg = Z(`b`, { class: `seg` })), (h.qtd = Z(`b`, { class: `qtd` })), Z(`kbd`, {}, h.tecla));
+            h.el = Z(`button`, { class: `hab ${h.cls ?? ``}`, type: `button`, "aria-label": dica(), onclick: (ev) => (ev.currentTarget.blur(), fila(h.id === `segunda` ? `consume` : h.id)()) }, (h.icoEl = h.ico), (h.sombra = i(`sombra`)), (h.seg = Z(`b`, { class: `seg` })), (h.qtd = Z(`b`, { class: `qtd` })), Z(`kbd`, {}, h.tecla));
             return ligaDica(h.el, (t) => t.replaceChildren(dica()));
           }),
         ),
@@ -9309,12 +9429,14 @@ class RunHud {
   // Por botão: fração da recarga que falta (`f`), segundos (`s`), quantidade (`qtd`) e se não dá para usar (`sem`).
   faltas(e) {
     let ab = nr[e.classId].activeAbility,
+      ab2 = nr[e.classId].segunda,
       rd = e.relicDef,
       dash = e.player.dashCooldown;
     return {
       ability: { f: e.abilityCd / (ab.cooldownSeconds * e.mods.abilityCdMult), s: e.abilityCd },
       relic: rd ? (rd.cooldown ? { f: e.relicCd / (rd.cooldown * e.mods.abilityCdMult), s: e.relicCd } : { f: e.rebirthUsed ? 1 : 0 }) : { f: 0 },
       dash: { f: dash / (op.dashCooldown * e.mods.dashCooldownMult), s: 0 },
+      ...(ab2 ? { segunda: { f: e.segCd / (ab2.cooldownSeconds * e.mods.abilityCdMult), s: e.segCd } } : {}),
     };
   }
   pintaTopo(e, boss) {
@@ -9425,7 +9547,7 @@ class RunHud {
         podeInstalar() && ia(TOQUE ? `Instalar no celular` : `Instalar o jogo`, (e) => ((e?.currentTarget ?? e?.target)?.remove(), pedeInstalacao()), `ghost`),
         item(this.chefe ? `Desistir da luta` : `Encerrar expedição`, () => ((s.paused = !1), s.end(`returned`), c.finish()), `danger`),
         !this.chefe && Z(`p`, {}, `Voltar à cidade guarda a expedição neste ponto.`),
-        Z(`p`, {}, TOQUE ? `Arraste à esquerda para andar. O herói ataca sozinho.` : `WASD move · Espaço esquiva · Q habilidade · F relíquia · E pega${s.classId === `reaper` ? ` · R absorve fantasmas` : ``} · H inventário`),
+        Z(`p`, {}, TOQUE ? `Arraste à esquerda para andar. O herói ataca sozinho.` : `WASD move · Espaço esquiva · Q habilidade${s.classId === `paladin` ? ` · R empina` : ``} · F relíquia · E pega${s.classId === `reaper` ? ` · R absorve fantasmas` : ``} · H inventário`),
       ),
     );
   }
@@ -9558,12 +9680,12 @@ var dh = class extends l.default.Scene {
       this.corpseImgs = [];
       this.lootImgs = [];
       for (let i = 0; i < sp.maxEnemies; i++) {
-        let im = this.add.sprite(0, 0, `mon-orc`, 0).setVisible(!1).setOrigin(0.5, 0.5);
+        let im = this.add.sprite(0, 0, monTex(`orc`), 0).setVisible(!1).setOrigin(0.5, 0.5);
         (this.worldLayer.add(im), this.enemyImgs.push(im));
       }
       for (let i = 0; i < 200; i++) {
         let im = this.add
-          .sprite(0, 0, `mon-orc`, 0)
+          .sprite(0, 0, monTex(`orc`), 0)
           .setVisible(!1)
           .setOrigin(0.5, 0.8)
           .setTint(0x9fd8ff)
@@ -9722,7 +9844,7 @@ var dh = class extends l.default.Scene {
           dash: r,
           ability: !!q.ability || (!!e && l.default.Input.Keyboard.JustDown(e.ability)),
           relic: !!q.relic || (!!e && l.default.Input.Keyboard.JustDown(e.relic)),
-          consume: !!c?.seguro.consume || (!!e && !!e.consume && e.consume.isDown),
+          consume: !!q.consume || !!c?.seguro.consume || (!!e && !!e.consume && (e.consume.isDown || l.default.Input.Keyboard.JustDown(e.consume))),
           pick: !!q.pick || (!!e && l.default.Input.Keyboard.JustDown(e.pick)),
         }
       );
@@ -9887,7 +10009,7 @@ var dh = class extends l.default.Scene {
         [b, n] = PODER_FR[ap?.[0] ?? nome] ?? [0, 11];
       ap && (cor = ap[1]);
       this.npx++;
-      if (nome === `morcego`) (im.setTexture(`mon-bat-walk.png`), (esc *= 0.6));
+      if (nome === `morcego`) (im.setTexture(folhaTex(MON_ANIMS.bat.anims.walk.file)), (esc *= 0.6));
       else im.texture.key !== `poderes` && im.setTexture(`poderes`);
       im.setVisible(!0).setFrame(b + (((i % n) + n) % n)).setPosition(x, y).setScale(esc).setAlpha(alpha).setTint(cor).setDepth(depth);
     }
@@ -10037,7 +10159,7 @@ var dh = class extends l.default.Scene {
         let q = ch(l.x, l.y),
           im = this.lootImgs[i] || (this.lootImgs[i] = this.makeSprite(`saque`)),
           n = Math.max(0, RARITY_ORDER.indexOf(ea[l.id]?.rarity)),
-          brilho = Math.floor(tm / 120 + l.x) % 14;
+          brilho = Math.floor(tm / 120 + Math.abs(l.x)) % 14;
         this.disco(q.sx, q.sy - 2, 74, 32, lootHex(l.id), 0.14 + 0.08 * Math.sin(tm / 260 + l.y));
         this.disco(q.sx, q.sy, 44, 15, 0x0a0612, 0.4);
         im.setVisible(!0).setFrame(n * 4 + (brilho < 4 ? brilho : 0)).setOrigin(0.5, 0.9).setPosition(q.sx, q.sy + 4).setScale(PIXEL * 0.75).setDepth(q.sy);
@@ -10261,7 +10383,7 @@ var dh = class extends l.default.Scene {
         t = ch(e.x, e.y),
         n = e.invuln > 0 && e.dashTimer <= 0 && Math.floor(this.time.now / 70) % 2 == 0 ? 0.7 : 1,
         r = this.playerSprite;
-      this.sombra(t, 22, 0);
+      this.sombra(t, this.sim.classId === `paladin` ? 58 : 22, 0);
       r &&
         (heroUpdate(
           r,
@@ -10398,6 +10520,15 @@ var dh = class extends l.default.Scene {
           e.shape === `ring` || t.fillStyle(e.color, 0.45 * n).fillEllipse(r.sx, r.sy, e.radius * 2 * k, e.radius * 2 * k * th, 48);
           t.lineStyle(8 * n, 0xffffff, 0.8 * n).strokeEllipse(r.sx, r.sy, e.radius * 2 * k, e.radius * 2 * k * th, 48);
         }
+      } else if (e.kind === `lanca`) {
+        // estocada: um risco fino que vai até a ponta e abre um clarão
+        let ux = Math.cos(e.angle),
+          uy = Math.sin(e.angle) * th,
+          L = e.radius * Math.min(1, (1 - n) * 4 + 0.3),
+          y = r.sy - GOLPE_ALT - 8,
+          q = (l, w) => lh(r.sx + ux * l - uy * w, y + uy * l + ux * w);
+        t.fillStyle(e.color, 0.55 * n).fillPoints([q(L * 0.25, 0), q(L * 0.8, 9), q(L, 0), q(L * 0.8, -9)], !0);
+        t.fillStyle(0xffffff, 0.9 * n).fillPoints([q(L * 0.45, 0), q(L * 0.86, 4), q(L, 0), q(L * 0.86, -4)], !0);
       } else if (e.kind === `corrente`) {
         // chicote ou corrente: linha ondulada que estica e recolhe, com a ponta brilhando
         let ux = Math.cos(e.angle),
@@ -10777,10 +10908,10 @@ async function atualizaJogo(versao) {
   location.reload();
 }
 // Linha discreta na tela de entrada: abre a instalação ou, enquanto o navegador não deixa, ensina o caminho.
-// Créditos na tela de entrada: as licenças do LPC pedem o nome dos autores à vista de quem joga.
-// A lista completa, peça por peça, está em CREDITOS.md e CREDITOS-LPC.md.
+// Créditos na tela de entrada: as licenças do Wesnoth e do LPC pedem o nome dos autores à vista de quem joga.
+// A lista completa, peça por peça, está em CREDITOS.md.
 const CREDITOS = [
-  [`Heróis e moradores`, `Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman, Carlo Enrico Victoria (Nemisys), Eliza Wyatt (ElizaWy), Benjamin K. Smith (BenCreating), MuffinElZangano, Durrani, Nila122, kheftel, Stephen Challener (Redshrike), TheraHedwig, Evert, Pierre Vigier (pvigier), Sander Frenken (castelonia), dalonedrau, Joe White, Manuel Riecke (MrBeast), thecilekli, Shaun Williams, Tuomo Untinen (reemax), Ahmad3366, Napsio (Vitruvian Studio), Luke Mehl, Thane Brimhall (pennomi), laetissima, Dr. Jamgo`, `Liberated Pixel Cup, licença CC-BY-SA 3.0, recoloridos para este jogo`, `https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator`],
+  [`Heróis e moradores do Vale`, `Francisco Muñoz (fmunoz), Richard Kettering (Jetrel), Emilien Rotival (LordBob), Hogne Håskjold (frame), J. W. Bjerk (Eleazar), James Woo (Pickslide), Kathrin Polikeit (Kitty), Lari Nieminen (zookeeper), Neoriceisgood, Pekka Aikio (pekka), Phil Barber (thespaceinvader), Timo Honkasalo (Sgt. Groovy) e a equipe de arte do projeto`, `Battle for Wesnoth, licença GNU GPL v2 ou posterior, recoloridos para este jogo`, `https://github.com/wesnoth/wesnoth`],
   [`Pisos, muros, árvores e móveis`, `Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), Hyptosis, Demetrius, bluecarrot16, YuriNikolai`, `Liberated Pixel Cup, licença OGA-BY 3.0, recoloridos para este jogo`, `https://github.com/ElizaWy/LPC`],
   [`Itens, estátuas e portões`, `Dungeon Crawl Stone Soup`, `domínio público (CC0)`, `https://github.com/crawl/tiles`],
   [`Goblin, cogumelo, esqueleto e olho voador`, `LuizMelo`, `domínio público (CC0)`, `https://luizmelo.itch.io/monsters-creatures-fantasy`],

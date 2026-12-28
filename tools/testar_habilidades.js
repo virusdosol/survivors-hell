@@ -14,7 +14,7 @@ const novo=(qual,cls,extra={})=>{const V=qual==='vale',C=X[qual],sim=new (V?C.Va
 const roda=(sim,t,inp={})=>{for(let T=0;T<t;T+=1/60){sim.step(1/60,{moveX:0,moveY:0,...inp});inp={};while(sim.fala)sim.fechaFala()}};
 const entradas=['ability','hab1','hab2'];
 // ----- Castelo: três habilidades por classe
-for(const cls of ['vanguard','reaper','arcanist','templar','druid','hunter']){
+for(const cls of ['vanguard','reaper','arcanist','paladin','templar','druid','hunter']){
   const ids=X.castelo.CASTELO.habs({classId:cls});conf(ids.length===3,cls+' sem três habilidades');
   ids.forEach((h,i)=>{
     const sim=novo('castelo',cls);sim.entra('salao',{x:300,y:14*32});sim.limpaCampo();roda(sim,.3);

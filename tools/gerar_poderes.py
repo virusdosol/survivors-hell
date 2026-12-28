@@ -257,7 +257,7 @@ def varios(*pecas):
 
 
 def icones_poder():
-    """Ícones dos 12 poderes, na ordem de PODERES do game.js."""
+    """Ícones dos 18 poderes, na ordem de PODERES do game.js: 12 da expedição e 6 achados nas aventuras."""
     veneno = Tela(32)
     veneno.img = np.array(nuvem((0x2E6B2A, 0x5BB03C, 0xB6E86A), 15, 5))
     for x in (11.5, 20.5):
@@ -280,7 +280,27 @@ def icones_poder():
     d = estrela(0xC45CF0, 13, 0)
     return [machado(1), varios((anel.imagem(), 32, 0, 0), (chama(1), 20, 6, 5)), floco(2), raio(),
             varios((rastro.imagem(), 32, 0, 0), (pedra(), 24, 0, 8)), estaca(0x7FE0F0, 14.5, 5, 1), veneno.imagem(),
-            varios((d, 20, 0, 12), (d, 20, 12, 10), (d, 20, 5, 0)), giro.imagem(), santo(), vortice(0), espectro(1)]
+            varios((d, 20, 0, 12), (d, 20, 12, 10), (d, 20, 5, 0)), giro.imagem(), santo(), vortice(0), espectro(1), *icones_achados()]
+
+
+def icones_achados():
+    """Bumerangue, raízes, fada, chicote, água benta e morcegos, só com peças que o jogo já tem."""
+    series, dcss = dict(PODERES), RAIZ / "assets/fontes/dcss"
+
+    def tinge(im, cor):
+        a = np.array(im.convert("RGBA")).astype(float)
+        a[..., :3] *= np.array([cor >> 16, cor >> 8 & 255, cor & 255]) / 255
+        return Image.fromarray(a.astype(np.uint8))
+
+    raiz, fada = tinge(series["osso"][1], 0x8FCE5A), tinge(series["arcano"][0], 0x9FE8FF)
+    morcego = Image.open(RAIZ / "assets/monsters/bat-walk.png").convert("RGBA").crop((0, 0, 87, 87))
+    morcego = morcego.crop(morcego.getbbox())
+    morcego = morcego.resize((32, round(morcego.height * 32 / morcego.width)), Image.Resampling.BOX)
+    alfa = np.array(morcego)
+    alfa[..., 3] = np.where(alfa[..., 3] > 120, 255, 0)
+    abre = lambda f: Image.open(dcss / f).convert("RGBA")
+    return [tinge(series["lamina"][1], 0xCFE4FF), varios((raiz, 26, 0, 6), (raiz.transpose(Image.Transpose.FLIP_LEFT_RIGHT), 22, 11, 0)), varios((fada, 32, 0, 0), (fada, 14, 19, 1)),
+            abre("u/weapons/spiked_flail3.png"), abre("n/potion/brilliant_blue.png"), varios((Image.fromarray(alfa), 32, 0, 6))]
 
 
 def fontes():

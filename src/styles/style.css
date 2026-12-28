@@ -571,11 +571,15 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
   .habil .encaixes{order:5;width:100%;padding-left:50px}
   .toque .pagina{min-height:50vh}
 }
-/* Figura do herói nos menus: folha de 10 colunas x 4 linhas; a terceira linha é de frente. */
-.figura{display:block;flex:none;width:var(--f);height:var(--f);background-size:calc(var(--f)*10) calc(var(--f)*4);background-position:0 calc(var(--f)*-2);image-rendering:pixelated}
+/* Figura do herói nos menus: recorte de 80 x 64 do primeiro quadro (96 x 80) da folha; --e é a ampliação. */
+.figura{display:block;flex:none;width:calc(80px*var(--e));height:calc(64px*var(--e));background-size:auto calc(80px*var(--e));background-position:calc(-8px*var(--e)) calc(-12px*var(--e));image-rendering:pixelated}
+.figura.montado{background-size:auto calc(84px*var(--e));background-position:calc(-20px*var(--e)) calc(-14px*var(--e))}
 .com-figura:focus-visible .figura{animation:anda .62s steps(8) infinite}
 @media (hover:hover){.com-figura:hover .figura{animation:anda .62s steps(8) infinite}}
-@keyframes anda{from{background-position-x:calc(var(--f)*-2)}to{background-position-x:calc(var(--f)*-10)}}
+.com-figura:focus-visible .montado{animation-name:galopa}
+@media (hover:hover){.com-figura:hover .montado{animation-name:galopa}}
+@keyframes galopa{from{background-position-x:calc(-260px*var(--e))}to{background-position-x:calc(-1220px*var(--e))}}
+@keyframes anda{from{background-position-x:calc(-200px*var(--e))}to{background-position-x:calc(-968px*var(--e))}}
 .escolha-genero .btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 26px 12px}
 @media (prefers-reduced-motion:reduce){.figura{animation:none!important}}
 .efeito{display:block;margin-top:2px;font-size:11.5px;line-height:1.35;opacity:.72}
