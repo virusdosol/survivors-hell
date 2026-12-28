@@ -871,7 +871,7 @@ export function criaVale(G, base) {
     qtdFerramenta: (s) => (s.s.ferramenta === `bomba` ? s.s.bombas : null),
     legenda: [[`#ffb52e`, `Missão principal`], [`#9fd8ff`, `Pedido`], [`#7fe8ff`, `Marco`], [`#ff5a5a`, `Chefe`], [`#ffd86a`, `Baú`]],
     ajuda: `WASD anda · J ou clique ataca · K ou botão direito usa a ferramenta · T troca · C frasco · E conversa e abre · M mapa · Espaço esquiva · Q, R e X poderes · L missões · P escolhe poderes`,
-    ajudaToque: `Arraste à esquerda para andar. O botão grande ataca; os menores usam frasco e ferramenta. Toque no mapa para ver missões e poderes.`,
+    ajudaToque: `Arraste o direcional para andar. O botão grande ataca; os menores usam frasco e ferramenta. Toque no mapa para ver missões e poderes.`,
     bolsa: (s) => [
       [`bomba`, [`bomba`, 0], `Bombas: abrem pedras e paredes rachadas`, () => (s.flag(`tem:bomba`) ? `${s.s.bombas}/${s.s.bombasMax}` : null)],
       [`chama`, [`av`, `lanterna`], `Lanterna de Chama: queima espinhos e acende tochas`, () => (s.flag(`tem:chama`) ? `` : null)],

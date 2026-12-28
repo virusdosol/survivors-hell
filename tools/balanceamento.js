@@ -38,7 +38,7 @@ function build(cls,L,g,o={}){
 const rng=(e)=>{let t=e>>>0;return()=>{t=(t+0x6d2b79f5)>>>0;let e=t;return((e=Math.imul(e^(e>>>15),e|1)),(((e^=e+Math.imul(e^(e>>>7),e|61))^(e>>>14))>>>0)/4294967296)}};
 // jogador mediano: reage com atraso, mantém distância da arma, sai das áreas marcadas
 function play(cfg,{maxT=600,maxWave=99,skill=+(process.env.SK||.6),trace}={}){
-  const sim=new X.dm(cfg),dt=1/30,R=rng(cfg.seed||1);let t=0,ev={},dir={x:1,y:0},think=0,inp={moveX:0,moveY:0},log=[],menus=0,itens=0,bossT=null,bossN=0,taken=0;
+  const sim=new X.dm(cfg),dt=1/30,R=rng(cfg.seed||1);let t=0,ev={},dir={x:1,y:0},think=0,inp={moveX:0,moveY:0},log=[],menus=0,itens=0,bossT=null,golpes=[];
   sim.onPickup=()=>{itens++};const want={vanguard:58,reaper:58,arcanist:230,templar:62,paladin:85,druid:210,hunter:120}[cfg.classId];
   const fim=Date.now()+1e3*(process.env.SEG||12);while(!sim.ended&&t<maxT&&((t*30|0)%64||Date.now()<fim)){t+=dt;
     if(sim.levelChoice){const L=sim.levelChoice,q=L.filter(id=>sim.nivelDe(id)>0);menus++;sim.chooseUpgrade((q.length&&R()<.6?q:L)[Math.floor(R()*(q.length&&R()<.6?q.length:L.length))]??L[0]);if(sim.wave>=maxWave)break;continue;}
@@ -61,10 +61,10 @@ function play(cfg,{maxT=600,maxWave=99,skill=+(process.env.SK||.6),trace}={}){
       const v=Math.hypot(vx,vy)||1;inp.moveX=vx/v;inp.moveY=vy/v;
       inp.ability=nd<(want>100?300:110)&&R()<.5;inp.relic=nd<260&&R()<.3;inp.pick=cfg.classId==='reaper'||R()<.3;inp.consume=!!process.env.EAT&&(inp.consume?sim.allies.length>5:sim.allies.length>25);
       }
-    if(bossT===null&&sim.boss)bossT=t; if(bossT!==null&&!sim.boss){log.push(+(t-bossT).toFixed(1));bossT=null}
+    if(bossT===null&&sim.boss){bossT=t;golpes.push(Math.round(100*sim.boss.damage*sim.mods.incomingDamageMult/sim.maxHp))} if(bossT!==null&&!sim.boss){log.push(+(t-bossT).toFixed(1));bossT=null}
     const hp=p.hp;const evs=sim.step(dt,inp);inp.dash=inp.ability=inp.relic=inp.pick=false;
   }
-  return{t,wave:sim.wave,lvl:sim.runLevel,kills:sim.runKills,coins:sim.runCoins,xp:sim.totalXp,reason:sim.endReason||'limite',boss:log,hp:sim.player.hp/sim.maxHp,ghosts:sim.allies.length,menus,itens,force:sim.ghostForce,sim};
+  return{t,wave:sim.wave,lvl:sim.runLevel,kills:sim.runKills,coins:sim.runCoins,xp:sim.totalXp,reason:sim.endReason||'limite',boss:log,hp:sim.player.hp/sim.maxHp,ghosts:sim.allies.length,menus,itens,force:sim.ghostForce,golpes,sim};
 }
 
 // almas que um jogador costuma ter quando chega a cada portal
@@ -73,9 +73,9 @@ const {fork}=require('child_process'),md=a=>[...a].sort((x,y)=>x-y)[a.length>>1]
 if(process.argv[2]==='--tarefa'){
   const [tipo,c,L,g,n]=[process.argv[3],process.argv[4],...process.argv.slice(5).map(Number)],b=build(c,L,g,{chefe:process.env.CHEFE&&(n>1?n-1:tipo==='horda'&&g>=10?10:0)}),r=[],T0=Date.now();
   if(tipo==='horda'){for(let i=0;i<+(process.env.N||5)&&Date.now()-T0<1e3*(process.env.SEG||12);i++)r.push(play({...b,seed:i*77+3,startWave:1,souls:g>=10?ALMAS(10):[]},{maxT:+(process.env.MAXT||3000),maxWave:+(process.env.MAXH||60)}));
-    console.log(`horda     nível ${L} equip ${g} ${c.padEnd(9)} chega à ${md(r.map(x=>x.wave))} [${r.map(x=>x.wave+(x.reason==='limite'?'+':''))}] ouro ${md(r.map(x=>x.coins))} menus ${md(r.map(x=>x.menus))} itens ${md(r.map(x=>x.itens))} abates ${md(r.map(x=>x.kills))} xp ${md(r.map(x=>x.xp))} ${md(r.map(x=>x.t|0))}s chefes ${r[0].boss.join('/')}s`);}
+    console.log(`horda     nível ${L} equip ${g} ${c.padEnd(9)} chega à ${md(r.map(x=>x.wave))} [${r.map(x=>x.wave+(x.reason==='limite'?'+':''))}] ouro ${md(r.map(x=>x.coins))} menus ${md(r.map(x=>x.menus))} itens ${md(r.map(x=>x.itens))} abates ${md(r.map(x=>x.kills))} xp ${md(r.map(x=>x.xp))} ${md(r.map(x=>x.t|0))}s chefes ${r[0].boss.join('/')}s · golpe do chefe tira ${r[0].golpes.join('/')}% da vida`);}
   else{for(let i=0;i<(+process.env.NP||12);i++)r.push(play({...b,seed:i*91+5,boss:X.ii[n-1],souls:ALMAS(n)},{maxT:500}));const w=r.filter(x=>x.reason==='boss-victory');
-    console.log(`portal ${String(n).padStart(2)} nível ${L} equip ${g} ${c.padEnd(9)} vence ${w.length}/${r.length} em ${w.length?md(w.map(x=>x.t|0)):'-'}s; nas derrotas o chefe fica com ${r.filter(x=>x.reason!=='boss-victory').map(x=>x.sim.portalBoss?Math.round(100*(x.sim.boss?.hp??0)/(x.sim.boss?.maxHp??1))+'%':'').join(' ')}`);}
+    console.log(`portal ${String(n).padStart(2)} nível ${L} equip ${g} ${c.padEnd(9)} vence ${w.length}/${r.length} em ${w.length?md(w.map(x=>x.t|0)):'-'}s; golpe tira ${r[0].golpes[0]}% da vida; nas derrotas o chefe fica com ${r.filter(x=>x.reason!=='boss-victory').map(x=>x.sim.portalBoss?Math.round(100*(x.sim.boss?.hp??0)/(x.sim.boss?.maxHp??1))+'%':'').join(' ')}`);}
 }else{
   const fila=[];if(!process.env.SO_PORTAL)for(const[L,g]of[[0,0],[20,5],[40,8],[55,10]])for(const c of CL)fila.push(['horda',c,L,g]);
   if(!process.env.SO_HORDA)for(const[n,L,g]of[[1,20,5],[5,40,8],[10,55,10],...(process.env.CHEFE?[[2,25,6],[3,30,7],[7,45,9]]:[])])for(const c of CL)fila.push(['portal',c,L,g,n]);

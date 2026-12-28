@@ -1,6 +1,7 @@
 import { criaAventura } from "./aventura.js";
 import { criaVale } from "./vale.js";
 import { criaCastelo } from "./castelo.js";
+import { ICO_ACAO } from "./icones-acao.js";
 var e = Object.create,
   t = Object.defineProperty,
   n = Object.getOwnPropertyDescriptor,
@@ -235,6 +236,8 @@ function slotFits(itemSlot, key) {
 function p() {
   return {
     saveVersion: 1,
+    nome: ``, // nome que o jogador deu a este jogo salvo
+    salvoEm: 0,
     profileLevel: 1,
     profileXp: 0,
     unspentAttributePoints: 0,
@@ -263,6 +266,19 @@ function p() {
 }
 var m = {},
   h = `cidade-2-5d:profile`;
+// Dez jogos salvos por aparelho. O 1 usa a chave antiga, então quem já jogava continua nele.
+const SLOTS = 10,
+  chaveSlot = (n) => (n > 1 ? `${h}:${n}` : h);
+function slotAtual() {
+  let n = Math.floor(+(g()?.getItem(`survivors:slot`) ?? 1));
+  return n >= 1 && n <= SLOTS ? n : 1;
+}
+// Perfil guardado num slot, ou nulo se estiver vazio (ou se o jogador saiu antes de escolher o herói).
+function leSlot(n) {
+  let t = v(g()?.getItem(chaveSlot(n)) ?? ``),
+    q = t.ok ? y(t.value) : t;
+  return q.ok && q.value.gender ? q.value : null;
+}
 function g() {
   try {
     let e = globalThis.localStorage;
@@ -278,7 +294,8 @@ var _ = class {
   key;
   storageAvailable;
   lastWarning = null;
-  constructor(e, t = h) {
+  trava = !1; // ligada quando o slot foi trocado ou apagado: nada mais pode escrever nele
+  constructor(e, t = chaveSlot(slotAtual())) {
     ((this.storage = e), (this.key = t), (this.storageAvailable = e !== null));
   }
   load() {
@@ -302,10 +319,11 @@ var _ = class {
       : ((this.lastWarning = `Save incompatível (${n.message}); um perfil novo foi criado.`), p());
   }
   save(e) {
+    if (this.trava) return { ok: !0, value: void 0 };
     if (!this.storage) return { ok: !1, code: `storage-unavailable`, message: `Armazenamento indisponível.` };
     try {
       return (
-        this.storage.setItem(this.key, JSON.stringify(e)),
+        this.storage.setItem(this.key, JSON.stringify({ ...e, salvoEm: Date.now() })),
         (this.storageAvailable = !0),
         { ok: !0, value: void 0 }
       );
@@ -2905,6 +2923,12 @@ function Z(e, t = {}, ...n) {
           : r.setAttribute(e, n);
   for (let e of n) e != null && e !== !1 && r.append(typeof e == `string` ? document.createTextNode(e) : e);
   return r;
+}
+// Ícone de ação do HUD, em uma cor só (icones-acao.js).
+function acaoEl(nome, px = 28) {
+  let i = Z(`i`, { class: `ico glifo`, style: `width:${px}px;height:${px}px` });
+  i.innerHTML = `<svg viewBox="0 0 512 512" aria-hidden="true">${ICO_ACAO[nome]}</svg>`;
+  return i;
 }
 function ia(e, t, n = `primary`, r = !1) {
   let i = Z(`button`, { class: `btn btn-${n}`, type: `button`, onclick: t }, e);
@@ -5802,8 +5826,8 @@ var uf = class extends l.default.Scene {
       s.ui.host.append(this.el);
       if (TOQUE) {
         this.controles = new Controles(s.ui.host, [
-          { id: `dash`, cls: `tq-esquiva`, nome: `Esquiva`, ico: icoEl(`glyph`, GLYPH.dash, 32), aperta: () => (this.esquiva = !0) },
-          { id: `acao`, cls: `tq-acao some`, nome: ``, ico: icoEl(`hud`, 3, 32), aperta: () => (this.age = !0) },
+          { id: `dash`, cls: `tq-esquiva`, nome: `Esquiva`, ico: acaoEl(`esquiva`), aperta: () => (this.esquiva = !0) },
+          { id: `acao`, cls: `tq-acao some`, nome: ``, ico: acaoEl(`falar`), aperta: () => (this.age = !0) },
         ]);
       }
       this.off = s.store.subscribe(() => this.pinta());
@@ -5829,7 +5853,8 @@ var uf = class extends l.default.Scene {
           `div`,
           { class: `hub-dir` },
           Z(`span`, { class: `ouro` }, icoEl(`misc`, 4, 20), String(p.bankGold)),
-          Z(`button`, { class: `so-icone`, type: `button`, title: `Inventário (H)`, onclick: (ev) => (ev.currentTarget.blur(), this.s.bus.emit(`ui:inventory-request`, { onClose: () => {} })) }, icoEl(`hud`, 2, 28)),
+          Z(`button`, { class: `so-icone`, type: `button`, title: `Inventário (H)`, onclick: (ev) => (ev.currentTarget.blur(), this.s.bus.emit(`ui:inventory-request`, { onClose: () => {} })) }, acaoEl(`mochila`, 26)),
+          Z(`button`, { class: `so-icone`, type: `button`, title: `Configurações`, onclick: (ev) => (ev.currentTarget.blur(), abreConfig()) }, acaoEl(`config`, 26)),
         ),
         this.mapa ?? ``,
       );
@@ -5868,7 +5893,10 @@ var uf = class extends l.default.Scene {
     // Botão de ação do celular: aparece perto de alguém ou de um portão, com o nome da ação.
     acao(txt) {
       let b = this.controles?.botoes.acao;
-      b && (poeCls(b.el, `some`, !txt), poeTxt(b.el.lastChild, txt ?? ``));
+      if (!b) return;
+      (poeCls(b.el, `some`, !txt), poeTxt(b.el.lastChild, txt ?? ``));
+      let ico = /^(Falar|Conversar)/.test(txt || `Falar`) ? `falar` : `entrar`;
+      ico !== this.icoAcao && txt && (b.icoEl.replaceWith((b.icoEl = acaoEl(ico))), (this.icoAcao = ico));
     }
     destroy() {
       (this.off(), this.el.remove(), this.controles?.el.remove());
@@ -6477,9 +6505,11 @@ const bossMarcas = (portal) => (portal >= 10 ? [0.8, 0.6, 0.4, 0.2] : portal >= 
 // Força do chefe do portão n (1 a 10), medida com o equipamento de quem chega às hordas 100, 200, … 1000.
 // Do 2º em diante, contam com o conjunto que o portão anterior solta.
 const PORTAL_HP = [38e3, 19e4, 3e5, 43e4, 6e5, 7e5, 79e4, 87e4, 95e4, 115e4],
-  PORTAL_DANO = [85, 200, 285, 390, 510, 630, 760, 900, 1060, 1260];
+  PORTAL_DANO = [85, 300, 430, 585, 765, 945, 1140, 1350, 1590, 1890];
 const portalBossHp = (n) => PORTAL_HP[n - 1];
 const portalBossDamage = (n) => PORTAL_DANO[n - 1];
+// Quanto da vida do herói um golpe de chefe deve tirar. Sem isso, equipamento bom deixava o golpe em 1% a 6% da vida.
+const GOLPE_ALVO = { horda: (k) => Math.min(0.26, 0.2 + 0.012 * k), portao: (n) => 0.15 + 0.017 * (n - 1), aventura: 0.2, final: 0.175 };
 const bossRaio = (d) => (d === 10 ? 54 : 44);
 // Almas consumidas pelo Ceifador: +1 de dano cada até 20, depois rende cada vez menos.
 const ghostBonus = (n) => (n <= 20 ? n : 20 + 1.6 * Math.sqrt(n - 20));
@@ -6864,14 +6894,15 @@ var dm = class {
           speedMultiplier: Math.min(2, cfg.speedMultiplier) * 1.4,
         });
       if (!b) return;
-      this.setupBoss(b, design, `${tipo.nome} Colossal`, tipo.id);
+      this.setupBoss(b, design, `${tipo.nome} Colossal`, tipo.id, GOLPE_ALVO.horda(k));
       do b.minionSkin = pickSkin(this.rng);
       while (b.minionSkin === tipo.id);
       this.bossCount += 1;
       this.push({ type: `boss-spawn`, wave: w, name: b.bossName });
     }
     // `skin` só vem no chefe de horda, que é um monstro comum maior; sem ela, é o chefe do portão.
-    setupBoss(b, design, name, skin) {
+    setupBoss(b, design, name, skin, alvo = 0) {
+      this.pesaGolpe(b, alvo);
       b.isBoss = !0;
       b.design = design;
       b.skin = skin ?? `chefe${design}`;
@@ -6880,6 +6911,11 @@ var dm = class {
       b.maxHp = b.hp;
       b.ai = { state: `roar`, t: 1.4, tMax: 1.4, phase: 0, move: null, last: null, touch: 0, life: 0, enraged: !1, dx: 0, dy: 1, shots: 0, shotT: 0, combo: 0, marcas: bossMarcas(this.portalBoss ? design : 1), raro: {} };
       this.hordeActive = !0;
+    }
+    // Puxa o dano do chefe para perto do alvo (parte da vida do herói). O expoente deixa vida e defesa ainda valerem a pena.
+    pesaGolpe(b, alvo) {
+      let cheio = (alvo * this.maxHp) / this.mods.incomingDamageMult;
+      cheio > b.damage && (b.damage = b.damage ** 0.35 * cheio ** 0.65);
     }
     // Luta do portal: mesma simulação da horda, numa arena fechada e sem ondas nem subida de nível.
     beginPortalFight(def) {
@@ -6893,7 +6929,7 @@ var dm = class {
         damageMultiplier: portalBossDamage(n) / ip.brute.damage,
         speedMultiplier: 1.6 + 0.06 * n,
       });
-      this.setupBoss(b, n, def.name);
+      this.setupBoss(b, n, def.name, void 0, GOLPE_ALVO.portao(n));
       b.minionSkin = HORDE_SKINS[(n * 3) % HORDE_SKINS.length].id;
       this.push({ type: `boss-spawn`, wave: this.wave, name: b.bossName });
     }
@@ -9238,29 +9274,31 @@ class Controles {
     this.area.addEventListener(`pointermove`, (ev) => ev.pointerId === id && move(ev));
     for (let t of [`pointerup`, `pointercancel`, `lostpointercapture`]) this.area.addEventListener(t, solta);
     this.botoes = {};
-    this.el = Z(`div`, { class: `controles` }, this.area);
+    this.grupo = Z(`div`, { class: `tqs` });
+    this.el = Z(`div`, { class: `controles` }, this.area, this.grupo);
     for (let b of botoes) {
-      let n = (b.el = Z(`div`, { class: `tq ${b.cls ?? ``}`, role: `button`, "aria-label": b.nome }, (b.icoEl = b.ico ?? Z(`i`)), (b.sombra = Z(`i`, { class: `tq-sombra` })), (b.seg = Z(`b`, { class: `seg` })), (b.qtd = Z(`b`, { class: `qtd` })), Z(`small`, {}, b.nome)));
+      let n = (b.el = Z(`div`, { class: `tq ${b.cls ?? ``}`, role: `button`, "aria-label": b.nome }, (b.icoEl = b.ico ?? Z(`i`)), (b.sombra = Z(`i`, { class: `tq-sombra` })), (b.seg = Z(`b`, { class: `seg` })), (b.qtd = Z(`b`, { class: `qtd` })), Z(`small`, {}, b.nome.split(` `)[0])));
       n.addEventListener(`pointerdown`, (ev) => {
         (ev.preventDefault(), n.setPointerCapture(ev.pointerId), n.classList.add(`apertado`));
         b.segura ? (this.seguro[b.id] = !0) : b.aperta();
       });
       for (let t of [`pointerup`, `pointercancel`, `lostpointercapture`]) n.addEventListener(t, () => (n.classList.remove(`apertado`), (this.seguro[b.id] = !1)));
       this.botoes[b.id] = b;
-      this.el.append(n);
+      this.grupo.append(n);
     }
     host.append(this.el);
   }
 }
-// Preferências de imagem do menu de pausa.
-function botoesPref(c) {
-  let refaz = () => c.clearOverlay();
-  return Z(
-    `div`,
-    { class: `lado-a-lado` },
-    ia(`Economia: ${DESEMPENHO ? `sim` : `não`}`, () => ((DESEMPENHO = !DESEMPENHO), guardaPref(`survivors:desempenho`, DESEMPENHO), ajustaTela(c.game), refaz()), `ghost`),
-    ia(`Ver ms: ${MOSTRA_MS ? `sim` : `não`}`, () => ((MOSTRA_MS = !MOSTRA_MS), guardaPref(`survivors:ms`, MOSTRA_MS), refaz()), `ghost`),
-  );
+// Botão das configurações nos menus de pausa. Enquanto o painel está aberto, o jogo segue parado.
+function botaoConfig(c) {
+  return ia(`Configurações`, () => {
+    let s = c.sim;
+    ((c.invOpen = !0), (s.paused = !0));
+    abreConfig({
+      cena: c,
+      onClose: () => ((c.invOpen = !1), c.keys.pause.reset(), (c.semPausa = c.time.now + 250), c.clearOverlay()),
+    });
+  }, `ghost`);
 }
 class RunHud {
   constructor(c) {
@@ -9307,10 +9345,10 @@ class RunHud {
         d(
           `botoes`,
           ...[
-            [2, `Inventário (H)`, () => c.abreMochila()],
-            ...(this.chefe ? [] : [[0, `Voltar à cidade: a expedição fica pausada aqui`, () => c.irCidade()]]),
-            [1, `Pausa (Esc)`, () => !s.levelChoice && !s.ended && (s.paused = !s.paused)],
-          ].map(([q, t, fn]) => ligaDica(Z(`button`, { class: `so-icone`, type: `button`, "aria-label": t, onclick: (ev) => (ev.currentTarget.blur(), hideItemTip(), fn()) }, icoEl(`hud`, q, 32)), (el) => el.replaceChildren(t))),
+            [`mochila`, `Inventário (H)`, () => c.abreMochila()],
+            ...(this.chefe ? [] : [[`cidade`, `Voltar à cidade: a expedição fica pausada aqui`, () => c.irCidade()]]),
+            [`pausa`, `Pausa (Esc)`, () => !s.levelChoice && !s.ended && (s.paused = !s.paused)],
+          ].map(([q, t, fn]) => ligaDica(Z(`button`, { class: `so-icone so-${q}`, type: `button`, "aria-label": t, onclick: (ev) => (ev.currentTarget.blur(), hideItemTip(), fn()) }, acaoEl(q, 26)), (el) => el.replaceChildren(t))),
         ),
         this.chefe ? `` : Z(`span`, { class: `ouro` }, (this.ouro = Z(`b`)), icoEl(`misc`, 4, 24)),
         Z(`span`, { class: `ouro abates` }, (this.abates = Z(`b`)), icoEl(`misc`, 5, 24)),
@@ -9320,19 +9358,19 @@ class RunHud {
     // habilidades: no computador, encaixes no rodapé; no toque, botões redondos à direita
     if (TOQUE) {
       this.controles = new Controles(this.el, this.botoesToque([
-        { id: `dash`, cls: `tq-esquiva`, nome: `Esquiva`, ico: icoEl(`glyph`, GLYPH.dash, 32), aperta: fila(`dash`) },
-        { id: `ability`, cls: `tq-q`, nome: `Habilidade`, ico: icoQ(), aperta: fila(`ability`) },
+        { id: `dash`, cls: `tq-esquiva`, nome: `Esquiva`, ico: acaoEl(`esquiva`), aperta: fila(`dash`) },
+        { id: `ability`, cls: `tq-q`, nome: def.name, ico: icoQ(), aperta: fila(`ability`) },
         ...(rel === null ? [] : [{ id: `relic`, cls: `tq-f`, nome: `Relíquia`, ico: icoF(), aperta: fila(`relic`) }]),
-        ...(cls === `reaper` ? [{ id: `consume`, cls: `tq-r`, nome: `Absorver`, ico: icoEl(`glyph`, GLYPH.soul ?? 15, 32), segura: !0 }] : []),
+        ...(cls === `reaper` ? [{ id: `consume`, cls: `tq-r`, nome: `Absorver`, ico: acaoEl(`absorver`), segura: !0 }] : []),
         ...(CLASS_HAB2[cls] ? [{ id: `segunda`, cls: `tq-r`, nome: nr[cls].segunda.name, ico: icoEl(...CLASS_HAB2[cls], 32), aperta: fila(`consume`) }] : []),
-        { id: `pick`, cls: `tq-e`, nome: `Pegar`, ico: icoEl(`hud`, 2, 32), aperta: fila(`pick`) },
+        { id: `pick`, cls: `tq-e`, nome: `Pegar`, ico: acaoEl(`pegar`), aperta: fila(`pick`) },
       ], fila));
     } else {
       this.habs = this.listaHabs([
         { id: `ability`, tecla: `Q`, ico: icoQ(), dica: `${def.name}\n${def.description}` },
         ...(CLASS_HAB2[cls] ? [{ id: `segunda`, tecla: `R`, ico: icoEl(...CLASS_HAB2[cls], 32), dica: `${nr[cls].segunda.name}\n${nr[cls].segunda.description}` }] : []),
         ...(rel === null ? [] : [{ id: `relic`, tecla: `F`, ico: icoF(), dica: `${ta(s.relicId)}\n${ea[s.relicId]?.description ?? ``}` }]),
-        { id: `dash`, tecla: `␣`, ico: icoEl(`glyph`, GLYPH.dash, 32), dica: `Esquiva: atravessa golpes sem se ferir` },
+        { id: `dash`, tecla: `␣`, ico: acaoEl(`esquiva`), dica: `Esquiva: atravessa golpes sem se ferir` },
       ], fila);
       this.porId = Object.fromEntries(this.habs.map((h) => [h.id, h]));
       this.el.append(
@@ -9404,6 +9442,10 @@ class RunHud {
     if (this.controles) {
       let b = this.controles.botoes;
       poeCls(b.pick.el, `some`, !this.c.perto);
+      let txt = this.c.perto?.txt ?? `Pegar`,
+        ico = txt.startsWith(`Falar`) ? `falar` : `pegar`;
+      poeTxt(b.pick.el.lastChild, txt);
+      ico !== (this.icoPick ?? `pegar`) && (b.pick.icoEl.replaceWith((b.pick.icoEl = acaoEl(ico))), (this.icoPick = ico));
       b.consume && poeCls(b.consume.el, `some`, !e.allies.length);
     }
     poeTxt(this.espirito, e.classId === `reaper` && (e.allies.length || e.ghostForce) ? `${e.allies.length} fantasmas${e.ghostForce ? ` · +${Math.round(ghostBonus(e.ghostForce))} de força` : ``}${e.allies.length && !TOQUE ? ` · segure R para absorver` : ``}` : ``);
@@ -9542,12 +9584,12 @@ class RunHud {
         Z(`h2`, {}, `Pausa`),
         item(`Continuar`, () => ((s.paused = !1), telaCheia()), `primary`),
         item(`Inventário`, () => ((s.paused = !1), c.abreMochila())),
-        botoesPref(c),
-        !this.chefe && item(`Voltar à cidade`, () => c.irCidade()),
+        botaoConfig(c),
+        !this.chefe && item(`Salvar e ir para a cidade`, () => c.irCidade()),
         podeInstalar() && ia(TOQUE ? `Instalar no celular` : `Instalar o jogo`, (e) => ((e?.currentTarget ?? e?.target)?.remove(), pedeInstalacao()), `ghost`),
         item(this.chefe ? `Desistir da luta` : `Encerrar expedição`, () => ((s.paused = !1), s.end(`returned`), c.finish()), `danger`),
-        !this.chefe && Z(`p`, {}, `Voltar à cidade guarda a expedição neste ponto.`),
-        Z(`p`, {}, TOQUE ? `Arraste à esquerda para andar. O herói ataca sozinho.` : `WASD move · Espaço esquiva · Q habilidade${s.classId === `paladin` ? ` · R empina` : ``} · F relíquia · E pega${s.classId === `reaper` ? ` · R absorve fantasmas` : ``} · H inventário`),
+        !this.chefe && Z(`p`, {}, `A expedição fica guardada neste ponto.`),
+        Z(`p`, {}, TOQUE ? `Arraste o direcional para andar. O herói ataca sozinho.` : `WASD move · Espaço esquiva · Q habilidade${s.classId === `paladin` ? ` · R empina` : ``} · F relíquia · E pega${s.classId === `reaper` ? ` · R absorve fantasmas` : ``} · H inventário`),
       ),
     );
   }
@@ -9773,6 +9815,13 @@ var dh = class extends l.default.Scene {
       ((this.invOpen = !0), (n.paused = !0));
       this.sceneData.bus.emit(`ui:inventory-request`, { onClose: () => ((this.invOpen = !1), (n.paused = !1), this.keys.pause.reset(), (this.semPausa = this.time.now + 250)) });
     }
+    // "Salvar agora" das configurações. Na luta de um portão não há o que guardar além do perfil.
+    salvaJa() {
+      let n = this.sim;
+      if (this.sceneData.boss) return !1;
+      this.sceneData.bus.emit(`run:checkpoint`, { wave: n.wave, snapshot: this.director.result(), retrato: n.retrato() });
+      return !0;
+    }
     // Volta à cidade com a expedição parada no ponto exato.
     irCidade() {
       let n = this.sim;
@@ -9780,21 +9829,24 @@ var dh = class extends l.default.Scene {
       ((this.finished = !0), (n.paused = !0));
       this.sceneData.onPausa(n);
     }
+    treme(ms, k) {
+      SEM_TREMOR || this.cameras.main.shake(ms, k);
+    }
     onSimEvent(ev) {
       let cor = { 1: `#f2c46b`, 2: `#ff9a3d`, 3: `#ff5c5c` };
       switch (ev.type) {
         case `shake`:
-          this.cameras.main.shake(180, ev.power);
+          this.treme(180, ev.power);
           break;
         case `boss-spawn`:
-          (this.banner(ev.name, `#ff9a9a`, 2600), this.cameras.main.shake(500, 0.006));
+          (this.banner(ev.name, `#ff9a9a`, 2600), this.treme(500, 0.006));
           break;
         case `boss-phase`:
           this.banner(`Fase ${ev.phase}`, cor[Math.min(3, ev.phase)], 1400);
           break;
         case `ferido`:
           this.ferida = Math.min(1, this.ferida + 0.35 + ev.k * 2);
-          ev.k > 0.12 && this.cameras.main.shake(120, 0.004);
+          ev.k > 0.12 && this.treme(120, 0.004);
           break;
         case `bonus`: {
           let b = BONUS.find((x) => x.id === ev.id);
@@ -10174,7 +10226,7 @@ var dh = class extends l.default.Scene {
       for (let i = e.soulDrops.length; i < this.soulGroundImgs.length; i++) this.soulGroundImgs[i].setVisible(!1);
       let np = e.nearestPickup();
       this.pickPrompt.setVisible(!!np);
-      this.perto = !!np;
+      this.perto = np;
       if (np) {
         let q = ch(np.o.x, np.o.y),
           id = np.kind === `loot` ? np.o.id : null,
@@ -10655,7 +10707,10 @@ const PREF = (k) => {
   }
 };
 let DESEMPENHO = PREF(`survivors:desempenho`),
-  MOSTRA_MS = PREF(`survivors:ms`);
+  MOSTRA_MS = PREF(`survivors:ms`),
+  SEM_TREMOR = PREF(`survivors:sem-tremor`),
+  CANHOTO = PREF(`survivors:canhoto`),
+  TAM_BOTAO = PREF(`survivors:botao-p`) ? 0 : PREF(`survivors:botao-g`) ? 2 : 1;
 function guardaPref(k, v) {
   try {
     localStorage.setItem(k, v ? `1` : `0`);
@@ -10726,7 +10781,7 @@ function ajustaTela(g) {
 // Peças do jogo que as aventuras usam (aventura.js, vale.js e castelo.js).
 const G = {
   Phaser: l.default, dm, dh, RunHud, Z, ia, icoEl, icone, folhaEl, BONUS_IMG, itemEl: icEl, ligaDica, GLYPH, PODERES, PODER_IDX, PODER_MAX, tm, ea, ta, ch, maskOk, livrePerto, anda, op, sp, ip, TYPE_OF, MON_ANIMS, PIXEL, TIRO_ALT, TOQUE, ELITES,
-  poeTxt, poeEst, poeCls, perspectiva, corDeFundo, mixHex, uh, nr, CHAO, botoesPref, CLASS_WEAPON_FAM, CLASS_ICO, HERO, heroUpdate, BOSS_KIT, BOSS_MOVES, disco: null,
+  poeTxt, poeEst, poeCls, perspectiva, corDeFundo, mixHex, uh, nr, CHAO, botaoConfig, acaoEl, GOLPE_ALVO, CLASS_WEAPON_FAM, CLASS_ICO, HERO, heroUpdate, BOSS_KIT, BOSS_MOVES, disco: null,
   NPCS: { kobold: NPCS.banker, knight: NPCS.trainer, viking: NPCS.merchant, tecela: NPCS.tecela, ...NPCS_VALE },
   setMask: (m) => (ARENA_MASK = m),
 };
@@ -10752,6 +10807,7 @@ function i_(e) {
     },
   };
 }
+let JOGO = null; // o jogo aberto: save, perfil e menus
 new (class {
   bus = new u();
   save;
@@ -10763,6 +10819,7 @@ new (class {
   ui = null;
   unsubscribePersist = null;
   constructor(e = g()) {
+    JOGO = this;
     ((this.save = new _(e)),
       (this.store = new d(this.save.load())),
       (this.session = new sf({ store: this.store, bus: this.bus })));
@@ -10915,6 +10972,7 @@ const CREDITOS = [
   [`Pisos, muros, árvores e móveis`, `Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), Hyptosis, Demetrius, bluecarrot16, YuriNikolai`, `Liberated Pixel Cup, licença OGA-BY 3.0, recoloridos para este jogo`, `https://github.com/ElizaWy/LPC`],
   [`Itens, estátuas e portões`, `Dungeon Crawl Stone Soup`, `domínio público (CC0)`, `https://github.com/crawl/tiles`],
   [`Goblin, cogumelo, esqueleto e olho voador`, `LuizMelo`, `domínio público (CC0)`, `https://luizmelo.itch.io/monsters-creatures-fantasy`],
+  [`Ícones dos botões`, `Lorc, Delapouite e outros autores do Game-icons.net`, `CC BY 3.0`, `https://game-icons.net`],
   [`Letras`, `The Cinzel Project Authors, Rodrigo Fuenzalida, Nicolas Massi`, `SIL Open Font License 1.1`, `https://openfontlicense.org`],
 ];
 function linhaCreditos() {
@@ -10958,6 +11016,166 @@ function linhaInstalar() {
   return el;
 }
 
+/* ---------- Configurações e jogos salvos ---------- */
+function aplicaPrefs() {
+  let c = document.documentElement.classList;
+  (c.toggle(`canhoto`, CANHOTO), c.toggle(`botao-p`, TAM_BOTAO === 0), c.toggle(`botao-g`, TAM_BOTAO === 2));
+}
+// Painel por cima de tudo: na tela de entrada fica no corpo da página; no jogo, é um menu comum, que segura o herói.
+function painelLivre(titulo, onClose) {
+  let entrada = document.querySelector(`#title-screen:not(.out)`),
+    q = { wide: !0, onClose },
+    p = entrada ? aa(document.body, titulo, q) : JOGO.ui.open(titulo, q);
+  entrada && p.root.classList.add(`na-entrada`);
+  return p;
+}
+// Guarda o perfil e o ponto da partida em andamento, se houver uma.
+function salvaAgora(cena) {
+  cena?.salvaJa?.();
+  return JOGO.save.save(JOGO.store.getProfile());
+}
+// Troca o slot em uso e reabre o jogo já nele. Daqui em diante, a partida antiga não escreve mais nada.
+function vaiParaSlot(n) {
+  JOGO.save.trava = !0;
+  try {
+    (localStorage.setItem(`survivors:slot`, String(n)), sessionStorage.setItem(`survivors:direto`, `1`));
+  } catch {}
+  location.reload();
+}
+const gravaSlot = (n, perfil) => new _(g(), chaveSlot(n)).save(perfil),
+  quando = (ms) => (ms ? new Date(ms).toLocaleString(`pt-BR`, { day: `2-digit`, month: `2-digit`, hour: `2-digit`, minute: `2-digit` }) : ``),
+  resumoSlot = (q) => [`${nr[q.classId]?.name ?? ``} · nível ${q.profileLevel}`, q.bestWave ? `horda ${q.bestWave}` : ``, quando(q.salvoEm)].filter(Boolean).join(` · `),
+  nomeSlot = (n, q) => q?.nome || `Jogo ${n}`;
+// Os dez jogos salvos: jogar, começar um novo, copiar o progresso de agora para outro slot e excluir.
+function abreJogos({ cena, onClose } = {}) {
+  let p = painelLivre(`Jogos salvos`, onClose),
+    aviso = Z(`p`, { class: `cfg-aviso`, role: `status` }, `O jogo salva sozinho no slot em uso.`),
+    lista = Z(`div`, { class: `slots` }),
+    diz = (t) => (aviso.textContent = t),
+    pergunta = (t, ok) => ocMini(document.body, t, ok),
+    pinta = () => {
+      let atual = slotAtual(),
+        eu = leSlot(atual);
+      lista.replaceChildren(
+        ...Array.from({ length: SLOTS }, (_, i) => {
+          let n = i + 1,
+            q = leSlot(n),
+            uso = n === atual,
+            joga = () => {
+              if (uso) return void p.close();
+              (salvaAgora(cena), vaiParaSlot(n));
+            },
+            copia = async () => {
+              if (q && !(await pergunta(`Trocar "${nomeSlot(n, q)}" (${resumoSlot(q)}) pelo progresso de agora? O que está nesse slot se perde.`, `Substituir`))) return;
+              salvaAgora(cena);
+              let ok = gravaSlot(n, JOGO.store.getProfile());
+              (pinta(), diz(ok.ok ? `Progresso copiado para o slot ${n}. Você continua no slot ${atual}.` : ok.message));
+            },
+            apaga = async () => {
+              if (!(await pergunta(`Excluir "${nomeSlot(n, q)}" (${resumoSlot(q)})? Não dá para desfazer.`, `Excluir`))) return;
+              uso && (JOGO.save.trava = !0);
+              g()?.removeItem(chaveSlot(n));
+              if (uso) return location.reload();
+              (pinta(), diz(`Slot ${n} excluído.`));
+            };
+          return Z(
+            `div`,
+            { class: `slot-jogo${uso ? ` em-uso` : ``}${q ? `` : ` vago`}` },
+            Z(`b`, { class: `num` }, String(n)),
+            q ? heroEl(q.classId, q.gender[0], 0.75) : ``,
+            Z(`span`, { class: `quem` }, Z(`strong`, {}, q ? nomeSlot(n, q) : `Vazio`), q ? Z(`small`, {}, resumoSlot(q)) : ``),
+            Z(
+              `span`,
+              { class: `acoes` },
+              uso && eu ? ia(`Salvar agora`, () => {
+                let ok = salvaAgora(cena);
+                (pinta(), diz(ok.ok ? `Progresso salvo no slot ${n}.` : ok.message));
+              }, `ghost`) : ``,
+              !uso && eu ? ia(`Salvar aqui`, copia, `ghost`) : ``,
+              q ? ia(`Excluir`, apaga, `ghost btn-danger`) : ``,
+              ia(uso ? (q ? `Em uso` : `Novo jogo`) : q ? `Jogar` : `Novo jogo`, joga, uso && q ? `ghost` : `primary`, uso && !!q),
+            ),
+          );
+        }),
+      );
+    };
+  (pinta(), p.body.append(aviso, lista));
+}
+// Cópia do progresso em arquivo, para levar a outro aparelho.
+function baixaCopia() {
+  let url = URL.createObjectURL(new Blob([JSON.stringify({ ...JOGO.store.getProfile(), salvoEm: Date.now() })], { type: `application/json` })),
+    a = Z(`a`, { href: url, download: `survivors-hell-slot-${slotAtual()}.json` });
+  (document.body.append(a), a.click(), a.remove(), setTimeout(() => URL.revokeObjectURL(url), 5000));
+}
+function restauraCopia(diz) {
+  let i = Z(`input`, { type: `file`, accept: `.json,application/json` });
+  i.addEventListener(`change`, async () => {
+    let t = v((await i.files[0]?.text()) ?? ``),
+      q = t.ok ? y(t.value) : t;
+    if (!q.ok || !q.value.gender || !nr[q.value.classId]) return diz(`Este arquivo não é uma cópia do Survivors Hell.`);
+    let n = slotAtual(),
+      tem = leSlot(n);
+    if (tem && !(await ocMini(document.body, `Trocar "${nomeSlot(n, tem)}" (${resumoSlot(tem)}) pela cópia (${resumoSlot(q.value)})? O progresso de agora se perde.`, `Restaurar`))) return;
+    gravaSlot(n, q.value);
+    vaiParaSlot(n);
+  });
+  i.click();
+}
+function abreConfig({ cena, onClose } = {}) {
+  let p = painelLivre(`Configurações`, () => onClose?.()),
+    entrada = p.root.classList.contains(`na-entrada`),
+    n = slotAtual(),
+    eu = JOGO.store.getProfile(),
+    tem = !!eu.gender,
+    aviso = Z(`p`, { class: `cfg-aviso`, role: `status` }, `O progresso fica guardado neste aparelho. Baixe uma cópia para levar a outro.`),
+    diz = (t) => (aviso.textContent = t),
+    // escolha: rótulo e opções; a marcada fica em ouro
+    escolha = (nome, opcoes, qual, muda) => {
+      let el = Z(`span`, { class: `cfg-ops`, role: `group`, "aria-label": nome }),
+        pinta = (q) => el.replaceChildren(...opcoes.map((t, i) => Z(`button`, { type: `button`, class: i === q ? `on` : ``, "aria-pressed": String(i === q), onclick: () => (muda(i), pinta(i)) }, t)));
+      pinta(qual);
+      return Z(`div`, { class: `cfg-linha` }, Z(`span`, {}, nome), el);
+    },
+    sn = (nome, valor, muda) => escolha(nome, [`Não`, `Sim`], valor ? 1 : 0, (i) => muda(!!i)),
+    nome = Z(`input`, { type: `text`, maxlength: `18`, value: eu.nome || ``, placeholder: `Jogo ${n}`, "aria-label": `Nome deste jogo`, autocomplete: `off` });
+  nome.addEventListener(`change`, () => (JOGO.store.update((t) => ({ ...t, nome: nome.value.trim() })), diz(`Nome guardado.`)));
+  // as teclas do nome não podem mexer no jogo
+  for (let t of [`keydown`, `keyup`]) nome.addEventListener(t, (ev) => ev.key !== `Escape` && ev.stopPropagation());
+  p.body.append(
+    Z(`h3`, {}, `Conta`),
+    tem
+      ? Z(`div`, { class: `cfg-conta` }, heroEl(eu.classId, eu.gender[0], 1), Z(`span`, {}, nome, Z(`small`, {}, `Slot ${n} · ${nr[eu.classId].name} · nível ${eu.profileLevel}`)))
+      : Z(`p`, {}, `O slot ${n} ainda está vazio.`),
+    Z(
+      `div`,
+      { class: `cfg-botoes` },
+      ia(`Jogos salvos`, () => {
+        let volta = onClose;
+        ((onClose = null), p.close(), abreJogos({ cena, onClose: volta }));
+      }, `primary`),
+      tem ? ia(`Salvar agora`, () => {
+        let ok = salvaAgora(cena);
+        diz(ok.ok ? `Progresso salvo no slot ${n}.` : ok.message);
+      }, `ghost`) : ``,
+      tem ? ia(`Baixar cópia`, () => (baixaCopia(), diz(`Cópia baixada.`)), `ghost`) : ``,
+      ia(`Restaurar cópia`, () => restauraCopia(diz), `ghost`),
+    ),
+    aviso,
+    Z(`h3`, {}, `Imagem`),
+    sn(`Economia de bateria`, DESEMPENHO, (q) => ((DESEMPENHO = q), guardaPref(`survivors:desempenho`, q), JOGO.game && ajustaTela(JOGO.game))),
+    sn(`Tremor da tela`, !SEM_TREMOR, (q) => ((SEM_TREMOR = !q), guardaPref(`survivors:sem-tremor`, !q))),
+    sn(`Mostrar FPS`, MOSTRA_MS, (q) => ((MOSTRA_MS = q), guardaPref(`survivors:ms`, q))),
+    ...(TOQUE
+      ? [
+          Z(`h3`, {}, `Botões`),
+          escolha(`Tamanho`, [`Pequeno`, `Médio`, `Grande`], TAM_BOTAO, (i) => ((TAM_BOTAO = i), guardaPref(`survivors:botao-p`, i === 0), guardaPref(`survivors:botao-g`, i === 2), aplicaPrefs())),
+          escolha(`Ações do lado`, [`Direito`, `Esquerdo`], CANHOTO ? 1 : 0, (i) => ((CANHOTO = !!i), guardaPref(`survivors:canhoto`, CANHOTO), aplicaPrefs())),
+        ]
+      : []),
+    window.VERSAO_JOGO ? Z(`p`, { class: `cfg-versao` }, `Versão ${window.VERSAO_JOGO}`) : ``,
+  );
+}
+
 /* ---------- Identidade visual: ícone, título e tela inicial ---------- */
 (function brandAndTitle() {
   document.title = `Survivors Hell`;
@@ -10982,11 +11200,14 @@ function linhaInstalar() {
 
   if (TOQUE) document.documentElement.classList.add(`toque`);
   // a arte com o nome do jogo aparece inteira; atrás, a mesma arte desfocada enche a tela
-  let salvo = null;
+  let slot = slotAtual(),
+    salvo = leSlot(slot),
+    direto = !1;
   try {
-    salvo = JSON.parse(localStorage.getItem(`cidade-2-5d:profile`));
-    salvo = salvo?.profile ?? salvo?.data ?? salvo;
+    // o jogador acabou de escolher um jogo salvo: entra nele sem parar aqui
+    ((direto = sessionStorage.getItem(`survivors:direto`) === `1`), sessionStorage.removeItem(`survivors:direto`));
   } catch {}
+  aplicaPrefs();
   const screen = Z(
     `div`,
     { id: `title-screen` },
@@ -10996,8 +11217,9 @@ function linhaInstalar() {
     Z(
       `div`,
       { class: `entrada` },
-      Z(`button`, { class: `btn btn-primary start`, type: `button` }, salvo?.gender ? `Continuar` : `Jogar`),
-      Z(`small`, {}, salvo?.gender ? `${nr[salvo.classId]?.name ?? ``} · nível ${salvo.profileLevel ?? 1}${salvo.bestWave ? ` · recorde: horda ${salvo.bestWave}` : ``}` : TOQUE ? `Deite o celular para ver mais da arena` : `ou aperte Enter`),
+      Z(`button`, { class: `btn btn-primary start`, type: `button` }, salvo ? `Continuar` : `Jogar`),
+      Z(`small`, {}, salvo ? `${nomeSlot(slot, salvo)} · ${nr[salvo.classId]?.name ?? ``} · nível ${salvo.profileLevel}${salvo.bestWave ? ` · horda ${salvo.bestWave}` : ``}` : TOQUE ? `Deite o celular para ver mais da arena` : `ou aperte Enter`),
+      Z(`div`, { class: `atalhos` }, Z(`button`, { type: `button`, onclick: () => abreJogos() }, `Jogos salvos`), Z(`button`, { type: `button`, onclick: () => abreConfig() }, `Configurações`)),
       Z(`div`, { class: `versao` }),
       linhaInstalar(),
       linhaCreditos(),
@@ -11046,8 +11268,13 @@ function linhaInstalar() {
     document.removeEventListener(`visibilitychange`, aoVoltar);
   };
   const onKey = (e) => {
-    if ((e.key === `Enter` || e.key === ` `) && !e.target.closest?.(`.instalar,.creditos`)) start();
+    if ((e.key === `Enter` || e.key === ` `) && !e.target.closest?.(`.instalar,.creditos,.atalhos,.na-entrada`) && !document.querySelector(`.na-entrada`)) start();
   };
   screen.querySelector(`.start`).addEventListener(`click`, start);
   window.addEventListener(`keydown`, onKey);
+  if (direto) {
+    start();
+    // a tela cheia só pode ser pedida dentro de um toque
+    TOQUE && window.addEventListener(`pointerup`, telaCheia, { once: !0 });
+  }
 })();

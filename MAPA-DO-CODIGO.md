@@ -12,18 +12,19 @@ Procure pelo **nome do símbolo**; a tabela do fim traz as linhas atuais e é re
 | `src/game/vale.js`, `vale-mapa.js` | **Vale das Runas** (visto de cima, estilo Zelda antigo): regras e cena; 53 telas em texto (`TELAS`) |
 | `src/game/vale-historia.js` | Moradores (`NPCS`), missão principal (`HISTORIA`, `CONTA`), pedidos (`MISSOES`), poderes (`PODERES_VALE`, `DOMS`) e o caminho entre telas (`caminho`) |
 | `src/game/castelo.js`, `castelo-mapa.js` | **Castelo Carmesim** (de lado, estilo Castlevania antigo): regras, chefes próprios e cena; 26 salas (`SALAS`) e a física (`FIS`, `passoHeroi`, `empurra`) |
+| `src/game/icones-acao.js` | Ícones dos botões de ação (`ICO_ACAO`, SVG do game-icons.net, CC BY 3.0); `acaoEl(nome)` monta o elemento |
 | `src/styles/style.css` | Todo o visual em HTML: menus, HUD da cidade e da expedição, tela de entrada e celular (bloco `.toque`). Estilo medieval enxuto: fundo de tinta, um traço fino de ferro (`--ferro`, `--traco`) e quatro cantos de ouro (`--cantos`), sem barra de rolagem. Fontes em `assets/fonts/`: Cinzel (texto) e Pirata One (títulos), embutidas pelo `build.py` |
 | `assets/ui/*.png` | O HUD e os menus são desenhados em CSS; daqui o jogo só usa `caveira.png`, `logo.png` (tela de entrada, arte do dono) e `icon-512.png`. As outras peças saem de `tools/gerar_hud.py` e hoje não entram no jogo |
 | `dev.html` | Abre o jogo lendo as pastas (precisa de servidor local) |
 | `jogar.html` | **Gerado** por `tools/build.py` com tudo embutido. Não edite à mão. |
 | `index.html`, `app.webmanifest`, `sw.js`, `assets/app/`, `.nojekyll` | Jogo instalável (PWA) no GitHub Pages: a raiz leva ao `jogar.html`; nome, ícones e tela cheia; cópia para jogar sem internet. O `build.py` troca a `VERSAO` do `sw.js` sozinho. Nada disso roda com o arquivo aberto do disco |
 | `assets/` | Sprites (`hero`, `monsters`, `sprites` = ícones, `city`, `exp`, `hud`, `ui`, `bosses`) |
-| `assets/sprites/icones.png` | **Gerado** por `tools/gerar_icones.py`: 307 ícones de 32×32 (todos os itens e símbolos) |
+| `assets/sprites/icones.png` | **Gerado** por `tools/gerar_icones.py`: 313 ícones de 32×32 (todos os itens e símbolos) |
 | `assets/monsters/<monstro>-<animação>.png` | **Arte original** dos monstros, uma folha por animação, usada sem tratamento. Não gere nem redesenhe: o dono pediu os originais |
 | `assets/city/portais.png`, `portal.png`, `poste.png`, `chao.png`, `assets/sprites/tiros.png`, `assets/exp/santa.png` (santa preta da expedição) | **Gerado** por `tools/gerar_cenario.py`. `chao()` desenha a praça octogonal, as quatro avenidas e os quatro pátios. `ground-tiles.png` é só fonte do chão |
 | `assets/exp/arenas.png`, `adornos.png` | **Gerado** por `tools/gerar_arenas.py`: ladrilhos e enfeites de cada tema; os quadros 33 a 36 de `adornos.png` são só da cidade. `exp-ground.png` é só fonte |
 | `assets/aventura/*.png` | **Gerado** por `tools/recortar_aventuras.py`: peças inteiras do LPC e do Dungeon Crawl, em células de 64×64 (o gerador para se alguma não couber, para nada sair cortado). O dono pediu para não criar sprites |
-| `assets/hero/<classe>-<m\|f>.png`, `moradores.png` | **Gerado** por `tools/gerar_herois.py --de <clone do Wesnoth>`: um herói por classe e gênero, com as unidades do Battle for Wesnoth, que têm a cabeça do tamanho da dos NPCs. Uma linha de quadros 96×80 olhando para a direita (o jogo espelha): 0-1 parado, 2-9 andando, 10+ golpe. Também escreve `HERO_GOLPE`; fontes em `assets/fontes/wesnoth/` |
+| `assets/hero/<classe>-<m\|f>.png`, `moradores.png` | **Gerado** por `tools/gerar_herois.py --de <clone do Wesnoth>`: um herói por classe e gênero, com as unidades do Battle for Wesnoth, que têm a cabeça do tamanho da dos NPCs. Uma linha de quadros 96×80 olhando para a direita (o jogo espelha): 0-1 parado, 2-9 andando, 10+ golpe. O Paladino, montado, usa quadros de 160×112 (`HERO.montado`). Também escreve `HERO_GOLPE`; fontes em `assets/fontes/wesnoth/` |
 | `tools/cenario_lpc.py`, `assets/fontes/lpc-cenario/` | Ladrilhos, árvores e móveis do LPC que os geradores de cenário usam: `ladrilho`, `franja`, `objeto` |
 | `assets/city/moveis.png` | **Gerado** por `tools/gerar_cenario.py` (lista `MOVEIS`): pilares, vaso, baús, caixote, barris, bigorna e caldeirão dos pátios |
 | `assets/fontes/` | Artes originais (CC0) que os geradores leem. O jogo não carrega nada daqui |
@@ -33,13 +34,14 @@ Procure pelo **nome do símbolo**; a tabela do fim traz as linhas atuais e é re
 | `assets/sprites/poderes.png`, `efeitos.png`, `bonus.png`, `saque.png`, `almas.png` | **Gerado** por `tools/gerar_poderes.py`: poderes, golpes dos aliados, explosão, fogo e gelo, frascos de bônus, baús (linha = raridade) e almas (linha = nível, coluna = tipo; vêm das runas de `assets/fontes/runas/`). Cor chapada, sem pontilhado |
 | `assets/maze/*`, `assets/city/tecela.png`, `assets/bosses/totem.png` | **Gerado** por `tools/gerar_labirinto.py`: ladrilhos, portões dos chefes, porta da clareira (`porta.png`), braseiro, enfeites de beco (`becos.png`), Tecelã e totem |
 | `tools/pixel.py`, `tools/padronizar_sprites.py` | Biblioteca de pixel art e funções de contorno, tamanho e cor usadas pelos geradores (precisam de Pillow) |
-| `tools/balanceamento.js` | `node tools/balanceamento.js`: robô joga hordas e portais com as 3 classes e mostra onde cada uma chega (`+` = parou por tempo, ainda vivo). `SO_HORDA=1`, `SO_PORTAL=1`, `N=9`, `SEG=22`, `MAXH=1100`, `MAXT=90000` e `SEM_BORDA=1` ajustam a medição; `CLASSES=templar,druid,hunter` mede as classes das aventuras e `CHEFE=1` veste o conjunto do chefe anterior |
+| `tools/balanceamento.js` | `node tools/balanceamento.js`: robô joga hordas e portais com as 3 classes e mostra onde cada uma chega (`+` = parou por tempo, ainda vivo). `SO_HORDA=1`, `SO_PORTAL=1`, `N=9`, `SEG=22`, `MAXH=1100`, `MAXT=90000` e `SEM_BORDA=1` ajustam a medição; `CLASSES=paladin,templar,druid,hunter` mede as outras classes e `CHEFE=1` veste o conjunto do chefe anterior |
 | `tools/balanceamento_aventuras.js` | Robô contra os chefes do Vale e do Castelo, em 5 níveis de personagem (uns 10 s) |
 | `tools/testar_aventuras.mjs` | Prova que as duas histórias têm fim: abre cada baú e porta na ordem possível e, no Castelo, simula os pulos de verdade. Rode ao mexer em mapa ou física (`V=1` mostra as etapas) |
 | `tools/testar_habilidades.js` | Prova, sem navegador, que cada mundo só usa as próprias habilidades, que todas funcionam, que a missão do Vale guia até o fim, que os pedidos se cumprem e que o save antigo é convertido. Rode ao mexer em habilidade, morador ou missão |
 | `tools/build.py` | Gera `jogar.html` (precisa de Pillow; compacta com o esbuild via `npx`). Junta os módulos de `import { … } from "./x.js"` num só. Cada imagem entra uma vez, em WebP sem perda (só o logotipo e o ícone têm perda); as já convertidas ficam em cache. Só embute imagens cujo caminho apareça **literal** em `src/game/*.js` ou no `style.css` (nada de montar o caminho com template) |
 | `tools/smoke_test.py` | Teste de fumaça em navegador (Playwright), com as duas aventuras do começo ao chefe final. `CHROMIUM=/caminho` usa outro navegador |
 | `tools/testar_cidade.py` | Anda da praça até cada portal e cada morador (`ROTAS`; aceita nomes para testar só alguns) e testa o botão Atualizar. Rode ao mexer no mapa da cidade ou no `sw.js` |
+| `tools/testar_saves.py` | Testa no navegador os dez jogos salvos, a cópia em arquivo, as configurações e se algum botão sai da tela do celular. Rode ao mexer no save, no menu de configurações ou nos botões |
 | `tools/inventario.py` / `tools/mapa.py` | Refazem `docs/INVENTARIO.md` / a tabela de linhas deste arquivo |
 
 ## 2. Rodar e testar
@@ -60,7 +62,7 @@ s.inventory.addToBank('relic-1', 1);     // coloca item no banco
 window.__game.scene.getScene('expedition').sim   // simulação da horda
 ```
 
-O save fica no `localStorage`, chave `cidade-2-5d:profile`.
+O save fica no `localStorage`: slot 1 em `cidade-2-5d:profile`, slots 2 a 10 em `cidade-2-5d:profile:<n>`; `survivors:slot` diz qual está em uso.
 
 ## 3. Como as partes se ligam
 
@@ -83,7 +85,8 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 - **Missão do Vale:** `passo` é o primeiro item aberto de `HISTORIA`; `guia()` põe a seta na tela e `marcasMapa()` marca o mapa. `sinal(o)` decide o `!` e o `?` dos moradores.
 - **Prêmio de chefe** fica na sala até ser pego (`poePremio`, marca `premio:<chefe>`): sem isso, sair da sala travaria a história.
 - **HUD em HTML:** `RunHud` (expedição e portal) e `HubHud` (cidade) ficam por cima do canvas, dentro de `#game-root`, a mesma camada dos menus (`.panel-backdrop` vem por cima); o Phaser só desenha o mundo. Trocar a relíquia refaz o `RunHud` (`trocouReliquia`).
-- **Celular:** `TOQUE` é decidido ao abrir (tela de toque, ou `?celular=1`) e põe `.toque` no `<html>`. `Controles` tem o direcional e os botões; a dica do item vira ficha com as ações (`openItemMenu`). `NITIDEZ` limita a resolução do canvas (`DESEMPENHO`, ligado na pausa, força a menor; `contadorMs` mostra FPS e ms; `TETOS`; `vigiaRitmo` baixa um degrau só se o aparelho não der conta) e `applyZoom` aproxima a câmera.
+- **Celular:** `TOQUE` é decidido ao abrir (tela de toque, ou `?celular=1`) e põe `.toque` no `<html>`. `Controles` tem o direcional e os botões, dentro de `.tqs` (que cresce ou espelha conforme as configurações); o botão E vira placa com o texto de `perto`; a dica do item vira ficha com as ações (`openItemMenu`). `NITIDEZ` limita a resolução do canvas (`DESEMPENHO`, ligado na pausa, força a menor; `contadorMs` mostra FPS e ms; `TETOS`; `vigiaRitmo` baixa um degrau só se o aparelho não der conta) e `applyZoom` aproxima a câmera.
+- **Jogos salvos:** `chaveSlot`, `leSlot` e `gravaSlot` leem e gravam; `vaiParaSlot` salva o atual, liga a `trava` do save (senão a saída regravaria o slot apagado) e recarrega a página. Telas: `abreJogos()` e `abreConfig()`, que também funcionam na tela de entrada e na pausa. Preferências do aparelho (`CANHOTO`, `TAM_BOTAO`, `SEM_TREMOR`) valem para todos os slots.
 - **Tela cheia e instalação:** `telaCheia()` (só dentro de um toque; o iPhone não permite), `linhaInstalar()` (tela de entrada) e `pedeInstalacao()` (também na pausa). O registro do `sw.js` fica no `dev.html`, que é a base do `jogar.html`.
 - **Atualização:** o `build.py` grava a versão no `sw.js` e no `jogar.html` (`VERSAO_JOGO`). A tela de entrada compara as duas (`versaoDoSite`), diz quando o jogo está em dia e, se não estiver, troca Jogar por Atualizar (`atualizaJogo`: baixa `jogar.html?v=…`, que o `sw.js` deixa passar, põe na cópia guardada e recarrega). Quem vem de versão sem o botão tem a página trocada pelo próprio `sw.js`, na ativação.
 - **Expedição pausada:** `suspendExpedition` guarda a simulação na memória (`simPausada`) e o `retrato()` dela em `pendingRun`; `retomaExpedicao` usa a memória ou, depois de recarregar a página, `restaura(retrato)`. O retrato também é salvo a cada horda vencida.
@@ -98,7 +101,7 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 |---|---|
 | `p()` | Perfil/save zerado. Campo novo no save começa aqui; `b()` valida |
 | `CITY_MAP`, `LAB_MAPA`, `P` | Mapa da cidade, mapa do labirinto e pontos da tecla E de cada lugar |
-| `tr`, `nr` | IDs e definição das classes: `vanguard`, `reaper`, `arcanist` e as das aventuras `templar`, `druid`, `hunter`, que usam as armas de uma inicial (`ARMA_DE`) (atributos base, habilidade Q, custos) |
+| `tr`, `nr` | IDs e definição das classes: as iniciais (`CLASSES_INICIAIS`: `vanguard`, `reaper`, `arcanist`, `paladin`) e as das aventuras (`templar`, `druid`, `hunter`). Só as três primeiras têm armas próprias (`CLASSES_ARMA`); as outras usam as de uma delas (`ARMA_DE`). O Paladino tem uma segunda habilidade (`segunda`, tecla R; `usaSegunda`) e o galope (`tickGalope`) (atributos base, habilidade Q, custos) |
 | `sd` | Arma de cada classe: dano, recarga, alcance, tipo (`arc`, `sweep`, `bolt`, `lash`) |
 | `ar`, `rr` | Árvore de habilidades e lista de modificadores possíveis |
 | `or`, `sr`, `shopGen()` | Taxa de venda, catálogo da loja e gerador dos itens por nível |
@@ -106,7 +109,7 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 | `BOSS_MOVES`, `BOSS_KIT` | Golpes de chefe (aviso, brecha, dano) e a personalidade de cada chefe (peso dos golpes por fase, distância, velocidade). `bossMarcas` = vida em que cada fase começa |
 | `ITEM_POW`, `ITEM_COST`, `ITEM_PRICE`, `ITEM_W` | Curva única de poder e de preço dos itens |
 | `BOSS_W`, `BOSS_MODS`, `RELIC_MODS`, `DONS`, `CONJUNTO` | Itens de chefe: atributos, bônus em %, dom de cada arma e armadura (efeito em `donArma`, `donFerido`, `tickDons`) e bônus de 3 peças |
-| `MON_ANIMS`, `PIXEL`, `TIRO_ALT`, `GOLPE_ALT` | Folhas e animações de cada monstro (`monstro(corpo, lado, pe, voa, alt, larg, an)`); escala de chefe de portão e totem; altura dos tiros e golpes. `monEsc(tipo, grande)` = tamanho do monstro comum ou do chefe de horda |
+| `MON_ANIMS`, `PIXEL`, `TIRO_ALT`, `GOLPE_ALT` | Folhas e animações de cada monstro (`monstro(corpo, lado, pe, voa, alt, larg, an)`); escala de chefe de portão e totem; altura dos tiros e golpes. `monEsc(tipo, grande)` = tamanho do monstro comum ou do chefe de horda, pela altura em `PORTE`. `FOLHA_NOME` dá o nome da textura: não o tire do caminho do arquivo, que no `jogar.html` vira base64 (era o quadrado com X verde) |
 | `ARENA_MAPA`, `HORDA_TEMAS`, `ARENA_NOMES`, `ARENA_ENFEITES` | Mapa da arena por célula, ordem dos cenários nas hordas, nomes e lugares dos enfeites |
 | `ICONE_FAMILIAS`, `GLYPH` | Onde cada família de ícone começa em `icones.png` |
 | `ea` | **Catálogo de todos os itens** (`id → {name, slot, rarity, stats, stackMax…}`), montado de `ci`, `li`, `ui`, drops e loja |
@@ -159,7 +162,8 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 | Aventura (`escala`) | vida ×(1 + 0,55(área−1)) × dano do herói^0,72 × (1 + 0,8(ciclo−1)); dano ×(1 + 0,22(área−1)) × resistência^0,72 |
 | Chefes finais das aventuras (`duro: 1`, `dureza`) | no lugar da `escala` do herói usam também o que ele ganhou dentro da aventura: vida × (dano × vel. de ataque)^1,03 e dano × (vida ÷ 130 ÷ dano recebido)^1,03 (`DURO`), para nível alto não os derrubar em segundos |
 | Chefe de horda | a cada 7 hordas, um monstro comum em tamanho grande (`SOUL_TIPOS`, nome "X Colossal") com os golpes de `BOSS_KIT[tipo−1]`; no `k`-ésimo (contado pela dificuldade `nivelHorda`), vida ×(4 + 7k) e dano ×(0,85 + 0,25k) sobre o monstro da horda (`HORDE`); a horda só acaba quando ele cai. **Só ele solta alma** |
-| Portões de chefe | hordas 100, 200, … 1000 (`requiredWave`) · vida `PORTAL_HP` (38 mil; do 2º em diante, 190 mil a 1,15 milhão, contando com o conjunto do portão anterior) · dano `PORTAL_DANO` (85 a 1260) · duas lutas por portão (`nu`, `portaoEstado`): a 1ª dá elmo, armadura, relíquia e ouro 2500 × 1,22^(n−1); a 2ª dá as armas das três classes e 35% do ouro, e o portão fecha de vez · não soltam alma |
+| Portões de chefe | hordas 100, 200, … 1000 (`requiredWave`) · vida `PORTAL_HP` (38 mil; do 2º em diante, 190 mil a 1,15 milhão, contando com o conjunto do portão anterior) · dano `PORTAL_DANO` (85 a 1890) · duas lutas por portão (`nu`, `portaoEstado`): a 1ª dá elmo, armadura, relíquia e ouro 2500 × 1,22^(n−1); a 2ª dá as armas das três classes e 35% do ouro, e o portão fecha de vez · não soltam alma |
+| Golpe de chefe (`pesaGolpe`) | se um golpe tiraria menos que `GOLPE_ALVO` da vida do herói, o dano sobe para (parte atual)^0,35 × (alvo)^0,65. Alvos: horda 20 a 26%, portão 15 a 30%, aventura 20%, chefe final 17,5% |
 | Fusão de almas | 3 do mesmo nível + 300, 900, 2600, 7500 ou 21000 moedas → 1 do nível seguinte, com o aspecto da primeira |
 | Almas aliadas | golpe do chefe: `SOUL_POWER[nível]` × dano do herói · monstro invocado: 10% + 2,5% por nível |
 | Q do Ceifador (`explodeAlmas`) | cada alma do chão explode: 1,2 × dano em raio 95 (até 3 explosões por monstro) e soma 1 de força. Só o E cria fantasma |
@@ -186,6 +190,8 @@ Além dos golpes de contato: fendas cruzadas, muralha de tiros com passagem, esp
 - **Habilidade do Castelo:** `HABS` e `habilidade()` em `castelo.js`. **Poder do Vale:** `PODERES_VALE` e `habilidade()` em `vale.js`, entregue por `da('dom:x')`. **Morador ou pedido:** `NPCS`/`MISSOES` em `vale-historia.js` e o número na tela em `vale-mapa.js`. Depois `node tools/testar_habilidades.js`.
 - **Achado novo para a expedição:** poder ou passiva com `achado: 'vale'|'castelo'`, entregue por `da('poder:x')` num baú ou chefe.
 - **Golpe de chefe do Castelo:** `MOV` e `CHEFES` em `castelo.js`, aviso em `avisa()`, efeito em `golpe()`/`atua()`.
+- **Opção de configuração nova:** linha em `abreConfig()` e efeito em `aplicaPrefs()`.
+- **Botão de ação novo:** desenho em `ICO_ACAO`, lugar em `--x`/`--y` no bloco dos botões de toque do CSS; rode `python tools/testar_saves.py`.
 - **Item novo:** entrada em `ea` (ou no gerador), célula do ícone em `iconCell()` (nunca repita uma célula), preço em `sr` se vender na loja. Nunca renomeie IDs: os saves guardam o ID.
 - **Skill nova:** nó em `ar`, chave em `rr`, e **aplicar a chave** em `ef()`/`dm`, senão ela não faz nada.
 - **Golpe de chefe novo:** entrada em `BOSS_MOVES`, peso em `BOSS_KIT`, aviso em `bossPick()` e efeito em `bossAct()`/`bossActing()`.
@@ -203,7 +209,7 @@ Além dos golpes de contato: fendas cruzadas, muralha de tiros com passagem, esp
 ## 7. Antes de entregar
 
 ```bash
-for f in src/game/*.js; do node --check $f; done; node tools/testar_aventuras.mjs && node tools/testar_habilidades.js && python tools/build.py && python tools/smoke_test.py && python tools/testar_cidade.py && python tools/inventario.py && python tools/mapa.py
+for f in src/game/*.js; do node --check $f; done; node tools/testar_aventuras.mjs && node tools/testar_habilidades.js && python tools/build.py && python tools/smoke_test.py && python tools/testar_cidade.py && python tools/testar_saves.py && python tools/inventario.py && python tools/mapa.py
 ```
 
 Depois registre em `CHANGELOG.md`.
@@ -222,15 +228,15 @@ Depois registre em `CHANGELOG.md`.
 <!-- LINHAS:INICIO -->
 | Grupo | Símbolo: linha |
 |---|---|
-| Base e save | `f`: 105 · `p`: 235 · `_`: 276 · `b`: 339 · `versaoDoSite`: 10755 · `atualizaJogo`: 10766 |
-| Cidade e labirinto | `CITY_MAP`: 372 · `LAB_MAPA`: 423 · `LAB`: 483 · `P`: 494 · `R`: 511 · `NPCS`: 707 · `en`: 715 · `labTextura`: 831 · `trevasTextura`: 864 · `rn`: 886 · `np`: 5828 · `HubHud`: 5746 · `anda`: 6321 · `livrePerto`: 6310 |
-| Classes, skills e atributos | `tr`: 1000 · `nr`: 1001 · `rr`: 1132 · `ar`: 1145 · `sd`: 4902 · `lo`: 3807 · `dd`: 4955 · `ef`: 4968 · `tc`: 4061 · `is`: 3845 · `nc`: 4070 · `ARMA_DE`: 984 · `armaDe`: 985 |
-| Itens e loja | `or`: 1576 · `sr`: 1577 · `shopGen`: 1623 · `ITEM_POW`: 138 · `ITEM_COST`: 139 · `ITEM_PRICE`: 140 · `ITEM_W`: 141 · `itemPrice`: 227 · `sellValue`: 1673 · `ea`: 1994 · `al`: 4308 · `ul`: 4516 · `lc`: 4201 · `el`: 4234 · `tl`: 4245 · `il`: 4256 |
-| Ícones e dicas | `ICONE_FAMILIAS`: 2538 · `icone`: 2544 · `iconCell`: 2563 · `icUrl`: 2593 · `icEl`: 2818 · `icoEl`: 2599 · `na`: 2830 · `itemBox`: 2897 · `attachItemTip`: 2815 · `fillItemTip`: 2715 · `openItemMenu`: 2926 · `ligaDica`: 2777 · `ligaAcoes`: 2807 |
-| Menus e sessão | `da`: 3024 · `od`: 4803 · `sf`: 5026 |
-| Chefes | `ii`: 1799 · `ni`: 1681 · `ri`: 1715 · `cu`: 4706 · `bossGold`: 4668 · `bossLevel`: 150 · `BOSS_W`: 151 · `BOSS_MODS`: 159 · `DONS`: 174 · `CONJUNTO`: 201 · `modsDoEquipamento`: 212 · `PORTAL_HP`: 6428 · `BOSS_MOVES`: 6372 · `GOLPE_NOME`: 6396 · `BOSS_KIT`: 6402 · `bossMarcas`: 6425 · `portalBossHp`: 6430 · `portalBossDamage`: 6431 · `CHEFE_SHEETS`: 2270 |
-| Horda | `ip`: 6024 · `rp`: 6023 · `op`: 6093 · `sp`: 6103 · `HORDE`: 2303 · `ELITES`: 6156 · `DROP`: 6164 · `WAVE_COMBOS`: 6120 · `up`: 6135 · `cp`: 6113 · `em`: 6186 · `RUN_UPS`: 6205 · `tm`: 6207 · `PODERES`: 6232 · `BONUS`: 6263 · `ghostBonus`: 6434 · `ghostShare`: 6436 · `dm`: 6437 · `eh`: 8739 · `dh`: 9453 · `RunHud`: 9147 · `Controles`: 9086 · `TOQUE`: 2358 · `NITIDEZ`: 10516 · `caixaGfx`: 9022 · `atlasFormas`: 9044 |
-| Almas | `SOUL_RARITY`: 2319 · `SOUL_FORCA`: 2321 · `SOUL_ASPECTOS`: 2324 · `FUSAO_CUSTO`: 2335 · `SOUL_PRICE`: 2359 · `novaAlma`: 2346 · `soulSoma`: 2350 · `soulInfoText`: 2449 · `soulIconEl`: 2688 · `SOUL_TIPOS`: 2423 · `nivelHorda`: 2317 · `SANTA`: 6277 · `SERVO_GOLPES`: 2435 · `SOUL_POWER`: 2419 · `fillSoulTip`: 2394 |
-| Sprites | `PIXEL`: 468 · `PODER_FR`: 6257 · `HORDE_SKINS`: 2153 · `MON_ANIMS`: 2176 · `HERO`: 2461 · `heroUpdate`: 2520 · `uf`: 5627 |
+| Base e save | `f`: 106 · `p`: 236 · `_`: 292 · `b`: 357 · `chaveSlot`: 271 · `leSlot`: 277 · `gravaSlot`: 11045 · `vaiParaSlot`: 11038 · `abreJogos`: 11050 · `abreConfig`: 11124 · `versaoDoSite`: 10943 · `atualizaJogo`: 10954 |
+| Cidade e labirinto | `CITY_MAP`: 390 · `LAB_MAPA`: 441 · `LAB`: 501 · `P`: 512 · `R`: 529 · `NPCS`: 725 · `en`: 733 · `labTextura`: 849 · `trevasTextura`: 882 · `rn`: 904 · `np`: 5907 · `HubHud`: 5821 · `anda`: 6400 · `livrePerto`: 6389 |
+| Classes, skills e atributos | `tr`: 1019 · `nr`: 1020 · `rr`: 1181 · `ar`: 1194 · `sd`: 4975 · `lo`: 3880 · `dd`: 5030 · `ef`: 5043 · `tc`: 4134 · `is`: 3918 · `nc`: 4143 · `ARMA_DE`: 1003 · `armaDe`: 1004 · `CLASSES_ARMA`: 1001 |
+| Itens e loja | `or`: 1637 · `sr`: 1638 · `shopGen`: 1684 · `ITEM_POW`: 139 · `ITEM_COST`: 140 · `ITEM_PRICE`: 141 · `ITEM_W`: 142 · `itemPrice`: 228 · `sellValue`: 1734 · `ea`: 2055 · `al`: 4381 · `ul`: 4589 · `lc`: 4274 · `el`: 4307 · `tl`: 4318 · `il`: 4329 |
+| Ícones e dicas | `ICONE_FAMILIAS`: 2604 · `icone`: 2610 · `iconCell`: 2630 · `icUrl`: 2660 · `icEl`: 2885 · `icoEl`: 2666 · `na`: 2897 · `itemBox`: 2970 · `attachItemTip`: 2882 · `fillItemTip`: 2782 · `openItemMenu`: 2999 · `ligaDica`: 2844 · `ligaAcoes`: 2874 |
+| Menus e sessão | `da`: 3097 · `od`: 4876 · `sf`: 5101 |
+| Chefes | `ii`: 1860 · `ni`: 1742 · `ri`: 1776 · `cu`: 4779 · `bossGold`: 4741 · `bossLevel`: 151 · `BOSS_W`: 152 · `BOSS_MODS`: 160 · `DONS`: 175 · `CONJUNTO`: 202 · `modsDoEquipamento`: 213 · `PORTAL_HP`: 6507 · `GOLPE_ALVO`: 6512 · `BOSS_MOVES`: 6451 · `GOLPE_NOME`: 6475 · `BOSS_KIT`: 6481 · `bossMarcas`: 6504 · `portalBossHp`: 6509 · `portalBossDamage`: 6510 · `CHEFE_SHEETS`: 2335 |
+| Horda | `ip`: 6103 · `rp`: 6102 · `op`: 6172 · `sp`: 6182 · `HORDE`: 2371 · `ELITES`: 6235 · `DROP`: 6243 · `WAVE_COMBOS`: 6199 · `up`: 6214 · `cp`: 6192 · `em`: 6265 · `RUN_UPS`: 6284 · `tm`: 6286 · `PODERES`: 6311 · `BONUS`: 6342 · `ghostBonus`: 6515 · `ghostShare`: 6517 · `dm`: 6518 · `eh`: 8893 · `dh`: 9617 · `RunHud`: 9303 · `Controles`: 9240 · `TOQUE`: 2426 · `NITIDEZ`: 10699 · `caixaGfx`: 9176 · `atlasFormas`: 9198 |
+| Almas | `SOUL_RARITY`: 2387 · `SOUL_FORCA`: 2389 · `SOUL_ASPECTOS`: 2392 · `FUSAO_CUSTO`: 2403 · `SOUL_PRICE`: 2427 · `novaAlma`: 2414 · `soulSoma`: 2418 · `soulInfoText`: 2517 · `soulIconEl`: 2755 · `SOUL_TIPOS`: 2491 · `nivelHorda`: 2385 · `SANTA`: 6356 · `SERVO_GOLPES`: 2503 · `SOUL_POWER`: 2487 · `fillSoulTip`: 2462 |
+| Sprites | `PIXEL`: 486 · `PODER_FR`: 6336 · `HORDE_SKINS`: 2214 · `PORTE`: 2327 · `FOLHA_NOME`: 2367 · `MON_ANIMS`: 2237 · `HERO`: 2529 · `heroUpdate`: 2586 · `uf`: 5702 |
 
 <!-- LINHAS:FIM -->

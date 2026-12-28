@@ -22,11 +22,11 @@ function luta(qual,chefe,area,b,seed){
   for(let i=0;s.pontos>0&&i<200;i++){const h=sim.habsUso.filter(h=>h&&sim.temHab(h));RR()<.5&&h.length?sim.melhora('hab',h[Math.floor(RR()*h.length)].id):sim.melhora('atr',['forca','vigor','foco'][Math.floor(RR()*3)])}
   s.frag=Math.floor(area*.7);sim.recalc();sim.player.hp=sim.maxHp;s.frascos=3;
   const t=Object.values(C[V?'TELAS':'SALAS']).find(t=>V?t.chefe===chefe:t.objs.some(o=>o.chefe===chefe));
-  sim.entra(t.id,V?{x:0,y:200}:{x:t.W/2,y:14*32});let T=0,inp={},think=0;
+  sim.entra(t.id,V?{x:0,y:200}:{x:t.W/2,y:14*32});let T=0,inp={},think=0,gp=0;
   for(;T<300&&!sim.ended;T+=1/60){
     while(sim.fala)sim.fechaFala();
-    if(sim.flag('chefe-caiu:'+chefe))return{ok:1,T,hp:sim.player.hp/sim.maxHp,fr:s.frascos};
-    const p=sim.player,B=sim.enemies.find(m=>m.active&&m.totem)??sim.boss;inp={...inp,dash:false,ability:false,hab1:false,hab2:false,pulou:false,frasco:false};
+    if(sim.flag('chefe-caiu:'+chefe))return{ok:1,gp,T,hp:sim.player.hp/sim.maxHp,fr:s.frascos};
+    if(!gp&&sim.boss)gp=100*sim.boss.damage*sim.mods.incomingDamageMult/sim.maxHp;const p=sim.player,B=sim.enemies.find(m=>m.active&&m.totem)??sim.boss;inp={...inp,dash:false,ability:false,hab1:false,hab2:false,pulou:false,frasco:false};
     if((think-=1/60)<=0){think=.13+.12*RR();inp={ataca:true,frasco:p.hp<sim.maxHp*.4,ability:RR()<.3,hab1:RR()<.2,hab2:RR()<.2,moveX:0,moveY:0,pula:true};
       if(B){const dx=B.x-p.x,dy=B.y-p.y,d=Math.hypot(dx,dy)||1,w={arc:58,sweep:60,lash:110,bolt:190}[sim.weapon.kind]+B.radius*.5;let vx=0,vy=0;const k=d>w?1:-.6;vx+=dx/d*k-dy/d*.3;vy+=dy/d*k+dx/d*.3;
         for(const h of sim.hazards)if(!h.friendly&&h.t<h.tMax*.8&&(h.shape==='line'?1:1)){const m=h.shape==='line';if(sim.hazardHits(h,p.x,p.y,24)&&RR()<SK+.25){const ex=m?p.x-(h.x+Math.cos(h.ang)*0):p.x-h.x,ey=p.y-h.y;if(m){const s0=-ex*Math.sin(h.ang)+ey*Math.cos(h.ang);vx=-Math.sin(h.ang)*(s0<0?-1:1)*3;vy=Math.cos(h.ang)*(s0<0?-1:1)*3;if(!V&&Math.abs(Math.cos(h.ang))>.5)inp.pulou=h.t<.45}else{const l=Math.hypot(ex,ey)||1;vx=ex/l*3||3;vy=ey/l*3}if(h.t<.28&&RR()<SK)inp.dash=true}}
@@ -36,10 +36,10 @@ function luta(qual,chefe,area,b,seed){
         inp.miraX=B.x;inp.miraY=B.y;
       }else inp.moveX=T%2<1?.6:-.6}
     sim.step(1/60,inp);}
-  return{ok:0,T,b:sim.boss?sim.boss.hp/sim.boss.maxHp:1};}
+  return{ok:0,gp,T,b:sim.boss?sim.boss.hp/sim.boss.maxHp:1};}
 const {fork}=require('child_process');
 if(process.argv[2]==='-t'){const [q,c,a,L,g,cls]=process.argv.slice(3);const o=build(cls,+L,+g,{chefe:+g>=10?6:0}),r=[];for(let i=0;i<N;i++)r.push(luta(q,c,+a,o,i*71+9));const w=r.filter(x=>x.ok);
-  console.log(q.padEnd(8)+c.padEnd(9)+' nível '+String(L).padStart(2)+' equip '+String(g).padStart(2)+' '+cls.padEnd(9)+' vence '+w.length+'/'+N+' em '+(w.length?med(w.map(x=>x.T|0)):'-')+'s; sobra '+w.map(x=>Math.round(x.hp*100)+'%+'+x.fr).join(' ')+(w.length<N?' | chefe com '+r.filter(x=>!x.ok).map(x=>Math.round(x.b*100)+'%').join(' '):''));}
+  console.log(q.padEnd(8)+c.padEnd(9)+' nível '+String(L).padStart(2)+' equip '+String(g).padStart(2)+' '+cls.padEnd(9)+' vence '+w.length+'/'+N+' golpe '+Math.round(r[0].gp)+'% em '+(w.length?med(w.map(x=>x.T|0)):'-')+'s; sobra '+w.map(x=>Math.round(x.hp*100)+'%+'+x.fr).join(' ')+(w.length<N?' | chefe com '+r.filter(x=>!x.ok).map(x=>Math.round(x.b*100)+'%').join(' '):''));}
 else{const f=[];for(const [q,c,a] of [['vale','raiz',2],['vale','mare',3],['vale','brasa',4],['vale','sant',5],['castelo','armadura',2],['castelo','relogio',4],['castelo','morcego',5],['castelo','conde',6]].filter(x=>!process.env.SO||x[1]===process.env.SO||x[0]===process.env.SO))for(const [L,g,cl] of (process.env.TODAS?['vanguard','reaper','arcanist','templar','druid','hunter'].map(c=>[20,5,c]):[[1,0,'vanguard'],[8,2,'arcanist'],[20,5,'reaper'],[55,10,'vanguard'],[20,5,'druid']]))f.push([q,c,a,L,g,cl]);
   const p=()=>{const t=f.shift();t&&fork(__filename,['-t',...t.map(String)]).on('exit',p)};for(let i=0;i<4;i++)p();}
 `;

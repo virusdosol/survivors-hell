@@ -898,7 +898,7 @@ export function criaCastelo(G, base) {
     qtdFerramenta: (s) => (s.s.ferramenta ? Math.floor(s.s.cargas / ARMAS[s.s.ferramenta].custo) : null),
     legenda: [[`#ffb52e`, `Objetivo`], [`#7fe8ff`, `Santa`], [`#ff5a5a`, `Chefe`], [`#ffd86a`, `Baú`]],
     ajuda: `A e D andam · Espaço pula · S + Espaço desce · Shift desliza · J ou clique ataca (W mira para cima, S no ar golpeia para baixo) · Q, R e X habilidades · K arma secundária · T troca · C frasco · M mapa · P habilidades`,
-    ajudaToque: `Arraste à esquerda para andar e mirar. Pular segurado vai mais alto; para baixo e Pular desce da plataforma.`,
+    ajudaToque: `Arraste o direcional para andar e mirar. Pular segurado vai mais alto; para baixo e Pular desce da plataforma.`,
     bolsa: (s) => [
       [`cargas`, [`cel`, 98], `Cargas das armas secundárias: caem dos braseiros`, () => (NARM.some((a) => s.flag(`arma:${a}`)) ? `${s.s.cargas}/${s.s.cargasMax}` : null)],
       ...NARM.map((a) => [a, ARMAS[a].ico[0] === `icones` ? [`av`, `reliquia0`] : ARMAS[a].ico, `${ARMAS[a].nome}: ${ARMAS[a].txt} Custa ${ARMAS[a].custo}.`, () => (s.flag(`arma:${a}`) ? `` : null)]),
@@ -971,7 +971,7 @@ export function criaCastelo(G, base) {
       return h;
     }
     botoesExtra() {
-      return [{ id: `pula`, cls: `tq-pula`, nome: `Pular`, ico: G.icoEl(`glyph`, GLYPH.dash, 32), segura: !0 }];
+      return [{ id: `pula`, cls: `tq-pula`, nome: `Pular`, ico: G.acaoEl(`pular`), segura: !0 }];
     }
     readInput() {
       let JD = G.Phaser.Input.Keyboard.JustDown,

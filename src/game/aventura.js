@@ -24,7 +24,7 @@ const ATRIBUTOS = [
 export const TECLAS_HAB = [`Q`, `R`, `X`];
 
 export function criaAventura(G) {
-  const { dm, dh, RunHud, Phaser, Z, ia, icoEl, ligaDica, GLYPH, PODERES, PODER_IDX, tm, ch, ip, TOQUE, poeTxt, poeEst, poeCls, ta, folhaEl, BONUS_IMG } = G;
+  const { dm, dh, RunHud, Phaser, Z, ia, icoEl, ligaDica, GLYPH, GOLPE_ALVO, PODERES, PODER_IDX, tm, ch, ip, TOQUE, poeTxt, poeEst, poeCls, ta, folhaEl, BONUS_IMG } = G;
   const num = (v) => Math.round(v).toLocaleString(`pt-BR`);
 
   // ===== Simulação =====
@@ -188,7 +188,7 @@ export function criaAventura(G) {
       let e = this.escala,
         q = d.duro ? this.dureza : { hp: 1, dano: 1 },
         b = this.placeEnemy(`brute`, x, y, { hpMultiplier: (d.hp * e.hp * q.hp) / ip.brute.hp, damageMultiplier: (d.dano * e.dano * q.dano) / ip.brute.damage, speedMultiplier: d.vel ?? 1.5 });
-      this.setupBoss(b, d.n, d.nome, d.skin);
+      this.setupBoss(b, d.n, d.nome, d.skin, d.duro ? GOLPE_ALVO.final : GOLPE_ALVO.aventura);
       ((b.tinta = d.tinta ?? null), (b.minionSkin = d.servo ?? `skeleton`), (b.idChefe = d.id), (b.nomeGolpe = null));
       d.skin.startsWith(`chefe`) && (b.radius = 42);
       this.push({ type: `boss-spawn`, wave: this.wave, name: d.nome });
@@ -677,7 +677,7 @@ export function criaAventura(G) {
           item(`Continuar`, () => (s.paused = !1), `primary`),
           Z(`div`, { class: `lado-a-lado` }, item(`Inventário`, () => ((s.paused = !1), c.abreMochila())), item(`Mapa`, () => ((s.paused = !1), c.abreMapa()))),
           Z(`div`, { class: `lado-a-lado` }, item(s.def.nomeHabs ?? `Habilidades`, () => ((s.paused = !1), c.abreMapa(`habs`))), s.missoes ? item(`Missões`, () => ((s.paused = !1), c.abreMapa(`missoes`))) : ``),
-          G.botoesPref(c),
+          G.botaoConfig(c),
           item(`Voltar ao último ponto de descanso`, () => ((s.paused = !1), s.voltaAoPonto(), c.clearOverlay())),
           item(`Salvar e ir para a cidade`, () => c.irCidade()),
           Z(`p`, {}, `O progresso fica guardado; ao voltar, você começa no último ponto de descanso.`),
@@ -728,7 +728,7 @@ export function criaAventura(G) {
         { id: `ataca`, cls: `tq-ataca`, nome: `Atacar`, ico: icoEl(G.CLASS_WEAPON_FAM[s.classId], G.CLASS_ICO[s.classId] ?? 3, 32), segura: !0 },
         { id: `frasco`, cls: `tq-frasco`, nome: `Frasco`, ico: frascoEl(!1), aperta: fila(`frasco`) },
         { id: `ferramenta`, cls: `tq-ferra`, nome: `Usar`, ico: qualEl(s.def.icoFerramenta(s.s.ferramenta), 32), aperta: fila(`ferramenta`) },
-        { id: `troca`, cls: `tq-troca`, nome: `Trocar`, ico: icoEl(`hud`, 4, 32), aperta: fila(`troca`) },
+        { id: `troca`, cls: `tq-troca`, nome: `Trocar`, ico: G.acaoEl(`trocar`), aperta: fila(`troca`) },
       ];
     }
     // Recarga, quantidade e impedimento de cada botão.
@@ -863,6 +863,10 @@ export function criaAventura(G) {
     clareia(ms) {
       let cam = this.cameras.main;
       cam.fadeIn(ms, 0, 0, 0, (_, k) => k === 1 && this.time.delayedCall(0, () => cam.fadeEffect.isRunning || cam.fadeEffect.reset()));
+    }
+    salvaJa() {
+      this.guarda();
+      return !0;
     }
     irCidade(forca) {
       let s = this.sim;

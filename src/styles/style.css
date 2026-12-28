@@ -228,6 +228,9 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
 .abates{color:var(--texto)}
 .so-icone{display:flex;padding:5px;border:1px solid transparent;background:none;cursor:pointer;opacity:.8;pointer-events:auto}
 .so-icone .ico{width:26px;height:26px}
+.glifo svg{display:block;width:100%;height:100%;fill:currentColor}
+.so-icone,.hab{color:var(--osso)}
+.hab .glifo{width:32px!important;height:32px!important}
 @media (hover:hover){.so-icone:hover{opacity:1;border-color:var(--traco);background:var(--tinta)}}
 /* Botões de habilidade: fio de ouro quando pronto, sombra que gira na recarga, segundos no meio, custo ou carga em cima */
 .habs{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:10px}
@@ -302,6 +305,9 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
 #title-screen .entrada{position:absolute;left:0;right:0;bottom:max(3vh,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px}
 #title-screen .start{min-width:230px;min-height:54px;font:400 32px/1 Pirata,Cinzel,serif}
 #title-screen small{font-size:13px;color:var(--osso);text-shadow:var(--sombra)}
+#title-screen .atalhos{display:flex;gap:8px;margin:2px 0}
+#title-screen .atalhos button{min-height:38px;padding:0 16px;border:1px solid var(--ferro);background:var(--tinta);font-size:13px;cursor:pointer}
+@media (hover:hover){#title-screen .atalhos button:hover{border-color:var(--ouro)}}
 #title-screen .instalar{text-align:center;padding:0 16px;font-size:13px;color:var(--osso);text-shadow:var(--sombra);opacity:.85}
 #title-screen .instalar button{background:none;border:0;padding:8px 14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 #title-screen .instalar:empty,#title-screen .versao:empty{display:none}
@@ -318,7 +324,13 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
 .toque{--u:1.5px;--cell:clamp(44px,12.2vmin,56px);--dir:max(10px,env(safe-area-inset-right));--esq:max(8px,env(safe-area-inset-left));--baixo:max(8px,env(safe-area-inset-bottom));--cima:max(4px,env(safe-area-inset-top))}
 .toque .canto-esq,.toque .hub-eu{left:var(--esq);top:var(--cima)}
 .toque .canto-dir,.toque .hub-dir{right:var(--dir);top:var(--cima)}
-.toque .so-icone{padding:8px}
+.toque .so-icone{padding:9px;border:1px solid var(--ferro);border-radius:50%;background:var(--tinta);opacity:1}
+.toque .so-icone .ico{width:22px!important;height:22px!important}
+.toque .so-cidade,.toque .run-hud .st{display:none}
+.toque .canto-dir{display:grid;grid-template-columns:auto auto;gap:4px 12px;justify-items:end}
+.toque .canto-dir .botoes{grid-column:1/-1}
+.toque .canto-dir .ouro{font-size:13px;gap:4px;text-shadow:var(--sombra)}
+.toque .canto-dir .ouro .ico{width:16px;height:16px}
 .toque .vida{width:200px}
 .toque .topo{top:var(--cima)}
 .toque .horda{font-size:26px}
@@ -336,49 +348,60 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
 .toque .mini{right:var(--dir);bottom:auto;top:52px;max-width:34vw}
 .controles{position:fixed;inset:0;z-index:12;pointer-events:none}
 .joy-area{position:absolute;left:0;bottom:0;width:46%;height:72%;pointer-events:auto;touch-action:none}
-.joy{position:absolute;left:calc(var(--esq) + 74px);bottom:calc(var(--baixo) + 14px);top:auto;width:124px;height:124px;margin:0 0 0 -62px;border:1px solid var(--traco);border-radius:50%;background:radial-gradient(circle,transparent 58%,rgba(12,8,15,.5) 59%);opacity:.5}
+.joy{transition:opacity .2s;position:absolute;left:calc(var(--esq) + 74px);bottom:calc(var(--baixo) + 14px);top:auto;width:124px;height:124px;margin:0 0 0 -62px;border:1px solid var(--traco);border-radius:50%;background:radial-gradient(circle,transparent 58%,rgba(12,8,15,.5) 59%);opacity:.42}
 .joy.viva{margin:-62px 0 0 -62px;opacity:.9}
 .manche{position:absolute;left:34px;top:34px;width:54px;height:54px;border:1px solid var(--ouro);border-radius:50%;background:rgba(40,26,34,.86)}
-/* Botões de toque: --x e --y são o centro, medidos do canto de baixo à direita; formam um arco em volta do principal */
-.tq{--d:56px;--x:0px;--y:0px;--falta:0deg;position:absolute;right:calc(var(--dir) + var(--x) - var(--d)/2);bottom:calc(var(--baixo) + var(--y) - var(--d)/2);display:flex;align-items:center;justify-content:center;width:var(--d);height:var(--d);border:1px solid var(--ferro);border-radius:50%;background:var(--tinta);box-shadow:0 0 0 1px #07050b;pointer-events:auto;touch-action:none}
-.tq .ico{width:55%;height:55%;object-fit:contain;opacity:.7}
-.tq.pronta{border-color:var(--traco)}
-.tq.habilidade.pronta,.run-hud:not(.av-hud) .tq-q.pronta{border-color:var(--ouro)}
-.tq.pronta .ico,.tq-r .ico,.tq-e .ico,.tq-acao .ico,.tq-ataca .ico,.tq-troca .ico,.tq-pula .ico,.controles>.tq-esquiva:only-of-type .ico{opacity:1}
-.tq:has(.vazio){display:none}
-.tq small{display:none}
-.tq .qtd{right:4px;top:-3px;font-size:13px}
-.tq-sombra{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(5,3,7,.8) var(--falta),transparent 0)}
-.tq.apertado{transform:scale(.93);border-color:var(--ouro);background:rgba(70,42,40,.9)}
-.tq-esquiva{--d:84px;--x:50px;--y:56px}
-.tq-q{--d:68px;--x:146px;--y:59px}
-.tq-f{--d:56px;--x:117px;--y:125px}
-.tq-r{--d:56px;--x:50px;--y:152px}
-.tq-e{--d:56px;--x:200px;--y:123px}
-.av-hud .tq-ataca{--d:86px;--x:50px;--y:56px}
-.av-hud .tq-esquiva{--d:62px;--x:152px;--y:49px}
-.av-hud .tq-h0{--d:54px;--x:142px;--y:113px}
-.av-hud .tq-h1{--d:54px;--x:99px;--y:152px}
-.av-hud .tq-h2{--d:54px;--x:42px;--y:164px}
-.av-hud .tq-ferra{--d:50px;--x:211px;--y:96px}
-.av-hud .tq-frasco{--d:50px;--x:188px;--y:149px}
-.av-hud .tq-f{--d:50px;--x:148px;--y:190px}
-.av-hud .tq-troca{--d:38px;--x:259px;--y:100px}
-.av-hud .tq-e{--d:54px;--x:215px;--y:36px}
-.av-hud .controles:has(.tq-pula) .tq-pula{--d:70px;--x:150px;--y:49px}
-.av-hud .controles:has(.tq-pula) .tq-h0{--d:54px;--x:137px;--y:124px}
-.av-hud .controles:has(.tq-pula) .tq-h1{--d:54px;--x:91px;--y:158px}
-.av-hud .controles:has(.tq-pula) .tq-h2{--d:54px;--x:35px;--y:165px}
-.av-hud .controles:has(.tq-pula) .tq-esquiva{--d:56px;--x:221px;--y:41px}
-.av-hud .controles:has(.tq-pula) .tq-ferra{--d:50px;--x:215px;--y:103px}
-.av-hud .controles:has(.tq-pula) .tq-frasco{--d:50px;--x:191px;--y:155px}
-.av-hud .controles:has(.tq-pula) .tq-f{--d:50px;--x:151px;--y:195px}
-.av-hud .controles:has(.tq-pula) .tq-troca{--d:38px;--x:263px;--y:109px}
-.av-hud .controles:has(.tq-pula) .tq-e{--d:54px;--x:288px;--y:44px}
-.tq-acao{right:calc(var(--dir) + 108px);bottom:calc(var(--baixo) + 26px);width:auto;min-width:150px;height:52px;padding:0 18px;gap:10px;border-color:var(--ouro);border-radius:0;background:#6c1721}
-.tq-acao .tq-sombra{display:none}
-.tq-acao small{display:block;font-size:13px;font-weight:700;color:#fff1d6;white-space:nowrap}
-.tq-acao .ico{width:24px;height:24px}
+/* Botões de toque. --x e --y são o centro, medidos do canto de baixo do lado das ações. O maior é a ação principal;
+   em volta ficam as habilidades (ouro) e, mais longe, o que se usa de vez em quando (ferro). O nome vai embaixo. */
+.tqs{position:absolute;inset:0;pointer-events:none;transform-origin:calc(100% - var(--dir)) calc(100% - var(--baixo))}
+.botao-p .tqs{transform:scale(.86)}
+.botao-g .tqs{transform:scale(1.14)}
+.tq{--d:54px;--x:0px;--y:0px;--falta:0deg;--aro:var(--traco);position:absolute;right:calc(var(--dir) + var(--x) - var(--d)/2);bottom:calc(var(--baixo) + var(--y) - var(--d)/2);display:flex;align-items:center;justify-content:center;width:var(--d);height:var(--d);border:2px solid var(--ferro);border-radius:50%;background:radial-gradient(circle at 50% 34%,#2b1f28,#120c14 72%);box-shadow:0 0 0 2px #07050b,0 3px 8px #0009;color:var(--osso);pointer-events:auto;touch-action:none}
+.tq .ico{width:58%;height:58%;object-fit:contain;opacity:.55}
+.tq .glifo{width:54%!important;height:54%!important}
+.tq.pronta,.tq-e,.tq-acao,.tq-ataca,.tq-troca,.tq-pula,.tq-r{border-color:var(--aro)}
+.tq.pronta .ico,.tq-r .ico,.tq-e .ico,.tq-acao .ico,.tq-ataca .ico,.tq-troca .ico,.tq-pula .ico,.hub-hud~.controles .tq-esquiva .ico{opacity:1}
+.tq-q,.tq.habilidade{--aro:var(--ouro)}
+.tq:has(.vazio),.tq.presa{display:none}
+.tq small{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);font-size:10px;font-weight:700;line-height:1;letter-spacing:.02em;color:var(--osso);text-shadow:var(--sombra);white-space:nowrap;pointer-events:none}
+.tq .qtd{right:-3px;top:-5px;min-width:19px;padding:0 4px;border:1px solid var(--ferro);border-radius:9px;background:#120c13;font-size:11px;line-height:16px;text-align:center}
+.tq .qtd:empty{display:none}
+.tq-sombra{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(5,3,7,.82) var(--falta),transparent 0)}
+.tq.apertado{scale:.92;border-color:var(--ouro);background:#4a2a28}
+/* ação principal: atacar nas aventuras, esquivar na expedição e na cidade */
+.tq-esquiva,.av-hud .tq-ataca{--d:78px;--x:46px;--y:62px}
+.av-hud .tq-ataca,.run-hud:not(.av-hud) .tq-esquiva,.hub-hud~.controles .tq-esquiva{--aro:#c98a48;background:radial-gradient(circle at 50% 34%,#8a2430,#4a0f18 74%)}
+.tq-q{--d:64px;--x:134px;--y:56px}
+.tq-r{--x:46px;--y:150px}
+.tq-f{--x:124px;--y:138px}
+.av-hud .tq-esquiva{--d:62px;--x:134px;--y:54px}
+.av-hud .tq-h0{--x:124px;--y:136px}
+.av-hud .tq-h1{--x:46px;--y:152px}
+.av-hud .tq-h2{--x:198px;--y:124px}
+.av-hud .tq-ferra{--d:50px;--x:212px;--y:48px}
+.av-hud .tq-troca{--d:30px;--x:238px;--y:74px;z-index:1}
+.av-hud .tq-frasco{--d:50px;--x:282px;--y:48px}
+.av-hud .tq-f{--d:50px;--x:192px;--y:200px}
+.tq-troca small{display:none}
+.av-hud .tqs:has(.tq-pula) .tq-pula{--d:66px;--x:134px;--y:56px}
+.av-hud .tqs:has(.tq-pula) .tq-esquiva{--d:54px;--x:208px;--y:50px}
+.av-hud .tqs:has(.tq-pula) .tq-ferra{--x:276px;--y:48px}
+.av-hud .tqs:has(.tq-pula) .tq-troca{--x:302px;--y:74px}
+.av-hud .tqs:has(.tq-pula) .tq-frasco{--x:268px;--y:122px}
+/* o que dá para fazer aqui e agora: placa vermelha com o nome da ação, sempre no mesmo lugar */
+.tq-acao,.tq-e{right:calc(var(--dir) + var(--px,100px));bottom:calc(var(--baixo) + var(--py,34px));width:auto;height:50px;min-width:120px;max-width:min(230px,46vw);padding:0 16px 0 12px;gap:9px;--aro:var(--ouro);border-radius:3px;background:linear-gradient(#8a2430,#5a131d)}
+.run-hud .tq-e{--px:184px}
+.av-hud .tq-e{--px:330px}
+.av-hud .tqs:has(.tq-pula) .tq-e{--px:326px}
+.tq-acao .tq-sombra,.tq-e .tq-sombra,.tq-e .seg,.tq-e .qtd,.tq-acao .seg,.tq-acao .qtd{display:none}
+.tq-acao small,.tq-e small{position:static;transform:none;overflow:hidden;font-size:13px;line-height:1.15;text-overflow:ellipsis;color:#fff1d6}
+.tq-acao .glifo,.tq-e .glifo{flex:none;width:24px!important;height:24px!important}
+/* canhoto: ações à esquerda, direcional à direita */
+.canhoto .tqs{transform-origin:var(--esq) calc(100% - var(--baixo))}
+.canhoto .tq{right:auto;left:calc(var(--esq) + var(--x) - var(--d)/2)}
+.canhoto .tq-acao,.canhoto .tq-e{left:calc(var(--esq) + var(--px,100px))}
+.canhoto .joy-area{left:auto;right:0}
+.canhoto .joy{left:calc(100% - var(--dir) - 74px)}
 
 /* menus em tela cheia, com botões do tamanho do dedo */
 .toque .panel{width:100vw;height:100dvh;max-height:none;padding:var(--cima) var(--dir) var(--baixo) var(--esq);border:0;box-shadow:none}
@@ -429,20 +452,21 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
   .toque .canto-esq .selos{position:relative;z-index:1}
   .toque .joy-area{height:52%}
   .toque .joy{bottom:calc(var(--baixo) + 44px)}
-  .tq{margin-bottom:22px}
-  .tq-e{--x:60px;--y:220px}
-  .av-hud .tq-ferra{--d:50px;--x:184px;--y:161px}
-  .av-hud .tq-frasco{--d:50px;--x:143px;--y:199px}
-  .av-hud .tq-f{--d:50px;--x:91px;--y:221px}
-  .av-hud .tq-troca{--d:38px;--x:212px;--y:202px}
-  .av-hud .tq-e{--d:54px;--x:32px;--y:246px}
-  .av-hud .controles:has(.tq-pula) .tq-esquiva{--d:56px;--x:205px;--y:131px}
-  .av-hud .controles:has(.tq-pula) .tq-ferra{--d:50px;--x:169px;--y:180px}
-  .av-hud .controles:has(.tq-pula) .tq-frasco{--d:50px;--x:125px;--y:211px}
-  .av-hud .controles:has(.tq-pula) .tq-f{--d:50px;--x:74px;--y:226px}
-  .av-hud .controles:has(.tq-pula) .tq-troca{--d:38px;--x:204px;--y:216px}
-  .av-hud .controles:has(.tq-pula) .tq-e{--d:54px;--x:32px;--y:246px}
-  .tq-acao{right:calc(var(--dir) + 8px);bottom:calc(var(--baixo) + 116px)}
+  .tq{margin-bottom:20px}
+  .run-hud .tq-e,.av-hud .tqs:has(.tq-pula) .tq-e,.av-hud .tq-e{--px:0px;--py:200px}
+  .av-hud .tqs .tq-e{--py:262px}
+  .av-hud .tq-h0{--x:122px;--y:138px}
+  .av-hud .tq-h2{--x:190px;--y:186px}
+  .av-hud .tq-ferra{--x:116px;--y:216px}
+  .av-hud .tq-troca{--x:142px;--y:242px}
+  .av-hud .tq-frasco{--x:46px;--y:230px}
+  .av-hud .tq-f{--x:190px;--y:262px}
+  .av-hud .tqs:has(.tq-pula) .tq-esquiva{--x:196px;--y:112px}
+  .av-hud .tqs:has(.tq-pula) .tq-h0{--x:122px;--y:138px}
+  .av-hud .tqs:has(.tq-pula) .tq-ferra{--x:116px;--y:216px}
+  .av-hud .tqs:has(.tq-pula) .tq-troca{--x:142px;--y:242px}
+  .av-hud .tqs:has(.tq-pula) .tq-frasco{--x:46px;--y:230px}
+  .tq-acao{--px:0px;--py:148px}
   .toque .mini{max-width:44vw}
   .toque .cartas{flex-direction:column;width:94vw}
   .toque .carta{flex-direction:row;gap:14px;width:100%;min-height:104px;padding:6px 10px;text-align:left}
@@ -550,7 +574,6 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
 .toque .av-hud .topo .tempo{font-size:12px}
 .toque .av-hud.falando .controles{opacity:0}
 .toque .av-hud.falando{pointer-events:auto}
-.toque .tq-pula .ico{transform:rotate(-90deg)}
 .toque .livro{width:min(720px,96vw);max-height:97dvh}
 .toque .livro .aba{min-height:42px;padding:6px 14px}
 .toque .mais{min-width:44px;height:44px}
@@ -590,3 +613,35 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
 .creditos-painel p{margin:0 0 16px;padding-top:12px;border-top:1px solid #ffffff1f}
 .creditos-painel b,.creditos-painel small{display:block}
 .creditos-painel a{display:inline-block;padding:6px 0;color:inherit}
+
+/* Configurações e jogos salvos */
+.na-entrada{z-index:10001}
+.cfg-aviso{min-height:2.6em}
+.cfg-conta{display:flex;align-items:center;gap:14px;padding:4px 0 8px}
+.cfg-conta>:not(.figura){flex:1;min-width:0}
+.cfg-conta input{display:block;width:100%;max-width:260px;height:40px;margin-bottom:4px;padding:0 10px;border:1px solid var(--ferro);background:var(--fundo);color:var(--osso);font:400 16px Cinzel,Georgia,serif;-webkit-user-select:text;user-select:text}
+.cfg-conta small,.slot-jogo small{font-size:12px;color:var(--fraco)}
+.cfg-botoes{display:flex;flex-wrap:wrap;gap:6px}
+.cfg-botoes .btn{flex:1 1 130px}
+.cfg-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;border-top:1px solid #2b212a;font-size:14px}
+.cfg-ops{display:flex;flex:none;border:1px solid var(--ferro)}
+.cfg-ops button{min-width:52px;height:34px;padding:0 10px;border:0;background:none;color:var(--fraco);font-size:13px;cursor:pointer}
+.cfg-ops .on{background:#6c1721;color:#fff1d6}
+.toque .cfg-ops button{height:40px}
+.panel-body .cfg-versao{margin:14px 0 0;font-size:11px}
+.slots{display:flex;flex-direction:column;gap:5px}
+.slot-jogo{display:flex;align-items:center;gap:10px;min-height:60px;padding:5px 10px;border:1px solid #2b212a;background:#1a131a}
+.slot-jogo.em-uso{border-color:var(--ouro)}
+.slot-jogo .num{flex:none;width:20px;font:400 22px/1 Pirata,Cinzel,serif;text-align:center;color:var(--ouro)}
+.slot-jogo .quem{flex:1 1 150px;min-width:0}
+.slot-jogo .quem strong{display:block;overflow:hidden;font:400 20px/1.15 Pirata,Cinzel,serif;color:var(--osso);text-overflow:ellipsis;white-space:nowrap}
+.slot-jogo.vago strong{color:var(--fraco)}
+.slot-jogo .acoes{display:flex;gap:5px}
+.slot-jogo .btn{padding:0 11px;font-size:12px;white-space:nowrap}
+.slot-jogo .btn-primary{min-width:88px}
+@media (max-width:620px){
+  .slot-jogo:not(.vago){flex-wrap:wrap}
+  .slot-jogo.vago .quem{flex-basis:0}
+  .slot-jogo:not(.vago) .acoes{width:100%}
+  .slot-jogo:not(.vago) .acoes .btn{flex:1}
+}

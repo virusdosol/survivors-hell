@@ -11,16 +11,16 @@ MAPA = RAIZ / "MAPA-DO-CODIGO.md"
 INI, FIM = "<!-- LINHAS:INICIO -->", "<!-- LINHAS:FIM -->"
 
 GRUPOS = {
-    "Base e save": "f p _ b versaoDoSite atualizaJogo",
+    "Base e save": "f p _ b chaveSlot leSlot gravaSlot vaiParaSlot abreJogos abreConfig versaoDoSite atualizaJogo",
     "Cidade e labirinto": "CITY_MAP LAB_MAPA LAB P R NPCS en labTextura trevasTextura rn np HubHud anda livrePerto",
-    "Classes, skills e atributos": "tr nr rr ar sd lo dd ef tc is nc ARMA_DE armaDe",
+    "Classes, skills e atributos": "tr nr rr ar sd lo dd ef tc is nc ARMA_DE armaDe CLASSES_ARMA",
     "Itens e loja": "or sr shopGen ITEM_POW ITEM_COST ITEM_PRICE ITEM_W itemPrice sellValue ea al ul lc el tl il",
     "Ícones e dicas": "ICONE_FAMILIAS icone iconCell icUrl icEl icoEl na itemBox attachItemTip fillItemTip openItemMenu ligaDica ligaAcoes",
     "Menus e sessão": "da od sf",
-    "Chefes": "ii ni ri cu bossGold bossLevel BOSS_W BOSS_MODS DONS CONJUNTO modsDoEquipamento PORTAL_HP BOSS_MOVES GOLPE_NOME BOSS_KIT bossMarcas portalBossHp portalBossDamage CHEFE_SHEETS",
+    "Chefes": "ii ni ri cu bossGold bossLevel BOSS_W BOSS_MODS DONS CONJUNTO modsDoEquipamento PORTAL_HP GOLPE_ALVO BOSS_MOVES GOLPE_NOME BOSS_KIT bossMarcas portalBossHp portalBossDamage CHEFE_SHEETS",
     "Horda": "ip rp op sp HORDE ELITES DROP WAVE_COMBOS up cp em RUN_UPS tm PODERES BONUS ghostBonus ghostShare dm eh dh RunHud Controles TOQUE NITIDEZ caixaGfx atlasFormas",
     "Almas": "SOUL_RARITY SOUL_FORCA SOUL_ASPECTOS FUSAO_CUSTO SOUL_PRICE novaAlma soulSoma soulInfoText soulIconEl SOUL_TIPOS nivelHorda SANTA SERVO_GOLPES SOUL_POWER fillSoulTip",
-    "Sprites": "PIXEL PODER_FR HORDE_SKINS MON_ANIMS HERO heroUpdate uf",
+    "Sprites": "PIXEL PODER_FR HORDE_SKINS PORTE FOLHA_NOME MON_ANIMS HERO heroUpdate uf",
 }
 
 

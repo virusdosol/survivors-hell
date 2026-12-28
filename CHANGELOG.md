@@ -8,8 +8,29 @@
 - A tecla E alcança um pouco mais longe.
 
 ### Um herói para cada classe e gênero
-- As seis classes têm desenho próprio, no masculino e no feminino, com andar e golpe nas quatro direções. A escolha mostra as figuras. Os moradores do Vale também ganharam desenho próprio.
-- Artes gratuitas do Liberated Pixel Cup, com os autores no botão **Créditos** da tela de entrada.
+- Sete classes com desenho próprio, no masculino e no feminino, com andar e golpe. As figuras vêm do Battle for Wesnoth, nas formas mais fortes de cada unidade, com a cabeça do tamanho da dos moradores da cidade. Elas olham para a esquerda e para a direita.
+- Os moradores do Vale também ganharam desenho próprio. Os autores estão no botão **Créditos** da tela de entrada.
+
+### Paladino, a classe montada
+- Já vem liberado. Anda a cavalo e ganha velocidade enquanto não para (galope); a lança atravessa os inimigos em linha.
+- Q: Carga Montada, que atropela quem está no caminho. R: Empinar, que atinge tudo em volta.
+- No Castelo tem três habilidades próprias: Galopada, Empinar e Lanças.
+
+### Jogos salvos e configurações
+- Dez slots para começar jogos novos com outra classe, gênero e caminho: jogar, salvar agora, copiar para outro slot e excluir, sempre com confirmação. O progresso que já existia fica no slot 1.
+- Menu de configurações na cidade, na pausa e na tela de entrada: nome do jogo, cópia do progresso em arquivo (para levar a outro aparelho) e como restaurá-la, economia de bateria, tremor da tela, FPS e, no celular, tamanho e lado dos botões.
+
+### Celular
+- Ícones novos e legíveis para pegar, falar, pular, esquivar, mochila, pausa e os outros, com o nome embaixo de cada botão.
+- Botões agrupados por uso: a ação principal é a maior e vermelha, as habilidades têm aro de ouro. O que dá para fazer ali na hora aparece numa placa vermelha com o nome da ação.
+- Saíram da tela dano, crítico, o atalho da cidade (está na pausa) e as habilidades ainda bloqueadas.
+
+### Chefes tiram mais vida
+- Cada golpe agora tira uma parte parecida da vida do herói, mesmo com equipamento forte: de 11 a 22% nos portões (antes 3 a 15%), de 7 a 21% nas hordas e de 10 a 18% nas aventuras.
+
+### Monstros
+- Limo, morcego e rato menores; esqueleto e goblin maiores. Limo grande, só o chefe de horda.
+- Corrigido: no jogo publicado, alguns monstros apareciam como um quadrado com um X verde.
 
 ### Cenário mais limpo
 - Pisos, muros, árvores, pedras e móveis trocados por um conjunto só, sem o ruído de antes, na cidade, no labirinto, nas arenas, no Vale e no Castelo.
@@ -23,7 +44,7 @@
 
 ### Cada mundo com as próprias habilidades
 - As melhorias, os poderes e as almas da expedição agora só agem na expedição. Entre os mundos e a cidade passam só equipamento, moedas e XP de classe.
-- **Castelo Carmesim:** três habilidades próprias para cada uma das seis classes (Q, R e X), que se abrem nos níveis 1, 3 e 6. Os achados do castelo viram selos passivos.
+- **Castelo Carmesim:** três habilidades próprias para cada classe (Q, R e X), que se abrem nos níveis 1, 3 e 6. Os achados do castelo viram selos passivos.
 - **Vale das Runas:** cinco poderes de runa com barra de energia; você escolhe quais ficam nos três botões.
 - Cada nível da aventura dá 1 ponto para habilidades, Força, Vigor ou Foco, que pode ser redistribuído. Jogos salvos são convertidos sozinhos, com os pontos dos níveis já ganhos.
 

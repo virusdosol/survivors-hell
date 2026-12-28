@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Testa os jogos salvos e as configurações num navegador: save antigo vira o slot 1, jogo novo, trocar, copiar,
+excluir, baixar e restaurar cópia, salvar no meio da expedição e os botões do celular.
+
+Uso: python tools/testar_saves.py   (precisa do Playwright; CHROMIUM=/caminho usa outro navegador)
+"""
+import functools
+import http.server
+import json
+import os
+import pathlib
+import tempfile
+import threading
+
+from playwright.sync_api import sync_playwright
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+CHAVE = "cidade-2-5d:profile"
+
+
+class Quieto(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+
+def main():
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quieto, directory=str(RAIZ)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_port}/dev.html?debug=1"
+    with sync_playwright() as pw:
+        nav = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+        pg = nav.new_page(viewport={"width": 1100, "height": 700})
+        erros = []
+        pg.on("pageerror", lambda e: erros.append(str(e)))
+
+        def cidade():
+            pg.wait_for_function("window.__game?.scene?.isActive('CityScene')", timeout=60000)
+            pg.wait_for_timeout(300)
+
+        def perfil():
+            return pg.evaluate("window.__survivors.store.getProfile()")
+
+        def slot(n):
+            return pg.evaluate("k => JSON.parse(localStorage.getItem(k))", CHAVE + (f":{n}" if n > 1 else ""))
+
+        def linha(n):
+            return pg.locator(".slot-jogo").nth(n - 1)
+
+        def jogos():
+            pg.locator(".so-icone[title='Configurações']").click()
+            pg.get_by_role("button", name="Jogos salvos").click()
+
+        def cria(genero, classe):
+            pg.get_by_text(genero, exact=True).click()
+            pg.locator(".option", has_text=classe).click()
+            cidade()
+
+        def confirma(texto):
+            pg.locator(".pergunta").get_by_role("button", name=texto).click()
+
+        # quem já jogava (save da chave antiga) continua no slot 1
+        pg.goto(url)
+        pg.locator(".start").click()
+        cria("Masculino", "Vanguarda")
+        pg.evaluate("window.__survivors.store.update(p => ({ ...p, bankGold: 777, profileLevel: 9 }))")
+        pg.evaluate("localStorage.removeItem('survivors:slot')")
+        pg.reload()
+        assert "Vanguarda · nível 9" in pg.locator("#title-screen .entrada > small").inner_text()
+
+        # da tela de entrada, começa outro jogo no slot 4 com outra classe
+        pg.get_by_role("button", name="Jogos salvos").click()
+        assert pg.locator(".slot-jogo").count() == 10
+        linha(4).get_by_role("button", name="Novo jogo").click()
+        cria("Feminino", "Paladino")
+        assert (perfil()["classId"], perfil()["bankGold"]) == ("paladin", 0)
+        assert slot(1)["bankGold"] == 777, "o jogo novo mexeu no slot 1"
+
+        # nome, salvar agora, copiar para o 5 e excluir o 5
+        pg.evaluate("window.__survivors.store.update(p => ({ ...p, bankGold: 50 }))")
+        pg.locator(".so-icone[title='Configurações']").click()
+        pg.locator(".cfg-conta input").fill("Dona Lança")
+        pg.locator(".cfg-conta input").blur()
+        pg.get_by_role("button", name="Jogos salvos").click()
+        assert "Dona Lança" in linha(4).inner_text()
+        linha(4).get_by_role("button", name="Salvar agora").click()
+        linha(5).get_by_role("button", name="Salvar aqui").click()
+        assert slot(5)["bankGold"] == 50
+        linha(5).get_by_role("button", name="Excluir").click()
+        confirma("Cancelar")
+        assert slot(5), "cancelar apagou o slot"
+        linha(5).get_by_role("button", name="Excluir").click()
+        confirma("Excluir")
+        pg.wait_for_function("k => localStorage.getItem(k) === null", arg=CHAVE + ":5")
+
+        # volta ao slot 1 com um clique e vai ao 4 do meio de uma expedição, que fica guardada
+        linha(1).get_by_role("button", name="Jogar").click()
+        pg.wait_for_function("window.__survivors?.store.getProfile().bankGold === 777", timeout=60000)
+        cidade()
+        pg.evaluate("window.__survivors.session.startExpedition(3)")
+        pg.wait_for_function("window.__game.scene.getScene('expedition')?.sim?.elapsed > 0.5")
+        pg.keyboard.press("Escape", delay=150)
+        pg.locator(".menu-pausa").get_by_role("button", name="Configurações").click()
+        t0 = pg.evaluate("window.__game.scene.getScene('expedition').sim.elapsed")
+        pg.wait_for_timeout(400)
+        assert pg.evaluate("window.__game.scene.getScene('expedition').sim.elapsed") == t0, "o jogo andou com as configurações abertas"
+        pg.keyboard.press("Escape", delay=150)
+        pg.wait_for_selector(".menu-pausa")
+        pg.locator(".menu-pausa").get_by_role("button", name="Configurações").click()
+        pg.get_by_role("button", name="Jogos salvos").click()
+        linha(4).get_by_role("button", name="Jogar").click()
+        pg.wait_for_function("window.__survivors?.store.getProfile().classId === 'paladin'", timeout=60000)
+        cidade()
+        assert slot(1)["pendingRun"]["wave"] == 3, "a expedição do slot 1 se perdeu"
+
+        # cópia em arquivo: baixa, muda o ouro, restaura
+        pg.locator(".so-icone[title='Configurações']").click()
+        with pg.expect_download() as d:
+            pg.get_by_role("button", name="Baixar cópia").click()
+        arq = pathlib.Path(tempfile.mkdtemp()) / "copia.json"
+        d.value.save_as(arq)
+        assert json.loads(arq.read_text())["nome"] == "Dona Lança"
+        ruim = arq.with_name("ruim.json")
+        ruim.write_text('{"a":1}')
+        with pg.expect_file_chooser() as f:
+            pg.get_by_role("button", name="Restaurar cópia").click()
+        f.value.set_files(str(ruim))
+        pg.get_by_text("não é uma cópia").wait_for()
+        pg.evaluate("window.__survivors.store.update(p => ({ ...p, bankGold: 1 }))")
+        with pg.expect_file_chooser() as f:
+            pg.get_by_role("button", name="Restaurar cópia").click()
+        f.value.set_files(str(arq))
+        confirma("Restaurar")
+        pg.wait_for_function("window.__survivors?.store.getProfile().bankGold === 50", timeout=60000)
+        cidade()
+
+        # excluir o jogo em uso não pode regravá-lo na saída
+        jogos()
+        linha(4).get_by_role("button", name="Excluir").click()
+        confirma("Excluir")
+        pg.locator("#title-screen .start").wait_for(timeout=60000)
+        assert pg.locator("#title-screen .start").inner_text() == "Jogar"
+        assert slot(4) is None or not slot(4).get("gender"), "o slot excluído voltou"
+
+        # celular: configurações dos botões e nada saindo da tela
+        ctx = nav.new_context(viewport={"width": 844, "height": 390}, has_touch=True, is_mobile=True)
+        cel = ctx.new_page()
+        cel.on("pageerror", lambda e: erros.append(str(e)))
+        cel.goto(url + "&celular=1")
+        cel.locator(".start").tap()
+        cel.get_by_text("Masculino", exact=True).tap()
+        cel.locator(".option", has_text="Paladino").tap()
+        cel.wait_for_function("window.__game?.scene?.isActive('CityScene')", timeout=60000)
+        cel.locator(".so-icone[title='Configurações']").tap()
+        cel.get_by_role("button", name="Grande").tap()
+        cel.get_by_role("button", name="Esquerdo").tap()
+        cel.keyboard.press("Escape")
+        cel.evaluate("window.__survivors.session.startAventura('castelo')")
+        cel.wait_for_function("window.__game.scene.getScene('castelo')?.hud?.controles")
+        cel.wait_for_timeout(500)
+        for w, h in ((844, 390), (390, 844)):
+            cel.set_viewport_size({"width": w, "height": h})
+            cel.wait_for_timeout(250)
+            fora = cel.evaluate("""() => [...document.querySelectorAll('.tq')].filter(e => e.offsetParent && !e.classList.contains('some')).map(e => [e.className, e.getBoundingClientRect()]).filter(([, r]) => r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight).map(([c]) => c)""")
+            assert not fora, f"botões fora da tela em {w}x{h}: {fora}"
+            meio = cel.evaluate("(() => { let r = document.querySelector('.tq-ataca').getBoundingClientRect(); return (r.left + r.right) / 2 / innerWidth })()")
+            assert meio < 0.5, "o modo canhoto não mudou o lado"
+        nav.close()
+        assert not erros, erros
+    srv.shutdown()
+    print("OK: dez jogos salvos (novo, trocar, copiar, excluir, cópia em arquivo) e configurações funcionam, no computador e no celular.")
+
+
+if __name__ == "__main__":
+    main()

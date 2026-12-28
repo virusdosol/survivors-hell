@@ -12,8 +12,9 @@ A tela de entrada do jogo tem um botão **Créditos** com estes nomes; não o re
 
 | Arte | Autores | Licença | Onde está |
 |---|---|---|---|
-| Heróis das seis classes e moradores do Vale | [Battle for Wesnoth](https://github.com/wesnoth/wesnoth): Francisco Muñoz (fmunoz), Richard Kettering (Jetrel), Emilien Rotival (LordBob), Hogne Håskjold (frame), J. W. Bjerk (Eleazar), James Woo (Pickslide), Kathrin Polikeit (Kitty), Lari Nieminen (zookeeper), Neoriceisgood, Pekka Aikio (pekka), Phil Barber (thespaceinvader), Timo Honkasalo (Sgt. Groovy) e a equipe de arte do projeto (`data/core/about.cfg`). A lâmina da foice é do Dungeon Crawl (CC0) | GNU GPL v2 ou posterior (as imagens geradas ficam na mesma licença; texto em `assets/fontes/wesnoth/COPYING`) | `assets/hero/`, fontes em `assets/fontes/wesnoth/` |
+| Heróis das sete classes e moradores do Vale | [Battle for Wesnoth](https://github.com/wesnoth/wesnoth): Francisco Muñoz (fmunoz), Richard Kettering (Jetrel), Emilien Rotival (LordBob), Hogne Håskjold (frame), J. W. Bjerk (Eleazar), James Woo (Pickslide), Kathrin Polikeit (Kitty), Lari Nieminen (zookeeper), Neoriceisgood, Pekka Aikio (pekka), Phil Barber (thespaceinvader), Timo Honkasalo (Sgt. Groovy) e a equipe de arte do projeto (`data/core/about.cfg`). A lâmina da foice é do Dungeon Crawl (CC0) | GNU GPL v2 ou posterior (as imagens geradas ficam na mesma licença; texto em `assets/fontes/wesnoth/COPYING`) | `assets/hero/`, fontes em `assets/fontes/wesnoth/` |
 | Pisos, muros, água, árvores, plantas, pedras, pilares, tapetes e móveis | Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), Hyptosis, Demetrius, bluecarrot16, YuriNikolai: [ElizaWy/LPC](https://github.com/ElizaWy/LPC) | OGA-BY 3.0 | `assets/fontes/lpc-cenario/` |
+| Ícones dos botões de ação e do menu | Lorc, Delapouite e outros autores do [Game-icons.net](https://game-icons.net) | CC BY 3.0 | `src/game/icones-acao.js` |
 
 ## Também CC0
 

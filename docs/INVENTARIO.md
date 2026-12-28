@@ -43,7 +43,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 ## Controles
 - `UP,DOWN,LEFT,RIGHT,SPACE`
 
-## Nomes de itens, melhorias e entidades (179)
+## Nomes de itens, melhorias e entidades (184)
 - ${def.name} de Campanha ${[
 - ${wn} de Campanha ${tn}
 - Abraço da Mata
@@ -72,6 +72,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Cajado
 - Cajado de Carvalho
 - Canalização
+- Carga Montada
 - Carne Sombria
 - Caçador
 - Ceifa Total
@@ -110,6 +111,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Elmo de Campanha ${tn}
 - Elmo de Couro
 - Elmo de Ferro
+- Empinar
 - Enxame de Morcegos
 - Esmagador
 - Espada
@@ -146,6 +148,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Guarda Firme
 - Instinto
 - Investida
+- Lança
 - Lança de Cristal
 - Limo Vivo
 - Livro
@@ -156,6 +159,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Marca da Ceifa
 - Maré
 - Minério de Ferro
+- Montaria de Guerra
 - Morcego Sombrio
 - Mordidas
 - Muralha
@@ -170,6 +174,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Onda de Limo
 - Ossos
 - Pacto de Sangue
+- Paladino
 - Passo Leve
 - Passo Sombrio
 - Passos Firmes
@@ -231,7 +236,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `rare`
 - `uncommon`
 
-## Textos da interface (591)
+## Textos da interface (627)
 -  a linha dos pés, 
 -  até 
 - +1 projétil com 55% do dano
@@ -292,16 +297,21 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Aventura vista de cima
 - Açoite do Juízo
 - Ação disponível só na cidade.
+- Ações do lado
 - Baixando a versão nova
+- Baixar cópia
 - Bando de sombras
 - bankItems inválido
+- Barda de Aço
 - Barreira que anula um golpe e explode ao quebrar
 - Bastião
+- Battle for Wesnoth, licença GNU GPL v2 ou posterior, recoloridos para este jogo
 - Bomba Alquímica
 - Bomba Caseira
 - Bosque das Estações
 - Botão direito
 - Botão Relíquia
+- Braço Firme
 - Braço Longo
 - Bumerangue Lunar
 - Buraco de estrela
@@ -324,12 +334,14 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Capuz das Estações
 - Carapaça de Névoa Salgada
 - Cardume de névoa
+- Carga Montada
 - Carne Sombria
 - Carteira excederia o limite.
 - Casaco Grosso
 - Castelo Carmesim
 - Castelo Carmesim ›
 - Caçador
+- CC BY 3.0
 - Ceifa Total
 - Ceifeiro das Estações Perdidas
 - Cetro de Tempestade
@@ -339,6 +351,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Chefe aliado
 - Chefe derrotado!
 - Chicote Sagrado
+- Choque de Cavalaria
 - Chuva de faíscas
 - Chuva de Meteoros
 - Chuva de Meteoros de Cobre
@@ -360,6 +373,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Cometa de brasa
 - Complete a história do Vale das Runas
 - Comunhão
+- Configurações
 - Conjurador Sombrio
 - Consagra o chão por 6 s: cura você, fere quem entrar e reduz 25% do dano recebido lá dentro.
 - Contragolpe Elétrico
@@ -391,6 +405,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Cuspe de Dentes
 - Custo: 1 ponto
 - Círculo que cura você e protege de 25% do dano
+- Cópia baixada.
 - Dança de Sangue
 - Dardos Arcanos
 - Dardos mágicos que perseguem o alvo
@@ -417,11 +432,13 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Eco Cruel
 - Eco de ruído
 - Eco Sem Rosto
+- Economia de bateria
 - Elementos Vivos
 - Elmo da Sentinela Oxidada
 - Elmo de Brasa Viva
 - Elmo de Couro
 - Elmo de Ferro
+- Em uso
 - Encerrar expedição
 - Encerre a expedição pausada antes de trocar de classe.
 - Entrar no Castelo Carmesim
@@ -433,6 +450,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Escolha 3 almas guardadas.
 - Escolher 3 iguais
 - Escudo da Ordem
+- Escudo do Reino
 - Espada de Cristal Fraturado
 - Espada de Ferro
 - Espada de Outono
@@ -448,6 +466,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Esta alma já está no nível máximo.
 - Esta ação só pode ser feita na cidade
 - Estala dos dois lados e fura a fila inteira
+- Este arquivo não é uma cópia do Survivors Hell.
 - Este item não está à venda.
 - Este item não pode ser vendido.
 - Estilhaçamento
@@ -505,6 +524,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Fôlego
 - Fúria
 - Fúria do Trovão
+- Galopa por 1,6 s sem poder ser ferido. Você guia o cavalo: ele atropela, joga longe e atordoa quem estiver na frente.
 - Gancho de Corrente Úmida
 - Geleira Partida
 - Giro Rápido
@@ -519,7 +539,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Guardar no banco
 - Guardar tudo
 - Guardiã da primeira ponte
-- Heróis e moradores
+- Haste Longa
+- Heróis e moradores do Vale
 - Hordas sem fim
 - Há uma expedição pausada: continue ou encerre pelo portal.
 - Identificador de run inválido.
@@ -534,21 +555,25 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Item único só pode ser adicionado em quantidade 1
 - Itens excedentes foram enviados ao banco.
 - Itens, estátuas e portões
+- Jogos salvos
 - JSON inválido
 - Juízo
 - Já existe uma atividade em andamento.
 - já existe uma expedição ativa
+- Lança
 - Lança de Cristal
+- Lança em Riste
 - Lança que atravessa todos em linha reta
 - lança uma onda que atravessa a fila e deixa lento
 - Lendária
 - Lendário
-- Liberated Pixel Cup, licença CC-BY-SA 3.0, recoloridos para este jogo
 - Liberated Pixel Cup, licença OGA-BY 3.0, recoloridos para este jogo
 - Limo Vivo
 - Linha de frente. Golpes fortes em arco, muita vida e defesa.
 - Longo Alcance
+- Lorc, Delapouite e outros autores do Game-icons.net
 - Lua Cheia
+- Luta montado, de lança em riste. Sem parar de andar, o cavalo embala: corre mais, bate mais forte e atropela.
 - Lâmina da Sentinela
 - Lâmina de Relâmpago Caído
 - Lâmina do Ocaso
@@ -592,14 +617,17 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Moedas em dobro e mais frequentes
 - Moedas insuficientes na carteira.
 - Montanha de tudo que foi
+- Montaria de Guerra
 - Morcego Sombrio
 - Morcegos caçam os inimigos e trazem vida de volta
 - Mortalha de Folhas Secas
+- Mostrar FPS
 - Muralha de energia
 - Muralha Viva
 - Máscara Sem Feições
 - Mãe das Marés Cinzentas
 - Mão Leve
+- Médio
 - Mímico
 - Mímico Faminto
 - Mítico
@@ -607,10 +635,13 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Nenhum dano atravessa
 - Ninho da Tempestade
 - Noite Viva
+- Nome guardado.
 - Nova Glacial
 - Nova passiva
+- Novo jogo
 - Novo poder
 - Nuvem Tóxica
+- Não
 - Não deu para atualizar agora. Jogue assim e tente mais tarde.
 - Não foi possível adquirir.
 - Não foi possível comprar.
@@ -621,6 +652,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Não é possível equipar.
 - Névoa Gélida
 - Névoa que envenena e deixa lento
+- O cavalo empina e desce com tudo: fere e atordoa em volta por 1,3 s, cura 6% da vida e deixa você 3 s mais resistente.
 - O chefe está furioso!
 - O chefe venceu desta vez. Seu progresso permanente foi preservado.
 - O fim que pulsa
@@ -663,6 +695,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Poderes e habilidades recarregam 3× mais rápido
 - Poderes, habilidade e relíquia recarregam 9% mais rápido
 - Ponta de Prata
+- Ponto Fraco
 - Pontos redistribuídos.
 - Por 3 s um vórtice à sua frente puxa e fere monstros e engole projéteis.
 - Por 7 s cada ataque ecoa: mais dois golpes com 40% do dano.
@@ -720,6 +753,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Relíquias
 - Relógio de Areia
 - Ressonância
+- Restaurar cópia
 - Retalho de Couro
 - Revoada de penas
 - Ritmo de Guerra
@@ -731,6 +765,10 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Saiu uma versão nova. Seu progresso continua.
 - Saldo bancário insuficiente.
 - Saldo excederia o limite.
+- Salto do Cavalo
+- Salvar agora
+- Salvar aqui
+- Salvar e ir para a cidade
 - Salão dos Ecos
 - Sangue do Conde
 - Santuário
@@ -779,6 +817,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Titã de Vidro Quebrado
 - Todos os inimigos param
 - Totens de proteção
+- Tremor da tela
 - Trevo de Quatro Folhas
 - Tridente Afogado
 - Três voltas de adagas saem em todas as direções e atravessam os inimigos. Você fica intocável enquanto lança.
@@ -811,6 +850,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Voltar à cidade
 - Voltar à cidade: a expedição fica pausada aqui
 - Voto de Aço
+- Voto de Cura
 - Voz que afoga
 - Vulnerável!
 - Véu Frio
@@ -818,6 +858,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Égide Imortal
 - Épica
 - Épico
+- Ícones dos botões
 - Ígneo
 - Ímpeto
 - índice de portal fora de 1..10
