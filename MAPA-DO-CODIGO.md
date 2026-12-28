@@ -77,7 +77,7 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 - **HUD em HTML:** `RunHud` (expedição e portal) e `HubHud` (cidade) ficam por cima do canvas, dentro de `#game-root`, a mesma camada dos menus (`.panel-backdrop` vem por cima); o Phaser só desenha o mundo. Trocar a relíquia refaz o `RunHud` (`trocouReliquia`).
 - **Celular:** `TOQUE` é decidido ao abrir (tela de toque, ou `?celular=1`) e põe `.toque` no `<html>`. `Controles` tem o direcional e os botões; a dica do item vira ficha com as ações (`openItemMenu`). `NITIDEZ` limita a resolução do canvas (`DESEMPENHO`, ligado na pausa, força a menor; `contadorMs` mostra FPS e ms; `TETOS`; `vigiaRitmo` baixa um degrau só se o aparelho não der conta) e `applyZoom` aproxima a câmera.
 - **Tela cheia e instalação:** `telaCheia()` (só dentro de um toque; o iPhone não permite), `linhaInstalar()` (tela de entrada) e `pedeInstalacao()` (também na pausa). O registro do `sw.js` fica no `dev.html`, que é a base do `jogar.html`.
-- **Atualização:** o `build.py` grava a versão no `sw.js` e no `jogar.html` (`VERSAO_JOGO`). A tela de entrada compara as duas (`versaoNova`) e troca Jogar por Atualizar (`atualizaJogo`: baixa `jogar.html?v=…`, que o `sw.js` deixa passar, põe na cópia guardada e recarrega).
+- **Atualização:** o `build.py` grava a versão no `sw.js` e no `jogar.html` (`VERSAO_JOGO`). A tela de entrada compara as duas (`versaoDoSite`), diz quando o jogo está em dia e, se não estiver, troca Jogar por Atualizar (`atualizaJogo`: baixa `jogar.html?v=…`, que o `sw.js` deixa passar, põe na cópia guardada e recarrega). Quem vem de versão sem o botão tem a página trocada pelo próprio `sw.js`, na ativação.
 - **Expedição pausada:** `suspendExpedition` guarda a simulação na memória (`simPausada`) e o `retrato()` dela em `pendingRun`; `retomaExpedicao` usa a memória ou, depois de recarregar a página, `restaura(retrato)`. O retrato também é salvo a cada horda vencida.
 - **Ouro e XP da expedição** vão para o perfil por diferença (`bancaParcial`, ids `runId#n`), então nada é pago duas vezes.
 - Eventos do bus (`f`): `run:checkpoint`, `combat:enemy-killed`, `combat:wave-complete`, `expedition:drop|pickup|soul|souls`, `equipment:changed` (recalcula a run na hora), `boss:portal-unlocked`, `class:changed`, `equip`, `unequip`, `ui:notification`, `ui:levelup`, `ui:inventory-request`, `world:interact`.
@@ -209,7 +209,7 @@ Depois registre em `CHANGELOG.md`.
 <!-- LINHAS:INICIO -->
 | Grupo | Símbolo: linha |
 |---|---|
-| Base e save | `f`: 105 · `p`: 235 · `_`: 276 · `b`: 339 · `versaoNova`: 10649 · `atualizaJogo`: 10660 |
+| Base e save | `f`: 105 · `p`: 235 · `_`: 276 · `b`: 339 · `versaoDoSite`: 10649 · `atualizaJogo`: 10660 |
 | Cidade e labirinto | `CITY_MAP`: 366 · `LAB_MAPA`: 402 · `LAB`: 462 · `P`: 473 · `R`: 490 · `NPCS`: 685 · `en`: 693 · `labTextura`: 808 · `trevasTextura`: 841 · `rn`: 863 · `np`: 5772 · `HubHud`: 5690 · `anda`: 6265 · `livrePerto`: 6254 |
 | Classes, skills e atributos | `tr`: 983 · `nr`: 984 · `rr`: 1116 · `ar`: 1129 · `sd`: 4842 · `lo`: 3747 · `dd`: 4895 · `ef`: 4908 · `tc`: 4001 · `is`: 3785 · `nc`: 4010 · `ARMA_DE`: 967 · `armaDe`: 968 |
 | Itens e loja | `or`: 1560 · `sr`: 1561 · `shopGen`: 1607 · `ITEM_POW`: 138 · `ITEM_COST`: 139 · `ITEM_PRICE`: 140 · `ITEM_W`: 141 · `itemPrice`: 227 · `sellValue`: 1657 · `ea`: 1978 · `al`: 4248 · `ul`: 4456 · `lc`: 4141 · `el`: 4174 · `tl`: 4185 · `il`: 4196 |

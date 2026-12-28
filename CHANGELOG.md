@@ -4,6 +4,8 @@
 
 ### Botão Atualizar na tela de entrada
 - Quando sai versão nova no site, o botão Jogar vira **Atualizar**: um clique baixa o jogo novo e já abre nele, sem mexer no progresso. Antes, a primeira abertura depois de uma atualização ainda mostrava o jogo antigo. Se o site falhar, o botão volta e dá para jogar a versão que está no aparelho.
+- Com o jogo em dia, a tela de entrada diz "Você está na versão mais nova".
+- Quem ainda está numa versão sem o botão só precisa abrir o jogo: a página troca sozinha quando a versão nova acaba de baixar.
 
 ### Caminhos dos portais das aventuras
 - Os dois caminhos agora saem da própria praça, logo abaixo de onde o herói aparece, com uma placa cada: verde para o Vale das Runas, vermelho para o Castelo Carmesim. As árvores que tapavam as entradas mudaram de lugar.

@@ -69,6 +69,7 @@ def atualiza(ctx, url):
     versao = lambda pg: pg.evaluate("()=>window.VERSAO_JOGO")
     pg = ctx.new_page(); pg.goto(url); pg.evaluate("()=>localStorage.setItem('teste','fica')"); pg.wait_for_timeout(2500)
     assert pg.evaluate(botao) == "Jogar", "ofereceu atualizar sem ter versão nova"
+    assert "mais nova" in pg.inner_text("#title-screen .versao"), "não disse que o jogo está em dia"
     pg.close()
     site["versao"] = "a" * 12
     pg = ctx.new_page(); pg.goto(url)

@@ -11,7 +11,7 @@ MAPA = RAIZ / "MAPA-DO-CODIGO.md"
 INI, FIM = "<!-- LINHAS:INICIO -->", "<!-- LINHAS:FIM -->"
 
 GRUPOS = {
-    "Base e save": "f p _ b versaoNova atualizaJogo",
+    "Base e save": "f p _ b versaoDoSite atualizaJogo",
     "Cidade e labirinto": "CITY_MAP LAB_MAPA LAB P R NPCS en labTextura trevasTextura rn np HubHud anda livrePerto",
     "Classes, skills e atributos": "tr nr rr ar sd lo dd ef tc is nc ARMA_DE armaDe",
     "Itens e loja": "or sr shopGen ITEM_POW ITEM_COST ITEM_PRICE ITEM_W itemPrice sellValue ea al ul lc el tl il",

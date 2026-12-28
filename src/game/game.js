@@ -10645,13 +10645,13 @@ async function pedeInstalacao() {
   await pedido?.userChoice;
 }
 const podeInstalar = () => !!window.pedidoInstalar && !INSTALADO();
-// Versão publicada no site, se for outra que não a deste arquivo. Sem internet, ou aberto do disco, devolve nulo.
-async function versaoNova() {
+// Versão publicada no site. Sem internet, ou aberto do disco, devolve nulo.
+async function versaoDoSite() {
   if (!window.VERSAO_JOGO || !location.protocol.startsWith(`http`)) return null;
   try {
     let r = await fetch(`sw.js`, { cache: `no-store` }),
       v = r.ok && /VERSAO = "([^"]+)"/.exec(await r.text())?.[1];
-    return v && v !== window.VERSAO_JOGO ? v : null;
+    return v || null;
   } catch {
     return null;
   }
@@ -10742,6 +10742,7 @@ function linhaInstalar() {
       { class: `entrada` },
       Z(`button`, { class: `btn btn-primary start`, type: `button` }, salvo?.gender ? `Continuar` : `Jogar`),
       Z(`small`, {}, salvo?.gender ? `${nr[salvo.classId]?.name ?? ``} · nível ${salvo.profileLevel ?? 1}${salvo.bestWave ? ` · recorde: horda ${salvo.bestWave}` : ``}` : TOQUE ? `Deite o celular para ver mais da arena` : `ou aperte Enter`),
+      Z(`div`, { class: `versao` }),
       linhaInstalar(),
     ),
   );
@@ -10751,11 +10752,14 @@ function linhaInstalar() {
     trocando = !1;
   const botao = screen.querySelector(`.start`),
     aviso = screen.querySelector(`small`),
+    emDia = screen.querySelector(`.versao`),
     textos = [botao.textContent, aviso.textContent],
     escreve = (b, t) => ((botao.textContent = b), (aviso.textContent = t));
   const confere = async () => {
-    let v = await versaoNova();
+    let v = await versaoDoSite();
     if (!v || trocando || screen.classList.contains(`out`)) return;
+    emDia.textContent = v === window.VERSAO_JOGO ? `✓ Você está na versão mais nova` : ``;
+    if (v === window.VERSAO_JOGO) return;
     nova = v;
     escreve(`Atualizar`, `Saiu uma versão nova. Seu progresso continua.`);
   };
