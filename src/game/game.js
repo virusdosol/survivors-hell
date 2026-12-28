@@ -363,39 +363,60 @@ function x(e) {
 function S(e) {
   return typeof e == `number` && Number.isFinite(e) && e >= 0;
 }
+// Cidade: tudo é medido em blocos de 64 a partir do centro da praça, em espelho. O chão, com os mesmos números, sai de
+// tools/gerar_cenario.py. Cada mundo tem a sua avenida (oeste, norte, leste e sul) e cada morador, o seu pátio.
+const bl = (u, v) => [17 * 64 + u * 64, 16 * 64 + v * 64],
+  // repete [u, v, …] nos lados pedidos: `x` espelha na horizontal, `y` na vertical
+  espelho = (eixos, ...l) => l.flatMap(([u, v, ...r]) => [[u, v, ...r], ...(eixos.includes(`x`) ? [[-u, v, ...r]] : []), ...(eixos.includes(`y`) ? [[u, -v, ...r]] : []), ...(eixos.length > 1 ? [[-u, -v, ...r]] : [])]),
+  perto = (cx, cy, l) => l.map(([u, v, ...r]) => [cx + u, cy + v, ...r]);
 var CITY_MAP = {
-  W: 1600,
-  H: 1600,
+  W: 34 * 64,
+  H: 32 * 64,
   ground: "assets/city/chao.png",
-  spawn: [512, 704],
-  santa: [512, 536], // estátua no centro da praça
-  porta: [1360, 460], // porta do labirinto, numa clareira à parte; a trilha sai da praça para leste
-  luzes: [[1010, 610], [1128, 548], [1210, 420], [1262, 330], [1458, 330], [1510, 440], [1470, 580], [1250, 590]],
-  portal: [512, 192],
-  trainer: [224, 512],
-  merchant: [800, 512],
-  banker: [304, 768],
-  tecela: [720, 768],
-  // Os dois portais das aventuras, cada um no fim da sua trilha ao sul da praça.
-  vale: [256, 1330],
-  castelo: [1200, 1290],
-  luzesVale: [[404, 960], [410, 1050], [196, 1190], [390, 1190], [120, 1260], [400, 1350], [230, 1440]],
-  luzesCastelo: [[770, 960], [880, 1040], [1000, 1120], [1090, 1190], [1330, 1200], [1080, 1330], [1320, 1370]],
-  // [x, y, folha, quadro, escala]: recortes que já existem no projeto
+  spawn: bl(0, 2.3),
+  santa: bl(0, 0.6), // estátua no centro da praça
+  portal: bl(0, 11.2),
+  porta: bl(0, -10.6), // porta do labirinto
+  vale: bl(-12, 0.5),
+  castelo: bl(12, 0.5),
+  trainer: bl(-6, -4.8),
+  merchant: bl(6, -4.8),
+  banker: bl(-6, 5.2),
+  tecela: bl(6, 5.2),
+  postes: espelho(`xy`, [1.5, 4.4]).concat(espelho(`x`, [4.4, -1.4], [4.4, 1.7])).map(([u, v]) => bl(u, v)),
+  // fogos-fátuos: dois por trecho da avenida e quatro em volta de cada portal
+  luzes: {
+    vale: perto(-12, 0, espelho(`xy`, [2.6, 1.6])).concat(espelho(`y`, [-6, 1.3], [-8, 1.3])),
+    castelo: perto(12, 0, espelho(`xy`, [2.6, 1.6])).concat(espelho(`y`, [6, 1.3], [8, 1.3])),
+    labirinto: perto(0, -11, espelho(`xy`, [2.6, 1.6])).concat(espelho(`x`, [1.3, -6.2])),
+    expedicao: perto(0, 11, espelho(`xy`, [2.6, 1.6])).concat(espelho(`x`, [1.3, 6.2])),
+  },
+  // [bloco u, bloco v, folha, quadro, escala, tinta]
   pecas: [
-    [120, 1190, `av-grandes`, 0, 1.4], [458, 1216, `av-grandes`, 0, 1.4], [110, 1400, `av-grandes`, 0, 1.4], [420, 1452, `av-grandes`, 0, 1.4], [296, 984, `av-grandes`, 0, 1.2], [476, 1060, `av-grandes`, 0, 1.2],
-    [180, 1290, `av-pecas`, `pedraviva`, 2], [332, 1290, `av-pecas`, `pedraviva`, 2], [210, 1200, `av-pecas`, `arbusto`, 1.6], [320, 1440, `av-pecas`, `arbusto`, 1.6], [170, 1440, `av-pecas`, `pedrarruna`, 1.8], [322, 1158, `av-pecas`, `letreiro`, 1.8], [270, 1176, `av-pecas`, `arbusto`, 1.6],
-    [1120, 1260, `becos`, 4, 2], [1280, 1260, `becos`, 4, 2], [1104, 1098, `av-pecas`, `lapide`, 1.8], [1340, 1290, `av-pecas`, `lapide`, 1.8], [1090, 1400, `av-pecas`, `caixao`, 1.7], [1320, 1430, `av-pecas`, `lapide`, 1.8], [1210, 1440, `becos`, 1, 2], [930, 1130, `av-pecas`, `lapide`, 1.8], [860, 960, `av-grandes`, 2, 1.2], [1040, 1070, `av-grandes`, 2, 1.2],
-  ],
-  // placas na entrada das duas trilhas
-  placas: [[360, 866, `Vale das Runas`], [622, 852, `Castelo Carmesim`]],
-  // [x, y, quadro de adornos.png]: 0-1 coluna e árvore, 6 estátua, 33-35 árvores, 36 fonte
-  enfeites: [
-    [416, 216, 0], [608, 216, 0], [256, 336, 34], [184, 392, 33], [768, 336, 33], [848, 400, 35], [352, 248, 35], [672, 240, 34], [160, 640, 35], [256, 838, 33], [540, 924, 34], [636, 930, 35], [896, 780, 34], [800, 872, 35],
-    // trilha e clareira da porta
-    [1000, 700, 33], [1068, 578, 35], [1130, 712, 34], [1236, 384, 33], [1300, 348, 0], [1420, 348, 0], [1490, 396, 34], [1500, 540, 35], [1262, 604, 0], [1440, 628, 33], [1318, 668, 35],
-    [408, 640, 36],
-  ],
+    // jardins da cidade
+    ...espelho(`x`, [2.6, -5.3, `av-grandes`, 6, 1.2], [2.6, -7.3, `av-grandes`, 6, 1.2], [2.6, 5.9, `av-grandes`, 6, 1.2], [2.6, 7.8, `av-grandes`, 6, 1.2], [8.5, -5.6, `av-grandes`, 4, 1.2], [8.6, 6.4, `av-grandes`, 4, 1.2]),
+    ...espelho(`x`, ...[5.5, 6.5, 7.5].flatMap((u) => [[u, -1.6, `av-pecas`, `arbusto`, 1.7], [u, 2.4, `av-pecas`, `arbusto`, 1.7]])),
+    ...espelho(`x`, [2.3, -1.5, `adornos`, 36, 2]),
+    // Vale das Runas
+    ...perto(-12, 0, [...espelho(`x`, [1.6, 0.4, `av-pecas`, `pedraviva`, 1.5], [2.3, -2.1, `av-grandes`, 0, 1.4], [1.1, -3.1, `av-grandes`, 0, 1.4], [3.3, 2.5, `av-grandes`, 0, 1.2]), [-2.2, 3.1, `av-pecas`, `arbusto`, 2], [2.2, 3.1, `av-pecas`, `arbusto`, 2], [-3.4, -0.6, `av-pecas`, `monolito`, 1.5]]),
+    // Castelo Carmesim
+    ...perto(12, 0, [...espelho(`x`, [1.45, 0.4, `becos`, 4, 2], [2.4, -2.1, `av-grandes`, 5, 1.4], [1.1, -3.1, `av-grandes`, 5, 1.4], [3.3, 2.5, `av-grandes`, 5, 1.2], [2.2, 2.7, `av-pecas`, `lapide`, 2]), [3.4, -0.4, `av-pecas`, `caixao`, 2]]),
+    // Labirinto dos chefes
+    ...perto(0, -11, espelho(`x`, [1.5, 0.3, `moveis`, 0, 2], [2.6, -1.2, `moveis`, 0, 2], [1.7, 2, `braseiro`, `fogo`, 2], [3.4, 1.4, `becos`, 1, 2])),
+    // Expedição
+    ...perto(0, 11, espelho(`x`, [1.6, -1, `adornos`, 0, 2], [1.6, 1.5, `adornos`, 0, 2], [3.3, 0.4, `av-grandes`, 6, 1.2], [3.3, 3, `av-grandes`, 6, 1.2])),
+    // pátios: pilar atrás e vaso na frente, menos no canto por onde se entra vindo da praça
+    ...[[-6, -5], [6, -5], [-6, 5], [6, 5]].flatMap(([u, v]) => {
+      let f = Math.sign(u) * 1.75;
+      return perto(u, v, v < 0 ? [[f, -1.6, `moveis`, 1, 2], [-f, -1.6, `moveis`, 1, 2], [f, 1.8, `moveis`, 2, 1.6]] : [[f, -1.6, `adornos`, 0, 2], [f, 1.8, `moveis`, 2, 1.6], [-f, 1.8, `moveis`, 2, 1.6]]);
+    }),
+    ...perto(-6, -5, espelho(`x`, [1.1, -0.7, `adornos`, 4, 2], [1.25, 0.6, `moveis`, 7, 1.6])),
+    ...perto(6, -5, espelho(`x`, [1.1, -0.7, `moveis`, 6, 1.6], [1.25, 0.6, `moveis`, 5, 2])),
+    ...perto(-6, 5, espelho(`x`, [1.2, -0.1, `moveis`, 3, 2], [1.2, 1.2, `moveis`, 4, 2])),
+    ...perto(6, 5, espelho(`x`, [1.2, -0.1, `av-pecas`, `cubo`, 2], [1.2, 1.2, `moveis`, `fogo`, 2])),
+  ].map(([u, v, ...r]) => [...bl(u, v), ...r]),
+  // nomes gravados na entrada de cada avenida
+  rumos: [[-6.5, 0, `‹ Vale das Runas`, `#b9e3a0`], [6.5, 0, `Castelo Carmesim ›`, `#ffaca4`], [0, -5.6, `Labirinto`, `#b9c8f0`], [0, 5.6, `Expedição`, `#d3b8f5`]].map(([u, v, ...r]) => [...bl(u, v), ...r]),
 };
 // Labirinto dos chefes: 64 unidades do mundo por casa. # parede, . chão, , salão do chefe final, 1-9 e X portões, S entrada, b braseiro, o enfeite de beco sem saída.
 // <labirinto> gerado por tools/gerar_labirinto.py
@@ -458,7 +479,7 @@ var C = { parentId: `game-root`, backgroundColor: `#0d0f1a` },
     bobFrequency: 11,
   },
   E = { visibleWidth: 720, visibleHeight: 460, minZoom: 0.7, maxZoom: 2.4, followLerp: 0.12 },
-  D = { radius: 52 },
+  D = { cidade: 76, labirinto: 52 }, // alcance da tecla E; no labirinto é menor para o herói não voltar do chefe já no portão
   LAB = { w: LAB_MAPA[0].length * LAB_CEL, h: LAB_MAPA.length * LAB_CEL, braseiros: [], becos: [], portoes: {}, spawn: null };
 LAB_MAPA.forEach((l, y) =>
   [...l].forEach((c, x) => {
@@ -485,19 +506,17 @@ var P = [
 function F(e, t, n, r) {
   return { x: e - n / 2, y: t - r / 2, w: n, h: r };
 }
-const POSTES = [[318, 446], [706, 446], [334, 632], [690, 632], [444, 300], [580, 300]].map(([x, y]) => ({ x, y }));
+const POSTES = CITY_MAP.postes.map(([x, y]) => ({ x, y }));
 // Obstáculos retangulares de cada lugar.
 function R(lugar) {
   if (lugar === `labirinto`)
     return [...LAB.braseiros.map((b) => F(b.x, b.y - 6, 40, 20)), ...LAB.becos.map((b) => F(b.x, b.y - 8, 44, 18)), ...Object.entries(LAB.portoes).map(([n, q]) => F(q.x, q.y - 8, +n === 10 ? 170 : 72, 16)), F(LAB.spawn.x, LAB.spawn.y - 12, 72, 16)];
   return [
     ...POSTES.map((p) => F(p.x, p.y - 7, 22, 14)),
-    ...CITY_MAP.enfeites.map(([x, y]) => F(x, y - 10, 44, 20)),
     ...[`trainer`, `merchant`, `banker`, `tecela`].map((k) => F(CITY_MAP[k][0], CITY_MAP[k][1], 32, 28)),
     F(CITY_MAP.portal[0], CITY_MAP.portal[1], 40, 24),
     ...[`vale`, `castelo`].map((k) => F(CITY_MAP[k][0], CITY_MAP[k][1] - 12, 96, 20)),
-    ...CITY_MAP.placas.map(([x, y]) => F(x, y - 8, 40, 16)),
-    ...CITY_MAP.pecas.map(([x, y, f]) => (f === `av-grandes` ? F(x, y - 6, 26, 14) : F(x, y - 10, 46, 20))),
+    ...CITY_MAP.pecas.map(([x, y, f]) => (f === `av-grandes` ? F(x, y - 6, 26, 14) : F(x, y - 10, 44, 18))),
     F(CITY_MAP.porta[0], CITY_MAP.porta[1] - 12, 84, 20),
     F(CITY_MAP.santa[0], CITY_MAP.santa[1] - 16, 74, 34),
   ];
@@ -682,6 +701,9 @@ function posteMagico(e, bx, by, d, glow, add, ups) {
     core.setAlpha(0.08 + 0.75 * k);
   });
 }
+const MORADORES = [`eremita`, `mercador`, `cavaleiro`, `viking`, `kira`, `pim`, `boticaria`, `jardineiro`, `ferreiro`, `coveiro`];
+// moradores do Vale: uma linha cada em moradores.png, na ordem de tools/gerar_herois.py
+const NPCS_VALE = Object.fromEntries(MORADORES.map((k, i) => [`m-${k}`, { tex: `moradores`, fr: i * 2, anim: `morador-${i}`, esc: 2, oy: 61 / 64 }]));
 const NPCS = {
   trainer: { tex: `knightIdle`, anim: `trainer-idle`, esc: 2, oy: 0.6, nome: `Treinador` },
   merchant: { tex: `vikingIdle`, anim: `merchant-idle`, esc: 1.9, oy: 0.6, nome: `Mercador` },
@@ -697,11 +719,22 @@ function en(e, lugar) {
     glow = te(e),
     s = new Map(),
     placa = (x, y, t, d) => a(e.add.text(x, y, t, PLACA).setOrigin(0.5).setDepth(d).setResolution(2)),
+    // nome do mundo e, embaixo, o estilo de jogo dele
+    mundo = (x, y, nome, estilo, d) => (placa(x, y - 9, nome, d), placa(x, y + 11, estilo, d).setScale(0.78).setColor(`#c9bfa8`)),
     luz = (x, y, cor, sx, sy, alpha, d) => a(e.add.image(x, y, glow).setTint(cor).setScale(sx, sy).setAlpha(alpha).setBlendMode(l.default.BlendModes.ADD).setDepth(d));
   if (lugar === `cidade`) {
     a(e.add.image(0, 0, `city-ground-map`).setOrigin(0, 0).setScale(PIXEL).setDepth(X));
     for (let p of POSTES) posteMagico(e, p.x, p.y, p.y, glow, a, ups);
-    for (let [x, y, q] of CITY_MAP.enfeites) a(e.add.image(x, y + 4, `adornos`, q).setOrigin(0.5, 50 / 52).setScale(PIXEL).setDepth(y));
+    for (let [x, y, folha, q, esc] of CITY_MAP.pecas) {
+      let planta = folha === `av-grandes` || q === `arbusto`,
+        im = a(e.add.sprite(x, y + 4, folha, q === `fogo` ? (folha === `moveis` ? 8 : 0) : typeof q == `string` ? base.AV_FR[q] : q).setOrigin(0.5, 1).setScale(esc).setDepth(y));
+      planta && im.setTint(0xb8b2c8); // a cidade é noturna
+      if (q !== `fogo`) continue;
+      let ini = folha === `moveis` ? 8 : 0,
+        brasa = luz(x, y - (ini ? 14 : 60), 0xff8a3a, 1.2, 1, 0.3, y + 1);
+      ups.push((t) => (im.setFrame(ini + (Math.floor(t / 140 + x) & 3)), brasa.setAlpha(0.26 + 0.08 * Math.sin(t / 110 + x))));
+    }
+    for (let [x, y, nome, cor] of CITY_MAP.rumos) placa(x, y, nome, X + 2).setColor(cor).setAlpha(0.75);
     for (let [k, n] of Object.entries(NPCS)) {
       let [x, y] = CITY_MAP[k],
         im = a(e.add.sprite(x, y, n.tex, 0).setOrigin(0.5, n.oy).setScale(n.esc).setDepth(y));
@@ -713,7 +746,7 @@ function en(e, lugar) {
       brilho = luz(px, py - 40, 0xa07cff, 2, 2, 0.4, py + 1);
     a(e.add.sprite(px, py - 40, `portalSwirl`, 0).setScale(PIXEL).setDepth(py).play(`portal-spin`));
     ups.push((t) => brilho.setAlpha(0.35 + 0.12 * Math.sin(t / 360)));
-    placa(px, py - 104, `Expedição`, py + 2);
+    mundo(px, py + 36, `Expedição`, `Hordas sem fim`, py + 2);
     // a santa, no centro da praça
     let [ax, ay] = CITY_MAP.santa;
     a(e.add.image(ax, ay, `statueImg`).setOrigin(0.5, 1).setScale(PIXEL).setDepth(ay));
@@ -726,31 +759,21 @@ function en(e, lugar) {
       let k = 0.5 + 0.5 * Math.sin(t / 900);
       (porta.setFrame(Math.min(3, Math.floor(k * 4))), chama.setAlpha(0.1 + 0.2 * k), fresta.setAlpha(0.2 + 0.3 * k));
     });
-    CITY_MAP.luzes.forEach(([x, y], i) => {
-      let f = a(e.add.sprite(x, y, `tiros`, 9).setScale(PIXEL).setTint(0xc9a6ff).setDepth(y + 40)),
-        h = luz(x, y, 0x9a6cff, 0.8, 0.8, 0.3, y + 41);
-      ups.push((t) => {
-        let u = x + Math.sin(t / 1700 + i * 2) * 26,
-          v = y - 34 + Math.sin(t / 1100 + i * 3) * 12,
-          k = 0.55 + 0.45 * Math.sin(t / 620 + i * 1.7);
-        (f.setPosition(u, v).setAlpha(k), h.setPosition(u, v).setAlpha(0.35 * k));
+    for (let [k, cor] of [[`vale`, 0xc8ff8a], [`castelo`, 0xff7a6a], [`labirinto`, 0x9ab8ff], [`expedicao`, 0xc9a6ff]])
+      CITY_MAP.luzes[k].forEach((b, i) => {
+        let [x, y] = bl(...b),
+          f = a(e.add.sprite(x, y, `tiros`, 9).setScale(PIXEL).setTint(cor).setDepth(y + 40));
+        ups.push((t) => f.setPosition(x + Math.sin(t / 1500 + i * 2) * 22, y - 30 + Math.sin(t / 900 + i * 3) * 12).setAlpha(0.45 + 0.45 * Math.sin(t / 560 + i * 1.7)));
       });
-    });
-    placa(dx, dy - 112, `Labirinto`, dy + 2);
-    for (let [x, y, nome] of CITY_MAP.placas) (a(e.add.image(x, y + 4, `av-pecas`, base.AV_FR.letreiro).setOrigin(0.5, 1).setScale(1.8).setDepth(y)), placa(x, y - 72, nome, y + 2));
-    // os portais das aventuras: um arco de cipó no bosque claro e um portão gótico entre túmulos
-    for (let [x, y, f, q, esc] of CITY_MAP.pecas) a(e.add.image(x, y + 4, f, typeof q == `string` ? base.AV_FR[q] : q).setOrigin(0.5, 1).setScale(esc).setDepth(y));
-    [[`vale`, 0, 0x9fe85a, `Vale das Runas`, CITY_MAP.luzesVale, 0xc8ff8a], [`castelo`, 1, 0xff3a4a, `Castelo Carmesim`, CITY_MAP.luzesCastelo, 0xff7a6a]].forEach(([k, q, cor, nome, luzes, corV]) => {
+    mundo(dx, dy - 118, `Labirinto`, `Os dez chefes`, dy + 2);
+    // os portais das aventuras: um arco de cipó no bosque e um portão gótico entre túmulos
+    [[`vale`, 0, 0x9fe85a, `Vale das Runas`, `Aventura vista de cima`], [`castelo`, 1, 0xff3a4a, `Castelo Carmesim`, `Aventura de lado`]].forEach(([k, q, cor, nome, estilo]) => {
       let [x, y] = CITY_MAP[k],
         halo = luz(x, y - 50, cor, 2.2, 2.2, 0.3, y + 1),
         poca = luz(x, y + 10, cor, 2.6, 0.8, 0.3, X + 1);
       a(e.add.image(x, y + 4, `av-arcos`, q).setOrigin(0.5, 1).setScale(PIXEL * 1.15).setDepth(y));
       ups.push((t) => (halo.setAlpha(0.26 + 0.12 * Math.sin(t / 500 + q)), poca.setAlpha(0.28 + 0.1 * Math.sin(t / 700))));
-      luzes.forEach(([u, v], i) => {
-        let f = a(e.add.sprite(u, v, `tiros`, 9).setScale(PIXEL).setTint(corV).setDepth(v + 40));
-        ups.push((t) => f.setPosition(u + Math.sin(t / 1500 + i * 2) * 30, v - 30 + Math.sin(t / 900 + i * 3) * 14).setAlpha(0.45 + 0.45 * Math.sin(t / 560 + i * 1.7)));
-      });
-      placa(x, y - 158, nome, y + 2);
+      mundo(x, y - 164, nome, estilo, y + 2);
     });
   } else {
     a(e.add.image(0, 0, labTextura(e)).setOrigin(0, 0).setScale(PIXEL).setDepth(X));
@@ -868,15 +891,12 @@ var nn = { vanguard: U.classVanguard, reaper: U.classReaper, arcanist: U.classAr
       ((this.classId = t),
         ne(e),
         (this.shadow = e.add.image(0, 0, `fx-shadow`).setScale(0.55, 0.2).setAlpha(0)));
-      let r = an(e, t);
-      ((this.sprite = e.add.sprite(0, 0, r.key, 0).setOrigin(r.originX, r.originY).setScale(HERO.scale)),
+      ((this.sprite = poeHeroi(e, t)),
         this.applyPosition(n, 0));
     }
     setClass(e, t) {
-      if (t === this.classId) return;
       this.classId = t;
-      let n = an(e, t);
-      this.sprite.setTexture(n.key).setOrigin(n.originX, n.originY);
+      this.sprite.heroId = heroiDe(t);
     }
     update(e) {
       let t =
@@ -899,14 +919,11 @@ var nn = { vanguard: U.classVanguard, reaper: U.classReaper, arcanist: U.classAr
         this.sprite.setPosition(n.x, n.y - t).setDepth(r + 0.1));
     }
   };
-function an(e, t) {
-  return {
-    key: `hero-idle-down`,
-    originX: 0.5,
-    originY: HERO.footY,
-    width: HERO.fw,
-    height: HERO.fh,
-  };
+function poeHeroi(cena, cls) {
+  let id = heroiDe(cls),
+    sp = cena.add.sprite(0, 0, `hero-${id}`, 20).setScale(HERO.scale);
+  sp.heroId = id;
+  return sp;
 }
 function on(e, t) {
   let n = Math.hypot(e, t);
@@ -2438,52 +2455,82 @@ function soulInfoText(s) {
 function pickSkin(rng) {
   return HORDE_SKINS[Math.floor(rng.next() * HORDE_SKINS.length)].id;
 }
+// Quadro do golpe de cada classe: [largura, altura, quadros]. Escrito por tools/gerar_herois.py.
+const HERO_ATK = { vanguard: [168, 104, 6], reaper: [104, 72, 6], arcanist: [56, 64, 7], templar: [168, 104, 6], druid: [72, 64, 8], hunter: [112, 104, 6] };
+// Herói: um por classe e gênero (peças do LPC, montadas por tools/gerar_herois.py). Linhas = up, left, down, right.
 const HERO = {
-  fw: 96,
-  fh: 80,
-  frames: 8,
+  lado: 64,
+  pe: 61, // linha dos pés no quadro: a posição do herói é onde ele pisa
   scale: 2.0,
-  footY: 0.74, // linha dos pés no quadro: a posição do herói é onde ele pisa
-  // Sprite do Adventurer (mesma aparência para todas as classes).
-  sheets: [
-  { anim: `idle`, dir: `down`, file: `assets/hero/idle-down.png` },
-  { anim: `idle`, dir: `left`, file: `assets/hero/idle-left.png` },
-  { anim: `idle`, dir: `right`, file: `assets/hero/idle-right.png` },
-  { anim: `idle`, dir: `up`, file: `assets/hero/idle-up.png` },
-  { anim: `run`, dir: `down`, file: `assets/hero/run-down.png` },
-  { anim: `run`, dir: `left`, file: `assets/hero/run-left.png` },
-  { anim: `run`, dir: `right`, file: `assets/hero/run-right.png` },
-  { anim: `run`, dir: `up`, file: `assets/hero/run-up.png` },
-  { anim: `atk1`, dir: `down`, file: `assets/hero/atk1-down.png` },
-  { anim: `atk1`, dir: `left`, file: `assets/hero/atk1-left.png` },
-  { anim: `atk1`, dir: `right`, file: `assets/hero/atk1-right.png` },
-  { anim: `atk1`, dir: `up`, file: `assets/hero/atk1-up.png` },
-  { anim: `atk2`, dir: `down`, file: `assets/hero/atk2-down.png` },
-  { anim: `atk2`, dir: `left`, file: `assets/hero/atk2-left.png` },
-  { anim: `atk2`, dir: `right`, file: `assets/hero/atk2-right.png` },
-  { anim: `atk2`, dir: `up`, file: `assets/hero/atk2-up.png` },
-  ],
-  fps: { idle: 8, run: 12, atk1: 16, atk2: 16 },
+  dirs: [`up`, `left`, `down`, `right`],
+  sheets: {
+    'vanguard-m': [`assets/hero/vanguard-m.png`, `assets/hero/vanguard-m-atk.png`],
+    'vanguard-f': [`assets/hero/vanguard-f.png`, `assets/hero/vanguard-f-atk.png`],
+    'reaper-m': [`assets/hero/reaper-m.png`, `assets/hero/reaper-m-atk.png`],
+    'reaper-f': [`assets/hero/reaper-f.png`, `assets/hero/reaper-f-atk.png`],
+    'arcanist-m': [`assets/hero/arcanist-m.png`, `assets/hero/arcanist-m-atk.png`],
+    'arcanist-f': [`assets/hero/arcanist-f.png`, `assets/hero/arcanist-f-atk.png`],
+    'templar-m': [`assets/hero/templar-m.png`, `assets/hero/templar-m-atk.png`],
+    'templar-f': [`assets/hero/templar-f.png`, `assets/hero/templar-f-atk.png`],
+    'druid-m': [`assets/hero/druid-m.png`, `assets/hero/druid-m-atk.png`],
+    'druid-f': [`assets/hero/druid-f.png`, `assets/hero/druid-f-atk.png`],
+    'hunter-m': [`assets/hero/hunter-m.png`, `assets/hero/hunter-m-atk.png`],
+    'hunter-f': [`assets/hero/hunter-f.png`, `assets/hero/hunter-f-atk.png`],
+  },
   attackMs: 480,
 };
+const generoHeroi = () => (TIP_PROFILE?.()?.gender === `feminino` ? `f` : `m`),
+  heroiDe = (cls, g = generoHeroi()) => `${HERO.sheets[`${cls}-${g}`] ? cls : `vanguard`}-${g}`;
+function carregaHerois(cena) {
+  for (let [id, [anda, golpe]] of Object.entries(HERO.sheets)) {
+    let [w, h] = HERO_ATK[id.slice(0, -2)];
+    cena.load.spritesheet(`hero-${id}`, anda, { frameWidth: HERO.lado, frameHeight: HERO.lado });
+    cena.load.spritesheet(`hero-${id}-atk`, golpe, { frameWidth: w, frameHeight: h });
+  }
+}
+function animaHerois(cena) {
+  for (let id of Object.keys(HERO.sheets)) {
+    let [, h, n] = HERO_ATK[id.slice(0, -2)];
+    // os dois tamanhos de quadro têm o mesmo centro; o apoio de cada um fica na linha dos pés
+    for (let [tex, y] of [[`hero-${id}`, HERO.pe / HERO.lado], [`hero-${id}-atk`, (h / 2 + HERO.pe - HERO.lado / 2) / h]]) {
+      let t = cena.textures.get(tex);
+      for (let q of t.getFrameNames()) ((t.get(q).customPivot = !0), (t.get(q).pivotX = 0.5), (t.get(q).pivotY = y));
+    }
+    HERO.dirs.forEach((d, l) => {
+      let cria = (nome, tex, ini, qtd, fps, volta) =>
+        cena.anims.create({ key: `ad-${id}-${nome}-${d}`, frames: cena.anims.generateFrameNumbers(tex, { start: ini, end: ini + qtd - 1 }), frameRate: fps, repeat: volta });
+      cria(`idle`, `hero-${id}`, l * 10, 2, 1.8, -1);
+      cria(`run`, `hero-${id}`, l * 10 + 2, 8, 13, -1);
+      cria(`atk`, `hero-${id}-atk`, l * n, n, (n * 1000) / HERO.attackMs, 0);
+    });
+  }
+}
+// Figura do herói para os menus: o quadro parado, de frente (anda quando a opção está em foco).
+function heroEl(cls, g, esc = 2) {
+  let el = Z(`span`, { class: `figura`, "aria-hidden": `true` });
+  el.style.cssText = `--f:${HERO.lado * esc}px;background-image:url("${HERO.sheets[heroiDe(cls, g)][0]}")`;
+  return el;
+}
 // Direção pelo movimento NA TELA (o que a câmera vê): para cima mostra as costas.
 function heroDirFromDelta(dx, dy) {
   if (Math.abs(dy) >= Math.abs(dx) * 0.6) return dy < 0 ? `up` : `down`;
   return dx < 0 ? `left` : `right`;
 }
-// Escolhe e toca a animação do herói (idle, run ou ataque) conforme estado do jogador.
-function heroUpdate(sp, dx, dy, moving, attackId, now) {
+// Escolhe e toca a animação do herói (parado, andando ou golpe). `mira` = para onde vai o golpe.
+function heroUpdate(sp, dx, dy, moving, attackId, now, mira) {
   if (moving && (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05)) sp.heroDir = heroDirFromDelta(dx, dy);
-  let dir = sp.heroDir || `down`;
   if (attackId !== undefined && attackId !== sp.heroAtkSeen) {
-    sp.heroAtkSeen = attackId;
-    sp.heroAtkUntil = now + HERO.attackMs;
-    sp.play(`ad-${attackId % 2 ? `atk1` : `atk2`}-${dir}`, false);
+    // golpes seguidos encurtam a animação, para cada um aparecer inteiro
+    let ms = Math.max(170, Math.min(HERO.attackMs, now - (sp.heroAtkAt ?? 0)));
+    ((sp.heroAtkSeen = attackId), (sp.heroAtkAt = now), (sp.heroAtkUntil = now + ms));
+    mira && (sp.heroDir = heroDirFromDelta(mira.x, mira.y * th));
+    sp.play(`ad-${sp.heroId}-atk-${sp.heroDir || `down`}`, !1);
+    sp.anims.timeScale = HERO.attackMs / ms;
     return;
   }
   if (now < (sp.heroAtkUntil || 0)) return;
-  let key = `ad-${moving ? `run` : `idle`}-${dir}`;
-  if (sp.anims && sp.anims.currentAnim?.key !== key) sp.play(key, true);
+  let key = `ad-${sp.heroId}-${moving ? `run` : `idle`}-${sp.heroDir || `down`}`;
+  if (sp.anims.currentAnim?.key !== key) ((sp.anims.timeScale = 1), sp.play(key, !0));
 }
 // Ícones: todos vêm de icones.png (tools/gerar_icones.py), na ordem das famílias abaixo.
 const ICONES_SRC = `assets/sprites/icones.png`,
@@ -3066,12 +3113,21 @@ var ca = [
               ));
           } else if (tab === `atributos`) {
             t.body.append(Z(`h3`, {}, `Pontos disponíveis: ${p.unspentAttributePoints}`));
+            let magica = sd[p.classId].kind === `bolt`,
+              foice = [`sweep`, `lash`].includes(sd[p.classId].kind),
+              // o que cada ponto dá para a classe atual (as contas estão em `ao` e `ef`)
+              efeito = {
+                strength: magica ? `Dano físico. ${cls.name} ataca com magia: não aumenta o seu dano.` : `+${ao.physicalPerStrength} de dano físico, o dano da sua arma.`,
+                agility: `+1,2% de velocidade de ataque e +0,5% de crítico.${foice ? ` Também aumenta o dano da sua arma.` : ``}`,
+                intellect: magica ? `+${ao.magicPerIntellect} de dano mágico, o dano do seu cajado.` : `Dano mágico, só para quem usa cajado. ${cls.name} não ganha nada.`,
+                vitality: `+${ao.hpPerVitality} de vida e +0,5 de defesa.`,
+              };
             for (let [k, l] of ca)
               t.body.append(
                 Z(
                   `div`,
                   { class: `row` },
-                  Z(`span`, {}, `${l}: ${p.attributes[k]}`),
+                  Z(`span`, {}, `${l}: ${p.attributes[k]}`, Z(`small`, { class: `efeito` }, efeito[k])),
                   ia(
                     `+1`,
                     () => {
@@ -3664,8 +3720,8 @@ var ca = [
             list.append(
               Z(
                 `button`,
-                { class: `btn option`, type: `button`, onclick: () => (panel.close(), done({ gender: gender, classId: id })) },
-                classeIco(id),
+                { class: `btn option com-figura`, type: `button`, onclick: () => (panel.close(), done({ gender: gender, classId: id })) },
+                heroEl(id, gender[0], 1.5),
                 Z(`span`, {}, Z(`strong`, {}, c.name), c.description),
               ),
             );
@@ -3676,9 +3732,10 @@ var ca = [
         Z(`p`, {}, `Escolha seu personagem:`),
         Z(
           `div`,
-          { class: `row row-centro` },
-          ia(`Masculino`, () => step2(`masculino`), `primary`),
-          ia(`Feminino`, () => step2(`feminino`), `primary`),
+          { class: `row row-centro escolha-genero` },
+          ...[`Masculino`, `Feminino`].map((n) =>
+            Z(`button`, { class: `btn com-figura`, type: `button`, onclick: () => step2(n.toLowerCase()) }, heroEl(`vanguard`, n[0].toLowerCase(), 2), n),
+          ),
         ),
       );
     }
@@ -5578,9 +5635,10 @@ var uf = class extends l.default.Scene {
       this.load.spritesheet(`portais`, `assets/city/portais.png`, { frameWidth: 48, frameHeight: 48 });
       this.load.spritesheet(`tiros`, `assets/sprites/tiros.png`, { frameWidth: 16, frameHeight: 16 });
       this.load.spritesheet(`icones`, ICONES_SRC, { frameWidth: 32, frameHeight: 32 });
-      for (let h of HERO.sheets)
-        this.load.spritesheet(`hero-${h.anim}-${h.dir}`, h.file, { frameWidth: HERO.fw, frameHeight: HERO.fh });
+      carregaHerois(this);
+      this.load.spritesheet(`moradores`, `assets/hero/moradores.png`, { frameWidth: 64, frameHeight: 64 });
       this.load.image(`city-ground-map`, CITY_MAP.ground);
+      this.load.spritesheet(`moveis`, `assets/city/moveis.png`, { frameWidth: 64, frameHeight: 96 });
       this.load.image(`statueImg`, `assets/sprites/statueImg.png`);
       this.load.image(`santaPreta`, `assets/exp/santa.png`);
       this.load.image(`poste`, `assets/city/poste.png`);
@@ -5600,7 +5658,7 @@ var uf = class extends l.default.Scene {
       this.load.spritesheet(`adornos`, `assets/exp/adornos.png`, { frameWidth: 52, frameHeight: 52 });
       this.load.spritesheet(`efeitos`, `assets/sprites/efeitos.png`, { frameWidth: 32, frameHeight: 32 });
       // recortes de tools/recortar_aventuras.py
-      this.load.spritesheet(`av-pecas`, `assets/aventura/pecas.png`, { frameWidth: 48, frameHeight: 48 });
+      this.load.spritesheet(`av-pecas`, `assets/aventura/pecas.png`, { frameWidth: 64, frameHeight: 64 });
       this.load.spritesheet(`av-grandes`, `assets/aventura/grandes.png`, { frameWidth: 112, frameHeight: 144 });
       this.load.spritesheet(`av-arcos`, `assets/aventura/arcos.png`, { frameWidth: 64, frameHeight: 64 });
       this.load.image(`av-terreno`, `assets/aventura/terreno.png`);
@@ -5617,16 +5675,11 @@ var uf = class extends l.default.Scene {
       (te(this), ne(this), re(this));
       // pixel art nítida: só os sprites; chão pintado e brilhos continuam suaves
       for (let k of this.textures.getTextureKeys())
-        /^(av-|cast-|mon-|hero-|portoes|porta|braseiro|becos|tecela|poderes|bonus|saque|almas|city-ground-map|adornos|efeitos|portais|tiros|poste|statueImg|santaPreta|portalSwirl|knightIdle|vikingIdle|koboldIdle|monSoul|icones)/.test(k) &&
+        /^(av-|cast-|mon-|hero-|moradores|moveis|portoes|porta|braseiro|becos|tecela|poderes|bonus|saque|almas|city-ground-map|adornos|efeitos|portais|tiros|poste|statueImg|santaPreta|portalSwirl|knightIdle|vikingIdle|koboldIdle|monSoul|icones)/.test(k) &&
           this.textures.get(k).setFilter(l.default.Textures.FilterMode.NEAREST);
       aparaQuadros(this.textures);
-      for (let h of HERO.sheets)
-        this.anims.create({
-          key: `ad-${h.anim}-${h.dir}`,
-          frames: this.anims.generateFrameNumbers(`hero-${h.anim}-${h.dir}`, { start: 0, end: HERO.frames - 1 }),
-          frameRate: HERO.fps[h.anim],
-          repeat: h.anim === `atk1` || h.anim === `atk2` ? 0 : -1,
-        });
+      animaHerois(this);
+      MORADORES.forEach((_, i) => this.anims.create({ key: `morador-${i}`, frames: this.anims.generateFrameNumbers(`moradores`, { start: i * 2, end: i * 2 + 1 }), frameRate: 1.6, repeat: -1 }));
       for (let [tid, mt] of Object.entries(MON_ANIMS))
         for (let [an, v] of Object.entries(mt.anims))
           this.anims.create({
@@ -5808,7 +5861,7 @@ var uf = class extends l.default.Scene {
         (this.anchors = B(lugar)),
         (this.solids = R(lugar)),
         (this.bounds = z(lugar)),
-        (CITY_MASK = lugar === `labirinto` ? labMask() : makeMask(this, `city-ground-map`, 512, 512, 0, 0, 1, PIXEL)),
+        (CITY_MASK = lugar === `labirinto` ? labMask() : makeMask(this, `city-ground-map`, ...CITY_MAP.spawn, 0, 0, 1, PIXEL)),
         (this.pos = livrePerto(this.livre, this.pos.x, this.pos.y)),
         corDeFundo(this, 0x07060c),
         (this.art = en(this, lugar)),
@@ -5898,7 +5951,7 @@ var uf = class extends l.default.Scene {
       this.keys.inv &&
         l.default.Input.Keyboard.JustDown(this.keys.inv) &&
         this.services.bus.emit(`ui:inventory-request`, { onClose: () => {} });
-      let t = un(this.pos, this.anchors, D.radius);
+      let t = un(this.pos, this.anchors, D[this.lugar]);
       (t?.id !== this.nearby?.id &&
         ((this.nearby = t),
         t ? this.prompt?.show(this.rotulo(t)) : this.prompt?.hide()),
@@ -6243,7 +6296,7 @@ function maskPoint(M, x, y) {
     px = Math.floor((x + M.ox) / cel),
     py = Math.floor((y * M.sy + M.oy) / cel);
   if (px < 0 || py < 0 || px >= M.w || py >= M.h) return false;
-  return M.a[py * M.w + px] >= 250;
+  return M.a[py * M.w + px] >= 252;
 }
 function maskOk(M, x, y) {
   if (!maskPoint(M, x, y)) return false;
@@ -8895,6 +8948,8 @@ function arenaMask(chefe) {
   return { a, w, h, cel: ARENA_CEL / 2, cx: 0, cy: 0, ox: (ARENA_COLS * ARENA_CEL) / 2, oy: (ARENA_LINS * ARENA_CEL) / 2, sy: 0.8 };
 }
 // Monta o chão do tema numa textura de 32 pixels por célula (exibida em escala 2).
+// temas com chão de mato, areia ou terra (os de pedra terminam reto)
+const BEIRA = new Set([0, 2, 4, 6, 7, 8]);
 function arenaTextura(scene, tema, chefe) {
   let key = `chao-${tema}${chefe ? `-chefe` : ``}`;
   if (scene.textures.exists(key)) return key;
@@ -8904,20 +8959,40 @@ function arenaTextura(scene, tema, chefe) {
     // [primeira coluna, quantas variações]
     cols = { ".": [0, 6], ":": [6, 3], "+": [9, 3], "~": [12, 2], "#": [14, 2] };
   c.imageSmoothingEnabled = !1;
+  let tipo = (x, y) => {
+    let t = arenaCel(x, y);
+    if (!chefe || !`.:+`.includes(t)) return t;
+    // luta de portal: praça no centro e um anel de pedra marcando o limite da arena
+    let q = arenaCentro(x, y),
+      d = Math.hypot(q.x, q.sy / 0.8);
+    if (d < 130 || Math.abs(d - PORTAL_ARENA_R - 60) < 46) return `+`;
+    return d < PORTAL_ARENA_R ? (sorteio(x >> 1, y >> 1, tema) < 0.2 ? `:` : `.`) : t === `+` ? `.` : t;
+  };
   for (let y = 0; y < ARENA_LINS; y++)
     for (let x = 0; x < ARENA_COLS; x++) {
-      let t = arenaCel(x, y);
+      let t = tipo(x, y);
       if (t === ` `) continue;
-      if (chefe && t === `+`) t = `.`;
-      if (chefe && `.:`.includes(t)) {
-        // luta de portal: praça no centro e um anel de pedra marcando o limite da arena
-        let q = arenaCentro(x, y),
-          d = Math.hypot(q.x, q.sy / 0.8);
-        d < 130 || Math.abs(d - PORTAL_ARENA_R - 60) < 46 ? (t = `+`) : d < PORTAL_ARENA_R && (t = sorteio(x >> 1, y >> 1, tema) < 0.2 ? `:` : `.`);
-      }
       let [c0, n] = cols[t],
         v = Math.floor(sorteio(x, y, tema + 7) * n);
-      c.drawImage(src, (c0 + v) * 32, tema * 32, 32, 32, x * 32, y * 32, 32, 32);
+      if (t === `.` && BEIRA.has(tema)) {
+        // mato, areia e terra acabam em beira irregular: cada quarto do ladrilho olha os vizinhos do seu lado
+        let outro = (a, b) => `:+`.includes(tipo(a, b)),
+          quartos = [0, 1, 2, 3].map((q) => {
+            let dx = (q & 1) * 2 - 1,
+              dy = (q >> 1) * 2 - 1,
+              h = outro(x + dx, y),
+              w = outro(x, y + dy);
+            return h && w ? 0 : w ? 1 : h ? 2 : outro(x + dx, y + dy) ? 3 : -1;
+          });
+        if (quartos.some((k) => k >= 0)) {
+          c.drawImage(src, (6 + (v % 3)) * 32, tema * 32, 32, 32, x * 32, y * 32, 32, 32);
+          quartos.forEach((k, q) => {
+            let u = (q & 1) * 16,
+              w = (q >> 1) * 16;
+            c.drawImage(src, (k < 0 ? v : 16 + k) * 32 + u, tema * 32 + w, 16, 16, x * 32 + u, y * 32 + w, 16, 16);
+          });
+        } else c.drawImage(src, (c0 + v) * 32, tema * 32, 32, 32, x * 32, y * 32, 32, 32);
+      } else c.drawImage(src, (c0 + v) * 32, tema * 32, 32, 32, x * 32, y * 32, 32, 32);
       // relevo: sombra do muro e beira da margem
       let cima = arenaCel(x, y - 1);
       if (t !== `#` && cima === `#`) {
@@ -9456,8 +9531,7 @@ var dh = class extends l.default.Scene {
         let f = vetor[n];
         vetor[n] = (x, y, w, h, lados = 32) => f.call(vetor, x, y, w, h, Math.min(lados, Math.max(12, Math.ceil((w + h) / 10))));
       }
-      let t = an(this, this.sceneData.classId);
-      ((this.playerSprite = this.add.sprite(0, 0, t.key, 0).setOrigin(t.originX, t.originY).setVisible(!1)),
+      ((this.playerSprite = poeHeroi(this, this.sceneData.classId).setVisible(!1)),
         this.worldLayer.add(this.playerSprite));
       this.enemyImgs = [];
       this.shotImgs = [];
@@ -10196,6 +10270,7 @@ var dh = class extends l.default.Scene {
           r.x !== t.sx || r.y !== t.sy,
           e.attackId,
           this.time.now,
+          { x: e.facingX, y: e.facingY },
         ),
         (r.heroX = t.sx),
         (r.heroY = t.sy),
@@ -10521,7 +10596,7 @@ function ajustaTela(g) {
 const G = {
   Phaser: l.default, dm, dh, RunHud, Z, ia, icoEl, icone, folhaEl, BONUS_IMG, itemEl: icEl, ligaDica, GLYPH, PODERES, PODER_IDX, PODER_MAX, tm, ea, ta, ch, maskOk, livrePerto, anda, op, sp, ip, TYPE_OF, MON_ANIMS, PIXEL, TIRO_ALT, TOQUE, ELITES,
   poeTxt, poeEst, poeCls, perspectiva, corDeFundo, mixHex, uh, nr, CHAO, botoesPref, CLASS_WEAPON_FAM, CLASS_ICO, HERO, heroUpdate, BOSS_KIT, BOSS_MOVES, disco: null,
-  NPCS: { kobold: NPCS.banker, knight: NPCS.trainer, viking: NPCS.merchant, tecela: NPCS.tecela },
+  NPCS: { kobold: NPCS.banker, knight: NPCS.trainer, viking: NPCS.merchant, tecela: NPCS.tecela, ...NPCS_VALE },
   setMask: (m) => (ARENA_MASK = m),
 };
 const base = criaAventura(G),
@@ -10702,6 +10777,25 @@ async function atualizaJogo(versao) {
   location.reload();
 }
 // Linha discreta na tela de entrada: abre a instalação ou, enquanto o navegador não deixa, ensina o caminho.
+// Créditos na tela de entrada: as licenças do LPC pedem o nome dos autores à vista de quem joga.
+// A lista completa, peça por peça, está em CREDITOS.md e CREDITOS-LPC.md.
+const CREDITOS = [
+  [`Heróis e moradores`, `Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman, Carlo Enrico Victoria (Nemisys), Eliza Wyatt (ElizaWy), Benjamin K. Smith (BenCreating), MuffinElZangano, Durrani, Nila122, kheftel, Stephen Challener (Redshrike), TheraHedwig, Evert, Pierre Vigier (pvigier), Sander Frenken (castelonia), dalonedrau, Joe White, Manuel Riecke (MrBeast), thecilekli, Shaun Williams, Tuomo Untinen (reemax), Ahmad3366, Napsio (Vitruvian Studio), Luke Mehl, Thane Brimhall (pennomi), laetissima, Dr. Jamgo`, `Liberated Pixel Cup, licença CC-BY-SA 3.0, recoloridos para este jogo`, `https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator`],
+  [`Pisos, muros, árvores e móveis`, `Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), Hyptosis, Demetrius, bluecarrot16, YuriNikolai`, `Liberated Pixel Cup, licença OGA-BY 3.0, recoloridos para este jogo`, `https://github.com/ElizaWy/LPC`],
+  [`Itens, estátuas e portões`, `Dungeon Crawl Stone Soup`, `domínio público (CC0)`, `https://github.com/crawl/tiles`],
+  [`Goblin, cogumelo, esqueleto e olho voador`, `LuizMelo`, `domínio público (CC0)`, `https://luizmelo.itch.io/monsters-creatures-fantasy`],
+  [`Letras`, `The Cinzel Project Authors, Rodrigo Fuenzalida, Nicolas Massi`, `SIL Open Font License 1.1`, `https://openfontlicense.org`],
+];
+function linhaCreditos() {
+  const painel = Z(
+    `div`,
+    { class: `creditos-painel`, hidden: `` },
+    Z(`h2`, {}, `Créditos das artes`),
+    ...CREDITOS.map(([oque, quem, licenca, link]) => Z(`p`, {}, Z(`b`, {}, oque), quem, Z(`small`, {}, licenca), Z(`a`, { href: link, target: `_blank`, rel: `noopener` }, `Ver a origem`))),
+    Z(`button`, { class: `btn`, type: `button`, onclick: () => (painel.hidden = !0) }, `Voltar`),
+  );
+  return Z(`div`, { class: `creditos` }, Z(`button`, { type: `button`, onclick: () => ((painel.hidden = !1), painel.scrollTo(0, 0)) }, `Créditos`), painel);
+}
 function linhaInstalar() {
   let el = Z(`div`, { class: `instalar` }),
     ua = navigator.userAgent,
@@ -10775,6 +10869,7 @@ function linhaInstalar() {
       Z(`small`, {}, salvo?.gender ? `${nr[salvo.classId]?.name ?? ``} · nível ${salvo.profileLevel ?? 1}${salvo.bestWave ? ` · recorde: horda ${salvo.bestWave}` : ``}` : TOQUE ? `Deite o celular para ver mais da arena` : `ou aperte Enter`),
       Z(`div`, { class: `versao` }),
       linhaInstalar(),
+      linhaCreditos(),
     ),
   );
   document.body.appendChild(screen);
@@ -10820,7 +10915,7 @@ function linhaInstalar() {
     document.removeEventListener(`visibilitychange`, aoVoltar);
   };
   const onKey = (e) => {
-    if ((e.key === `Enter` || e.key === ` `) && !e.target.closest?.(`.instalar`)) start();
+    if ((e.key === `Enter` || e.key === ` `) && !e.target.closest?.(`.instalar,.creditos`)) start();
   };
   screen.querySelector(`.start`).addEventListener(`click`, start);
   window.addEventListener(`keydown`, onKey);

@@ -1,16 +1,27 @@
 #!/usr/bin/env python3
-"""Anda da praça até os dois portais de aventura e testa o botão Atualizar da tela de entrada, no jogar.html.
+"""Anda da praça até cada portal e cada morador da cidade e testa o botão Atualizar da tela de entrada, no jogar.html.
 
-Uso: python tools/testar_cidade.py   (uns 40 s; requer Playwright; CHROMIUM=/caminho usa outro navegador)
+Uso: python tools/testar_cidade.py   (uns 80 s, ou `testar_cidade.py vale castelo` para só alguns; requer Playwright; CHROMIUM=/caminho usa outro navegador)
 """
-import http.server, math, os, pathlib, re, threading, time
+import http.server, math, os, pathlib, re, sys, threading, time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # pontos por onde o herói passa; o último é a frente do portal
 ROTAS = {
-    "vale": [(480, 740), (424, 860), (398, 980), (392, 1130), (388, 1280), (350, 1372), (256, 1366)],
-    "castelo": [(560, 740), (675, 850), (800, 960), (976, 1072), (1110, 1180), (1062, 1260), (1080, 1335), (1200, 1325)],
+    "vale": [(920, 1130), (800, 1040), (440, 1040), (400, 1100), (320, 1090)],
+    "castelo": [(1256, 1130), (1376, 1040), (1736, 1040), (1776, 1100), (1856, 1090)],
+    "labirinto": [(1190, 1130), (1190, 900), (1088, 840), (1088, 390)],
+    "expedicao": [(1190, 1130), (1088, 1300), (1088, 1700)],
+    "treinador": [(920, 1130), (872, 1010), (872, 800), (704, 800), (704, 740)],
+    "mercador": [(1256, 1130), (1304, 1010), (1304, 800), (1472, 800), (1472, 740)],
+    "banco": [(920, 1130), (920, 1250), (704, 1270), (704, 1320)],
+    "tecela": [(1256, 1130), (1256, 1250), (1472, 1270), (1472, 1320)],
+}
+# o que prova que chegou: a aventura abriu, o lugar mudou ou o painel apareceu
+CHEGOU = {
+    "vale": "()=>window.__game.scene.isActive('vale')", "castelo": "()=>window.__game.scene.isActive('castelo')",
+    "labirinto": "()=>window.__survivors.session.lugar==='labirinto'", "expedicao": "()=>window.__game.scene.isActive('expedition')||document.querySelector('.panel-backdrop')",
 }
 VERSAO = re.search(r'VERSAO = "(\w+)"', (ROOT / "sw.js").read_text(encoding="utf-8"))[1]
 site = {"versao": VERSAO, "fora": False}
@@ -61,7 +72,7 @@ def anda(pg, id_, toque):
         pg.click('.tq:visible:has-text("Entrar")', timeout=4000)
     else:
         pg.keyboard.press("e")
-    pg.wait_for_function(f"()=>window.__game.scene.isActive('{id_}')", timeout=8000)
+    pg.wait_for_function(CHEGOU.get(id_, "()=>document.querySelector('.panel-backdrop')"), timeout=8000)
 
 
 def atualiza(ctx, url):
@@ -92,7 +103,7 @@ def atualiza(ctx, url):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
     erros = []
-    for id_, toque, tela in (("castelo", False, (1280, 720)), ("vale", True, (844, 390))):
+    for id_, toque, tela in ((k, k == "vale", (844, 390) if k == "vale" else (1280, 720)) for k in (sys.argv[1:] or ROTAS)):
         pg = b.new_page(viewport={"width": tela[0], "height": tela[1]})
         pg.on("pageerror", lambda e: erros.append(str(e)))
         anda(pg, id_, toque); pg.close()
@@ -101,4 +112,4 @@ with sync_playwright() as p:
     ctx = b.new_context(); atualiza(ctx, f"http://localhost:{srv.server_port}/jogar.html")
     srv.shutdown(); b.close()
     assert not erros, erros
-print("OK: dá para ir da praça aos dois portais, no teclado e no toque, e o botão Atualizar troca a versão sem mexer no progresso.")
+print("OK: dá para ir da praça a cada portal e morador, no teclado e no toque, e o botão Atualizar troca a versão sem mexer no progresso.")

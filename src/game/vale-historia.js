@@ -3,18 +3,18 @@
 export const RUNAS = [`Runa da Raiz`, `Runa da Maré`, `Runa da Brasa`];
 // `quando` diz se o morador está na tela; sem ele, está sempre.
 export const NPCS = {
-  eremita: { nome: `Eremita`, sprite: `kobold` },
-  mercador: { nome: `Mercador Kobold`, sprite: `kobold`, cor: 0xffe0a0 },
-  cavaleiro: { nome: `Dama do Escudo`, sprite: `knight` },
-  viking: { nome: `Viking Náufrago`, sprite: `viking` },
+  eremita: { nome: `Eremita`, sprite: `m-eremita` },
+  mercador: { nome: `Mercador Kobold`, sprite: `m-mercador` },
+  cavaleiro: { nome: `Dama do Escudo`, sprite: `m-cavaleiro` },
+  viking: { nome: `Viking Náufrago`, sprite: `m-viking` },
   eco: { nome: `Voz do Mirante`, sprite: `pedraviva` },
-  kira: { nome: `Dona Kira`, sprite: `kobold`, cor: 0xffb8c8 },
-  pim: { nome: `Pim, o filhote`, sprite: `kobold`, cor: 0xb8e0ff, esc: 0.7, quando: (s) => !s.flag(`q:pim`) },
-  pimcasa: { nome: `Pim, o filhote`, sprite: `kobold`, cor: 0xb8e0ff, esc: 0.7, quando: (s) => s.flag(`q:pim`) },
-  boticaria: { nome: `Boticária da Mata`, sprite: `tecela` },
-  jardineiro: { nome: `Jardineiro`, sprite: `kobold`, cor: 0xa8e08a },
-  ferreiro: { nome: `Ferreiro Brann`, sprite: `viking`, cor: 0xffb890 },
-  coveiro: { nome: `Coveiro`, sprite: `kobold`, cor: 0xa8a8b8 },
+  kira: { nome: `Dona Kira`, sprite: `m-kira` },
+  pim: { nome: `Pim, o filhote`, sprite: `m-pim`, esc: 0.78, quando: (s) => !s.flag(`q:pim`) },
+  pimcasa: { nome: `Pim, o filhote`, sprite: `m-pim`, esc: 0.78, quando: (s) => s.flag(`q:pim`) },
+  boticaria: { nome: `Boticária da Mata`, sprite: `m-boticaria` },
+  jardineiro: { nome: `Jardineiro`, sprite: `m-jardineiro` },
+  ferreiro: { nome: `Ferreiro Brann`, sprite: `m-ferreiro` },
+  coveiro: { nome: `Coveiro`, sprite: `m-coveiro` },
 };
 // Missão principal, em ordem. `ok` = passo cumprido; `ancora` = cumpre também todos os anteriores.
 // `alvo` é a tela para onde a seta aponta; `npc` é com quem falar lá.

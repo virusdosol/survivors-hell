@@ -104,133 +104,115 @@ def tiros():
     return folha
 
 
-# lugares da cidade em células de 32 (os mesmos pontos de CITY_MAP no game.js)
-PRACA, LUGARES = (16, 16.5), [(16, 6), (7, 16), (25, 16), (9.5, 24), (22.5, 24), (16, 22)]
-CID_W, CID_H = 50, 50
-# trilha que sai da cidade para leste e a clareira da porta do labirinto
-TRILHA, CLAREIRA = [(19, 19), (25, 20.6), (31, 20.6), (35.5, 18), (39, 16.5)], (42.5, 15.5)
+# ---- Cidade ----
+# Tudo é medido em blocos de 32 pixels (64 no mundo) a partir do centro da praça e é simétrico.
+# Os mesmos números estão em CITY_MAP, no game.js.
+BL_W, BL_H, BL_CX, BL_CY = 34, 32, 17, 16
+MUNDOS = {"vale": (-12, 0), "castelo": (12, 0), "labirinto": (0, -11), "expedicao": (0, 11)}
+PATIOS = {"treinador": (-6, -5, (118, 54, 48)), "mercador": (6, -5, (126, 92, 44)), "banco": (-6, 5, (48, 74, 112)), "tecela": (6, 5, (88, 54, 112))}
+# cor da avenida e do mato em volta de cada mundo
+VIA = {"vale": (88, 112, 88), "castelo": (112, 62, 66), "labirinto": (74, 84, 112), "expedicao": (98, 80, 124)}
+MATO = {"cidade": (44, 58, 52), "vale": (48, 74, 52), "castelo": (60, 38, 44), "labirinto": (40, 48, 62), "expedicao": (50, 44, 66)}
 
 
-# as trilhas das duas aventuras, que saem da ponta sul da praça: bosque claro do Vale e estrada de sangue do Castelo
-TRILHA_V, CLAREIRA_V = [(15, 21.6), (13, 27), (12.4, 31), (12.2, 40), (11, 43), (8, 43.2)], (8, 41.6)
-TRILHA_C, CLAREIRA_C = [(17, 21.6), (21, 26.4), (25, 30), (30.5, 33.5), (35, 37)], (37.5, 40.4)
+def oito(u, v, r, corte):
+    """Dentro do octógono de raio r?"""
+    return abs(u) <= r and abs(v) <= r and abs(u) + abs(v) <= corte
 
 
-def dist(x, y, a, b):
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    k = min(1, max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy or 1)))
-    return np.hypot(x - a[0] - dx * k, y - a[1] - dy * k)
-
-
-def mapa_cidade():
-    """Praça redonda com uma avenida para cada lugar e, à parte, uma trilha até a clareira da porta.
-    + calçada, : terra, . mato, # muro, * pedra gasta da clareira."""
-    tipo = [[" "] * (CID_W + 2) for _ in range(CID_H + 2)]
-    rng = np.random.default_rng(3)
-    manchas = rng.uniform(3, 29, (9, 2))
-    gasto = rng.random((CID_H, CID_W))
-    for y in range(CID_H):
-        for x in range(CID_W):
-            u, v = x + 0.5, y + 0.5
-            cidade, clareira = np.hypot(u - 16, v - 16), np.hypot(u - CLAREIRA[0], v - CLAREIRA[1])
-            trilha = min(dist(u, v, a, b) for a, b in zip(TRILHA, TRILHA[1:]))
-            clar_v, clar_c = np.hypot(u - CLAREIRA_V[0], v - CLAREIRA_V[1]), np.hypot(u - CLAREIRA_C[0], v - CLAREIRA_C[1])
-            perto_v, perto_c = (min(dist(u, v, a, b) for a, b in zip(t, t[1:])) for t in (TRILHA_V, TRILHA_C))
-            c = " "
-            if cidade <= 13.7:
-                praca = np.hypot(u - PRACA[0], v - PRACA[1])
-                via = min(min(dist(u, v, PRACA, l) for l in LUGARES), min(np.hypot(u - l[0], v - l[1]) - 1.3 for l in LUGARES) + 0.9)
-                if praca < 5 or via < 1:
-                    c = "+"
-                elif praca < 5.8 or via < 1.8 or trilha < 1 or min(np.hypot(u - a, v - b) for a, b in manchas) < 1.5:
-                    c = ":"
-                else:
-                    c = "."
-                if perto_v < 1.1 and v > 22:
-                    c = "V"
-                if perto_c < 1.1 and v > 22:
-                    c = "C"
-            elif clar_v < 6 or perto_v < 2.4:
-                c = "V" if perto_v < 0.9 or clar_v < 1.9 or 3.4 < clar_v < 4.4 and gasto[y, x] < 0.8 else "v"
-            elif clar_c < 6 or perto_c < 2.4:
-                c = "C" if (perto_c < 1 or clar_c < 4.2) and gasto[y, x] < 0.93 else "c"
-            elif clareira < 5.7:
-                # círculo de pedras gastas em volta da porta
-                c = "*" if (clareira < 1.6 or 3 < clareira < 4.1) and gasto[y, x] < 0.85 else ":" if clareira < 4.6 else "."
-            elif trilha < 2.1:
-                c = ("*" if gasto[y, x] < 0.35 else ":") if trilha < 0.9 else ":" if trilha < 1.3 and gasto[y, x] < 0.6 else "."
-            elif clar_v < 6.9 or perto_v < 3.3:
-                c = "%"
-            elif clar_c < 6.9 or perto_c < 3.3:
-                c = "&"
-            elif cidade <= 14.6 or clareira < 6.6 or trilha < 3:
-                c = "#"
-            tipo[y + 1][x + 1] = c
-    return tipo
+def bloco(i, j):
+    """(piso, dono) do bloco, ou None fora da cidade."""
+    u, v = i + 0.5 - BL_CX, j + 0.5 - BL_CY
+    if oito(u, v, 4, 5):
+        borda = not all(oito(u + a, v + b, 4, 5) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        return ("borda" if borda else "centro" if oito(u, v, 2, 2) else "praca"), "cidade"
+    for m, (x, y) in MUNDOS.items():
+        a, b = u - x, v - y
+        via = abs(v) < 1 and 4 < abs(u) <= abs(x) and u * x > 0 if x else abs(u) < 1 and 4 < abs(v) <= abs(y) and v * y > 0
+        if via or oito(a, b, 3, 3):
+            return "via", m
+        if oito(a, b, 4, 6):
+            return "mato", m
+    for x, y, _ in PATIOS.values():
+        if abs(u - x) < 2 and abs(v - y) < 2:
+            return "patio", "cidade"
+    if 3 <= abs(u) <= 4 and 3 <= abs(v) <= 4 or 2 <= abs(u) <= 4 and 3 <= abs(v) <= 4:
+        return "praca", "cidade"
+    if abs(u) <= 9 and abs(v) <= 8 and abs(u) + abs(v) <= 15:
+        return "mato", "cidade"
+    return None
 
 
 def chao():
-    """Chão da cidade montado com os ladrilhos do jogo, a 1 pixel = 2 do mundo."""
-    from gerar_arenas import do_jogo
+    """Chão da cidade com os ladrilhos do LPC, a 1 pixel = 2 do mundo. O que tem alfa 255 é chão; muro e
+    encosta ficam com 249, e o jogo não deixa pisar neles (maskPoint)."""
+    import cenario_lpc as lpc
 
-    pos, pega = do_jogo()
-    lad = {k: [np.array(pega(*p)) for p in v] for k, v in pos.items()}
-    tipo = mapa_cidade()
-    out = np.zeros((CID_H * 16, CID_W * 16, 4), np.uint8)
-    rng = np.random.default_rng(7)
-    sorte = rng.integers(0, 1000, (CID_H, CID_W))
-    ter = Image.open(RAIZ / "assets/aventura/terreno.png").convert("RGBA")
-    ter = [np.array(ter.crop((i * 32, 0, i * 32 + 32, 32))) for i in range(8)]
-    sangue = [np.array(Image.open(dcss.FONTES / f"d/floor/{n}.png").convert("RGBA")) for n in ("cobble_blood1", "cobble_blood6", "cobble_blood10")]
-    for y in range(CID_H):
-        for x in range(CID_W):
-            t = tipo[y + 1][x + 1]
-            if t == " ":
-                continue
-            if t in "VvCc%&":
-                s = sorte[y // 2, x // 2]
-                corte = lambda im: im[y % 2 * 16:y % 2 * 16 + 16, x % 2 * 16:x % 2 * 16 + 16].copy()
-                q = corte(ter[0 if s % 100 < 70 else 1 + s % 3]) if t in "Vv" else corte(sangue[s % 3])
-                f = q[..., :3].astype(float)
-                if t == "V":
-                    l = corte(ter[4 + s % 2])
-                    f = l[..., :3].astype(float)
-                if t in "%&":
-                    f = np.array(Image.fromarray(lad["borda"][0]).resize((16, 16), Image.Resampling.BOX))[..., :3].astype(float) * ([0.62, 0.74, 0.42] if t == "%" else [0.62, 0.36, 0.4])
-                elif t in "Vv":
-                    f *= [0.66, 0.78, 0.74]
-                else:
-                    f *= [1.45, 0.84, 0.92] if t == "C" else [0.5, 0.34, 0.42]
-                q[..., :3] = f
-                q[..., 3] = 255
-                out[y * 16:y * 16 + 16, x * 16:x * 16 + 16] = q
-                continue
-            if t == "#":
-                q = np.array(Image.fromarray(lad["borda"][0]).resize((16, 16), Image.Resampling.BOX))
-            else:
-                # cada ladrilho de 32 cobre 2x2 células, para o desenho continuar de uma para a outra
-                l = lad[{"+": "pedra", "*": "pedra", ":": "terra", ".": "grama"}[t]]
-                s = sorte[y // 2, x // 2]
-                q = l[s % len(l)][y % 2 * 16:y % 2 * 16 + 16, x % 2 * 16:x % 2 * 16 + 16].copy()
-                f = q[..., :3].astype(float)
-                if tipo[y][x + 1] != t and t not in "+*":  # beira de cima mais escura: o calçamento fica acima da terra
-                    f[:2] *= 0.6
-                if t == "+":
-                    f *= 0.86
-                    if tipo[y + 2][x + 1] != "+":
-                        f[-2:] *= 0.55
-                if t == "*":
-                    f = f * [0.5, 0.47, 0.6]
-                    f[-1:] *= 0.5
-                q[..., :3] = f
-            # a luz da cidade vai sumindo pela trilha
-            longe = min(1, max(0, (x - 28) / 9))
-            q[..., :3] = (q[..., :3] * (1 - longe * np.array([0.38, 0.42, 0.22]))).astype(np.uint8)
-            q[..., 3] = 255
-            out[y * 16:y * 16 + 16, x * 16:x * 16 + 16] = q
-    im = Image.fromarray(out)
+    W, H = BL_W * 32, BL_H * 32
+    b = {(i, j): bloco(i, j) for j in range(BL_H) for i in range(BL_W)}
+    piso = {"praca": ("laje", (106, 100, 104), 0.55), "borda": ("espinha", (84, 74, 82), 0.6), "centro": ("mosaico", (92, 84, 92), 0.5), "patio": ("quadra", (88, 80, 84), 0.5)}
+    out = np.zeros((H, W, 4))
+    sorte = np.random.default_rng(7).integers(0, 1000, (BL_H, BL_W))
+    for (i, j), t in b.items():
+        if not t:
+            continue
+        nome, dono = t
+        q = lpc.ladrilho("relva", sorte[j, i], MATO[dono], 0.5) if nome == "mato" else lpc.ladrilho("laje", sorte[j, i], VIA[dono], 0.55) if nome == "via" else lpc.ladrilho(piso[nome][0], sorte[j, i], *piso[nome][1:])
+        q = q.astype(float)
+        viz = lambda a, c: b.get((i + a, j + c))
+        if nome != "mato":
+            # meio-fio claro em cima e sombra embaixo: o calçamento fica acima do mato
+            if viz(0, 1) and viz(0, 1)[0] == "mato": q[-3:, :, :3] *= 0.5
+            if viz(0, -1) and viz(0, -1)[0] == "mato": q[:2, :, :3] *= 1.3
+            for d, f in ((-1, slice(0, 1)), (1, slice(31, 32))):
+                if viz(d, 0) and viz(d, 0)[0] == "mato": q[:, f, :3] *= 0.7
+        out[j * 32:j * 32 + 32, i * 32:i * 32 + 32] = q
+    # um tapete em cada pátio
+    for x, y, cor in PATIOS.values():
+        t = lpc.folha("tapete")[288:384, 32:128].astype(float)
+        cx, cy = (BL_CX + x) * 32, (BL_CY + y) * 32
+        ouro = (t[..., 0] - t[..., 2])[..., None] > 60
+        tinta = lpc.pinta(t, 96, cor, 0.8)
+        t[..., :3] = np.where(ouro, t[..., :3] * 0.8, tinta[..., :3])
+        out[cy - 48:cy + 48, cx - 48:cx + 48] = t
+        out[cy + 48:cy + 50, cx - 48:cx + 48, :3] *= 0.55
+    # muro de meio bloco em volta e a encosta embaixo: a cidade fica no alto de um penhasco
+    dentro = np.kron(np.array([[bool(b[i, j]) for i in range(BL_W)] for j in range(BL_H)]), np.ones((2, 2), bool))
+    p = np.pad(dentro, 1)
+    muro = ~dentro & np.any([p[1 + a:p.shape[0] - 1 + a, 1 + c:p.shape[1] - 1 + c] for a in (-1, 0, 1) for c in (-1, 0, 1)], 0)
+    for y, x in zip(*np.nonzero(muro)):
+        t = lpc.ladrilho("muralha", 1, (78, 72, 84), 0.8)[y % 2 * 16:y % 2 * 16 + 16, x % 2 * 16:x % 2 * 16 + 16].astype(float)
+        acima = y > 0 and (muro[y - 1, x] or dentro[y - 1, x])
+        if not acima: t[:3, :, :3] = t[:3, :, :3] * 0.4 + 78
+        t[..., 3] = 249
+        out[y * 16:y * 16 + 16, x * 16:x * 16 + 16] = t
+        if y + 1 < dentro.shape[0] and dentro[y + 1, x]:
+            out[y * 16 + 16:y * 16 + 20, x * 16:x * 16 + 16, :3] *= 0.6
+        for k in (1, 2):
+            if y + k < dentro.shape[0] and not dentro[y + k, x] and not muro[y + k, x] and not any(muro[y + m, x] or dentro[y + m, x] for m in range(1, k + 1)):
+                e = lpc.ladrilho("muralha", 1, (46, 42, 54), 0.6)[(y + k) % 2 * 16:(y + k) % 2 * 16 + 16, x % 2 * 16:x % 2 * 16 + 16].astype(float)
+                e[..., :3] *= np.linspace(1 - 0.45 * (k - 1), 0.55 - 0.45 * (k - 1), 16)[:, None, None]
+                e[..., 3] = 249
+                out[(y + k) * 16:(y + k) * 16 + 16, x * 16:x * 16 + 16] = e
+    im = Image.fromarray(out.clip(0, 255).astype(np.uint8))
     im.save(RAIZ / "assets/city/chao.png", optimize=True)
     return im
+
+
+# móveis dos pátios, na ordem de MOVEIS do game.js: folha do LPC e o recorte (x, y, largura, altura)
+MOVEIS = [("pilar", 192, 96, 32, 96), ("pilar", 0, 96, 32, 96), ("vaso", 64, 0, 32, 96), ("bau", 0, 0, 32, 32), ("bau", 0, 32, 32, 32), ("caixa", 0, 32, 32, 32), ("barril", 96, 0, 64, 64), ("bigorna", 64, 0, 64, 32),
+          *(("caldeirao", 0, 32 * i, 32, 32) for i in (1, 2, 3, 4))]
+
+
+def moveis():
+    import cenario_lpc as lpc
+
+    f = Image.new("RGBA", (64 * len(MOVEIS), 96))
+    for i, m in enumerate(MOVEIS):
+        im = lpc.objeto(*m)
+        f.paste(im, (i * 64 + (64 - im.width) // 2, 96 - im.height))
+    f.save(RAIZ / "assets/city/moveis.png", optimize=True)
+    return f
 
 
 def santa_preta():
@@ -247,9 +229,10 @@ def santa_preta():
 def main():
     santa_preta()
     ims = [portais(), portal(), poste(), tiros()]
-    c = chao()
+    c, m = chao(), moveis()
     if "--chao" in sys.argv:
-        c.resize((c.width * 2, c.height * 2), 0).save(sys.argv[-1])
+        c.alpha_composite(m, (0, 0))
+        c.save(sys.argv[-1])
         return
     print([i.size for i in ims])
     if len(sys.argv) > 1:

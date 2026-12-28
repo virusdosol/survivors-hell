@@ -7,7 +7,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `BootScene`
 - `CityScene`
 
-## Texturas e spritesheets (23)
+## Texturas e spritesheets (25)
 - `adornos`
 - `almas`
 - `arenas`
@@ -19,6 +19,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `knightIdle`
 - `koboldIdle`
 - `monSoul`
+- `moradores`
+- `moveis`
 - `poderes`
 - `porta`
 - `portais`
@@ -229,7 +231,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `rare`
 - `uncommon`
 
-## Textos da interface (576)
+## Textos da interface (591)
 -  a linha dos pés, 
 -  até 
 - +1 projétil com 55% do dano
@@ -286,6 +288,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - ataca muito rápido
 - Aura de Chamas
 - Avança sem poder ser ferido, atordoa quem estiver no caminho e recebe 32% menos dano por 3 s.
+- Aventura de lado
+- Aventura vista de cima
 - Açoite do Juízo
 - Ação disponível só na cidade.
 - Baixando a versão nova
@@ -324,6 +328,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Carteira excederia o limite.
 - Casaco Grosso
 - Castelo Carmesim
+- Castelo Carmesim ›
 - Caçador
 - Ceifa Total
 - Ceifeiro das Estações Perdidas
@@ -380,6 +385,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Couro Reforçado
 - Cripta Dourada
 - Crânio Coroado de Sal
+- Créditos
 - Cura 35% da vida e cancela projéteis e ataques em curso.
 - Cura mais e dura mais
 - Cuspe de Dentes
@@ -406,6 +412,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Domínio
 - Doze meteoros de 180% do seu dano caem sobre os inimigos.
 - Dreno Vital
+- Dungeon Crawl Stone Soup
 - Duplo mergulho
 - Eco Cruel
 - Eco de ruído
@@ -502,6 +509,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Geleira Partida
 - Giro Rápido
 - Goblin Saqueador
+- Goblin, cogumelo, esqueleto e olho voador
 - Golpe Pesado
 - Golpe Titânico
 - Golpe Traiçoeiro
@@ -511,6 +519,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Guardar no banco
 - Guardar tudo
 - Guardiã da primeira ponte
+- Heróis e moradores
+- Hordas sem fim
 - Há uma expedição pausada: continue ou encerre pelo portal.
 - Identificador de run inválido.
 - Instalar no celular
@@ -523,6 +533,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Ira do Céu
 - Item único só pode ser adicionado em quantidade 1
 - Itens excedentes foram enviados ao banco.
+- Itens, estátuas e portões
 - JSON inválido
 - Juízo
 - Já existe uma atividade em andamento.
@@ -532,6 +543,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - lança uma onda que atravessa a fila e deixa lento
 - Lendária
 - Lendário
+- Liberated Pixel Cup, licença CC-BY-SA 3.0, recoloridos para este jogo
+- Liberated Pixel Cup, licença OGA-BY 3.0, recoloridos para este jogo
 - Limo Vivo
 - Linha de frente. Golpes fortes em arco, muita vida e defesa.
 - Longo Alcance
@@ -627,6 +640,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Orbe das Profundezas
 - Orbes perseguidores
 - Os 5 slots de alma estão cheios.
+- Os dez chefes
 - Osso Duro
 - Ossos que se erguem
 - Pacto de Sangue
@@ -641,6 +655,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Pele de Brasa
 - Pertence a outra classe
 - Pisada Marcial
+- Pisos, muros, árvores e móveis
 - Pisão de bigorna
 - Placa Forjada
 - Placas de Vidro Temperado
@@ -733,6 +748,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Serviços da aplicação não foram registrados.
 - Seu exército de almas está cheio.
 - Sifão de Mana
+- SIL Open Font License 1.1
 - Singularidade Negra
 - Slot vazio
 - Slot vazio.
@@ -758,6 +774,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Tempestade de Cristal
 - Templário
 - Tempo Congelado
+- The Cinzel Project Authors, Rodrigo Fuenzalida, Nicolas Massi
 - Ticket de Troca de Classe
 - Titã de Vidro Quebrado
 - Todos os inimigos param

@@ -20,12 +20,15 @@ Procure pelo **nome do símbolo**; a tabela do fim traz as linhas atuais e é re
 | `assets/` | Sprites (`hero`, `monsters`, `sprites` = ícones, `city`, `exp`, `hud`, `ui`, `bosses`) |
 | `assets/sprites/icones.png` | **Gerado** por `tools/gerar_icones.py`: 307 ícones de 32×32 (todos os itens e símbolos) |
 | `assets/monsters/<monstro>-<animação>.png` | **Arte original** dos monstros, uma folha por animação, usada sem tratamento. Não gere nem redesenhe: o dono pediu os originais |
-| `assets/city/portais.png`, `portal.png`, `poste.png`, `chao.png`, `assets/sprites/tiros.png`, `assets/exp/santa.png` (santa preta da expedição) | **Gerado** por `tools/gerar_cenario.py`. `mapa_cidade()` desenha a praça, a trilha e a clareira da porta. `ground-tiles.png` é só fonte do chão |
+| `assets/city/portais.png`, `portal.png`, `poste.png`, `chao.png`, `assets/sprites/tiros.png`, `assets/exp/santa.png` (santa preta da expedição) | **Gerado** por `tools/gerar_cenario.py`. `chao()` desenha a praça octogonal, as quatro avenidas e os quatro pátios. `ground-tiles.png` é só fonte do chão |
 | `assets/exp/arenas.png`, `adornos.png` | **Gerado** por `tools/gerar_arenas.py`: ladrilhos e enfeites de cada tema; os quadros 33 a 36 de `adornos.png` são só da cidade. `exp-ground.png` é só fonte |
-| `assets/aventura/*.png` | **Gerado** por `tools/recortar_aventuras.py`, só com recortes e tintas de arte que o projeto já tinha (o dono pediu para não criar sprites) |
+| `assets/aventura/*.png` | **Gerado** por `tools/recortar_aventuras.py`: peças inteiras do LPC e do Dungeon Crawl, em células de 64×64 (o gerador para se alguma não couber, para nada sair cortado). O dono pediu para não criar sprites |
+| `assets/hero/<classe>-<m\|f>.png`, `-atk.png`, `moradores.png` | **Gerado** por `tools/gerar_herois.py --de <clone do gerador do LPC>`: um herói por classe e gênero (64×64; linhas = cima, esquerda, baixo, direita; colunas 0-1 parado, 2-9 andando), o golpe de cada um e os moradores do Vale. Também escreve `HERO_ATK` e `CREDITOS-LPC.md` |
+| `tools/cenario_lpc.py`, `assets/fontes/lpc-cenario/` | Ladrilhos, árvores e móveis do LPC que os geradores de cenário usam: `ladrilho`, `franja`, `objeto` |
+| `assets/city/moveis.png` | **Gerado** por `tools/gerar_cenario.py` (lista `MOVEIS`): pilares, vaso, baús, caixote, barris, bigorna e caldeirão dos pátios |
 | `assets/fontes/` | Artes originais (CC0) que os geradores leem. O jogo não carrega nada daqui |
 | `tools/icones_dcss.py` | Diz qual desenho do Dungeon Crawl vira qual item e recusa os de licença incerta |
-| `CREDITOS.md` | Origem e licença de cada arte |
+| `CREDITOS.md`, `CREDITOS-LPC.md` | Origem e licença de cada arte. O LPC exige o nome dos autores à vista do jogador: `CREDITOS` e `linhaCreditos()`, na tela de entrada |
 | `assets/bosses/chefe-1..10.png` | **Gerado** por `tools/gerar_chefes.py`: 26 quadros de 174×174 por chefe (220×220 no 10) |
 | `assets/sprites/poderes.png`, `efeitos.png`, `bonus.png`, `saque.png`, `almas.png` | **Gerado** por `tools/gerar_poderes.py`: poderes, golpes dos aliados, explosão, fogo e gelo, frascos de bônus, baús (linha = raridade) e almas (linha = nível, coluna = tipo; vêm das runas de `assets/fontes/runas/`). Cor chapada, sem pontilhado |
 | `assets/maze/*`, `assets/city/tecela.png`, `assets/bosses/totem.png` | **Gerado** por `tools/gerar_labirinto.py`: ladrilhos, portões dos chefes, porta da clareira (`porta.png`), braseiro, enfeites de beco (`becos.png`), Tecelã e totem |
@@ -36,7 +39,7 @@ Procure pelo **nome do símbolo**; a tabela do fim traz as linhas atuais e é re
 | `tools/testar_habilidades.js` | Prova, sem navegador, que cada mundo só usa as próprias habilidades, que todas funcionam, que a missão do Vale guia até o fim, que os pedidos se cumprem e que o save antigo é convertido. Rode ao mexer em habilidade, morador ou missão |
 | `tools/build.py` | Gera `jogar.html` (precisa de Pillow; compacta com o esbuild via `npx`). Junta os módulos de `import { … } from "./x.js"` num só. Cada imagem entra uma vez, em WebP sem perda (só o logotipo e o ícone têm perda); as já convertidas ficam em cache. Só embute imagens cujo caminho apareça **literal** em `src/game/*.js` ou no `style.css` (nada de montar o caminho com template) |
 | `tools/smoke_test.py` | Teste de fumaça em navegador (Playwright), com as duas aventuras do começo ao chefe final. `CHROMIUM=/caminho` usa outro navegador |
-| `tools/testar_cidade.py` | Anda da praça até os dois portais das aventuras (teclado e toque) e testa o botão Atualizar. Rode ao mexer no mapa da cidade ou no `sw.js` |
+| `tools/testar_cidade.py` | Anda da praça até cada portal e cada morador (`ROTAS`; aceita nomes para testar só alguns) e testa o botão Atualizar. Rode ao mexer no mapa da cidade ou no `sw.js` |
 | `tools/inventario.py` / `tools/mapa.py` | Refazem `docs/INVENTARIO.md` / a tabela de linhas deste arquivo |
 
 ## 2. Rodar e testar
@@ -63,16 +66,16 @@ O save fica no `localStorage`, chave `cidade-2-5d:profile`.
 
 ```
 BootScene (uf) → CityScene (np, lugar `cidade`) ──portal──→ expedition (dh) → eh (diretor) → dm (simulação)
-                     │       └──porta da praça──→ CityScene (np, lugar `labirinto`) ──portão──→ expedition com `boss` (arena fechada)
-                     │       ├──portal do bosque──→ ValeCena (progresso em `profile.aventuras.vale`)
-                     │       └──portão gótico──→ CasteloCena (progresso em `profile.aventuras.castelo`)
+                     │       └──avenida norte──→ CityScene (np, lugar `labirinto`) ──portão──→ expedition com `boss` (arena fechada)
+                     │       ├──avenida oeste──→ ValeCena (progresso em `profile.aventuras.vale`)
+                     │       └──avenida leste──→ CasteloCena (progresso em `profile.aventuras.castelo`)
                      └─ menus HTML: da ← od (interação) ← sf (sessão)
 sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (ouro) · cu (portais) · save
 ```
 
 - **`sf` é o centro.** Cena ou menu nunca salva direto: chama a sessão, que atualiza o perfil e avisa pelo bus.
 - **`dm` é a simulação pura** (sem Phaser): dá para rodar milhares de passos com `step(dt, input)` para testar balanceamento. `dh` só desenha.
-- **Cidade e labirinto são a mesma cena** (`np`); `sf.lugar` diz qual. Mapa do labirinto em `LAB_MAPA` (`#` parede, `.` chão, `,` salão, `1`–`9` e `X` portões, `S` saída, `b` braseiro, `o` enfeite de beco sem saída). A entrada fica na clareira a leste da cidade (`CITY_MAP.porta`), ligada à praça por uma trilha. São 17×11 salas, 25 becos e 9 voltas.
+- **Cidade e labirinto são a mesma cena** (`np`); `sf.lugar` diz qual. Mapa do labirinto em `LAB_MAPA` (`#` parede, `.` chão, `,` salão, `1`–`9` e `X` portões, `S` saída, `b` braseiro, `o` enfeite de beco sem saída). A cidade liga os mundos: praça no centro e uma avenida para cada um — Vale (oeste), labirinto (norte, `CITY_MAP.porta`), Castelo (leste) e expedição (sul) —, com um pátio por morador nas diagonais. São 17×11 salas, 25 becos e 9 voltas.
 - **Parede só barra:** `anda(o, dx, dy, livre)` anda um eixo por vez e desliza; `livrePerto` só age se alguém nascer dentro de uma parede. Nada empurra o herói.
 - **Aventuras:** `startAventura(id)` abre a cena; ouro, XP, itens e nível de classe vão para o mesmo perfil da expedição. Nível, pontos, habilidades, chaves e baús da aventura ficam em `sim.s` (`flags`, `visto`, `ponto`, `pontos`, `hab`, `atr`, `dom`, `eq`), salvos por `guarda()`. O objeto `G`, no fim do `game.js`, é tudo o que os módulos enxergam do jogo. O que se acha lá (`descobertas`) entra nos sorteios da expedição; as classes liberadas ficam em `classesLivres`.
 - **O que é de cada mundo:** melhorias, poderes (`tm`, `PODERES`) e almas só agem na expedição. No Castelo cada classe tem três habilidades próprias (`HABS`, com recarga; a 2ª abre no nível 3 e a 3ª no 6) e os selos achados são passivas (`SELOS`). No Vale são cinco poderes com energia, iguais para todas as classes, em três encaixes (`s.eq`). Só equipamento, moedas e XP de classe passam de um mundo a outro. Achar um poder numa aventura o libera nos sorteios da expedição.
@@ -154,6 +157,7 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 | Nível equivalente | drop tier 1 a 5 = níveis 0, 2, 4, 6, 8 · item de chefe `n` = 10,5 + 0,35(n−1) (`bossLevel`), com pesos maiores (`BOSS_W`) e preço × 1,5 |
 | Bônus dos itens de chefe | `BOSS_MODS` × (1 + 0,07(n−1)); 3 peças do mesmo chefe: +20% dano, +15% vida, +5% crítico |
 | Aventura (`escala`) | vida ×(1 + 0,55(área−1)) × dano do herói^0,72 × (1 + 0,8(ciclo−1)); dano ×(1 + 0,22(área−1)) × resistência^0,72 |
+| Chefes finais das aventuras (`duro: 1`, `dureza`) | no lugar da `escala` do herói usam também o que ele ganhou dentro da aventura: vida × (dano × vel. de ataque)^1,03 e dano × (vida ÷ 130 ÷ dano recebido)^1,03 (`DURO`), para nível alto não os derrubar em segundos |
 | Chefe de horda | a cada 7 hordas, um monstro comum em tamanho grande (`SOUL_TIPOS`, nome "X Colossal") com os golpes de `BOSS_KIT[tipo−1]`; no `k`-ésimo (contado pela dificuldade `nivelHorda`), vida ×(4 + 7k) e dano ×(0,85 + 0,25k) sobre o monstro da horda (`HORDE`); a horda só acaba quando ele cai. **Só ele solta alma** |
 | Portões de chefe | hordas 100, 200, … 1000 (`requiredWave`) · vida `PORTAL_HP` (38 mil; do 2º em diante, 190 mil a 1,15 milhão, contando com o conjunto do portão anterior) · dano `PORTAL_DANO` (85 a 1260) · duas lutas por portão (`nu`, `portaoEstado`): a 1ª dá elmo, armadura, relíquia e ouro 2500 × 1,22^(n−1); a 2ª dá as armas das três classes e 35% do ouro, e o portão fecha de vez · não soltam alma |
 | Fusão de almas | 3 do mesmo nível + 300, 900, 2600, 7500 ou 21000 moedas → 1 do nível seguinte, com o aspecto da primeira |
@@ -174,7 +178,8 @@ Além dos golpes de contato: fendas cruzadas, muralha de tiros com passagem, esp
 - **Poder novo:** entrada em `PODERES`, conta em `PODER_POT`, efeito em `tickPoderes()`, desenho em `drawPoderes()` e ícone na família `poder` (mesma ordem de `PODERES`).
 - **Ataque de alma novo:** texto em `SOUL_TIPOS`/`SERVO_GOLPES` e efeito em `golpeAlma()`/`golpeServo()`.
 - **Peça de HUD nova:** CSS, com as cores do `:root`; painel novo entra na lista da regra de `--cantos`. Botão de toque: centro em `--x`/`--y`, medido do canto de baixo à direita. Efeito de passar o mouse só dentro de `@media (hover:hover)`.
-- **Caminho ou enfeite da cidade:** trilhas em `TRILHA_*` de `tools/gerar_cenario.py` (rode-o; a colisão sai do `chao.png`), enfeites e placas em `CITY_MAP`. Depois rode `python tools/testar_cidade.py`.
+- **Caminho ou enfeite da cidade:** tudo em blocos de 64 a partir do centro da praça, em espelho. O chão sai de `bloco()` em `tools/gerar_cenario.py` (avenidas em `MUNDOS`, pátios em `PATIOS`; rode-o); portais, moradores, postes e enfeites ficam em `CITY_MAP` (`bl`, `espelho`, `perto`). Não ponha enfeite no canto do pátio por onde se entra. Depois rode `python tools/testar_cidade.py`.
+- **Mundo novo:** um portal no fim de uma avenida, com cor em `VIA`/`MATO`, nome em `CITY_MAP.rumos` e placa com o estilo de jogo (`mundo()` em `en`).
 - **Portão ou parede do labirinto:** mude só `LAB_MAPA`; colisão, desenho e minimapa saem dele.
 
 - **Tela do Vale:** entrada em `TELAS` (18×11 letras) e, se abrir passagem nova, `LIGA`. **Sala do Castelo:** entrada em `castelo-mapa.js`. Depois rode `node tools/testar_aventuras.mjs`.
@@ -217,15 +222,15 @@ Depois registre em `CHANGELOG.md`.
 <!-- LINHAS:INICIO -->
 | Grupo | Símbolo: linha |
 |---|---|
-| Base e save | `f`: 105 · `p`: 235 · `_`: 276 · `b`: 339 · `versaoDoSite`: 10680 · `atualizaJogo`: 10691 |
-| Cidade e labirinto | `CITY_MAP`: 366 · `LAB_MAPA`: 402 · `LAB`: 462 · `P`: 473 · `R`: 490 · `NPCS`: 685 · `en`: 693 · `labTextura`: 808 · `trevasTextura`: 841 · `rn`: 863 · `np`: 5775 · `HubHud`: 5693 · `anda`: 6268 · `livrePerto`: 6257 |
-| Classes, skills e atributos | `tr`: 983 · `nr`: 984 · `rr`: 1115 · `ar`: 1128 · `sd`: 4845 · `lo`: 3750 · `dd`: 4898 · `ef`: 4911 · `tc`: 4004 · `is`: 3788 · `nc`: 4013 · `ARMA_DE`: 967 · `armaDe`: 968 |
-| Itens e loja | `or`: 1559 · `sr`: 1560 · `shopGen`: 1606 · `ITEM_POW`: 138 · `ITEM_COST`: 139 · `ITEM_PRICE`: 140 · `ITEM_W`: 141 · `itemPrice`: 227 · `sellValue`: 1656 · `ea`: 1977 · `al`: 4251 · `ul`: 4459 · `lc`: 4144 · `el`: 4177 · `tl`: 4188 · `il`: 4199 |
-| Ícones e dicas | `ICONE_FAMILIAS`: 2491 · `icone`: 2497 · `iconCell`: 2516 · `icUrl`: 2546 · `icEl`: 2771 · `icoEl`: 2552 · `na`: 2783 · `itemBox`: 2850 · `attachItemTip`: 2768 · `fillItemTip`: 2668 · `openItemMenu`: 2879 · `ligaDica`: 2730 · `ligaAcoes`: 2760 |
-| Menus e sessão | `da`: 2977 · `od`: 4746 · `sf`: 4969 |
-| Chefes | `ii`: 1782 · `ni`: 1664 · `ri`: 1698 · `cu`: 4649 · `bossGold`: 4611 · `bossLevel`: 150 · `BOSS_W`: 151 · `BOSS_MODS`: 159 · `DONS`: 174 · `CONJUNTO`: 201 · `modsDoEquipamento`: 212 · `PORTAL_HP`: 6375 · `BOSS_MOVES`: 6319 · `GOLPE_NOME`: 6343 · `BOSS_KIT`: 6349 · `bossMarcas`: 6372 · `portalBossHp`: 6377 · `portalBossDamage`: 6378 · `CHEFE_SHEETS`: 2253 |
-| Horda | `ip`: 5971 · `rp`: 5970 · `op`: 6040 · `sp`: 6050 · `HORDE`: 2286 · `ELITES`: 6103 · `DROP`: 6111 · `WAVE_COMBOS`: 6067 · `up`: 6082 · `cp`: 6060 · `em`: 6133 · `RUN_UPS`: 6152 · `tm`: 6154 · `PODERES`: 6179 · `BONUS`: 6210 · `ghostBonus`: 6381 · `ghostShare`: 6383 · `dm`: 6384 · `eh`: 8686 · `dh`: 9378 · `RunHud`: 9072 · `Controles`: 9011 · `TOQUE`: 2341 · `NITIDEZ`: 10441 · `caixaGfx`: 8947 · `atlasFormas`: 8969 |
-| Almas | `SOUL_RARITY`: 2302 · `SOUL_FORCA`: 2304 · `SOUL_ASPECTOS`: 2307 · `FUSAO_CUSTO`: 2318 · `SOUL_PRICE`: 2342 · `novaAlma`: 2329 · `soulSoma`: 2333 · `soulInfoText`: 2432 · `soulIconEl`: 2641 · `SOUL_TIPOS`: 2406 · `nivelHorda`: 2300 · `SANTA`: 6224 · `SERVO_GOLPES`: 2418 · `SOUL_POWER`: 2402 · `fillSoulTip`: 2377 |
-| Sprites | `PIXEL`: 447 · `PODER_FR`: 6204 · `HORDE_SKINS`: 2136 · `MON_ANIMS`: 2159 · `HERO`: 2441 · `heroUpdate`: 2475 · `uf`: 5570 |
+| Base e save | `f`: 105 · `p`: 235 · `_`: 276 · `b`: 339 · `versaoDoSite`: 10755 · `atualizaJogo`: 10766 |
+| Cidade e labirinto | `CITY_MAP`: 372 · `LAB_MAPA`: 423 · `LAB`: 483 · `P`: 494 · `R`: 511 · `NPCS`: 707 · `en`: 715 · `labTextura`: 831 · `trevasTextura`: 864 · `rn`: 886 · `np`: 5828 · `HubHud`: 5746 · `anda`: 6321 · `livrePerto`: 6310 |
+| Classes, skills e atributos | `tr`: 1000 · `nr`: 1001 · `rr`: 1132 · `ar`: 1145 · `sd`: 4902 · `lo`: 3807 · `dd`: 4955 · `ef`: 4968 · `tc`: 4061 · `is`: 3845 · `nc`: 4070 · `ARMA_DE`: 984 · `armaDe`: 985 |
+| Itens e loja | `or`: 1576 · `sr`: 1577 · `shopGen`: 1623 · `ITEM_POW`: 138 · `ITEM_COST`: 139 · `ITEM_PRICE`: 140 · `ITEM_W`: 141 · `itemPrice`: 227 · `sellValue`: 1673 · `ea`: 1994 · `al`: 4308 · `ul`: 4516 · `lc`: 4201 · `el`: 4234 · `tl`: 4245 · `il`: 4256 |
+| Ícones e dicas | `ICONE_FAMILIAS`: 2538 · `icone`: 2544 · `iconCell`: 2563 · `icUrl`: 2593 · `icEl`: 2818 · `icoEl`: 2599 · `na`: 2830 · `itemBox`: 2897 · `attachItemTip`: 2815 · `fillItemTip`: 2715 · `openItemMenu`: 2926 · `ligaDica`: 2777 · `ligaAcoes`: 2807 |
+| Menus e sessão | `da`: 3024 · `od`: 4803 · `sf`: 5026 |
+| Chefes | `ii`: 1799 · `ni`: 1681 · `ri`: 1715 · `cu`: 4706 · `bossGold`: 4668 · `bossLevel`: 150 · `BOSS_W`: 151 · `BOSS_MODS`: 159 · `DONS`: 174 · `CONJUNTO`: 201 · `modsDoEquipamento`: 212 · `PORTAL_HP`: 6428 · `BOSS_MOVES`: 6372 · `GOLPE_NOME`: 6396 · `BOSS_KIT`: 6402 · `bossMarcas`: 6425 · `portalBossHp`: 6430 · `portalBossDamage`: 6431 · `CHEFE_SHEETS`: 2270 |
+| Horda | `ip`: 6024 · `rp`: 6023 · `op`: 6093 · `sp`: 6103 · `HORDE`: 2303 · `ELITES`: 6156 · `DROP`: 6164 · `WAVE_COMBOS`: 6120 · `up`: 6135 · `cp`: 6113 · `em`: 6186 · `RUN_UPS`: 6205 · `tm`: 6207 · `PODERES`: 6232 · `BONUS`: 6263 · `ghostBonus`: 6434 · `ghostShare`: 6436 · `dm`: 6437 · `eh`: 8739 · `dh`: 9453 · `RunHud`: 9147 · `Controles`: 9086 · `TOQUE`: 2358 · `NITIDEZ`: 10516 · `caixaGfx`: 9022 · `atlasFormas`: 9044 |
+| Almas | `SOUL_RARITY`: 2319 · `SOUL_FORCA`: 2321 · `SOUL_ASPECTOS`: 2324 · `FUSAO_CUSTO`: 2335 · `SOUL_PRICE`: 2359 · `novaAlma`: 2346 · `soulSoma`: 2350 · `soulInfoText`: 2449 · `soulIconEl`: 2688 · `SOUL_TIPOS`: 2423 · `nivelHorda`: 2317 · `SANTA`: 6277 · `SERVO_GOLPES`: 2435 · `SOUL_POWER`: 2419 · `fillSoulTip`: 2394 |
+| Sprites | `PIXEL`: 468 · `PODER_FR`: 6257 · `HORDE_SKINS`: 2153 · `MON_ANIMS`: 2176 · `HERO`: 2461 · `heroUpdate`: 2520 · `uf`: 5627 |
 
 <!-- LINHAS:FIM -->

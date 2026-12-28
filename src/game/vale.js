@@ -34,8 +34,8 @@ const OBJ = {
 const CHEFES = {
   raiz: { id: `raiz`, n: 11, nome: `Micélia, a Mãe-Raiz`, skin: `mushroom`, tinta: 0xb8f08a, hp: 950, dano: 13, vel: 1.7, servo: `mushroom`, servoTipo: `mushroom`, runa: 0, da: `poder:raizes`, moedas: 220 },
   mare: { id: `mare`, n: 12, nome: `Gosmarém, o Rei da Maré`, skin: `slime`, tinta: 0x7ac8ff, hp: 1500, dano: 14, vel: 1.7, servo: `slime`, servoTipo: `slime`, runa: 1, da: `passiva:coracao`, moedas: 380 },
-  brasa: { id: `brasa`, n: 13, nome: `Ignar, o Senhor da Forja`, skin: `demon`, tinta: 0xffb070, hp: 2100, dano: 15, vel: 1.7, servo: `blood`, servoTipo: `swarmer`, runa: 2, da: `drop:5`, moedas: 560 },
-  sant: { id: `sant`, n: 14, nome: `O Guardião Oco`, skin: `chefe4`, tinta: 0xc79aff, hp: 2600, dano: 13, vel: 1.7, servo: `skeleton`, servoTipo: `skeleton`, da: `drop:5`, moedas: 1500 },
+  brasa: { id: `brasa`, n: 13, nome: `Ignar, o Senhor da Forja`, skin: `demon`, tinta: 0xffb070, hp: 1500, dano: 11.5, vel: 1.75, duro: 1, servo: `blood`, servoTipo: `swarmer`, runa: 2, da: `drop:5`, moedas: 560 },
+  sant: { id: `sant`, n: 14, nome: `O Guardião Oco`, skin: `chefe4`, tinta: 0xc79aff, hp: 1300, dano: 9.4, vel: 1.9, duro: 1, servo: `skeleton`, servoTipo: `skeleton`, da: `drop:5`, moedas: 1500 },
 };
 
 export function criaVale(G, base) {
@@ -1016,7 +1016,7 @@ export function criaVale(G, base) {
         if (o.k === `npc` && o.sprite !== `pedraviva`) {
           let q = ch(o.x, o.y),
             n = G.NPCS[o.sprite],
-            s = this.add.sprite(q.sx, q.sy + 6, n.tex, 0).setOrigin(0.5, n.oy).setScale(n.esc * (o.esc ?? 1)).setDepth(q.sy).setTint(o.cor ?? 0xffffff);
+            s = this.add.sprite(q.sx, q.sy + 6, n.tex, n.fr ?? 0).setOrigin(0.5, n.oy).setScale(n.esc * (o.esc ?? 1)).setDepth(q.sy).setTint(o.cor ?? 0xffffff);
           (n.anim && s.play(n.anim, !0), this.worldLayer.add(s), this.gente.push(s));
         }
     }
@@ -1066,24 +1066,23 @@ export function criaVale(G, base) {
         }
         switch (o.k) {
           case `mato`:
-            this.ob(`moita${suf}`, x - 13, b - 12, y - 8, { esc: 1.6 });
-            this.ob(`moita${suf}`, x + 13, b, y + 10, { esc: 1.6, vira: 1 });
+            this.ob(`moita${suf}`, x, b, y + 8, { esc: 2, vira: (o.c + o.l) & 1 });
             break;
           case `arbusto`:
-            this.ob(`arbusto${suf}`, x, b, y + 8, { esc: 1.6 });
+            this.ob(`arbusto${suf}`, x, b, y + 8, { esc: 2 });
             break;
           case `arvore`:
             this.disco(x, b - 6, 60, 22, 0x0a0612, 0.3);
             this.ob(clima === 3 ? 0 : clima, x, b, y + 10, { folha: `av-grandes`, esc: 1.25, vira: (o.c + o.l) & 1 });
             break;
           case `vaso`:
-            this.ob((o.c * 3 + o.l) % 3 === 0 ? `barril` : (o.c + o.l) % 2 ? `jarra` : `anfora`, x, b - 4, y + 6, { esc: 1.5 });
+            this.ob((o.c * 3 + o.l) % 3 === 0 ? `barril` : (o.c + o.l) % 2 ? `jarra` : `anfora`, x, b - 4, y + 6, { esc: 2 });
             break;
           case `pedra`:
-            this.ob(`rochedo`, x, b + 2, y + 8, { esc: 1.5, vira: o.c & 1 });
+            this.ob(`rochedo`, x, b + 2, y + 8, { esc: 2, vira: o.c & 1 });
             break;
           case `racha`:
-            this.ob(fora ? `rochedo` : `bloco`, x, b + 6, y + 4, { esc: fora ? 1.5 : 1.75, cor: 0xb8a898 });
+            this.ob(`rochedo`, x, b + 4, y + 4, { esc: 2, cor: 0xd8c0a0 });
             g.lineStyle(3, 0x14101a, 0.95).beginPath().moveTo(x - 12, y - 22).lineTo(x + 2, y - 8).lineTo(x - 6, y + 4).lineTo(x + 8, y + 20).strokePath();
             this.disco(x + 1, y - 6, 8, 26, 0x120c18, 0.8);
             break;
@@ -1092,10 +1091,10 @@ export function criaVale(G, base) {
             break;
           case `bloco`:
             this.disco(x, b - 4, 60, 20, 0x0a0612, 0.35);
-            this.ob(`bloco`, x, b + 2, y + 4, { esc: 1.6 });
+            this.ob(`bloco`, x, b + 2, y + 4, { esc: 2 });
             break;
           case `placa`:
-            this.ob(o.funda || o.apertada ? `placa1` : `placa0`, x, y + 26, CHAO_OB, { esc: 1.8 });
+            this.ob(o.funda || o.apertada ? `placa1` : `placa0`, x, y + 26, CHAO_OB, { esc: 2 });
             break;
           case `tocha`:
             this.ob(0, x, b, y + 4, { folha: `braseiro`, esc: 1.5, oy: 1 });
@@ -1110,14 +1109,14 @@ export function criaVale(G, base) {
             this.px(`lamina`, Math.floor(now / (o.est === `vai` ? 30 : 90)), x, y, y + 6, 1.7, 1, o.est === `vai` ? 0xffb0a0 : 0xffffff);
             break;
           case `lapide`:
-            this.ob(`lapide`, x, b, y + 6, { esc: 1.5 });
+            this.ob(`lapide`, x, b, y + 6, { esc: 2 });
             break;
           case `coluna`:
-            fora ? this.ob(`pedraviva`, x, b + 2, y + 8, { esc: 1.7 }) : this.ob(sim.tela.tema * 3, x, b + 4, y + 8, { folha: `adornos`, esc: 1.5 });
+            fora ? this.ob(`monolito`, x, b + 2, y + 8, { esc: 1.5 }) : this.ob(sim.tela.tema * 3, x, b + 4, y + 8, { folha: `adornos`, esc: 1.5 });
             break;
           case `cor`: {
             let viva = o.cor ? sim.flag(`geral:cor`) : !sim.flag(`geral:cor`);
-            viva ? this.ob(`bloco`, x, b + 2, y + 4, { esc: 1.7, cor: o.cor ? 0x6a9aff : 0xff6a6a }) : this.disco(x, y + 8, 46, 34, o.cor ? 0x6a9aff : 0xff6a6a, 0.35);
+            viva ? this.ob(`bloco`, x, b + 2, y + 4, { esc: 2, cor: o.cor ? 0x6a9aff : 0xff6a6a }) : this.disco(x, y + 8, 46, 34, o.cor ? 0x6a9aff : 0xff6a6a, 0.35);
             break;
           }
           case `bau`:
@@ -1153,7 +1152,7 @@ export function criaVale(G, base) {
             break;
           case `npc`:
             this.disco(x, y + 8, 44, 16, 0x0a0612, 0.4);
-            o.sprite === `pedraviva` && this.ob(`pedraviva`, x, b, y + 6, { esc: 1.8 });
+            o.sprite === `pedraviva` && this.ob(`pedraviva`, x, b, y + 6, { esc: 1.25 });
             this.poeSinal(sim.sinal(o), x, y - (o.esc ? 50 : 70) + Math.sin(now / 260) * 3);
             break;
           case `achado`:

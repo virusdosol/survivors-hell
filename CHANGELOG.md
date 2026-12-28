@@ -2,6 +2,25 @@
 
 ## [Não lançado]
 
+### Cidade nova
+- A cidade virou o centro que liga os mundos: praça octogonal com a estátua, quatro avenidas com a cor do seu mundo (Vale a oeste, labirinto ao norte, Castelo a leste, expedição ao sul) e, em cada portal, o nome e o estilo de jogo.
+- Cada morador ganhou um pátio com tapete, pilares e as coisas do ofício. Tudo fica em simetria.
+- A tecla E alcança um pouco mais longe.
+
+### Um herói para cada classe e gênero
+- As seis classes têm desenho próprio, no masculino e no feminino, com andar e golpe nas quatro direções. A escolha mostra as figuras. Os moradores do Vale também ganharam desenho próprio.
+- Artes gratuitas do Liberated Pixel Cup, com os autores no botão **Créditos** da tela de entrada.
+
+### Cenário mais limpo
+- Pisos, muros, árvores, pedras e móveis trocados por um conjunto só, sem o ruído de antes, na cidade, no labirinto, nas arenas, no Vale e no Castelo.
+- Corrigido: potes, barris, caixotes, pedras, lápides e baús apareciam com a borda cortada e restos de grama. Agora são peças inteiras. Runas, lanterna e altares também foram trocados.
+
+### Chefes finais das aventuras
+- Ignar, o Senhor da Forja, O Guardião Oco, Morcego Ancião, Conde Carmesim e Fera Carmesim ficaram mais difíceis e acompanham a força do herói.
+
+### Atributos explicados
+- No Treinador, cada atributo diz o que faz para a sua classe. Intelecto só aumenta o dano de quem usa cajado (Arcanista e Druida).
+
 ### Cada mundo com as próprias habilidades
 - As melhorias, os poderes e as almas da expedição agora só agem na expedição. Entre os mundos e a cidade passam só equipamento, moedas e XP de classe.
 - **Castelo Carmesim:** três habilidades próprias para cada uma das seis classes (Q, R e X), que se abrem nos níveis 1, 3 e 6. Os achados do castelo viram selos passivos.

@@ -571,3 +571,18 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
   .habil .encaixes{order:5;width:100%;padding-left:50px}
   .toque .pagina{min-height:50vh}
 }
+/* Figura do herói nos menus: folha de 10 colunas x 4 linhas; a terceira linha é de frente. */
+.figura{display:block;flex:none;width:var(--f);height:var(--f);background-size:calc(var(--f)*10) calc(var(--f)*4);background-position:0 calc(var(--f)*-2);image-rendering:pixelated}
+.com-figura:focus-visible .figura{animation:anda .62s steps(8) infinite}
+@media (hover:hover){.com-figura:hover .figura{animation:anda .62s steps(8) infinite}}
+@keyframes anda{from{background-position-x:calc(var(--f)*-2)}to{background-position-x:calc(var(--f)*-10)}}
+.escolha-genero .btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 26px 12px}
+@media (prefers-reduced-motion:reduce){.figura{animation:none!important}}
+.efeito{display:block;margin-top:2px;font-size:11.5px;line-height:1.35;opacity:.72}
+#title-screen .creditos>button{background:none;border:0;padding:6px 14px;font-size:12px;color:var(--osso);opacity:.75;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-shadow:var(--sombra)}
+.creditos-painel{position:fixed;inset:0;z-index:2;overflow:auto;scrollbar-width:none;padding:28px max(20px,calc(50vw - 320px));background:#0b0910f5;color:var(--osso);font-size:14px;line-height:1.5;cursor:default;text-align:left}
+.creditos-painel[hidden]{display:none}
+.creditos-painel h2{margin:0 0 14px;font:400 30px/1 Pirata,Cinzel,serif}
+.creditos-painel p{margin:0 0 16px;padding-top:12px;border-top:1px solid #ffffff1f}
+.creditos-painel b,.creditos-painel small{display:block}
+.creditos-painel a{display:inline-block;padding:6px 0;color:inherit}

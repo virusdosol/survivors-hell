@@ -18,18 +18,14 @@ import numpy as np
 from PIL import Image
 
 import icones_dcss as dcss
-from gerar_arenas import ladrilho
+import cenario_lpc as lpc
 from gerar_cenario import cadeado, centra
 from padronizar_sprites import contorno, redimensiona, tinge
 from pixel import Tela, ramp
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-FL, WL = "d/floor/", "d/wall/"
-CHAO = [FL + f"rect_gray{i}" for i in (0, 1, 2, 3, 0, 1)]
-SALAO = [FL + "tomb0", FL + "tomb1"]
-PAREDE = [WL + f"catacombs{i}" for i in (0, 1, 10, 12)]
+WL = "d/wall/"
 NICHO = [WL + "catacombs3", WL + "catacombs7"]
-SALAO_P = [WL + "hell07", WL + "hell08"]
 FINAL, PORTA = "d/gateways/enter_abyss1", "d/doors/runed_door"
 BRASEIRO = [f"e/mon/statues/guardian-eyeclosed-flame{i}" for i in (1, 2, 3, 4)]
 NPC = "e/mon/deep_elf_death_mage"
@@ -40,7 +36,7 @@ CW, CH = 17, 11  # celas do labirinto; cada cela tem 2x2 ladrilhos de chão e 1 
 
 
 def fontes():
-    return set(CHAO + SALAO + PAREDE + NICHO + SALAO_P + [FINAL, PORTA, NPC, TOTEM] + BRASEIRO + BECO)
+    return set(NICHO + [FINAL, PORTA, NPC, TOTEM] + BRASEIRO + BECO)
 
 
 def distancias(liga, ini):
@@ -154,9 +150,19 @@ def mapa():
     return melhor[0]
 
 
+def nicho(spec):
+    """Nicho de ossos (Dungeon Crawl), na cor da parede."""
+    f = np.array(abre(spec))[:32, :32, :3].astype(float)
+    cinza = f @ [0.3, 0.59, 0.11]
+    f = cinza[..., None] + (f - cinza[..., None]) * 0.5
+    return Image.fromarray((np.array([74, 66, 76]) + (f * 74 / cinza.mean() - 74) * 0.55).clip(0, 255).astype(np.uint8))
+
+
 def ladrilhos():
-    fila = [ladrilho(s, 0.7, 52, 10) for s in CHAO] + [ladrilho(s, 0.8, 62, 14) for s in SALAO] + [ladrilho(s, 0.75, 88, 26) for s in PAREDE]
-    fila += [ladrilho(s, 0.75, 84, 26) for s in NICHO] + [ladrilho(s, 0.5, 20, 7) for s in PAREDE[:2]] + [ladrilho(s, 0.55, 74, 26) for s in SALAO_P]
+    q = lambda nome, i, cor, f: Image.fromarray(lpc.ladrilho(nome, i, cor, f))
+    fila = [q("laje", i, (54, 50, 58), 0.5) for i in range(6)] + [q("espinha", i, (74, 48, 58), 0.5) for i in range(2)]
+    fila += [q("muralha", i, (92, 84, 94), 0.8) for i in range(4)] + [nicho(s) for s in NICHO]
+    fila += [q("muralha", i, (22, 18, 28), 0.25) for i in range(2)] + [q("muralha", i, (96, 58, 66), 0.8) for i in range(2)]
     folha = Image.new("RGB", (32 * len(fila), 32))
     for i, q in enumerate(fila):
         a = np.array(q.convert("RGB")).astype(float)

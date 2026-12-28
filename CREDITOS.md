@@ -4,7 +4,21 @@
 
 | Arte | Autor | Origem | Onde está |
 |---|---|---|---|
-| Armas, elmos, armaduras, amuletos, livros, portais de chefe, tiros dos aliados, cenários das arenas, labirinto, portões, porta da clareira, relicários, braseiros, totens, baús, frascos, Tecelã de Almas, chão e árvores da cidade, estátuas e fontes | Dungeon Crawl Stone Soup | [github.com/crawl/tiles](https://github.com/crawl/tiles), commit `a6ea165` | fontes em `assets/fontes/dcss/` |
+| Armas, elmos, armaduras, amuletos, livros, portais de chefe, tiros dos aliados, cenários das arenas, labirinto, portões, porta da clareira, relicários, braseiros, totens, baús, frascos, Tecelã de Almas, estátuas e fontes | Dungeon Crawl Stone Soup | [github.com/crawl/tiles](https://github.com/crawl/tiles), commit `a6ea165` | fontes em `assets/fontes/dcss/` |
+
+## Podem ser publicadas com o nome dos autores
+
+A tela de entrada do jogo tem um botão **Créditos** com estes nomes; não o retire.
+
+| Arte | Autores | Licença | Onde está |
+|---|---|---|---|
+| Heróis das seis classes e moradores do Vale | 29 autores do Liberated Pixel Cup, em `CREDITOS-LPC.md` | CC-BY-SA 3.0 (as imagens geradas ficam na mesma licença) | `assets/hero/`, fontes em `assets/fontes/lpc/` |
+| Pisos, muros, água, árvores, plantas, pedras, pilares, tapetes e móveis | Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), Hyptosis, Demetrius, bluecarrot16, YuriNikolai: [ElizaWy/LPC](https://github.com/ElizaWy/LPC) | OGA-BY 3.0 | `assets/fontes/lpc-cenario/` |
+
+## Também CC0
+
+| Arte | Autor | Origem | Onde está |
+|---|---|---|---|
 | Goblin, cogumelo, esqueleto e olho voador | LuizMelo, *Monsters Creatures Fantasy* | [página do autor](https://luizmelo.itch.io/monsters-creatures-fantasy); arquivos baixados de [Miziziziz/TwitchChatPlatformer](https://github.com/Miziziziz/TwitchChatPlatformer), commit `426c7d7` | folhas originais em `assets/monsters/` |
 
 - O repositório do Dungeon Crawl lista alguns arquivos de licença incerta. `tools/icones_dcss.py` lê essa lista e recusa qualquer um deles.
@@ -24,9 +38,9 @@ Chefes (`tools/gerar_chefes.py`), orbes, relíquias de chefe, anéis, talismãs,
 
 Confira a página de cada autor antes de publicar ou vender o jogo:
 
-- Heróis (`assets/hero/`) e NPCs da cidade.
+- NPCs da cidade.
 - Orc, monstro de sangue, demônio e soldado (*Tiny RPG Character Asset Pack*).
 - Limo, mímico, rato e morcego.
 - Runas das almas (`assets/fontes/runas/`), do pacote `runas.zip` enviado pelo dono; parecem ser do *Raven Fantasy Icons*.
-- `assets/sprites/city-scene.png` e `pack-wall-*`, de onde saem os recortes de `assets/aventura/` (árvores, pedras, caixotes, baús, muros); o resto dessa pasta vem do Dungeon Crawl.
+- `assets/sprites/city-scene.png` e `pack-wall-*`: só a placa de madeira e a borda dos muros do Vale ainda saem daí.
 - Poste e portal principal da cidade, `assets/ui/logo.png`, `assets/ui/title-bg.png` e `assets/exp/exp-ground.png`.

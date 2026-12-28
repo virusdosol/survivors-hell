@@ -4,7 +4,7 @@ Nada é desenhado aqui: as peças são recortadas de assets/sprites/city-scene.p
 `pack-wall-*` e do acervo CC0 em assets/fontes/dcss, e no máximo tingidas para mudar o clima.
 
 Uso: python tools/recortar_aventuras.py [previa.png]
-Gera assets/aventura/pecas.png     (células de 48x48; a ordem de PECAS vira AV_FR em src/game/aventura.js)
+Gera assets/aventura/pecas.png     (células de 64x64; a ordem de PECAS vira AV_FR em src/game/aventura.js)
      assets/aventura/grandes.png   (células de 112x144: árvore em três climas, arco e anel de pedra)
      assets/aventura/terreno.png   (32x32; linha = clima; colunas em COLUNAS)
      assets/aventura/arcos.png     (os dois portais da cidade, 64x64)
@@ -18,20 +18,19 @@ from collections import deque
 import numpy as np
 from PIL import Image
 
+import cenario_lpc as lpc
+
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 CENA = np.array(Image.open(RAIZ / "assets/sprites/city-scene.png").convert("RGBA")).astype(int)
 DCSS = RAIZ / "assets/fontes/dcss"
 GRAMA = np.array((135, 139, 26))
 
 # nome: (caixa na cena, modo). "linha" para no contorno escuro; "grama" tira a grama; "cor" tira a grama lisa e o que for de pedra.
-RECORTES = {
-    "jarra": ((731, 190, 760, 222), "linha"), "anfora": ((770, 222, 797, 261), "linha"),
-    "barril": ((543, 540, 577, 582), "linha"), "caixote": ((805, 533, 842, 582), "linha"), "bau": ((619, 675, 657, 712), "linha"),
-    "pedraviva": ((382, 660, 413, 718), "linha"), "pedrarruna": ((446, 738, 478, 781), "linha"), "letreiro": ((638, 456, 670, 490), "grama"),
-    "arbusto": ((799, 581, 843, 618), "cor"), "moita": ((884, 360, 916, 384), "cor"), "lapide": ((734, 986, 767, 1030), "linha"),
-    "bloco": ((561, 182, 598, 234), "linha"), "rochedo": ((590, 279, 652, 316), "grama"),
-    "pedra": ((783, 282, 811, 306), "linha"), "porta": ((650, 893, 690, 939), "linha"), "coluna": ((557, 314, 592, 393), "linha"),
-    "caixao": ((935, 856, 970, 918), "linha"),
+RECORTES = {"letreiro": ((638, 456, 670, 490), "grama")}
+# nome: folha do LPC (tools/cenario_lpc.py) e recorte. São peças inteiras: nada de recortar objeto pintado sobre o chão.
+INTEIRAS = {
+    "jarra": ("jarros", 0, 256, 32, 64), "anfora": ("jarros", 0, 128, 32, 60), "barril": ("barril", 0, 0, 32, 64), "bloco": ("caixa", 0, 32, 32, 32),
+    "pedraviva": ("lobo", 64, 0, 64, 64), "monolito": ("rochas", 64, 0, 64, 64), "rochedo": ("rochas", 128, 96, 40, 32), "pedra": ("rochas", 64, 96, 64, 32), "lanterna": ("luzes", 0, 32, 32, 32),
 }
 
 
@@ -106,10 +105,14 @@ def acervo(rel):
 
 
 def pecas():
-    p = {k: recorta(*v) for k, v in RECORTES.items()}
+    p = {k: recorta(*v) for k, v in RECORTES.items()} | {k: lpc.objeto(*v) for k, v in INTEIRAS.items()}
     gemas = {n: acervo(f"n/wand/{n}") for n in ("gem_gold", "gem_copper")}
-    p["bloco"] = p["bloco"].crop((0, 0, p["bloco"].width, 46))
-    laje = Image.fromarray(CENA[654:668, 511:525].astype(np.uint8)).resize((28, 28), 0)
+    moita, seca = lpc.objeto("plantas", 0, 0, 32, 32), lpc.objeto("plantas_outono", 0, 32, 32, 32)
+    capim, folha = lpc.objeto("plantas", 32, 0, 32, 32), lpc.objeto("plantas_outono", 32, 32, 32, 32)
+    p["arbusto"], p["moita"] = moita, capim
+    laje, quadro, runa = lpc.objeto("quadros", 0, 0, 32, 32), lpc.objeto("quadros", 32, 0, 32, 32), acervo("n/misc/runes/generic")
+    espada = lpc.objeto("emblemas", 0, 0, 32, 32)
+    quadro.alpha_composite(espada, ((quadro.width - espada.width) // 2, (quadro.height - espada.height) // 2))
     p |= {
         "alavanca0": gemas["gem_gold"].transpose(Image.Transpose.FLIP_LEFT_RIGHT),
         "alavanca1": gemas["gem_copper"],
@@ -117,35 +120,34 @@ def pecas():
         "placa1": tinge(laje, 0x5FC0E8, 0.6, 1.05),
         "chave": acervo("n/rod/rod06"),
         "chavechefe": acervo("n/rod/rod08"),
-        "runa0": acervo("n/misc/runes/rune_swamp"),
-        "runa1": acervo("n/misc/runes/rune_shoals"),
-        "runa2": acervo("n/misc/runes/rune_cerebov"),
-        "lanterna": acervo("n/misc/misc_lantern"),
+        "runa0": tinge(runa, 0x5AC86A, 0.7, 1.1),
+        "runa1": tinge(runa, 0x5AA8F0, 0.7, 1.1),
+        "runa2": tinge(runa, 0xF0683A, 0.7, 1.1),
         "fragmento": tinge(acervo("n/misc/runes/rune_abyss"), 0xF05A6A, 0.6, 1.2),
         "marco0": tinge(acervo("d/gateways/starry_portal"), 0x808890, 0.8),
         "marco1": tinge(acervo("d/gateways/starry_portal"), 0x5AD8E8, 0.8, 1.6),
-        "altar0": tinge(acervo("d/altars/zin"), 0x8088A0, 0.7, 0.8),
-        "altar1": acervo("d/altars/zin"),
+        "quadro": quadro,
+        "lapide": tinge(acervo("d/altars/okawaru"), 0x8C8898, 0.6, 0.8),
+        "caixao": tinge(acervo("d/vaults/sarcophagus_sealed"), 0x9A94A4, 0.7),
         "porta1": acervo("d/doors/runed_door"),
         "porta2": tinge(acervo("d/doors/runed_door"), 0xC03A4A, 0.6, 1.15),
         "porta3": tinge(acervo("d/doors/runed_door"), 0x8A8FE0, 0.6, 1.2),
         "toco": tinge(p["moita"].crop((0, p["moita"].height - 8, p["moita"].width, p["moita"].height)), 0x6E7A20, 0.3, 0.8),
         "espinho": tinge(p["arbusto"], 0x8A4A7A, 0.8, 0.95),
-        "arbusto1": tinge(p["arbusto"], 0x4E9A80, 0.7),
-        "arbusto2": tinge(p["arbusto"], 0x9A7048, 0.8),
-        "moita1": tinge(p["moita"], 0x4E9A80, 0.7),
-        "moita2": tinge(p["moita"], 0x9A7048, 0.8),
+        "arbusto1": tinge(p["arbusto"], 0x4E9A80, 0.6),
+        "arbusto2": seca,
+        "moita1": tinge(p["moita"], 0x4E9A80, 0.6),
+        "moita2": folha,
         "reliquia0": acervo("n/misc/runes/rune_elven"),
         "reliquia1": acervo("n/misc/runes/rune_gloorx_vloq"),
         "reliquia2": acervo("n/misc/runes/rune_tomb"),
         "cubo": acervo("d/altars/generic"),
     }
     n = len(p)
-    f = Image.new("RGBA", (48 * 10, 48 * -(-n // 10)))
-    for i, im in enumerate(p.values()):
-        if im.height > 48:
-            im = im.crop((0, im.height - 48, im.width, im.height)) if im.height < 60 else im.resize((round(im.width * 48 / im.height), 48), 0)
-        f.paste(im, (i % 10 * 48 + (48 - im.width) // 2, i // 10 * 48 + 48 - im.height))
+    f = Image.new("RGBA", (64 * 10, 64 * -(-n // 10)))
+    for i, (k, im) in enumerate(p.items()):
+        assert im.width <= 64 and im.height <= 64, (k, im.size)  # peça maior que a célula sairia cortada
+        f.paste(im, (i % 10 * 64 + (64 - im.width) // 2, i // 10 * 64 + 64 - im.height))
     f.save(RAIZ / "assets/aventura/pecas.png", optimize=True)
     js = RAIZ / "src/game/aventura.js"
     if js.exists():
@@ -155,9 +157,12 @@ def pecas():
     return f
 
 
+# árvores do LPC: 0 a 2 = clima do Vale, 3 = chafariz, 4 em diante = cidade
+ARVORES = [("arv_verao", 320, 0), ("arv_verao", 416, 352), ("arv_outono", 320, 0), None, ("arv_outono", 416, 96), ("arv_outono", 0, 256), ("arv_verao", 320, 256), ("arv_outono", 320, 256)]
+
+
 def grandes():
-    arv = arvore()
-    q = [arv, tinge(arv, 0x4E9A80, 0.75), tinge(arv, 0x8A5A40, 0.85), recorta((620, 60, 717, 133), "linha")]
+    q = [lpc.objeto("chafariz", 0, 0, 64, 96) if a is None else lpc.objeto(*a, 96, 142) for a in ARVORES]
     f = Image.new("RGBA", (112 * len(q), 144))
     for i, im in enumerate(q):
         f.paste(im, (i * 112 + (112 - im.width) // 2, 144 - im.height))
@@ -165,46 +170,18 @@ def grandes():
     return f
 
 
-def arvore():
-    """A árvore do canto de cima da cena: atrás dela só há o fundo cinza e um pouco de grama."""
-    x0, y0, x1, y1 = 168, 358, 263, 496
-    q = CENA[y0:y1, x0:x1].copy()
-    r, g, b = q[..., 0], q[..., 1], q[..., 2]
-    fundo = (np.abs(r - g) < 9) & (np.abs(g - b) < 12) & (r < 90)
-    h, w = r.shape
-    yy, xx = np.mgrid[:h, :w]
-    tronco = (yy > 96) & ((np.abs(xx - 46) > 8) | (yy > 134) | (np.abs(q[..., :3] - GRAMA).max(-1) < 40))
-    q[fundo | tronco, 3] = 0
-    q[~maior(q[..., 3] > 0), 3] = 0
-    im = Image.fromarray(q.astype(np.uint8))
-    return im.crop(im.getbbox())
-
-
-# clima: (tinta, força, luz) do gramado, do caminho e do muro
+# clima: cor do gramado (LPC); tinta, força e luz do muro
 CLIMAS = [
-    ((0x808A20, 0, 1), (0x808080, 0, 1), (0x808080, 0, 1)),                  # 0 campo
-    ((0x3E7A66, 0.75, 0.9), (0x6A8078, 0.6, 0.9), (0x5A7A70, 0.6, 0.85)),    # 1 brejo
-    ((0x7A5648, 0.85, 0.8), (0x8A6A5C, 0.6, 0.8), (0x8A5848, 0.7, 0.75)),    # 2 terra queimada
-    ((0xC8A868, 0.85, 1.1), (0xA8906A, 0.6, 1), (0xB09068, 0.6, 1)),         # 3 praia
+    (("relva", (84, 122, 62)), (132, 128, 116), (0x808080, 0, 1)),                 # 0 campo
+    (("relva", (54, 92, 78)), (104, 120, 112), (0x5A7A70, 0.6, 0.85)),             # 1 brejo
+    (("terra", (96, 66, 52)), (124, 98, 84), (0x8A5848, 0.7, 0.75)),               # 2 terra queimada
+    (("areia", (198, 170, 118)), (160, 140, 112), (0xB09068, 0.6, 1)),             # 3 praia
 ]
 COLUNAS = "0-3 chão · 4-5 caminho · 6 topo do muro · 7 frente do muro · 8 borda de cima · 9 borda da esquerda"
 
 
 def terreno():
     cena = lambda x, y, w=32, h=32: Image.fromarray(CENA[y:y + h, x:x + w].astype(np.uint8))
-    # janelas de grama sem nada em cima, das mais lisas para as mais floridas
-    c = CENA[..., :3]
-    ok = (np.abs(c - GRAMA).max(-1) < 46) & (c[..., 1] >= c[..., 0] - 8) & (c[..., 1] - c[..., 2] > 60)
-    acha = []
-    for y in range(120, 1040, 4):
-        for x in range(170, 1010, 4):
-            j = ok[y:y + 32, x:x + 32]
-            if j.all() and np.abs(c[y:y + 32, x:x + 32][[0, -1]] - GRAMA).max() < 12 and np.abs(c[y:y + 32, x:x + 32][:, [0, -1]] - GRAMA).max() < 12:
-                acha.append((np.abs(c[y:y + 32, x:x + 32] - GRAMA).mean(), x, y))
-    acha.sort()
-    print(len(acha), "janelas de grama")
-    chao = [cena(x, y) for _, x, y in (acha[0], acha[len(acha) // 2], acha[-len(acha) // 4], acha[-1])]
-    laje = [cena(511, 653), cena(692, 253)]
     cap, corpo = (Image.open(RAIZ / f"assets/sprites/pack-wall-{n}.png").convert("RGBA") for n in ("cap", "body"))
     frente = Image.new("RGBA", (32, 32))
     frente.paste(cap.crop((32, 0, 64, 14)), (0, 0))
@@ -215,9 +192,11 @@ def terreno():
     lado = Image.new("RGBA", (32, 32))
     lado.paste(cena(287, 560, 7, 32), (0, 0))
     f = Image.new("RGBA", (32 * 10, 32 * len(CLIMAS)))
-    for l, (tg, tc, tm) in enumerate(CLIMAS):
-        topo = tinge(tinge(chao[0], *tg), 0x404A20, 0.25, 0.72)
-        for k, im in enumerate([*(tinge(q, *tg) for q in chao), *(tinge(q, *tc) for q in laje), topo, tinge(frente, *tm), tinge(cima, *tm), tinge(lado, *tm)]):
+    for l, ((piso, cor), laje, tm) in enumerate(CLIMAS):
+        lad = lambda n, i, c, k: Image.fromarray(lpc.ladrilho(n, i, c, k))
+        chao = [lad(piso, i, cor, 0.6) for i in ((0, 3, 4, 5) if piso == "relva" else (0, 1, 2, 4))]
+        topo = lad(piso, 0, [c * 0.62 for c in cor], 0.4)
+        for k, im in enumerate([*chao, *(lad("laje", i, laje, 0.6) for i in (0, 5)), topo, tinge(frente, *tm), tinge(cima, *tm), tinge(lado, *tm)]):
             f.paste(im, (k * 32, l * 32))
     f.save(RAIZ / "assets/aventura/terreno.png", optimize=True)
     return f

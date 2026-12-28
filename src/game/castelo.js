@@ -18,9 +18,9 @@ const NARM = Object.keys(ARMAS);
 const CHEFES = {
   armadura: { id: `armadura`, n: 15, nome: `Armadura Viva`, skin: `chefe1`, tinta: 0xe08a7a, hp: 900, dano: 13, vel: 1.3, golpes: { investida: 3, salto: 3, colunas: [2, 1], leque: [2, 1] }, da: `drop:4`, moedas: 220, fala: `O elmo está vazio. A maça, não.` },
   relogio: { id: `relogio`, n: 16, nome: `Ceifador das Horas`, skin: `chefe6`, tinta: 0xb8b0ff, hp: 1500, dano: 14, vel: 1.2, golpes: { foices: 3, some: 3, pilares: 2, colunas: [2, 1], chuva: [2, 1] }, da: `passiva:ampulheta`, moedas: 380, fala: `"Chegou atrasado. Todos chegam."` },
-  morcego: { id: `morcego`, n: 17, nome: `Morcego Ancião`, skin: `bat`, tinta: 0xff8a8a, voa: 1, hp: 1900, dano: 14, vel: 1.6, golpes: { mergulho: 4, leque: 2, invoca: [1, 1], nova: [2, 1], chuva: [2, 1] }, da: `poder:morcegos`, moedas: 520, fala: `O teto da cripta respira.` },
-  conde: { id: `conde`, n: 18, nome: `Conde Carmesim`, skin: `chefe9`, tinta: 0xffa0a0, hp: 1900, dano: 14, vel: 1.2, golpes: { some: 4, foices: 2, colunas: 2, pilares: 2, leque: [2, 1], invoca: [1, 1] }, fala: [`"Mais um herói. O último ainda está na sua sola."`, `"Venha. Eu já escolhi onde pendurar o seu retrato."`] },
-  fera: { id: `fera`, n: 19, nome: `Fera Carmesim`, skin: `chefe7`, tinta: 0xff7a7a, hp: 2500, dano: 15, vel: 1.6, golpes: { salto: 4, investida: 3, nova: 2, chuva: [2, 1], pilares: [2, 1] }, da: `drop:5`, moedas: 1600 },
+  morcego: { id: `morcego`, n: 17, nome: `Morcego Ancião`, skin: `bat`, tinta: 0xff8a8a, voa: 1, hp: 1050, dano: 9.5, vel: 1.6, duro: 1, golpes: { mergulho: 4, leque: 2, invoca: [1, 1], nova: [2, 1], chuva: [2, 1] }, da: `poder:morcegos`, moedas: 520, fala: `O teto da cripta respira.` },
+  conde: { id: `conde`, n: 18, nome: `Conde Carmesim`, skin: `chefe9`, tinta: 0xffa0a0, hp: 800, dano: 9.2, vel: 1.35, duro: 1, golpes: { some: 4, foices: 2, colunas: 2, pilares: 2, leque: [2, 1], invoca: [1, 1] }, fala: [`"Mais um herói. O último ainda está na sua sola."`, `"Venha. Eu já escolhi onde pendurar o seu retrato."`] },
+  fera: { id: `fera`, n: 19, nome: `Fera Carmesim`, skin: `chefe7`, tinta: 0xff7a7a, hp: 1100, dano: 9.6, vel: 1.8, duro: 1, golpes: { salto: 4, investida: 3, nova: 2, chuva: [2, 1], pilares: [2, 1] }, da: `drop:5`, moedas: 1600 },
 };
 const MOV = {
   investida: { rot: `Investida`, tele: 0.6, act: 0.75, rec: 0.9 },
@@ -982,10 +982,15 @@ export function criaCastelo(G, base) {
         lad = this.textures.get(`lab-ladrilhos`).getSourceImage(),
         are = this.textures.get(`arenas`).getSourceImage(),
         arco = this.textures.get(`av-arcos`).getSourceImage(),
-        pec = this.textures.get(`av-pecas`).getSourceImage(),
+        pilar = this.textures.get(`moveis`).getSourceImage(),
         rnd = (c, l) => Math.abs(Math.sin((c * 12.9898 + l * 78.233 + s.x * 7 + s.y) * 43758.5453)) % 1,
         poe = (img, sx, sy, c, l) => g.drawImage(img, sx + (c % 2) * 16, sy + (l % 2) * 16, 16, 16, c * 16, l * 16, 16, 16),
-        peca = (n, x, y, w, h) => g.drawImage(pec, (base.AV_FR[n] % 10) * 48, Math.floor(base.AV_FR[n] / 10) * 48, 48, 48, x, y, w, h),
+        // pilar do quadro 0 de moveis.png: topo, meio repetido e base
+        coluna = (x, y, n) => {
+          g.drawImage(pilar, 0, 0, 64, 32, x, y, 64, 32);
+          for (let i = 0; i < n; i++) g.drawImage(pilar, 0, 32, 64, 32, x, y + 32 + i * 32, 64, 32);
+          g.drawImage(pilar, 0, 64, 64, 32, x, y + 32 + n * 32, 64, 32);
+        },
         cor = COR[s.area];
       // fundo: parede escura, janelas e colunas ao longe
       for (let l = 0; l < s.lins; l++) for (let c = 0; c < s.cols; c++) poe(lad, (rnd(c >> 1, l >> 1) < 0.12 ? 15 : 14) * 32, 0, c, l);
@@ -995,7 +1000,7 @@ export function criaCastelo(G, base) {
           let x = i * 224 + 96,
             y = j * 256 + 84;
           if (s.area !== 5) g.drawImage(arco, 64, 0, 64, 64, x, y, 64, 64);
-          for (let q of [x - 58, x + 74]) for (let k = 0; k < 3; k++) peca(`coluna`, q, j * 256 + 32 + k * 64, 48, 64);
+          for (let q of [x - 66, x + 66]) coluna(q, j * 256 + 32, 4);
         }
       ((g.fillStyle = `rgba(10,6,16,.5)`), g.fillRect(0, 0, W, H));
       // paredes, plataformas, fossos e grades de névoa
@@ -1106,14 +1111,14 @@ export function criaCastelo(G, base) {
             break;
           case `bau`:
             o.raro && !o.aberto && this.disco(x, y - 14, 90, 60, 0xffd86a, 0.12 + 0.06 * Math.sin(now / 240));
-            this.ob(`bau`, x, y + 3, F, { esc: o.raro ? 1.25 : 1.05, cor: o.aberto ? 0x6a6470 : o.raro ? 0xffe0a0 : 0xffffff });
+            this.ob((o.raro ? 4 : 1) * 4 + (o.aberto ? 3 : 0), x, y + 3, F, { folha: `saque`, esc: 1.25, cor: o.aberto ? 0x8a8494 : 0xffffff });
             break;
           case `santa`:
             this.disco(x, y - 34, 110, 110, 0x8fe0ff, 0.09 + 0.05 * Math.sin(now / 420));
             this.ob(void 0, x, y, F, { folha: `statueImg`, esc: 1.1 });
             break;
           case `letreiro`:
-            this.ob(`pedrarruna`, x, y + 2, F, { esc: 1.1 });
+            this.ob(`quadro`, x, y - 26, F, { esc: 1.5 });
             break;
           case `caixao`:
             this.ob(`caixao`, x, y + 2, F, { esc: 1.3, cor: 0xb8b0b8 });
@@ -1130,12 +1135,12 @@ export function criaCastelo(G, base) {
             break;
           case `dom`: {
             let v = Math.sin(now / 300) * 5;
-            (this.disco(x, y - 40 + v, 90, 90, 0x9fd8ff, 0.2), this.ob(DONS[o.dom].ico[1], x, y - 20 + v, F, { esc: 1 }), this.ob(`altar0`, x, y + 2, F - 1, { esc: 1 }));
+            (this.disco(x, y - 40 + v, 90, 90, 0x9fd8ff, 0.2), this.ob(DONS[o.dom].ico[1], x, y - 20 + v, F, { esc: 1 }), this.ob(`cubo`, x, y + 2, F - 1, { esc: 1.25 }));
             break;
           }
           case `premio`: {
             let v = Math.sin(now / 260) * 5;
-            (this.disco(x, y - 24 + v, 100, 100, 0xffd86a, 0.22), this.ob(`cubo`, x, y - 8 + v, F, { esc: 0.9 }));
+            (this.disco(x, y - 24 + v, 100, 100, 0xffd86a, 0.22), this.ob(5 * 4, x, y - 4 + v, F, { folha: `saque`, esc: 1.5 }));
             break;
           }
           case `falsa`:

@@ -1,13 +1,13 @@
 # Situação atual do projeto
 
-Última atualização: Vale das Runas, Castelo Carmesim, três classes novas e itens de chefe refeitos (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
+Última atualização: cidade nova, um herói por classe e gênero, cenário do LPC e chefes finais mais difíceis (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
 
 ## Onde paramos (28/12/2026)
 
 - **Falta:** testar num celular de verdade (só houve emulação); teste com gente jogando; conferir as licenças pendentes do `CREDITOS.md`, agora também a das runas.
 - **Medição com o robô** (horda em que ele cai, uma partida por caso): sem equipamento 7; equipamento 5, Vanguarda 167, Arcanista 77 e Ceifador (absorvendo fantasmas) ainda vivo na 250; equipamentos 8 e 10, Vanguarda ainda viva na 337. Cada horda leva uns 20 s.
 - **Portões** (vitórias em 8, com o conjunto do chefe anterior a partir do 2º; Vanguarda / Ceifador / Arcanista): portão 1, 8/6/4; portões 2, 3, 5, 7 e 10, sempre 8/8/8, em 46 a 146 s.
-- **Aventuras** (`tools/balanceamento_aventuras.js`, 6 lutas por caso): o robô vence quase todas, inclusive no nível 1 sem equipamento, onde sobra menos vida e menos frascos. Com as habilidades novas os últimos chefes ficaram mais fáceis do que antes.
+- **Aventuras** (`tools/balanceamento_aventuras.js`, 6 lutas por caso): os chefes finais foram endurecidos. O robô passou de vencer tudo com 3 frascos sobrando para lutas de 70 a 145 s em que quase sempre gasta os frascos, e perde algumas.
 - **Próximo passo:** ligar o GitHub Pages (ver `README.md`), instalar no celular e jogar até o portão 1.
 
 ## Resumo
@@ -36,7 +36,7 @@ Além do teste de fumaça, `node tools/balanceamento.js` simula hordas e portais
 
 - Balanceamento medido com robô; ainda precisa de playtest humano.
 - `game.js` continua em um único arquivo, com nomes curtos de variáveis.
-- Origem e licença de cada arte em `CREDITOS.md`; heróis, NPCs, parte dos monstros e cidade ainda precisam de verificação.
+- Origem e licença de cada arte em `CREDITOS.md`; NPCs da cidade e parte dos monstros ainda precisam de verificação.
 - O `inventario.py` lista nomes de itens gerados por template (ex.: `Arma ${tn}`).
 - Só o Ceifador cria fantasmas.
 

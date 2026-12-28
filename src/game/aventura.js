@@ -5,10 +5,11 @@
 // `cria(G)` recebe do game.js as peças de que precisa e devolve as classes que vale.js e castelo.js estendem.
 
 // Quadros de assets/aventura/pecas.png — gerado por tools/recortar_aventuras.py
-const AV_FR = { jarra: 0, anfora: 1, barril: 2, caixote: 3, bau: 4, pedraviva: 5, pedrarruna: 6, letreiro: 7, arbusto: 8, moita: 9, lapide: 10, bloco: 11, rochedo: 12, pedra: 13, porta: 14, coluna: 15, caixao: 16, alavanca0: 17, alavanca1: 18, placa0: 19, placa1: 20, chave: 21, chavechefe: 22, runa0: 23, runa1: 24, runa2: 25, lanterna: 26, fragmento: 27, marco0: 28, marco1: 29, altar0: 30, altar1: 31, porta1: 32, porta2: 33, porta3: 34, toco: 35, espinho: 36, arbusto1: 37, arbusto2: 38, moita1: 39, moita2: 40, reliquia0: 41, reliquia1: 42, reliquia2: 43, cubo: 44 };
+const AV_FR = { letreiro: 0, jarra: 1, anfora: 2, barril: 3, bloco: 4, pedraviva: 5, monolito: 6, rochedo: 7, pedra: 8, lanterna: 9, arbusto: 10, moita: 11, alavanca0: 12, alavanca1: 13, placa0: 14, placa1: 15, chave: 16, chavechefe: 17, runa0: 18, runa1: 19, runa2: 20, fragmento: 21, marco0: 22, marco1: 23, quadro: 24, lapide: 25, caixao: 26, porta1: 27, porta2: 28, porta3: 29, toco: 30, espinho: 31, arbusto1: 32, arbusto2: 33, moita1: 34, moita2: 35, reliquia0: 36, reliquia1: 37, reliquia2: 38, cubo: 39 };
 
 // Força do herói que chega: o mapa acompanha parte dela, para a aventura servir do nível 1 ao fim do jogo.
-const EXPO = 0.72;
+const EXPO = 0.72,
+  DURO = 1.03;
 // XP do nível `n` da aventura.
 const xpAventura = (n) => Math.round(45 + 26 * n ** 1.45);
 
@@ -165,6 +166,14 @@ export function criaAventura(G) {
         a = this.area ?? 1;
       return { hp: (1 + 0.55 * (a - 1)) * dano ** EXPO * c, dano: (1 + 0.22 * (a - 1)) * vida ** EXPO * c ** 0.6, a };
     }
+    // Quanto o chefe final cresce além da `escala`: conta também o que se ganhou de força e vida dentro da aventura.
+    get dureza() {
+      let b = this.base,
+        dano = Math.max(1, b.damageMult * b.attackSpeedMult),
+        vida = Math.max(1, this.baseMaxHp / 130),
+        fora = Math.max(0.4, b.incomingDamageMult);
+      return { hp: (Math.max(1, this.mods.damageMult) * b.attackSpeedMult) ** DURO / dano ** EXPO, dano: (Math.max(1, this.maxHp / 130) / fora) ** DURO / (vida / fora) ** EXPO };
+    }
     poe(tipo, x, y, extra = {}) {
       let e = this.escala,
         m = this.placeEnemy(tipo, x, y, { hpMultiplier: 1.7 * e.hp * (extra.hp ?? 1), damageMultiplier: 1.15 * e.dano * (extra.dano ?? 1), speedMultiplier: extra.vel ?? 1 });
@@ -175,8 +184,10 @@ export function criaAventura(G) {
     }
     // Chefe da aventura: mesmo cérebro dos chefes dos portões, com outro corpo.
     poeChefe(d, x, y) {
+      // chefe final (`duro`) acompanha de perto a força do herói: sem isso, nível alto o derruba em segundos
       let e = this.escala,
-        b = this.placeEnemy(`brute`, x, y, { hpMultiplier: (d.hp * e.hp) / ip.brute.hp, damageMultiplier: (d.dano * e.dano) / ip.brute.damage, speedMultiplier: d.vel ?? 1.5 });
+        q = d.duro ? this.dureza : { hp: 1, dano: 1 },
+        b = this.placeEnemy(`brute`, x, y, { hpMultiplier: (d.hp * e.hp * q.hp) / ip.brute.hp, damageMultiplier: (d.dano * e.dano * q.dano) / ip.brute.damage, speedMultiplier: d.vel ?? 1.5 });
       this.setupBoss(b, d.n, d.nome, d.skin);
       ((b.tinta = d.tinta ?? null), (b.minionSkin = d.servo ?? `skeleton`), (b.idChefe = d.id), (b.nomeGolpe = null));
       d.skin.startsWith(`chefe`) && (b.radius = 42);
@@ -441,9 +452,9 @@ export function criaAventura(G) {
       i = AV_FR[nome],
       pinta = () => {
         let g = c.getContext(`2d`);
-        ((g.imageSmoothingEnabled = !1), g.drawImage(PECAS_IMG, (i % 10) * 48, Math.floor(i / 10) * 48, 48, 48, 0, 0, 48, 48));
+        ((g.imageSmoothingEnabled = !1), g.drawImage(PECAS_IMG, (i % 10) * 64, Math.floor(i / 10) * 64, 64, 64, 0, 0, 64, 64));
       };
-    ((c.width = c.height = 48), (c.className = `ico`), (c.style.width = c.style.height = `${size}px`));
+    ((c.width = c.height = 64), (c.className = `ico`), (c.style.width = c.style.height = `${Math.round(size * 1.33)}px`), (c.style.margin = `${-Math.round(size / 6)}px`));
     PECAS_IMG.complete ? pinta() : PECAS_IMG.addEventListener(`load`, pinta);
     return c;
   };
@@ -527,7 +538,7 @@ export function criaAventura(G) {
     retrato(nome, cor) {
       let cv = document.createElement(`canvas`),
         n = G.NPCS[nome],
-        q = this.c.textures.getFrame(n?.tex ?? `av-pecas`, n ? 0 : AV_FR.pedraviva),
+        q = this.c.textures.getFrame(n?.tex ?? `av-pecas`, n ? (n.fr ?? 0) : AV_FR.pedraviva),
         g = cv.getContext(`2d`);
       ((cv.width = cv.height = 64), (cv.className = `retrato`));
       if (!q) return cv;

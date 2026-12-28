@@ -42,7 +42,7 @@ CAJADOS = [W + "quarterstaff",
            "n/rod/rod09", "n/wand/gem_glass", "n/staff/staff00", "n/wand/gem_plastic", "n/rod/rod04",
            "n/staff/staff05", X + "urand_firestarter", X + "spwpn_sceptre_of_torment", X + "spwpn_sceptre_of_asmodeus", "n/staff/staff03"]
 # santuários de bolso, do mais simples ao mais nobre
-RELICARIOS = ["d/altars/" + k for k in ("generic", "elyvilon", "okawaru", "cheibriados", "ru", "sif_muna", "qazlal1", "nemelex3", "shining_one", "zin")]
+RELICARIOS = ["d/altars/" + k for k in ("generic", "elyvilon", "okawaru", "cheibriados", "ru", "sif_muna", "qazlal1", "nemelex3", "shining_one")] + ["d/statues/statue_angel"]
 AMULETOS_SAGRADOS = ["n/amulet/" + k for k in ("ring_cyan", "celtic_blue", "celtic_yellow", "stone2_green", "stone3_green",
                                                "stone3_magenta", "eye_cyan", "crystal_red", "stone1_pink", "celtic_red")]
 # acessórios: 1-6 loja, 7-11 queda de horda
