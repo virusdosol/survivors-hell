@@ -6364,8 +6364,9 @@ const PORTAL_ARENA_R = 520;
 // Trocas de fase, em fração da vida.
 const bossMarcas = (portal) => (portal >= 10 ? [0.8, 0.6, 0.4, 0.2] : portal >= 7 ? [0.75, 0.5, 0.25] : [0.66, 0.33]);
 // Força do chefe do portão n (1 a 10), medida com o equipamento de quem chega às hordas 100, 200, … 1000.
-const PORTAL_HP = [38e3, 66e3, 108e3, 165e3, 25e4, 3e5, 335e3, 365e3, 39e4, 415e3],
-  PORTAL_DANO = [85, 125, 175, 235, 290, 340, 395, 450, 510, 577];
+// Do 2º em diante, contam com o conjunto que o portão anterior solta.
+const PORTAL_HP = [38e3, 19e4, 3e5, 43e4, 6e5, 7e5, 79e4, 87e4, 95e4, 115e4],
+  PORTAL_DANO = [85, 200, 285, 390, 510, 630, 760, 900, 1060, 1260];
 const portalBossHp = (n) => PORTAL_HP[n - 1];
 const portalBossDamage = (n) => PORTAL_DANO[n - 1];
 const bossRaio = (d) => (d === 10 ? 54 : 44);
@@ -8922,11 +8923,12 @@ function arenaTextura(scene, tema, chefe) {
 // ---- Formas prontas. Montar elipse e barra vetorial a cada quadro custava quase todo o desenho: cada forma é
 // pintada uma vez num atlas e depois só carimbada, em um lote junto com as outras. ----
 const FORMAS = 512;
+let FORMAS_ATLAS = null; // um só para a expedição e as aventuras
 function atlasFormas(scene) {
-  if (scene.textures.exists(`formas`)) return scene.formas;
+  if (FORMAS_ATLAS && scene.textures.exists(`formas`)) return FORMAS_ATLAS;
   let tex = scene.textures.createCanvas(`formas`, FORMAS, FORMAS);
   tex.setFilter(l.default.Textures.FilterMode.NEAREST);
-  return (scene.formas = { tex, c: tex.getContext(), x: 1, y: 1, alt: 0, q: new Set() });
+  return (FORMAS_ATLAS = { tex, c: tex.getContext(), x: 1, y: 1, alt: 0, q: new Set() });
 }
 // Quadro de uma elipse de `w`×`h` pixels da camada ampliada; `esp` > 0 faz só o aro. Devolve null se o atlas encheu.
 function forma(a, w, h, esp) {

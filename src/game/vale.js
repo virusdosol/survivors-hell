@@ -34,7 +34,7 @@ const CHEFES = {
   raiz: { id: `raiz`, n: 11, nome: `Micélia, a Mãe-Raiz`, skin: `mushroom`, tinta: 0xb8f08a, hp: 950, dano: 13, vel: 1.7, servo: `mushroom`, servoTipo: `mushroom`, runa: 0, da: `poder:raizes`, moedas: 220 },
   mare: { id: `mare`, n: 12, nome: `Gosmarém, o Rei da Maré`, skin: `slime`, tinta: 0x7ac8ff, hp: 1500, dano: 14, vel: 1.7, servo: `slime`, servoTipo: `slime`, runa: 1, da: `passiva:coracao`, moedas: 380 },
   brasa: { id: `brasa`, n: 13, nome: `Ignar, o Senhor da Forja`, skin: `demon`, tinta: 0xffb070, hp: 2100, dano: 15, vel: 1.7, servo: `blood`, servoTipo: `swarmer`, runa: 2, da: `drop:5`, moedas: 560 },
-  sant: { id: `sant`, n: 14, nome: `O Guardião Oco`, skin: `chefe4`, tinta: 0xc79aff, hp: 3600, dano: 16, vel: 1.7, servo: `skeleton`, servoTipo: `skeleton`, da: `drop:5`, moedas: 1500 },
+  sant: { id: `sant`, n: 14, nome: `O Guardião Oco`, skin: `chefe4`, tinta: 0xc79aff, hp: 2600, dano: 13, vel: 1.7, servo: `skeleton`, servoTipo: `skeleton`, da: `drop:5`, moedas: 1500 },
 };
 const RUNAS = [`Runa da Raiz`, `Runa da Maré`, `Runa da Brasa`];
 const NPCS = {
@@ -217,7 +217,7 @@ export function criaVale(G, base) {
       let t = this.tela,
         morto = this.mortos[t.id],
         feito = t.abre === `limpa` && this.flag(`abre:${t.id}`);
-      if (t.chefe) return void (this.flag(`chefe-caiu:${t.chefe}`) || this.chamaChefe(CHEFES[t.chefe]));
+      if (t.chefe) return void (this.flag(`chefe-caiu:${t.chefe}`) ? this.flag(`premio:${t.chefe}`) || this.poePremio(CHEFES[t.chefe]) : this.chamaChefe(CHEFES[t.chefe]));
       if (feito || (morto !== undefined && (t.mapa !== `vale` || this.s.tempo - morto < 75))) return;
       t.g.forEach((lin, l) =>
         lin.forEach((k, c) => {
@@ -246,9 +246,11 @@ export function criaVale(G, base) {
       this.reward(b.x, b.y, `coin`, Math.round(d.moedas * (1 + 0.5 * (this.s.ciclo - 1))));
       this.reward(b.x, b.y - 20, `xp`, Math.round(120 * this.area));
       for (let i = 0; i < 4; i++) this.solta(`vida`, b.x, b.y);
-      let base = { k: `premio`, x: 0, y: -40, c: -9, l: -9, tem: d.da, d };
-      this.coisas.push(base);
-      this.guarda();
+      (this.poePremio(d), this.guarda());
+    }
+    // O prêmio espera na sala até ser pego, mesmo que o jogador saia ou feche o jogo.
+    poePremio(d) {
+      this.coisas.push({ k: `premio`, x: 0, y: -40, c: -9, l: -9, tem: d.da, d });
     }
     moveEnemy(m, dx, dy, r) {
       if (m.dorme) {
@@ -576,6 +578,7 @@ export function criaVale(G, base) {
     pegaPremio(o) {
       let d = o.d,
         fim = d.id === `sant`;
+      this.marca(`premio:${d.id}`);
       if (d.runa !== undefined) {
         this.marca(`runa:${d.runa}`);
         this.diz(d.nome, `A pedra antiga se aquece na sua mão.`, {

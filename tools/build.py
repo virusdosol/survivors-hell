@@ -2,7 +2,8 @@
 """Gera jogar.html (arquivo único, dá duplo clique e joga) e atualiza a versão do sw.js (jogo instalado).
 
 Lê dev.html e embute vendor/phaser.min.js, src/styles/style.css, src/game/game.js (com os módulos que ele importa) e as imagens citadas.
-Cada imagem entra uma vez só, em WebP sem perda (quando fica menor que o PNG), e o código é compactado.
+Cada imagem entra uma vez só, em WebP sem perda (quando fica menor que o PNG); só o logotipo e o ícone, que são
+pinturas, têm perda. O código é compactado.
 
 Uso: python tools/build.py   (requer Pillow; a compactação usa o esbuild via npx e é pulada se não houver Node)
 """
@@ -19,9 +20,8 @@ def junta(caminho):
     """Código do módulo com cada `import { a } from "./b.js"` trocado pelo próprio b.js, fechado numa função."""
     def troca(m):
         filho = junta(caminho.parent / m[2])
-        nomes = re.findall(r"^export (?:const|let|function|class) (\w+)", filho, re.M)
         filho = re.sub(r"^export ", "", filho, flags=re.M)
-        return f"const {{{m[1]}}} = (() => {{\n{filho}\nreturn {{ {', '.join(nomes)} }};\n}})();\n"
+        return f"const {{{m[1]}}} = (() => {{\n{filho}\nreturn {{ {m[1].strip()} }};\n}})();\n"
     return re.sub(r'^import \{([^}]*)\} from "(\./[\w-]+\.js)";\n', troca, caminho.read_text(encoding="utf-8"), flags=re.M)
 
 
@@ -38,7 +38,7 @@ CACHE.mkdir(exist_ok=True)
 def imagem(rel):
     """Data URI da imagem: WebP sem perda, com os mesmos pixels, ou o arquivo original se for menor."""
     dados = (ROOT / rel).read_bytes()
-    guardada = CACHE / f"{hashlib.sha256(dados).hexdigest()[:24]}.txt"
+    guardada = CACHE / f"{hashlib.sha256(dados).hexdigest()[:24]}{PINTURAS.get(rel, '')}.txt"
     if guardada.exists():
         return guardada.read_text()
     uri = converte(rel, dados)
@@ -46,7 +46,15 @@ def imagem(rel):
     return uri
 
 
+# Pinturas (não são pixel art): WebP com perda, na qualidade em que não se vê diferença.
+PINTURAS = {"assets/ui/logo.png": 90, "assets/ui/icon-512.png": 86}
+
+
 def converte(rel, dados):
+    if rel in PINTURAS:
+        saida = io.BytesIO()
+        Image.open(io.BytesIO(dados)).convert("RGBA").save(saida, "WEBP", quality=PINTURAS[rel], alpha_quality=95, method=6)
+        return "data:image/webp;base64," + base64.b64encode(saida.getvalue()).decode("ascii")
     mime = "image/jpeg" if rel.endswith(".jpg") else "image/png"
     if mime == "image/png":
         original = Image.open(io.BytesIO(dados)).convert("RGBA")

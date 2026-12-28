@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Teste de fumaça no navegador (Playwright) com o jogar.html: abre o jogo, escolhe a classe, entra na expedição,
-volta à cidade com ela pausada, retoma no mesmo ponto, recarrega a página, retoma de novo e luta com um chefe do labirinto.
+volta à cidade com ela pausada, retoma no mesmo ponto, recarrega a página, retoma de novo e luta com um chefe do labirinto. Depois entra pelos dois portais de
+aventura, confere o progresso salvo e vence os chefes finais.
 
 Uso: python tools/smoke_test.py   (requer: pip install playwright && playwright install chromium)
 """
-import json, pathlib, sys
+import json, os, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -14,7 +15,7 @@ SESSAO = "window.__survivors.session"
 errs = []
 
 with sync_playwright() as p:
-    b = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+    b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
     pg = b.new_page(viewport={"width": 1280, "height": 720})
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "ERR_NAME" not in m.text else None)
@@ -76,9 +77,40 @@ with sync_playwright() as p:
     cena("CityScene"); pg.wait_for_timeout(500)
     assert len(itens()) == 6, f"a segunda luta não deu as armas: {itens()}"
     assert not pg.evaluate(f"()=>{SESSAO}.startBoss(1).ok"), "o portão deveria fechar depois da segunda vitória"
+
+    # aventuras: anda até o portal na cidade, entra com E, joga, sai, recarrega e continua do mesmo ponto
+    pg.evaluate(f"()=>{SESSAO}.vaiPara('cidade')"); cena("CityScene"); pg.wait_for_timeout(500)
+    for id_, chefe, classe in (("vale", "sant", "templar"), ("castelo", "conde", "hunter")):
+        AV = f"window.__game.scene.getScene('{id_}')"
+        fala = f"const s={AV}.sim;for(let i=0;i<60&&(s.fala||s.levelChoice);i++)s.fala?s.fechaFala():s.chooseUpgrade(s.levelChoice[0]);"
+        pg.evaluate(f"()=>{SESSAO}.startAventura('{id_}')"); cena(id_); pg.wait_for_timeout(900)
+        assert len(pg.evaluate(f"()=>Object.keys({AV}.sim.s.visto)")) == 1, f"{id_}: a aventura não começou na primeira tela"
+        pg.evaluate(f"()=>{{{fala}s.marca('teste');s.s.frag=3;s.guarda()}}")
+        pg.evaluate(f"()=>{AV}.irCidade()"); cena("CityScene"); pg.wait_for_timeout(500)
+        pg.reload(); cena("CityScene"); pg.wait_for_timeout(400)
+        pg.evaluate(f"()=>{SESSAO}.startAventura('{id_}')"); cena(id_); pg.wait_for_timeout(500)
+        assert pg.evaluate(f"()=>{AV}.sim.flag('teste')&&{AV}.sim.s.frag===3"), f"{id_}: o progresso não voltou depois de recarregar"
+        # todas as telas abrem sem erro, e o chefe final libera a classe
+        for tela in pg.evaluate(f"()=>Object.keys({AV}.sim.telas??{AV}.sim.salas)"):
+            pg.evaluate(f"(t)=>{{{fala}s.lutando=!1;s.boss=null;s.player.hp=s.maxHp=1e6;const q=(s.telas??s.salas)[t];s.entra(t,q.W?{{x:q.W/2,y:14*32}}:{{x:0,y:100}})}}", tela)
+            pg.wait_for_timeout(60)
+        pg.evaluate(f"()=>{{{fala}const q=Object.values(s.telas??s.salas).find(t=>t.chefe==='{chefe}'||t.objs?.some(o=>o.chefe==='{chefe}'));s.entra(q.id,q.W?{{x:q.W/2,y:14*32}}:{{x:0,y:200}})}}")
+        saiu = False
+        for _ in range(60):
+            pg.evaluate(f"()=>{{{fala}s.player.hp=s.maxHp=1e6;if(s.boss?.active){{s.boss.shield=0;s.killEnemy(s.boss)}}const o=(s.coisas??Object.values(s.grade)).find?.(o=>o.k==='premio');o&&(s.player.x=o.x,s.player.y=o.y,s.usa(o))}}")
+            pg.wait_for_timeout(150)
+            if classe in json.dumps(perfil()): break
+            if not saiu and pg.evaluate(f"()=>{AV}.sim.flag('chefe-caiu:{chefe}')"):
+                # sair da sala antes de pegar o prêmio não pode perdê-lo
+                saiu = True
+                pg.evaluate(f"()=>{{{fala}const t=(s.tela??s.sala).id;s.voltaAoPonto();{fala.split(';',1)[1]}const q=(s.telas??s.salas)[t];s.entra(t,q.W?{{x:q.W/2,y:14*32}}:{{x:0,y:200}})}}")
+        assert classe in json.dumps(perfil()), f"{id_}: vencer o chefe final não liberou {classe}"
+        pg.wait_for_timeout(400); pg.evaluate(f"()=>{{{fala}}}")
+        pg.evaluate(f"()=>{AV}.irCidade()"); cena("CityScene"); pg.wait_for_timeout(500)
+    assert perfil().get("pendingRun"), "as aventuras apagaram a expedição pausada"
     b.close()
 
 if errs:
     print("ERROS NO CONSOLE:", *errs, sep="\n  ")
     sys.exit(1)
-print("OK: jogo abre, a expedição pausa e retoma no mesmo ponto, sobrevive a recarregar e o chefe devolve ao labirinto.")
+print("OK: jogo abre, a expedição pausa e retoma no mesmo ponto, sobrevive a recarregar, o chefe devolve ao labirinto e as duas aventuras salvam e terminam.")

@@ -19,8 +19,8 @@ const CHEFES = {
   armadura: { id: `armadura`, n: 15, nome: `Armadura Viva`, skin: `chefe1`, tinta: 0xe08a7a, hp: 900, dano: 13, vel: 1.3, golpes: { investida: 3, salto: 3, colunas: [2, 1], leque: [2, 1] }, da: `drop:4`, moedas: 220, fala: `O elmo está vazio. A maça, não.` },
   relogio: { id: `relogio`, n: 16, nome: `Ceifador das Horas`, skin: `chefe6`, tinta: 0xb8b0ff, hp: 1500, dano: 14, vel: 1.2, golpes: { foices: 3, some: 3, pilares: 2, colunas: [2, 1], chuva: [2, 1] }, da: `passiva:ampulheta`, moedas: 380, fala: `"Chegou atrasado. Todos chegam."` },
   morcego: { id: `morcego`, n: 17, nome: `Morcego Ancião`, skin: `bat`, tinta: 0xff8a8a, voa: 1, hp: 1900, dano: 14, vel: 1.6, golpes: { mergulho: 4, leque: 2, invoca: [1, 1], nova: [2, 1], chuva: [2, 1] }, da: `poder:morcegos`, moedas: 520, fala: `O teto da cripta respira.` },
-  conde: { id: `conde`, n: 18, nome: `Conde Carmesim`, skin: `chefe9`, tinta: 0xffa0a0, hp: 2300, dano: 15, vel: 1.2, golpes: { some: 4, foices: 2, colunas: 2, pilares: 2, leque: [2, 1], invoca: [1, 1] }, fala: [`"Mais um herói. O último ainda está na sua sola."`, `"Venha. Eu já escolhi onde pendurar o seu retrato."`] },
-  fera: { id: `fera`, n: 19, nome: `Fera Carmesim`, skin: `chefe7`, tinta: 0xff7a7a, hp: 2900, dano: 17, vel: 1.7, golpes: { salto: 4, investida: 3, nova: 2, chuva: [2, 1], pilares: [2, 1] }, da: `drop:5`, moedas: 1600 },
+  conde: { id: `conde`, n: 18, nome: `Conde Carmesim`, skin: `chefe9`, tinta: 0xffa0a0, hp: 1900, dano: 14, vel: 1.2, golpes: { some: 4, foices: 2, colunas: 2, pilares: 2, leque: [2, 1], invoca: [1, 1] }, fala: [`"Mais um herói. O último ainda está na sua sola."`, `"Venha. Eu já escolhi onde pendurar o seu retrato."`] },
+  fera: { id: `fera`, n: 19, nome: `Fera Carmesim`, skin: `chefe7`, tinta: 0xff7a7a, hp: 2500, dano: 15, vel: 1.6, golpes: { salto: 4, investida: 3, nova: 2, chuva: [2, 1], pilares: [2, 1] }, da: `drop:5`, moedas: 1600 },
 };
 const MOV = {
   investida: { rot: `Investida`, tele: 0.6, act: 0.75, rec: 0.9 },
@@ -119,6 +119,7 @@ export function criaCastelo(G, base) {
         c = t.objs.find((o) => o.k === `chefe`);
       if (c && !this.flag(`chefe-caiu:${c.chefe}`)) return void (this.esperaChefe = c);
       this.esperaChefe = null;
+      if (c) return void (this.flag(`premio:${c.chefe}`) || this.poePremio(CHEFES[c.chefe === `conde` ? `fera` : c.chefe], t.W / 2));
       let m = this.mortos[t.id];
       if (m !== undefined && this.s.tempo - m < 60) return;
       for (let d of t.mons) {
@@ -149,9 +150,11 @@ export function criaCastelo(G, base) {
       this.reward(b.x, b.y, `coin`, Math.round(d.moedas * k));
       this.reward(b.x, b.y - 20, `xp`, Math.round(130 * this.area));
       for (let i = 0; i < 4; i++) this.solta(`vida`, b.x, b.y - 20);
-      let x = Math.max(80, Math.min(this.sala.W - 80, b.x));
-      this.coisas.push({ k: `premio`, id: `premio`, x, y: 14 * TILE, tem: d.da, d, alto: 34 });
-      this.guarda();
+      (this.poePremio(d, b.x), this.guarda());
+    }
+    // O prêmio espera na sala até ser pego, mesmo que o jogador saia ou feche o jogo.
+    poePremio(d, x) {
+      this.coisas.push({ k: `premio`, id: `premio`, x: Math.max(80, Math.min(this.sala.W - 80, x)), y: 14 * TILE, tem: d.da, d, alto: 34 });
     }
     spawnMinion(boss) {
       if (this.enemies.reduce((n, m) => n + (m.active && m.horde ? 1 : 0), 0) >= 3) return;
@@ -583,7 +586,7 @@ export function criaCastelo(G, base) {
           break;
         }
         case `premio`:
-          (this.coisas.splice(this.coisas.indexOf(o), 1), this.da(o.tem, o.d.nome), this.depoisDoChefe(o.d), this.guarda());
+          (this.coisas.splice(this.coisas.indexOf(o), 1), this.marca(`premio:${o.d.id === `fera` ? `conde` : o.d.id}`), this.da(o.tem, o.d.nome), this.depoisDoChefe(o.d), this.guarda());
           break;
         case `saida`:
           this.push({ type: `av-lista`, qual: `saida` });
