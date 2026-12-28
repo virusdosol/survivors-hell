@@ -38,9 +38,9 @@ const MOV = {
 // Habilidades do castelo: três por classe, só de recarga. A segunda vem no nível 3 e a terceira no 6. Efeito em `habilidade()`.
 const HABS = {
   vanguard: [
-    { id: `ariete`, nome: `Carga de Aríete`, txt: `Avança com o escudo, atropela e atordoa quem estiver no caminho.`, ico: [`glyph`, 2], cd: 6 },
-    { id: `muralha`, nome: `Muralha de Ferro`, txt: `Por 4 s recebe menos dano e o escudo pulsa, empurrando quem chega perto.`, ico: [`poder`, 11], cd: 14 },
-    { id: `quebrachao`, nome: `Quebra-Chão`, txt: `Bate no chão e solta uma onda para cada lado. No ar, desce de uma vez.`, ico: [`poder`, 4], cd: 8 },
+    { id: `ariete`, nome: `Carga de Aríete`, txt: `Avança com o escudo, atropela e atordoa quem estiver no caminho.`, ico: [`habil`, 0], cd: 6 },
+    { id: `muralha`, nome: `Muralha de Ferro`, txt: `Por 4 s recebe menos dano e o escudo pulsa, empurrando quem chega perto.`, ico: [`habil`, 1], cd: 14 },
+    { id: `quebrachao`, nome: `Quebra-Chão`, txt: `Bate no chão e solta uma onda para cada lado. No ar, desce de uma vez.`, ico: [`habil`, 2], cd: 8 },
   ],
   reaper: [
     { id: `roda`, nome: `Roda da Foice`, txt: `Gira a foice por 2 s enquanto você anda e pula.`, ico: [`scythe`, 19], cd: 7 },
@@ -48,29 +48,29 @@ const HABS = {
     { id: `colheita`, nome: `Colheita`, txt: `Arranca vida de todos em volta e devolve a você, até cinco inimigos.`, ico: [`glyph`, 15], cd: 13 },
   ],
   arcanist: [
-    { id: `orbe`, nome: `Orbe Arcano`, txt: `Um orbe lento que atravessa paredes e fere várias vezes.`, ico: [`poder`, 7], cd: 6 },
-    { id: `anel`, nome: `Anel de Gelo`, txt: `Congela por 2 s todos em volta.`, ico: [`poder`, 2], cd: 11 },
-    { id: `raios`, nome: `Colunas de Raio`, txt: `Cinco raios caem do teto sobre os inimigos mais próximos.`, ico: [`poder`, 3], cd: 9 },
+    { id: `orbe`, nome: `Orbe Arcano`, txt: `Um orbe lento que atravessa paredes e fere várias vezes.`, ico: [`habil`, 3], cd: 6 },
+    { id: `anel`, nome: `Anel de Gelo`, txt: `Congela por 2 s todos em volta.`, ico: [`habil`, 4], cd: 11 },
+    { id: `raios`, nome: `Colunas de Raio`, txt: `Cinco raios caem do teto sobre os inimigos mais próximos.`, ico: [`habil`, 5], cd: 9 },
   ],
   paladin: [
-    { id: `galopada`, nome: `Galopada`, txt: `O cavalo dispara por 1,3 s sem se ferir, atropela e joga longe quem estiver na frente. Dá para pular durante a corrida.`, ico: [`glyph`, 2], cd: 8 },
-    { id: `empinar`, nome: `Empinar`, txt: `As patas batem no chão: fere e atordoa em volta e protege você por 3 s.`, ico: [`poder`, 4], cd: 10 },
-    { id: `lancas`, nome: `Lança do Rei`, txt: `Três lanças de luz atravessam a sala na direção em que você olha.`, ico: [`poder`, 5], cd: 9 },
+    { id: `galopada`, nome: `Galopada`, txt: `O cavalo dispara por 1,3 s sem se ferir, atropela e joga longe quem estiver na frente. Dá para pular durante a corrida.`, ico: [`habil`, 6], cd: 8 },
+    { id: `empinar`, nome: `Empinar`, txt: `As patas batem no chão: fere e atordoa em volta e protege você por 3 s.`, ico: [`habil`, 7], cd: 10 },
+    { id: `lancas`, nome: `Lança do Rei`, txt: `Três lanças de luz atravessam a sala na direção em que você olha.`, ico: [`habil`, 8], cd: 9 },
   ],
   templar: [
-    { id: `cruzes`, nome: `Cruz Sagrada`, txt: `Quatro cruzes saem do seu corpo, vão e voltam.`, ico: [`poder`, 9], cd: 7 },
-    { id: `bencao`, nome: `Bênção`, txt: `Cura um quarto da vida e reduz o dano recebido por 4 s.`, ico: [`glyph`, 6], cd: 18 },
-    { id: `juizo`, nome: `Juízo`, txt: `A luz cai do alto sobre os cinco inimigos mais próximos.`, ico: [`bossrelic`, 1], cd: 9 },
+    { id: `cruzes`, nome: `Cruz Sagrada`, txt: `Quatro cruzes saem do seu corpo, vão e voltam.`, ico: [`habil`, 9], cd: 7 },
+    { id: `bencao`, nome: `Bênção`, txt: `Cura um quarto da vida e reduz o dano recebido por 4 s.`, ico: [`habil`, 10], cd: 18 },
+    { id: `juizo`, nome: `Juízo`, txt: `A luz cai do alto sobre os cinco inimigos mais próximos.`, ico: [`habil`, 11], cd: 9 },
   ],
   druid: [
-    { id: `espinhos`, nome: `Muralha de Espinhos`, txt: `Raízes correm pelo chão à frente, ferem e prendem.`, ico: [`bossrelic`, 5], cd: 7 },
-    { id: `enxame`, nome: `Enxame`, txt: `Seis sementes vivas caçam os inimigos.`, ico: [`poder`, 6], cd: 8 },
-    { id: `seiva`, nome: `Seiva Viva`, txt: `Cura aos poucos por 5 s e prende quem estiver colado em você.`, ico: [`glyph`, 6], cd: 17 },
+    { id: `espinhos`, nome: `Muralha de Espinhos`, txt: `Raízes correm pelo chão à frente, ferem e prendem.`, ico: [`habil`, 13], cd: 7 },
+    { id: `enxame`, nome: `Enxame`, txt: `Seis sementes vivas caçam os inimigos.`, ico: [`habil`, 14], cd: 8 },
+    { id: `seiva`, nome: `Seiva Viva`, txt: `Cura aos poucos por 5 s e prende quem estiver colado em você.`, ico: [`habil`, 15], cd: 17 },
   ],
   hunter: [
-    { id: `leque`, nome: `Leque de Adagas`, txt: `Sete adagas de uma vez, abertas em leque.`, ico: [`poder`, 5], cd: 5 },
-    { id: `salto`, nome: `Salto Noturno`, txt: `Salta alto sem se ferir e faz chover facas embaixo.`, ico: [`bossrelic`, 6], cd: 9 },
-    { id: `marca`, nome: `Marca da Presa`, txt: `Marca um inimigo por 8 s: ele recebe 40% a mais. Se cair marcado, a recarga volta.`, ico: [`glyph`, 1], cd: 12 },
+    { id: `leque`, nome: `Leque de Adagas`, txt: `Sete adagas de uma vez, abertas em leque.`, ico: [`habil`, 16], cd: 5 },
+    { id: `salto`, nome: `Salto Noturno`, txt: `Salta alto sem se ferir e faz chover facas embaixo.`, ico: [`habil`, 17], cd: 9 },
+    { id: `marca`, nome: `Marca da Presa`, txt: `Marca um inimigo por 8 s: ele recebe 40% a mais. Se cair marcado, a recarga volta.`, ico: [`habil`, 18], cd: 12 },
   ],
 };
 for (let l of Object.values(HABS)) (l[1].nv = 3), (l[2].nv = 6);

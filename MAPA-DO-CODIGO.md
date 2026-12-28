@@ -19,7 +19,7 @@ Procure pelo **nome do símbolo**; a tabela do fim traz as linhas atuais e é re
 | `jogar.html` | **Gerado** por `tools/build.py` com tudo embutido. Não edite à mão. |
 | `index.html`, `app.webmanifest`, `sw.js`, `assets/app/`, `.nojekyll` | Jogo instalável (PWA) no GitHub Pages: a raiz leva ao `jogar.html`; nome, ícones e tela cheia; cópia para jogar sem internet. O `build.py` troca a `VERSAO` do `sw.js` sozinho. Nada disso roda com o arquivo aberto do disco |
 | `assets/` | Sprites (`hero`, `monsters`, `sprites` = ícones, `city`, `exp`, `hud`, `ui`, `bosses`) |
-| `assets/sprites/icones.png` | **Gerado** por `tools/gerar_icones.py`: 313 ícones de 32×32 (todos os itens e símbolos) |
+| `assets/sprites/icones.png` | **Gerado** por `tools/gerar_icones.py`: 332 ícones de 32×32 (todos os itens e símbolos) |
 | `assets/monsters/<monstro>-<animação>.png` | **Arte original** dos monstros, uma folha por animação, usada sem tratamento. Não gere nem redesenhe: o dono pediu os originais |
 | `assets/city/portais.png`, `portal.png`, `poste.png`, `chao.png`, `assets/sprites/tiros.png`, `assets/exp/santa.png` (santa preta da expedição) | **Gerado** por `tools/gerar_cenario.py`. `chao()` desenha a praça octogonal, as quatro avenidas e os quatro pátios. `ground-tiles.png` é só fonte do chão |
 | `assets/exp/arenas.png`, `adornos.png` | **Gerado** por `tools/gerar_arenas.py`: ladrilhos e enfeites de cada tema; os quadros 33 a 36 de `adornos.png` são só da cidade. `exp-ground.png` é só fonte |
@@ -28,6 +28,7 @@ Procure pelo **nome do símbolo**; a tabela do fim traz as linhas atuais e é re
 | `tools/cenario_lpc.py`, `assets/fontes/lpc-cenario/` | Ladrilhos, árvores e móveis do LPC que os geradores de cenário usam: `ladrilho`, `franja`, `objeto` |
 | `assets/city/moveis.png` | **Gerado** por `tools/gerar_cenario.py` (lista `MOVEIS`): pilares, vaso, baús, caixote, barris, bigorna e caldeirão dos pátios |
 | `assets/fontes/` | Artes originais (CC0) que os geradores leem. O jogo não carrega nada daqui |
+| `assets/fontes/skill-icons/` | Símbolos das habilidades do Castelo e de alguns Q (família `habil`; lista `HABIL` do `gerar_icones.py`), do pacote CC0 enviado pelo dono |
 | `tools/icones_dcss.py` | Diz qual desenho do Dungeon Crawl vira qual item e recusa os de licença incerta |
 | `CREDITOS.md` | Origem e licença de cada arte. O Wesnoth (GPL) e o LPC exigem crédito, e o jogador o vê em: `CREDITOS` e `linhaCreditos()`, na tela de entrada |
 | `assets/bosses/chefe-1..10.png` | **Gerado** por `tools/gerar_chefes.py`: 26 quadros de 174×174 por chefe (220×220 no 10) |

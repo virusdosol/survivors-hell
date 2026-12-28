@@ -21,6 +21,7 @@ A tela de entrada do jogo tem um botão **Créditos** com estes nomes; não o re
 | Arte | Autor | Origem | Onde está |
 |---|---|---|---|
 | Goblin, cogumelo, esqueleto e olho voador | LuizMelo, *Monsters Creatures Fantasy* | [página do autor](https://luizmelo.itch.io/monsters-creatures-fantasy); arquivos baixados de [Miziziziz/TwitchChatPlatformer](https://github.com/Miziziziz/TwitchChatPlatformer), commit `426c7d7` | folhas originais em `assets/monsters/` |
+| Símbolos das habilidades do Castelo | *RPG Skill Icons Pack* | [bobkingg.itch.io](https://bobkingg.itch.io/rpg-skill-icons-pack); CC0 confirmada no arquivo que veio no pacote | `assets/fontes/skill-icons/` |
 
 - O repositório do Dungeon Crawl lista alguns arquivos de licença incerta. `tools/icones_dcss.py` lê essa lista e recusa qualquer um deles.
 - A licença do LuizMelo foi vista no resultado de busca da página do autor, não na página aberta. Confira antes de publicar.

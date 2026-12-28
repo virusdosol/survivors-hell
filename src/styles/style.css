@@ -358,6 +358,7 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
 .botao-g .tqs{transform:scale(1.14)}
 .tq{--d:54px;--x:0px;--y:0px;--falta:0deg;--aro:var(--traco);position:absolute;right:calc(var(--dir) + var(--x) - var(--d)/2);bottom:calc(var(--baixo) + var(--y) - var(--d)/2);display:flex;align-items:center;justify-content:center;width:var(--d);height:var(--d);border:2px solid var(--ferro);border-radius:50%;background:radial-gradient(circle at 50% 34%,#2b1f28,#120c14 72%);box-shadow:0 0 0 2px #07050b,0 3px 8px #0009;color:var(--osso);pointer-events:auto;touch-action:none}
 .tq .ico{width:58%;height:58%;object-fit:contain;opacity:.55}
+.tq.habilidade .ico{width:72%;height:72%}
 .tq .glifo{width:54%!important;height:54%!important}
 .tq.pronta,.tq-e,.tq-acao,.tq-ataca,.tq-troca,.tq-pula,.tq-r{border-color:var(--aro)}
 .tq.pronta .ico,.tq-r .ico,.tq-e .ico,.tq-acao .ico,.tq-ataca .ico,.tq-troca .ico,.tq-pula .ico,.hub-hud~.controles .tq-esquiva .ico{opacity:1}

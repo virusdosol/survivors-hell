@@ -25,6 +25,9 @@
 - Botões agrupados por uso: a ação principal é a maior e vermelha, as habilidades têm aro de ouro. O que dá para fazer ali na hora aparece numa placa vermelha com o nome da ação.
 - Saíram da tela dano, crítico, o atalho da cidade (está na pausa) e as habilidades ainda bloqueadas.
 
+### Ícones das habilidades
+- As habilidades do Castelo e o Q do Paladino, do Templário, do Druida e do Caçador têm símbolos próprios, na cor da classe, no lugar dos emprestados de itens e atributos (pacote *RPG Skill Icons*, CC0). As foices do Ceifador continuam.
+
 ### Chefes tiram mais vida
 - Cada golpe agora tira uma parte parecida da vida do herói, mesmo com equipamento forte: de 11 a 22% nos portões (antes 3 a 15%), de 7 a 21% nas hordas e de 10 a 18% nas aventuras.
 

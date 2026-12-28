@@ -5,6 +5,7 @@ Uso: python tools/gerar_icones.py [previa.png]
 Grava assets/sprites/icones.png. A ordem de FAMILIAS é a mesma de ICONE_FAMILIAS no game.js:
 mudou aqui, mude lá.
 """
+import numpy as np
 import math
 import pathlib
 import sys
@@ -314,12 +315,37 @@ def hud(t, i, _):
         p(t.m_poly([(5, 5), (16, 16), (5, 27)])), p(t.m_poly([(16, 5), (27, 16), (16, 27)]))
 
 
+# Habilidades do Castelo e o Q de algumas classes: pacote RPG Skill Icons (CC0), sem a moldura quadrada. A cor diz a classe.
+HABIL = """warrior_04_shield_wall warrior_15_fortress warrior_10_war_hammer mage_04_arcane_orb mage_06_ice_nova mage_07_chain_lightning
+cleric_04_angel_wings cleric_08_blessing cleric_11_divine_sword cleric_09_ankh cleric_01_heal cleric_06_sun cleric_15_ward_rune
+rogue_06_bear_trap rogue_11_coin_purse rogue_13_nightshade rogue_01_dagger rogue_15_rogue_mask rogue_09_backstab""".split()
+
+
+def habilidades():
+    pasta, saida = RAIZ / "assets/fontes/skill-icons", []
+    for nome in HABIL:
+        a = np.array(Image.open(pasta / f"{nome}.png").convert("RGBA"))
+        cores, vezes = np.unique(a[4:28, 4:28, :3].reshape(-1, 3), axis=0, return_counts=True)
+        fundo = max((n, tuple(c)) for c, n in zip(cores.tolist(), vezes) if max(c) < 60)[1]  # o escuro mais comum
+        m = (a[..., 3] > 0) & (np.abs(a[..., :3].astype(int) - fundo).max(-1) > 12)
+        yy, xx = np.mgrid[:L, :L]
+        yy, xx = np.minimum(yy, L - 1 - yy), np.minimum(xx, L - 1 - xx)
+        m &= (np.minimum(yy, xx) >= 4) & (yy + xx >= 11)  # moldura e cantos arredondados
+        ys, xs = np.nonzero(m)
+        b = np.where(m[..., None], a, 0).astype("uint8")[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+        c = np.zeros((L, L, 4), "uint8")
+        y, x = (L - b.shape[0]) // 2, (L - b.shape[1]) // 2
+        c[y : y + b.shape[0], x : x + b.shape[1]] = b
+        saida.append(Image.fromarray(c))
+    return saida
+
+
 FAMILIAS = [
     ("sword", dcss.ESPADAS), ("scythe", dcss.FOICES), ("staff", dcss.CAJADOS),
     ("relicario", dcss.RELICARIOS), ("orbe", orbe, LOJA), ("amuleto", dcss.AMULETOS_SAGRADOS), ("bossrelic", reliquia_chefe, CHEFE),
     ("book", dcss.LIVROS), ("ring", anel, ACESSORIOS), ("amulet", dcss.COLARES), ("talisman", dcss.TALISMAS), ("bracelet", bracelete, ACESSORIOS),
     ("helmet", dcss.ELMOS), ("armor", dcss.ARMADURAS), ("misc", diversos, [None] * 6), ("glyph", glifo, [None] * 16),
-    ("poder", gerar_poderes.icones_poder()), ("hud", hud, [None] * 6),
+    ("poder", gerar_poderes.icones_poder()), ("hud", hud, [None] * 6), ("habil", habilidades()),
 ]
 
 

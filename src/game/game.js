@@ -2603,7 +2603,7 @@ const ICONES_SRC = `assets/sprites/icones.png`,
   ICONE_COLS = 20,
   ICONE_FAMILIAS = [
     [`sword`, 26], [`scythe`, 26], [`staff`, 26], [`relicario`, 10], [`orbe`, 10], [`amuleto`, 10], [`bossrelic`, 10],
-    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`helmet`, 47], [`armor`, 47], [`misc`, 6], [`glyph`, 16], [`poder`, 18], [`hud`, 6],
+    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`helmet`, 47], [`armor`, 47], [`misc`, 6], [`glyph`, 16], [`poder`, 18], [`hud`, 6], [`habil`, 19],
   ],
   ICONE_BASE = {};
 ICONE_FAMILIAS.reduce((n, [k, q]) => ((ICONE_BASE[k] = n), n + q), 0);
@@ -2617,8 +2617,8 @@ const skillGlyph = (x) => MOD_GLYPH[Object.keys(x.perRank)[0]] ?? `effect`;
 const CLASS_WEAPON_FAM = { vanguard: `sword`, reaper: `scythe`, arcanist: `staff`, paladin: `sword`, templar: `sword`, druid: `staff`, hunter: `scythe` };
 const CLASS_ICO = { paladin: 25, templar: 8, druid: 5, hunter: 13 }; // arma que representa a classe; as iniciais usam a 3
 // Ícone da habilidade Q de cada classe na expedição, diferente do ícone da arma.
-const CLASS_HAB = { vanguard: [`poder`, 11], reaper: [`poder`, 10], arcanist: [`poder`, 7], paladin: [`glyph`, 2], templar: [`poder`, 9], druid: [`bossrelic`, 5], hunter: [`scythe`, 19] };
-const CLASS_HAB2 = { paladin: [`poder`, 4] }; // segunda habilidade (tecla R), de quem tem
+const CLASS_HAB = { vanguard: [`poder`, 11], reaper: [`poder`, 10], arcanist: [`poder`, 7], paladin: [`habil`, 6], templar: [`habil`, 12], druid: [`habil`, 13], hunter: [`habil`, 16] };
+const CLASS_HAB2 = { paladin: [`habil`, 7] }; // segunda habilidade (tecla R), de quem tem
 const classeIco = (c, lado = 40) => icoEl(CLASS_WEAPON_FAM[c], CLASS_ICO[c] ?? 3, lado);
 const loadSheet = (src) => {
   let i = new Image();
