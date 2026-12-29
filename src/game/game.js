@@ -1742,7 +1742,7 @@ for (let [id, { file, fw, fh, pe, alt, larg, voa, esc, anims }] of Object.entrie
   PORTE[id] = esc.map((v) => v * alt);
 }
 // Cores dos golpes dos chefes das aventuras (11 a 19). Eles usam os sprites de monstros e chefes que já existem.
-const CHEFE_AV_COR = { 11: 0x8fe05a, 12: 0x5ac8ff, 13: 0xff8a2a, 14: 0xb48cff, 15: 0x9fc0ff, 16: 0xc05cf0, 17: 0xf2c43a, 18: 0xff4a5a, 19: 0xff2a3a, 21: 0xff7a3a, 22: 0xc8d0e8, 23: 0xff4a5a, 24: 0x9af05a, 25: 0x7ad86a, 26: 0x7ae8f0, 27: 0xb48cff };
+const CHEFE_AV_COR = { 11: 0x8fe05a, 12: 0x5ac8ff, 13: 0xff8a2a, 14: 0xb48cff, 15: 0x9fc0ff, 16: 0xc05cf0, 17: 0xf2c43a, 18: 0xff4a5a, 19: 0xff2a3a, 21: 0xff7a3a, 22: 0xc8d0e8, 23: 0xff4a5a, 24: 0x9af05a, 25: 0x7ad86a, 26: 0x7ae8f0, 27: 0xb48cff, 31: 0x9fe0ff, 32: 0xf0c070, 33: 0xb8a0ff, 34: 0xffc05a, 35: 0xa8d85a, 36: 0xe07aff };
 // Totem que protege os chefes: um desenho parado.
 {
   let q = { file: `assets/bosses/totem.png`, fw: 48, fh: 64, start: 0, end: 0, fps: 1, loop: true };
@@ -2030,7 +2030,7 @@ const ICONES_SRC = `assets/sprites/icones.png`,
   ICONE_COLS = 20,
   ICONE_FAMILIAS = [
     [`sword`, 26], [`scythe`, 26], [`staff`, 26], [`relicario`, 10], [`orbe`, 10], [`amuleto`, 10], [`bossrelic`, 10],
-    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`helmet`, 47], [`armor`, 47], [`misc`, 6], [`glyph`, 16], [`poder`, 18], [`hud`, 6], [`habil`, 19], [`classe`, 8], [`arvore`, 47],
+    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`helmet`, 47], [`armor`, 47], [`misc`, 6], [`glyph`, 16], [`poder`, 18], [`hud`, 6], [`habil`, 19], [`classe`, 8], [`arvore`, 47], [`extra`, 12],
   ],
   ICONE_BASE = {};
 ICONE_FAMILIAS.reduce((n, [k, q]) => ((ICONE_BASE[k] = n), n + q), 0);
@@ -6105,6 +6105,15 @@ const BOSS_KIT = [
   { w: { fan: 2, rain: 3, blink: 2, slam: 1 }, fase: { 1: { laser: 3, pools: 2 }, 2: { cross: 2, charge: 2 } }, keep: 150, speed: 1.1 },
   { w: { slam: 2, cross: 2, volley: 2, charge: 2, mark: 1 }, fase: { 1: { totem: 5, spiral: 2 }, 2: { clones: 4, laser: 3, nova: 5 } }, keep: 60, speed: 1.05 },
 ];
+// Segunda metade do Vale (31 a 36): os golpes de sempre; o que cada um tem de seu está em `tickChefe`, no vale.js.
+Object.assign(BOSS_KIT, {
+  30: { w: { fan: 3, volley: 2, orbs: 2, rain: 1 }, fase: { 1: { wall: 3, blink: 2 }, 2: { spiral: 3, mark: 1 } }, keep: 170, speed: 1.05 },
+  31: { w: { slam: 3, stomp: 3, cross: 2, summon: 1 }, fase: { 1: { rain: 3, totem: 4 }, 2: { pools: 2, charge: 2 } }, keep: 0, speed: 0.75 },
+  32: { w: { charge: 3, fan: 2, rain: 2, blink: 2 }, fase: { 1: { clones: 4, orbs: 2 }, 2: { spiral: 2, laser: 2 } }, keep: 130, speed: 1.25 },
+  33: { w: { charge: 3, slam: 3, volley: 2 }, fase: { 1: { pools: 3 }, 2: { rain: 2, mark: 2 } }, keep: 0, speed: 1.15 },
+  34: { w: { slam: 3, blink: 3, fan: 2, pull: 2 }, fase: { 1: { cross: 3 }, 2: { clones: 4, mark: 2 } }, keep: 0, speed: 1.05 },
+  35: { w: { blink: 2, fan: 2, orbs: 2, cross: 2, pull: 1 }, fase: { 1: { laser: 3, clones: 4 }, 2: { spiral: 3, wall: 2, nova: 4 } }, keep: 120, speed: 1.1 },
+});
 // Golpe que não está em BOSS_MOVES (os do Castelo) diz a própria pose.
 const b_anim = (b) => b.poseGolpe ?? `cast`;
 // Cor dos golpes: a do chefe do portão ou a do tipo de monstro.
@@ -6676,7 +6685,8 @@ var dm = class {
         (i.skin = i.tinta = i.dorme = null),
         (i.forte = i.semPremio = !1),
         (i.bicho = i.pose = i.alfa = i.escala = i.face = null),
-        (i.guardiao = null),
+        (i.guardiao = i.regra = null),
+        (i.blindado = !1),
         (i.marca = 0),
         (i.archetype = e),
         (i.x = t),
@@ -10648,6 +10658,7 @@ function ajustaTela(g) {
 // Peças do jogo que as aventuras usam (aventura.js, vale.js e castelo.js).
 const G = {
   PISO_TEMA,
+  trevasTextura,
   tocou,
   Phaser: l.default, dm, dh, RunHud, Z, ia, icoEl, icone, folhaEl, BONUS_IMG, itemEl: icEl, ligaDica, GLYPH, PODERES, PODER_IDX, PODER_MAX, tm, ea, ta, ch, maskOk, livrePerto, anda, op, sp, ip, TYPE_OF, MON_ANIMS, PIXEL, TIRO_ALT, TOQUE, ELITES,
   poeTxt, poeEst, poeCls, perspectiva, corDeFundo, mixHex, uh, nr, CHAO, botaoConfig, acaoEl, xis, GOLPE_ALVO, CLASS_WEAPON_FAM, CLASS_ICO, HERO, heroUpdate, BOSS_KIT, BOSS_MOVES, disco: null, celebra, grauDe, raizDe,

@@ -4,6 +4,46 @@
 // a recarga não é gasta; se devolver um número, a recarga é multiplicada por ele.
 
 export const HABS_NOVAS = [
+  // --- ensinadas pelos mestres do Vale das Runas: só abrem na árvore depois do pedido de cada um, e também são poderes no Vale
+    {
+      id: `aurora`, nome: `Corte da Aurora`, cd: 12, ico: [`extra`, 0], txt: `Três lâminas de luz varrem tudo à frente, uma depois da outra, cada vez mais largas.`,
+      usa(s, k) {
+        let p = s.player,
+          a = s.mira(520) ?? Math.atan2(p.facingY, p.facingX);
+        for (let i = 0; i < 3; i++) for (let j = -i; j <= i; j++) s.tiroAliado({ x: p.x - Math.cos(a) * i * 46 - Math.sin(a) * j * 40, y: p.y - Math.sin(a) * i * 46 + Math.cos(a) * j * 40 }, a + j * 0.05, 560, k * 1.5, 26, 1.1, `martelo`, { fura: new Set() });
+        s.push({ type: `shake`, power: 0.005 });
+      },
+    },
+    {
+      id: `safra`, nome: `Colheita Final`, cd: 13, ico: [`extra`, 1], txt: `Foices brotam sob até doze inimigos por perto. Cada um que elas acertam devolve 1,5% da sua vida.`,
+      usa(s, k) {
+        let p = s.player,
+          l = s.near(p.x, p.y, 420).slice(0, 12);
+        if (!l.length) return !1;
+        for (let m of l) {
+          s.addEffect({ kind: `burst`, x: m.x, y: m.y, radius: 46 + m.radius, life: 0.35, color: 0x5fe8dc });
+          (s.acerta(m, k * 3), s.stun(m, 0.6), s.healPlayer(s.maxHp * 0.015));
+        }
+        s.push({ type: `shake`, power: 0.004 });
+      },
+    },
+    {
+      id: `prisma`, nome: `Prisma`, cd: 11, ico: [`extra`, 2], txt: `Um raio de luz salta entre até oito inimigos e fica 20% mais forte a cada salto.`,
+      usa(s, k) {
+        let de = s.player,
+          ja = new Set(),
+          dano = k * 2.2;
+        for (let i = 0; i < 8; i++) {
+          let m = s.near(de.x, de.y, i ? 300 : 460).filter((q) => !ja.has(q)).sort((a, b) => Math.hypot(a.x - de.x, a.y - de.y) - Math.hypot(b.x - de.x, b.y - de.y))[0];
+          if (!m) {
+            if (!i) return !1;
+            break;
+          }
+          s.addEffect({ kind: `corrente`, x: de.x, y: de.y, angle: Math.atan2(m.y - de.y, m.x - de.x), radius: Math.hypot(m.x - de.x, m.y - de.y), life: 0.35, color: [0xff8a8a, 0xffd76a, 0x8fe08a, 0x8fd8ff, 0xc79aff][i % 5] });
+          (ja.add(m), (de = { x: m.x, y: m.y }), s.acerta(m, dano), (dano *= 1.2));
+        }
+      },
+    },
   // --- vanguard
     { id: `muralha`, nome: `Muralha de Escudos`, cd: 11, ico: [`habil`, 0], txt: `Por 2,5 s você apara tudo. Ao baixar o escudo, devolve numa onda a força de cada golpe aparado.`, usa: (s) => void (s.hc.muralha = { t: 2.5, n: 0 }) },
     {

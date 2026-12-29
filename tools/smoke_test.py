@@ -97,7 +97,7 @@ with sync_playwright() as p:
 
     # aventuras: anda até o portal na cidade, entra com E, joga, sai, recarrega e continua do mesmo ponto
     pg.evaluate(f"()=>{SESSAO}.vaiPara('cidade')"); cena("CityScene"); pg.wait_for_timeout(500)
-    for id_, chefe in (("vale", "sant"), ("castelo", "conde")):
+    for id_, chefe in (("vale", "avesso"), ("castelo", "conde")):
         AV = f"window.__game.scene.getScene('{id_}')"
         fala = f"const s={AV}.sim;for(let i=0;i<60&&s.fala;i++)s.fechaFala();"
         pg.evaluate(f"()=>{SESSAO}.startAventura('{id_}')"); cena(id_); pg.wait_for_timeout(900)

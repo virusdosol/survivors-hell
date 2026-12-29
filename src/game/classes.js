@@ -69,13 +69,13 @@ export const PASSIVAS = {
 };
 
 // ===== Árvore =====
-// Cada habilidade: [id, coluna, linha, requisito, nível do requisito]. Ativa ou passiva se descobre pelo id.
+// Cada habilidade: [id, coluna, linha, requisito, nível do requisito, mestre do Vale que a ensina]. Ativa ou passiva se descobre pelo id.
 // A primeira de cada classe vem de graça no nível 1 ao entrar nela. `herda` = habilidades da 2ª classe que a 3ª leva até o nível 10.
 const COMUNS = [[`vigor`, 2, 0], [`agil`, 3, 0], [`mente`, 3, 1, `agil`, 2]];
 export const ARVORE = {
-  vanguard: { habs: [[`vanguard_charge`, 0, 0], [`lamina`, 1, 0], ...COMUNS, [`muralha`, 0, 1, `vanguard_charge`, 2], [`ritmo`, 1, 1, `lamina`, 3], [`couro`, 2, 1, `vigor`, 2], [`grilhoes`, 0, 2, `muralha`, 2]] },
-  reaper: { habs: [[`reaper_spectral_whirl`, 0, 0], [`foice`, 1, 0], ...COMUNS, [`ceifa`, 0, 1, `reaper_spectral_whirl`, 2], [`gume`, 1, 1, `foice`, 3], [`sede`, 2, 1, `vigor`, 2]] },
-  arcanist: { habs: [[`arcanist_arcane_blast`, 0, 0], [`magia`, 1, 0], ...COMUNS, [`passo`, 0, 1, `arcanist_arcane_blast`, 2], [`elementos`, 1, 1, `magia`, 3], [`alcance`, 2, 1, `vigor`, 2], [`orbe`, 0, 2, `passo`, 2]] },
+  vanguard: { habs: [[`vanguard_charge`, 0, 0], [`lamina`, 1, 0], ...COMUNS, [`muralha`, 0, 1, `vanguard_charge`, 2], [`ritmo`, 1, 1, `lamina`, 3], [`couro`, 2, 1, `vigor`, 2], [`grilhoes`, 0, 2, `muralha`, 2], [`aurora`, 1, 2, null, 0, `mestrelaminas`]] },
+  reaper: { habs: [[`reaper_spectral_whirl`, 0, 0], [`foice`, 1, 0], ...COMUNS, [`ceifa`, 0, 1, `reaper_spectral_whirl`, 2], [`gume`, 1, 1, `foice`, 3], [`sede`, 2, 1, `vigor`, 2], [`safra`, 1, 2, null, 0, `mestrealmas`]] },
+  arcanist: { habs: [[`arcanist_arcane_blast`, 0, 0], [`magia`, 1, 0], ...COMUNS, [`passo`, 0, 1, `arcanist_arcane_blast`, 2], [`elementos`, 1, 1, `magia`, 3], [`alcance`, 2, 1, `vigor`, 2], [`orbe`, 0, 2, `passo`, 2], [`prisma`, 1, 2, null, 0, `mestrearcano`]] },
   paladin: { habs: [[`lancas`, 0, 0], [`bencao`, 1, 0], [`haste`, 2, 0], [`juramento`, 3, 0], [`tita`, 0, 1, `lancas`, 3], [`longa`, 2, 1, `haste`, 2]] },
   templar: { habs: [[`templar_ground`, 0, 0], [`martelos`, 1, 0], [`zelo`, 2, 0], [`fe`, 3, 0], [`voto`, 0, 1, `templar_ground`, 3]] },
   hunter: { habs: [[`hunter_barrage`, 0, 0], [`armadilhas`, 1, 0], [`olho`, 2, 0], [`frio`, 3, 0], [`sombra`, 0, 1, `hunter_barrage`, 3], [`fatal`, 2, 1, `olho`, 2]] },
@@ -89,7 +89,7 @@ export const ARVORE = {
   archdruid: { herda: [`vagens`, `esporos`], habs: [[`casca`, 0, 0], [`selva`, 1, 0], [`florir`, 2, 0], [`mata`, 3, 0]] },
   archmage: { herda: [`nevasca`, `tempestade`], habs: [[`cometas`, 0, 0], [`colapso`, 1, 0], [`saber`, 2, 0], [`ruptura`, 3, 0]] },
 };
-for (let a of Object.values(ARVORE)) a.habs = a.habs.map(([id, col, lin, req, reqNv]) => ({ id, col, lin, req: req ?? null, reqNv: reqNv ?? 0 }));
+for (let a of Object.values(ARVORE)) a.habs = a.habs.map(([id, col, lin, req, reqNv, mestre]) => ({ id, col, lin, req: req ?? null, reqNv: reqNv ?? 0, ...(mestre && { mestre }) }));
 
 const MAX_ATIVA = 5,
   MAX_HERDADA = 10,
@@ -113,8 +113,10 @@ export function nivelHab(p, id) {
   return Math.min(maxHab(p.classId, id), Math.max(gratis(p.classId, id), p.habil?.[id] ?? 0));
 }
 // ===== Pontos =====
-// Um por nível, 2 no começo, 3 ao virar 2ª classe, 5 ao virar 3ª e 3 por história terminada.
-export const pontosTotais = (p) => p.profileLevel + 1 + [0, 0, 3, 8][grauDe(p.classId)] + 3 * [`vale`, `castelo`].filter((k) => historiaFeita(p, k)).length;
+// Um por nível, 2 no começo, 3 ao virar 2ª classe, 5 ao virar 3ª, 3 por história terminada e 1 por mestre do Vale atendido.
+const MESTRES = { mestrelaminas: `Mestre das Lâminas`, mestrealmas: `Mestre das Almas`, mestrearcano: `Mestre Arcano` };
+const aprendeu = (p, m) => !!p.aventuras?.vale?.flags?.[`feita:${m}`];
+export const pontosTotais = (p) => p.profileLevel + 1 + Object.keys(MESTRES).filter((m) => aprendeu(p, m)).length + [0, 0, 3, 8][grauDe(p.classId)] + 3 * [`vale`, `castelo`].filter((k) => historiaFeita(p, k)).length;
 export const pontosGastos = (p) => habsDoCaminho(p.classId).reduce((n, h) => n + nivelHab(p, h.id) - gratis(p.classId, h.id), 0);
 export const pontosLivres = (p) => pontosTotais(p) - pontosGastos(p);
 export function historiaFeita(p, k) {
@@ -126,6 +128,7 @@ export function travaHab(p, id) {
   let h = habsDoCaminho(p.classId).find((x) => x.id === id);
   if (!h) return `Esta habilidade é de outra classe.`;
   if (nivelHab(p, id) >= maxHab(p.classId, id)) return `Nível máximo.`;
+  if (h.mestre && !aprendeu(p, h.mestre)) return `O ${MESTRES[h.mestre]}, no Vale das Runas, ensina esta.`;
   if (h.req && nivelHab(p, h.req) < h.reqNv) return { req: h.req, nv: h.reqNv };
   return pontosLivres(p) < 1 ? `Sem pontos de habilidade.` : null;
 }

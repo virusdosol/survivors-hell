@@ -24,6 +24,13 @@ export const SONS = {
   fecha: { cada: 0.1, c: [{ o: `ruido`, f: [1300, 400], t: 0.12, v: 0.08, q: 0.8 }, { o: `triangle`, f: [300, 190], t: 0.1, v: 0.09 }] },
   erro: { cada: 0.2, c: [{ o: `square`, f: [150, 120], t: 0.09, v: 0.09 }, { o: `square`, f: [120, 95], t: 0.13, v: 0.09, em: 0.1 }] },
   certo: { cada: 0.15, c: [{ o: `triangle`, f: [523, 523], t: 0.09, v: 0.13 }, { o: `triangle`, f: [784, 784], t: 0.16, v: 0.13, em: 0.07 }] },
+  // as seis pedras que cantam no Vale
+  nota0: { cada: 0.05, c: [{ o: `sine`, f: [294, 294], t: 0.5, v: 0.16 }, { o: `triangle`, f: [588, 588], t: 0.28, v: 0.05 }] },
+  nota1: { cada: 0.05, c: [{ o: `sine`, f: [330, 330], t: 0.5, v: 0.16 }, { o: `triangle`, f: [660, 660], t: 0.28, v: 0.05 }] },
+  nota2: { cada: 0.05, c: [{ o: `sine`, f: [392, 392], t: 0.5, v: 0.16 }, { o: `triangle`, f: [784, 784], t: 0.28, v: 0.05 }] },
+  nota3: { cada: 0.05, c: [{ o: `sine`, f: [440, 440], t: 0.5, v: 0.16 }, { o: `triangle`, f: [880, 880], t: 0.28, v: 0.05 }] },
+  nota4: { cada: 0.05, c: [{ o: `sine`, f: [523, 523], t: 0.5, v: 0.16 }, { o: `triangle`, f: [1046, 1046], t: 0.28, v: 0.05 }] },
+  nota5: { cada: 0.05, c: [{ o: `sine`, f: [587, 587], t: 0.5, v: 0.16 }, { o: `triangle`, f: [1174, 1174], t: 0.28, v: 0.05 }] },
   equipa: { cada: 0.12, c: [{ o: `ruido`, f: [3200, 1800], t: 0.07, v: 0.16, q: 3 }, { o: `triangle`, f: [310, 240], t: 0.12, v: 0.14 }] },
   moeda: { cada: 0.06, varia: 0.04, c: [{ o: `square`, f: [988, 988], t: 0.04, v: 0.045 }, { o: `square`, f: [1319, 1319], t: 0.11, v: 0.045, em: 0.04 }] },
   // coleta e crescimento
@@ -146,7 +153,7 @@ export function toca(nome) {
 }
 
 const GOLPE = { arc: `lamina`, lash: `lamina`, sweep: `foice`, bolt: `disparo` },
-  EVENTO = { "boss-spawn": `chefe`, "boss-phase": `fase`, "boss-enrage": `fase`, "boss-down": `vitoria`, "wave-start": `horda`, "enemy-killed": `abate`, ferido: `ferido`, bonus: `bonus`, soul: `alma`, "av-negou": `erro`, "av-descobre": `descobre`, "av-agua": `mergulho`, "av-certo": `certo` };
+  EVENTO = { "boss-spawn": `chefe`, "boss-phase": `fase`, "boss-enrage": `fase`, "boss-down": `vitoria`, "wave-start": `horda`, "enemy-killed": `abate`, ferido: `ferido`, bonus: `bonus`, soul: `alma`, "av-negou": `erro`, "av-descobre": `descobre`, "av-agua": `mergulho`, "av-certo": `certo`, "av-nota0": `nota0`, "av-nota1": `nota1`, "av-nota2": `nota2`, "av-nota3": `nota3`, "av-nota4": `nota4`, "av-nota5": `nota5` };
 export function criaOuvido() {
   let a = null;
   return {

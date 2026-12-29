@@ -35,7 +35,7 @@ for(const cls of X.tr){
 }
 // ----- Vale: cinco poderes com energia, em qualquer encaixe
 for(const h of X.vale.VALE.habs()){
-  const sim=novo('vale','reaper');sim.entra('vale:2,2',{x:0,y:60});roda(sim,.8);sim.limpaCampo();sim.s.dom[h.id]=1;sim.s.eq=[null,h.id,null];
+  const sim=novo('vale',h.classe??'reaper');sim.entra('vale:2,2',{x:0,y:60});roda(sim,.8);sim.limpaCampo();sim.s.dom[h.id]=1;sim.s.eq=[null,h.id,null];
   const alvos=[70,-90,130].map((dx)=>{const m=sim.poe('brute',sim.player.x+dx,sim.player.y,{hp:500,vel:.01,dano:0});m.dorme=false;return m});
   sim.player.facingX=1;sim.player.facingY=0;const e0=sim.energia;sim.step(1/60,{moveX:0,moveY:0,hab1:true});
   conf(e0-sim.energia>h.custo-1,h.id+' não gastou energia');roda(sim,1.6);conf(alvos.some(m=>m.hp<m.maxHp),h.id+' não feriu ninguém');
@@ -46,7 +46,7 @@ for(const h of X.vale.VALE.habs()){
  sim.melhora('atr','forca');sim.melhora('hab','ariete');conf(sim.s.pontos===n-2,'gasto de pontos errado');sim.redistribui();conf(sim.s.pontos===n,'redistribuir perdeu pontos');}
 // ----- Jogo salvo da versão anterior
 {const sim=novo('vale','vanguard',{progresso:{v:1,nivel:9,xp:5,passivas:['coracao','forca'],poderes:{bumerangue:2,laminas:4},trocas:3,flags:{intro:1,eremita:1,'tem:bomba':1,'runa:0':1,'runa:1':1,cacada:1},visto:{'raiz:1,2':1}}});
- conf(sim.s.pontos===8&&sim.s.dom.bumerangue&&sim.s.dom.coracao&&sim.s.dom.onda&&!sim.s.dom.laminas,'jogo salvo antigo não virou poderes do vale');conf(sim.flag('feita:cacada'),'pedido antigo se perdeu');conf(sim.passo.i===11,'missão no passo errado: '+sim.passo.i);}
+ conf(sim.s.pontos===8&&sim.s.dom.bumerangue&&sim.s.dom.coracao&&sim.s.dom.onda&&!sim.s.dom.laminas,'jogo salvo antigo não virou poderes do vale');conf(sim.flag('feita:cacada'),'pedido antigo se perdeu');conf(sim.passo.txt.startsWith('Conte à Dama'),'missão no passo errado: '+sim.passo.i);}
 // ----- Missão principal: em cada passo há rota da Nascente até o alvo, só por passagens que já dá para abrir
 {const sim=novo('vale','vanguard'),T=X.vale.TELAS;
  const npcs=new Set(Object.values(T).flatMap(t=>Object.values(t.itens).map(o=>o.npc).filter(Boolean)));
@@ -55,23 +55,26 @@ for(const h of X.vale.VALE.habs()){
   conf(sim.passo?.i===i,'passo '+i+' fora de ordem: '+sim.passo?.i);conf(!!T[p.alvo],'alvo inexistente '+p.alvo);
   const r=H.caminho(T,'vale:2,3',p.alvo,(s)=>sim.abre(s));conf(!!r,'sem rota até '+p.alvo);
   sim.entra('vale:2,3',{x:0,y:120});conf(p.alvo==='vale:2,3'||!!sim.guia(),'sem seta no passo '+i);
-  let id='vale:2,3';for(const x of r??[]){conf(x.de===id,'rota quebrada');id=x.para;if(x.lado){const g=T[x.de].saidas[x.lado],q={X:'tem:bomba',R:'tem:bomba','^':'tem:chama'}[g.tipo];conf(!q||sim.flag(g.flag)||sim.flag(q),'passo '+i+' passa por '+x.de+' '+x.lado+' sem a ferramenta')}}
+  let id='vale:2,3';for(const x of r??[]){conf(x.de===id,'rota quebrada');id=x.para;if(x.lado){const g=T[x.de].saidas[x.lado],q={X:'tem:bomba',R:'tem:bomba','^':'tem:chama',M:'tem:manopla'}[g.tipo];conf(!q||sim.flag(g.flag)||sim.flag(q),'passo '+i+' passa por '+x.de+' '+x.lado+' sem a ferramenta')}}
   if(p.npc){sim.entra(p.alvo,{x:0,y:120});const o=sim.coisas.find(q=>q.npc===p.npc);conf(sim.sinal(o)==='!','sem ! em '+p.npc+' no passo '+i);sim.conversa(o);while(sim.fala)sim.fechaFala()}
-  else for(const x of ['tem:bomba','chefe:raiz','runa:0','tem:chama','chefe:mare','runa:1','tem:botas','chefe:brasa','runa:2','abre:sant:0,1','fim'])if(!p.ok(sim)){sim.s.visto[p.alvo]=1;if(!p.ok(sim)){const ja=sim.flag(x);sim.marca(x);p.ok(sim)||ja||delete sim.s.flags[x]}}
+  else for(const x of ['tem:bomba','chefe:raiz','runa:0','tem:chama','chefe:mare','runa:1','tem:botas','chefe:brasa','runa:2','abre:sant:0,1','premio:sant','tem:gelo','chefe:gelo','runa:3','tem:manopla','chefe:areia','runa:4','geral:lua','tem:olho','chefe:lua','runa:5',...[0,1,2,3,4,5].map(i=>'voz:'+i),'coro','chefe:avesso','premio:avesso'])if(!p.ok(sim)){sim.s.visto[p.alvo]=1;if(!p.ok(sim)){const ja=sim.flag(x);sim.marca(x);p.ok(sim)||ja||delete sim.s.flags[x]}}
   conf(p.ok(sim),'passo '+i+' não se cumpre');
  });conf(sim.passo===null,'a missão não terminou');conf(sim.s.dom.centelha===1&&sim.s.eq[0]==='centelha','o Eremita não deu a Centelha');}
 // ----- Pedidos: aceitar, cumprir e receber
 for(const m of MISSOES){
- const sim=novo('vale','vanguard'),T=X.vale.TELAS,t=Object.values(T).find(t=>Object.values(t.itens).some(o=>o.npc===m.npc));m.depois&&(sim.marca('eremita'),sim.marca(m.depois));
+ const sim=novo('vale',m.classe??'vanguard'),T=X.vale.TELAS,t=Object.values(T).find(t=>Object.values(t.itens).some(o=>o.npc===m.npc));m.depois&&(sim.marca('eremita'),sim.marca(m.depois));
  const fala=()=>{sim.entra(t.id,{x:0,y:120});const o=sim.coisas.find(q=>q.npc===m.npc);const k=sim.sinal(o);sim.conversa(o);while(sim.fala)sim.fechaFala();return k};
  conf(fala()==='!',m.id+': sem !');conf(sim.flag('aceita:'+m.id),m.id+' não foi aceito');conf(sim.missoes().length===2,m.id+' fora do livro');fala();conf(!sim.flag('feita:'+m.id),m.id+' entregue sem cumprir');conf(!!T[m.alvo(sim)],m.id+' aponta para tela inexistente');
  if(m.id==='cacada')sim.s.abates=40;if(m.id==='esporos')for(let i=0;i<6;i++)sim.killEnemy(sim.poe('mushroom',0,0));
  if(m.id==='mato')for(let i=0;i<40;i++)sim.golpeia({k:'mato',corta:1,x:0,y:0});if(m.id==='viking')sim.da('quest:lanterna');if(m.id==='marcos')MARCOS.forEach(x=>sim.marca('marco:'+x));
  if(m.id==='kira'){sim.entra('vale:3,2',{x:0,y:0});sim.conversa(sim.coisas.find(o=>o.npc==='pim'));while(sim.fala)sim.fechaFala();conf(!sim.coisas.some(o=>o.npc==='pim'),'Pim não saiu do brejo')}
  if(m.id==='minerio'){sim.entra('vale:4,1',{x:0,y:0});sim.usa(sim.coisas.find(o=>o.k==='achado'));}
+ if(m.id==='mestrelaminas')sim.marca('premio:duna');if(m.id==='mestrealmas')sim.marca('premio:ceifeiro');if(m.id==='mestrearcano')['abre:gruta:5','abre:vale:2,-2'].forEach(x=>sim.marca(x));if(m.id==='vidro')sim.marca('abre:gruta:4');
+ if(m.id==='picos')sim.s.caca={4:20};if(m.id==='caravana')sim.s.caca={5:25};if(m.id==='lunar')sim.s.cacaLua=15;if(m.id==='geladeira')sim.s.congelou=30;
+ if(m.id==='cartas')for(const n of ['lenhador','pescador']){const q=Object.values(T).find(t=>Object.values(t.itens).some(o=>o.npc===n));sim.entra(q.id,{x:0,y:120});sim.conversa(sim.coisas.find(o=>o.npc===n));while(sim.fala)sim.fechaFala()}
  while(sim.fala)sim.fechaFala();
- const antes=JSON.stringify([sim.s.frascosMax,sim.s.frag,sim.s.pontos,sim.energiaMax,sim.drops.length]);conf(fala()==='?',m.id+': sem ? na entrega');conf(sim.flag('feita:'+m.id),m.id+' não foi entregue');
- conf(JSON.stringify([sim.s.frascosMax,sim.s.frag,sim.s.pontos,sim.energiaMax,sim.drops.length])!==antes,m.id+' não deu a recompensa');
+ const antes=JSON.stringify([sim.s.frascosMax,sim.s.frag,sim.s.pontos,sim.energiaMax,sim.drops.length,sim.s.dom,sim.s.bombasMax]);conf(fala()==='?',m.id+': sem ? na entrega');conf(sim.flag('feita:'+m.id),m.id+' não foi entregue');
+ conf(JSON.stringify([sim.s.frascosMax,sim.s.frag,sim.s.pontos,sim.energiaMax,sim.drops.length,sim.s.dom,sim.s.bombasMax])!==antes,m.id+' não deu a recompensa');
 }
 // ----- Expedição: o Q do Ceifador explode as almas do chão, e só o E chama fantasmas
 {const o=build('reaper',20,5,{}),sim=new X.dm({...o,seed:3,startWave:5,souls:[]});sim.limpa?.();for(const m of sim.enemies)m.active=false;

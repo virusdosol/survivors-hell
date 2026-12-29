@@ -390,12 +390,29 @@ def arvore():
     return saida
 
 
+# Habilidades dos mestres do Vale, poderes e ferramentas novos do Vale, habilidades do Noviço e o orbe do renascimento (última posição: 11).
+EXTRA = """effect/searing_ray5 effect/cloud_neg2 effect/crystal_spear1 effect/cloud_cold2 effect/cloud_acid2 effect/cloud_magic_trail2
+effect/tomahawk2 effect/irradiate1 effect/frost1 vaults/statue_iron_golem d/blue_fountain wall/crystal_wall_lightblue""".split()
+
+
+def extra():
+    saida = []
+    for nome in EXTRA:
+        achados = sorted((RAIZ / "assets/fontes/dcss").rglob(f"{nome}.png"))
+        assert achados, f"não achei {nome}"
+        a = Image.open(achados[0]).convert("RGBA")
+        cel = Image.new("RGBA", (L, L))
+        cel.paste(a, ((L - a.width) // 2, (L - a.height) // 2))
+        saida.append(cel)
+    return saida
+
+
 FAMILIAS = [
     ("sword", dcss.ESPADAS), ("scythe", dcss.FOICES), ("staff", dcss.CAJADOS),
     ("relicario", dcss.RELICARIOS), ("orbe", orbe, LOJA), ("amuleto", dcss.AMULETOS_SAGRADOS), ("bossrelic", reliquia_chefe, CHEFE),
     ("book", dcss.LIVROS), ("ring", anel, ACESSORIOS), ("amulet", dcss.COLARES), ("talisman", dcss.TALISMAS), ("bracelet", bracelete, ACESSORIOS),
     ("helmet", dcss.ELMOS), ("armor", dcss.ARMADURAS), ("misc", diversos, [None] * 6), ("glyph", glifo, [None] * 16),
-    ("poder", gerar_poderes.icones_poder()), ("hud", hud, [None] * 6), ("habil", habilidades()), ("classe", classe()), ("arvore", arvore()),
+    ("poder", gerar_poderes.icones_poder()), ("hud", hud, [None] * 6), ("habil", habilidades()), ("classe", classe()), ("arvore", arvore()), ("extra", extra()),
 ]
 
 
