@@ -10,6 +10,9 @@ const L = 64, // largura do ladrilho no mundo
   CEL = 16; // célula da máscara de passagem
 const cx = (c) => (c + 0.5) * L - MX,
   cy = (l) => (l + 0.5) * A - MY;
+// Casas do Vale (quadros de vila-arte.js): boca da chaminé, medida do meio da base, e largura da sombra.
+const FUMO = [[-16, 83], [16, 83], [11, 54]],
+  CASA_L = [246, 246, 140, 92];
 const FERRAMENTAS = [`bomba`, `chama`];
 // Objetos por letra do mapa. solido = barra o herói; tiro = barra projétil; corta = some com um golpe.
 const OBJ = {
@@ -28,6 +31,7 @@ const OBJ = {
   x: { k: `lamina` },
   u: { k: `lapide`, solido: 1, tiro: 1 },
   h: { k: `coluna`, solido: 1, tiro: 1 },
+  H: { k: `casa`, solido: 1, tiro: 1 },
   "[": { k: `cor`, cor: 1 },
   "]": { k: `cor`, cor: 0 },
 };
@@ -1057,6 +1061,14 @@ export function criaVale(G, base) {
         suf = clima === 1 ? `1` : clima === 2 ? `2` : ``,
         fora = sim.tela.clima !== undefined;
       this.nsinal = 0;
+      for (let [fr, c, l] of sim.tela.casas ?? []) {
+        let q = ch(cx(c + 1), cy(l + 1)),
+          b = q.sy + 30,
+          [px, py] = FUMO[fr] ?? [];
+        this.disco(q.sx, b - 4, CASA_L[fr], 20, 0x0a0612, 0.35);
+        this.ob(fr, q.sx, b, q.sy + 8, { folha: `av-vila`, esc: 3 });
+        px !== void 0 && this.ob(4 + (Math.floor(now / 160 + c) % 6), q.sx + px * 3, b - py * 3, q.sy + 9, { folha: `av-vila`, esc: 3, alpha: 0.8 });
+      }
       for (let o of sim.coisas) {
         let q = ch(o.x, o.y),
           x = q.sx,

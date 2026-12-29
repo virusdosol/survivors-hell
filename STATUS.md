@@ -1,6 +1,6 @@
 # Situação atual do projeto
 
-Última atualização: menus menores no celular, redistribuir atributos, raios visíveis, dez jogos salvos e Paladino (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
+Última atualização: caminhada dos heróis refeita, casas no Vale e README novo (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
 
 ## Onde paramos (28/12/2026)
 
@@ -8,11 +8,11 @@
 - **Medição com o robô** (horda em que ele cai, uma partida por caso): sem equipamento 7; equipamento 5, Vanguarda 167, Arcanista 77 e Ceifador (absorvendo fantasmas) ainda vivo na 250; equipamentos 8 e 10, Vanguarda ainda viva na 337. Cada horda leva uns 20 s.
 - **Portões** (vitórias em 6, com o conjunto do chefe anterior a partir do 2º; Vanguarda / Ceifador / Arcanista): portão 1, 3/5/3; portões 2, 3, 5 e 7, sempre 6/6/6; portão 10, 5/5/6. Um golpe tira 11 a 22% da vida.
 - **Aventuras** (`tools/balanceamento_aventuras.js`, 6 lutas por caso): os chefes finais foram endurecidos. O robô passou de vencer tudo com 3 frascos sobrando para lutas de 70 a 145 s em que quase sempre gasta os frascos, e perde algumas.
-- **Próximo passo:** ligar o GitHub Pages (ver `README.md`), instalar no celular e jogar até o portão 1.
+- **Próximo passo:** jogar no celular de verdade até o portão 1.
 
 ## Resumo
 
-Jogo bullet heaven em Phaser 3, com cidade 2.5D, expedições em hordas, chefes, duas aventuras (Vale das Runas e Castelo Carmesim) e sete classes.
+RPG de ação em Phaser 3: uma cidade liga a expedição em hordas, o labirinto dos chefes e duas aventuras (Vale das Runas e Castelo Carmesim), com sete classes.
 O código está em `src/`; `jogar.html` é gerado por `tools/build.py` e funciona com duplo clique.
 Na v0.11 o jogo foi aberto em navegador (Chromium headless) e passou no `tools/smoke_test.py`.
 Além do teste de fumaça, `node tools/balanceamento.js` simula hordas e portais com as três classes.

@@ -4,7 +4,8 @@
 // # parede   . chão   , caminho   ~ água ou lava   " mato (corta)   o arbusto (corta)   T árvore   R pedra (bomba)
 // p vaso   B bloco que empurra   _ placa   ^ espinheiro (chama)   X parede rachada (bomba)   O buraco (botas)
 // t tocha apagada   w tocha acesa   V alavanca   x lâmina   = piso só na maré baixa   % piso só na maré alta
-// [ barreira azul   ] barreira vermelha (a alavanca de cor alterna)   u lápide   h coluna
+// [ barreira azul   ] barreira vermelha (a alavanca de cor alterna)   u lápide   h coluna   H casa ou poço (o desenho vem de `casas`)
+// casas: [quadro de vila-arte.js, coluna do meio, linha da base], contando o miolo a partir de 0
 // Monstros: b morcego  c orc  d demônio  e olho  g goblin  k esqueleto  m cogumelo  n sangue  r rato  s limo  z soldado
 // Algarismos apontam para `itens` da tela.
 export const TELAS = {
@@ -27,16 +28,17 @@ export const TELAS = {
   "vale:1,3": {
     nome: `Vila dos Kobolds`, clima: 0, area: 1,
     m: [
-      `T.p....,,....p.T`,
-      `..####.,,.####..`,
-      `..####.,,.####..`,
+      `TpHHHH.,,.HHHHpT`,
+      `..HHHH.,,.HHHH..`,
+      `..HHHH.,,.HHHH..`,
       `...1...,,...2...`,
       `,,,,,,,,,,,,,,,,`,
       `.""....,,..4.p..`,
-      `."""...3....pp..`,
+      `."""HH.3....pp..`,
       `..""........5...`,
       `T....oo..oo....T`,
     ],
+    casas: [[0, 3.5, 2], [1, 11.5, 2], [3, 4.5, 6]],
     itens: { 1: { npc: `mercador` }, 2: { npc: `cavaleiro` }, 3: { marco: `Vila` }, 4: { npc: `kira` }, 5: { npc: `pimcasa` } },
   },
   "vale:0,3": {
@@ -89,14 +91,15 @@ export const TELAS = {
     m: [
       `T.""...,,....T.T`,
       `.""g...,,..""...`,
-      `.......,,.."""..`,
-      `..oo...,,..2g...`,
+      `.......,,..""HH.`,
+      `..oo...,,..2gHH.`,
       `,,,,,,,,,,,,,,,,`,
       `..oo...,,..s....`,
       `.......,,..."T..`,
       `.T"""..,,.....1.`,
       `T.""...,,....T.T`,
     ],
+    casas: [[2, 13.5, 3]],
     itens: { 1: { letreiro: `Oeste: Templo da Raiz, depois do bosque. Dizem que as pedras do vale cedem com fogo e pólvora.` }, 2: { npc: `boticaria` } },
   },
   "vale:1,1": {
@@ -108,10 +111,11 @@ export const TELAS = {
       `.""....,,...."".`,
       `,,,,,,,,,...R...`,
       `..m....,,..RR1R.`,
-      `.......,,...RR..`,
-      `T.""..2,,..m...T`,
+      `....HH.,,...RR..`,
+      `T.""HH2,,..m...T`,
       `..T....,,....T..`,
     ],
+    casas: [[2, 4.5, 7]],
     itens: { 1: { bau: `frag` }, 2: { npc: `jardineiro` } },
   },
   "vale:1,0": {
@@ -257,11 +261,12 @@ export const TELAS = {
       `.......,,.......`,
       `..""...,,..""...`,
       `,,,,,,,,,,,,,,,,`,
-      `..""...,,...""..`,
-      `....e..,,.2..n..`,
+      `..""...,,...HH..`,
+      `....e..,,.2.HHn.`,
       `.T1....,,.....T.`,
       `T......,,......T`,
     ],
+    casas: [[2, 12.5, 6]],
     itens: { 1: { letreiro: `Norte: Forja da Brasa. Os espinhos daqui só temem o fogo.` }, 2: { npc: `ferreiro` } },
   },
   "vale:4,1": {

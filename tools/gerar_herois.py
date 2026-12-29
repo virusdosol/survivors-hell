@@ -1,8 +1,9 @@
 """Heróis (6 classes, 2 gêneros) e moradores do Vale, com as unidades do Battle for Wesnoth (https://www.wesnoth.org, GPL v2 ou posterior).
 
 Nada é desenhado aqui: cada quadro é um arquivo pronto do Wesnoth. O gerador só tira a sombra que vem no desenho (o jogo já faz a
-dele), troca o magenta, que no Wesnoth é a "cor do time", pela cor da classe, e alinha todos pelos pés. A caminhada usa o quadro
-parado: um pé sobe de cada vez e o corpo acompanha. Todos olham para a direita, como os NPCs e os monstros; o jogo espelha.
+dele), troca o magenta, que no Wesnoth é a "cor do time", pela cor da classe, e alinha todos pelos pés. O Wesnoth não tem caminhada
+para estas unidades: `anda` balança as pernas do quadro parado a partir do quadril (medidas em PERNAS), sem mexer na arma. O Paladino
+galopa com as patas do cavaleiro comum, que tem o mesmo cavalo e o galope completo. Todos olham para a direita, como os NPCs e os monstros; o jogo espelha.
 
 Uso: python tools/gerar_herois.py [--de CLONE_DO_WESNOTH] [previa.png]
      --de copia do clone para assets/fontes/wesnoth o que faltar
@@ -49,9 +50,17 @@ HEROIS = {
     "paladin-m": (U + "human-loyalists/grand-knight/grand-knight", AZUL, [f"-se-attack{i}" for i in "2 4 5 6 7 8".split()]),
     "paladin-f": (TDG + "garard/garard", AZUL, [f"-lance{i}" for i in "2 4 5 6 7 8".split()]),
 }
-# Montados: quadro maior e galope com quadros de verdade (os da investida, sem o clarão da lança). (quadro, subida do galope)
+# Montados: quadro maior. O galope usa as patas de horseman-se-run1..8; aqui, quanto o cavalo sai do chão em cada quadro.
 MONTADO = (160, 112, 100)
-GALOPE = [("9", 1), ("3", 4), ("3", 6), ("6b", 5), ("6b", 2), ("7b", 0), ("7b", 0), ("9", 0)]
+CAVALO, SALTO = U + "human-loyalists/horseman/horseman-se-run", (0, 1, 3, 3, 2, 0, 0, 0)
+# Caminhada, em pontos do quadro final: linha do quadril, começo e fim da área das pernas, meio do pé esquerdo e do direito.
+# O que está fora da área (arma, cajado, escudo) fica preso ao corpo; a espada do Vanguarda, que cruza as pernas, está em ESPADA.
+PERNAS = {
+    "vanguard-m": (59, 36, 64, 39, 61), "vanguard-f": (57, 36, 63, 38, 59), "reaper-m": (53, 41, 61, 46, 57), "reaper-f": (50, 26, 61, 42, 56),
+    "arcanist-m": (57, 23, 59, 41, 54), "arcanist-f": (51, 32, 57, 35, 51), "templar-m": (61, 37, 63, 40, 58), "templar-f": (55, 38, 61, 41, 57),
+    "druid-m": (53, 34, 63, 40, 58), "druid-f": (54, 43, 63, 49, 57), "hunter-m": (55, 38, 63, 42, 60), "hunter-f": (51, 36, 60, 40, 56),
+}
+ESPADA = {"vanguard-m": (60, 41.5, 0.72, 3.2)}  # linha, x do meio nela, quanto anda por linha e meia largura
 # Moradores do Vale, na ordem de MORADORES em src/game/game.js; os lagartos ficam azuis como o kobold da cidade
 MORADORES = {
     "eremita": (HTTT + "delfador/delfador", ROXO), "mercador": (TDG + "saurian-juvenile/juvenile_backpack", OURO), "cavaleiro": (SUL + "infantry-lieutenant", VERMELHO),
@@ -154,21 +163,70 @@ def respira(q):
     return s
 
 
-def passo(q, esq, dire, sobe):
-    """Um quadro da caminhada: o pé que sai do chão encurta a perna; o corpo sobe junto no meio do passo."""
-    perna, meio = PE - 9, LADO_W // 2
-    s = q.copy()
-    for lado, k in ((slice(0, meio), esq), (slice(meio, None), dire)):
-        if k:
-            s[perna - k:PE + 1 - k, lado] = q[perna:PE + 1, lado]
-            s[PE + 1 - k:PE + 1, lado] = 0
-    if sobe:
-        t = s.copy()
-        s[:perna - 3] = t[sobe:perna - 3 + sobe]
-    return s
+def ilhas(m):
+    """Grupos de pontos ligados (também na diagonal)."""
+    falta = {(int(y), int(x)) for y, x in zip(*np.nonzero(m))}
+    while falta:
+        grupo, fila = [], [falta.pop()]
+        while fila:
+            y, x = fila.pop()
+            grupo.append((y, x))
+            for v in [(y + a, x + b) for a in (-1, 0, 1) for b in (-1, 0, 1)]:
+                if v in falta:
+                    falta.remove(v)
+                    fila.append(v)
+        yield grupo
 
 
-ANDA = [(0, 0, 0), (1, 0, 0), (3, 0, 1), (1, 0, 1), (0, 0, 0), (0, 1, 0), (0, 3, 1), (0, 1, 1)]
+def anda(q, nome):
+    """Os 8 quadros da caminhada. Cada ponto da área das pernas vai para o lado conforme a distância do quadril e o pé mais perto; o pé que
+    avança sai do chão. No meio das pernas o deslocamento muda aos poucos, então nada rasga nem fica com linha de corte."""
+    quadril, x0, x1, pe_e, pe_d = PERNAS[nome]
+    ys, xs = np.mgrid[0:LADO_H, 0:LADO_W]
+    area = (ys >= quadril) & (xs >= x0) & (xs < x1)
+    if nome in ESPADA:
+        l, x, k, m = ESPADA[nome]
+        area &= ~(abs(xs - (x + (ys - l) * k)) < m)
+    # sobra pequena do contorno, sem ligação com o corpo, vai junto com a perna
+    for ilha in ilhas((q[..., 3] > 0) & ~area):
+        if len(ilha) < 24 and min(y for y, _ in ilha) >= quadril - 1:
+            for y, x in ilha:
+                area[y, x] = True
+    corpo, pernas = q.copy(), q.copy()
+    corpo[area] = 0
+    pernas[~area] = 0
+    passo = min(5.0, (pe_d - pe_e) * 0.3)
+    peso = np.clip((np.arange(LADO_W) - pe_e - 3) / max(1, pe_d - pe_e - 6), 0, 1)  # 0 = perna esquerda, 1 = direita
+    fora = []
+    for i in range(8):
+        f = 2 * np.pi * i / 8
+        vai = passo * np.cos(f)
+        dx = vai * (1 - 2 * peso)
+        alto = 3 * (max(0, -np.sin(f)) * (1 - peso) + max(0, np.sin(f)) * peso)
+        sobe = round(abs(np.sin(f)))
+        s = np.zeros_like(q)
+        for y in range(quadril - sobe, PE):
+            for x in range(LADO_W):
+                # de onde vem este ponto: procura a coluna que, deslocada, cai aqui
+                melhor = None
+                for c in range(max(0, x - 6), min(LADO_W, x + 7)):
+                    chao = PE - 1 - alto[c]
+                    t = (y - quadril + sobe) / (chao - quadril + sobe)
+                    if t > 1.001:
+                        continue
+                    e = abs(c + dx[c] * t - x)
+                    if e <= 0.75 and (melhor is None or e < melhor[0]):
+                        melhor = (e, round(quadril + t * (PE - 1 - quadril)), c)
+                if melhor and pernas[melhor[1], melhor[2], 3]:
+                    s[y, x] = pernas[melhor[1], melhor[2]]
+        c = np.roll(corpo, -sobe, 0)
+        s[c[..., 3] > 0] = c[c[..., 3] > 0]
+        for ilha in ilhas(s[..., 3] > 0):
+            if len(ilha) < 7 and min(y for y, _ in ilha) > quadril:
+                for y, x in ilha:
+                    s[y, x] = 0
+        fora.append(s)
+    return fora
 
 
 def salva(linhas, nome):
@@ -176,10 +234,56 @@ def salva(linhas, nome):
     im.quantize(128, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(RAIZ / f"assets/hero/{nome}.png", optimize=True)
 
 
+def galope(a, cor):
+    """Cavaleiro e cavalo do quadro parado, com as patas do galope por baixo do manto."""
+    def cabeca(b):
+        x = np.nonzero(b[..., 3])[1].max()
+        return x, np.nonzero(b[:, x - 5:x + 1, 3].any(1))[0].min()
+
+    def fora(b):
+        return b[..., 3] > 0
+
+    x, y = cabeca(a)
+    cor3 = a[..., :3].astype(int)
+    r, g, b = cor3[..., 0], cor3[..., 1], cor3[..., 2]
+    linhas = np.arange(a.shape[0])[:, None]
+    # tira as patas paradas: abaixo do peito só fica o manto (cor do time e a franja dourada) com o contorno
+    manto = fora(a) & (((r > g + 60) & (b > g + 20)) | ((r > 180) & (g > 120) & (b < 110)))
+    perto = manto.copy()
+    for eixo in (0, 1):
+        for k in (1, -1):
+            perto |= np.roll(manto, k, eixo)
+    corpo = a.copy()
+    corpo[(linhas > y + 25) & ~(manto | (perto & (cor3.max(-1) < 90)))] = 0
+    corpo[y + 26:, x - 14:] = 0  # pontas da franja que ficariam soltas no ar
+    quadros = []
+    for i, salto in enumerate(SALTO):
+        c = sem_sombra(abre(f"{CAVALO}{i + 1}"))
+        cx, cy = cabeca(c)
+        k = c[..., :3].astype(int)
+        rosa = (k[..., 0] > k[..., 1] + 60) & (k[..., 2] > k[..., 1] + 20)
+        cinza = k.max(-1) - k.min(-1) < 24
+        lin, col = np.mgrid[0:c.shape[0], 0:c.shape[1]]
+        c[(lin < cy + 10) | rosa | (cinza & (k.max(-1) > 50) & (lin < cy + 18))] = 0
+        w, h, pe = MONTADO
+        s = np.zeros((h, w, 4), np.uint8)
+        chao = pe - salto
+        # patas: casco no chão; corpo: cabeça do cavalo na altura da do galope, um pouco acima para o manto não arrastar
+        py, px = np.nonzero(fora(c))
+        dy, dx = chao - 1 - py.max(), w // 2 + 28 - cx
+        s[py + dy, px + dx] = c[py, px]
+        oy, ox = np.nonzero(fora(corpo))
+        s[oy + cy + dy - PATAS - y, ox + w // 2 + 28 - x] = corpo[oy, ox]
+        quadros.append(time(s, cor))
+    return quadros
+
+
+PATAS = 7
+
+
 def montado(nome):
     """Cavaleiro: o corpo do cavalo fica parado no quadro (pelo manto, que é da cor do time) e quem anda é o jogo."""
     base, cor, golpe = HEROIS[nome]
-    pre = golpe[0][:-1]
     manto = [int(c, 16) if isinstance(c, str) else c for c in MAGENTA]
 
     def poe(suf, sobe=0):
@@ -190,7 +294,7 @@ def montado(nome):
         k = ys > np.nonzero(a[..., 3] > 200)[0].max() - 34
         return time(quadro(a, round((xs[k].min() + xs[k].max()) / 2) + 6, centro(a)[1] + sobe, MONTADO), cor)
 
-    salva([[poe(""), poe("-se-bob1" if nome.endswith("m") else "2"), *(poe(pre + f, y) for f, y in GALOPE), *(poe(g) for g in golpe)]], nome)
+    salva([[poe(""), poe("-se-bob1" if nome.endswith("m") else "2"), *galope(sem_sombra(abre(base)), cor), *(poe(g) for g in golpe)]], nome)
     return len(golpe)
 
 
@@ -206,7 +310,7 @@ def heroi(nome):
         return foice(q, *FOICE[nome][golpe]) if nome.startswith("reaper") else q
 
     q = vira(a)
-    salva([[q, respira(q), *(passo(q, *p) for p in ANDA), *(vira(sem_sombra(abre(base + g)), g) for g in golpe)]], nome)
+    salva([[q, respira(q), *anda(q, nome), *(vira(sem_sombra(abre(base + g)), g) for g in golpe)]], nome)
     return len(golpe)
 
 

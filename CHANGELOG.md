@@ -28,6 +28,13 @@
 ### Ícones das habilidades
 - As habilidades do Castelo e o Q do Paladino, do Templário, do Druida e do Caçador têm símbolos próprios, na cor da classe, no lugar dos emprestados de itens e atributos (pacote *RPG Skill Icons*, CC0). As foices do Ceifador continuam.
 
+### Heróis andam de verdade
+- A caminhada foi refeita: as duas pernas dão o passo desde o quadril, sem o corte na canela que parecia defeito. O Paladino galopa com as patas do galope completo do Wesnoth.
+- Corrigido: em telas rápidas (90 ou 120 Hz) a animação ficava trocando entre parado e andando. Andando, o golpe é mais curto e o passo continua de onde estava.
+
+### Casas no Vale
+- A Vila dos Kobolds ganhou duas casas e um poço, e a boticária, o jardineiro e o ferreiro têm cada um a sua cabana, com fumaça na chaminé (arte de Voxmill).
+
 ### Menus no celular
 - Os menus viraram janelas menores, que cabem na parte visível da tela, longe da barra do navegador e do aparelho. O X é maior, fica sempre à vista e agora existe também na pausa, no mapa, nas missões, nos poderes e nas lojas das aventuras. Tocar fora da janela também fecha.
 

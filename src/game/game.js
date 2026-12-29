@@ -2,6 +2,7 @@ import { criaAventura } from "./aventura.js";
 import { criaVale } from "./vale.js";
 import { criaCastelo } from "./castelo.js";
 import { ICO_ACAO } from "./icones-acao.js";
+import { VILA_ARTE } from "./vila-arte.js";
 var e = Object.create,
   t = Object.defineProperty,
   n = Object.getOwnPropertyDescriptor,
@@ -493,8 +494,6 @@ var C = { parentId: `game-root`, backgroundColor: `#0d0f1a` },
     dashSpeed: 520,
     dashDuration: 0.16,
     dashCooldown: 1.1,
-    bobAmplitude: 2.2,
-    bobFrequency: 11,
   },
   E = { visibleWidth: 720, visibleHeight: 460, minZoom: 0.7, maxZoom: 2.4, followLerp: 0.12 },
   D = { cidade: 76, labirinto: 52 }, // alcance da tecla E; no labirinto é menor para o herói não voltar do chefe já no portão
@@ -910,31 +909,29 @@ var nn = { vanguard: U.classVanguard, reaper: U.classReaper, arcanist: U.classAr
         ne(e),
         (this.shadow = e.add.image(0, 0, `fx-shadow`).setScale(0.55, 0.2).setAlpha(0)));
       ((this.sprite = poeHeroi(e, t)),
-        this.applyPosition(n, 0));
+        this.applyPosition(n));
     }
     setClass(e, t) {
       this.classId = t;
       this.sprite.heroId = heroiDe(t);
     }
     update(e) {
-      let t =
-        e.moving && !e.dashing ? Math.abs(Math.sin((e.timeMs / 1e3) * T.bobFrequency)) * T.bobAmplitude : 0;
       let p = ie(e.pos.x, e.pos.y),
         dx = p.x - (this.lastIx ?? p.x),
         dy = p.y - (this.lastIy ?? p.y);
       ((this.lastIx = p.x), (this.lastIy = p.y));
-      (this.applyPosition(e.pos, t),
-        heroUpdate(this.sprite, dx, dy, !!e.moving && !e.dashing, undefined, e.timeMs),
+      (this.applyPosition(e.pos),
+        heroUpdate(this.sprite, dx, dy, !!e.moving, undefined, e.timeMs),
         this.sprite.setAlpha(e.dashing ? 0.6 : 1));
     }
     destroy() {
       (this.sprite.destroy(), this.shadow.destroy());
     }
-    applyPosition(e, t) {
+    applyPosition(e) {
       let n = ie(e.x, e.y),
         r = q(e.y);
       (this.shadow.setPosition(n.x, n.y).setDepth(r - 0.2),
-        this.sprite.setPosition(n.x, n.y - t).setDepth(r + 0.1));
+        this.sprite.setPosition(n.x, n.y).setDepth(r + 0.1));
     }
   };
 function poeHeroi(cena, cls) {
@@ -2557,6 +2554,7 @@ const quadroHeroi = (id) => (id.startsWith(`paladin`) ? HERO.montado : HERO);
 function carregaHerois(cena) {
   for (let [id, folha] of Object.entries(HERO.sheets)) cena.load.spritesheet(`hero-${id}`, folha, { frameWidth: quadroHeroi(id).w, frameHeight: quadroHeroi(id).h });
 }
+const PASSO_FPS = 15;
 function animaHerois(cena) {
   for (let id of Object.keys(HERO.sheets)) {
     let tex = `hero-${id}`,
@@ -2567,7 +2565,7 @@ function animaHerois(cena) {
     let cria = (nome, ini, qtd, fps, volta) =>
       cena.anims.create({ key: `ad-${id}-${nome}`, frames: cena.anims.generateFrameNumbers(tex, { start: ini, end: ini + qtd - 1 }), frameRate: fps, repeat: volta });
     cria(`idle`, 0, 2, 1.8, -1);
-    cria(`run`, 2, 8, 13, -1);
+    cria(`run`, 2, 8, PASSO_FPS, -1);
     cria(`atk`, 10, n, (n * 1000) / HERO.attackMs, 0);
   }
 }
@@ -2583,11 +2581,14 @@ function viraHeroi(sp, dx) {
   if (Math.abs(dx) > 0.05) sp.setFlipX(dx < 0);
 }
 // Escolhe e toca a animação do herói (parado, andando ou golpe). `mira` = para onde vai o golpe.
+// `moving` pode falhar por um quadro (tela mais rápida que a simulação, encostar na parede): só para de andar depois de 0,12 s.
 function heroUpdate(sp, dx, dy, moving, attackId, now, mira) {
-  if (moving) viraHeroi(sp, dx);
+  if (moving) (viraHeroi(sp, dx), (sp.heroAnda = now));
+  else moving = now - (sp.heroAnda ?? -1e9) < 120;
   if (attackId !== undefined && attackId !== sp.heroAtkSeen) {
     // golpes seguidos encurtam a animação, para cada um aparecer inteiro
-    let ms = Math.max(170, Math.min(HERO.attackMs, now - (sp.heroAtkAt ?? 0)));
+    // e, andando, o golpe é mais curto, para as pernas não deslizarem paradas
+    let ms = Math.max(170, Math.min(moving ? 260 : HERO.attackMs, now - (sp.heroAtkAt ?? 0)));
     ((sp.heroAtkSeen = attackId), (sp.heroAtkAt = now), (sp.heroAtkUntil = now + ms));
     mira && viraHeroi(sp, mira.x);
     sp.play(`ad-${sp.heroId}-atk`, !1);
@@ -2596,7 +2597,8 @@ function heroUpdate(sp, dx, dy, moving, attackId, now, mira) {
   }
   if (now < (sp.heroAtkUntil || 0)) return;
   let key = `ad-${sp.heroId}-${moving ? `run` : `idle`}`;
-  if (sp.anims.currentAnim?.key !== key) ((sp.anims.timeScale = 1), sp.play(key, !0));
+  // o passo segue o relógio: depois do golpe, continua de onde estaria
+  if (sp.anims.currentAnim?.key !== key) ((sp.anims.timeScale = 1), sp.play({ key, startFrame: moving ? Math.floor((now * PASSO_FPS) / 1000) % 8 : 0 }, !0));
 }
 // Ícones: todos vêm de icones.png (tools/gerar_icones.py), na ordem das famílias abaixo.
 const ICONES_SRC = `assets/sprites/icones.png`,
@@ -5770,6 +5772,7 @@ var uf = class extends l.default.Scene {
       this.load.spritesheet(`av-pecas`, `assets/aventura/pecas.png`, { frameWidth: 64, frameHeight: 64 });
       this.load.spritesheet(`av-grandes`, `assets/aventura/grandes.png`, { frameWidth: 112, frameHeight: 144 });
       this.load.spritesheet(`av-arcos`, `assets/aventura/arcos.png`, { frameWidth: 64, frameHeight: 64 });
+      this.load.spritesheet(`av-vila`, VILA_ARTE, { frameWidth: 80, frameHeight: 88 });
       this.load.image(`av-terreno`, `assets/aventura/terreno.png`);
       (this.load.spritesheet(`portalSwirl`, `assets/city/portal.png`, {
           frameWidth: 48,
@@ -11022,6 +11025,7 @@ async function atualizaJogo(versao) {
 const CREDITOS = [
   [`Heróis e moradores do Vale`, `Francisco Muñoz (fmunoz), Richard Kettering (Jetrel), Emilien Rotival (LordBob), Hogne Håskjold (frame), J. W. Bjerk (Eleazar), James Woo (Pickslide), Kathrin Polikeit (Kitty), Lari Nieminen (zookeeper), Neoriceisgood, Pekka Aikio (pekka), Phil Barber (thespaceinvader), Timo Honkasalo (Sgt. Groovy) e a equipe de arte do projeto`, `Battle for Wesnoth, licença GNU GPL v2 ou posterior, recoloridos para este jogo`, `https://github.com/wesnoth/wesnoth`],
   [`Pisos, muros, árvores e móveis`, `Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), Hyptosis, Demetrius, bluecarrot16, YuriNikolai`, `Liberated Pixel Cup, licença OGA-BY 3.0, recoloridos para este jogo`, `https://github.com/ElizaWy/LPC`],
+  [`Casas e poço do Vale`, `Voxmill`, `uso livre em jogos; proibido redistribuir as artes soltas`, `https://voxmill.itch.io/free-village-tileset-sampler`],
   [`Itens, estátuas e portões`, `Dungeon Crawl Stone Soup`, `domínio público (CC0)`, `https://github.com/crawl/tiles`],
   [`Goblin, cogumelo, esqueleto e olho voador`, `LuizMelo`, `domínio público (CC0)`, `https://luizmelo.itch.io/monsters-creatures-fantasy`],
   [`Ícones dos botões`, `Lorc, Delapouite e outros autores do Game-icons.net`, `CC BY 3.0`, `https://game-icons.net`],

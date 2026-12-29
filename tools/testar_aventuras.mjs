@@ -12,7 +12,7 @@ const passa = (t, c, l, dir) => {
   if (k === undefined) return false;
   const id = `${t.id}@${c},${l}`;
   if (f[`fim:${id}`]) return true;
-  if (`#~`.includes(k) || `Tuhtw`.includes(k)) return false;
+  if (`#~`.includes(k) || `TuhHtw`.includes(k)) return false;
   if (k === `O`) return !!tem.botas;
   if (k === `=`) return !!f.mare;
   if (k === `%`) return !f.mare;

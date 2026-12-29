@@ -1,39 +1,120 @@
 # Survivors Hell
 
-Jogo Bullet Heaven 2.5D feito com Phaser 3 em JavaScript puro, sem bundler.
+RPG de ação em pixel art, em português, que roda no navegador do computador e do celular. Uma cidade liga quatro mundos, e **cada mundo é um estilo de jogo diferente**: sobreviver a hordas, explorar um vale visto de cima, atravessar um castelo de lado e caçar chefes num labirinto.
 
-## Como testar
-Abra o arquivo `jogar.html` (fica na pasta ao lado deste zip) com duplo clique no navegador.
-É um arquivo único, funciona offline.
+**▶ [Jogar agora](https://virusdosol.github.io/survivors-hell/)** (grátis, sem instalar nada)
 
-## Instalar no celular
-O jogo precisa estar num site. No GitHub: **Settings → Pages → Branch `main`, pasta `/ (root)` → Save**.
-Depois, abra o endereço no celular:
-- Android (Chrome): menu ⋮ → Adicionar à tela inicial → Instalar. Depois de uns 30 segundos de uso, também dá pelo botão "Instalar no celular", na tela de entrada ou na pausa da expedição.
-- iPhone (Safari): Compartilhar → Adicionar à Tela de Início.
+![Tela de entrada](docs/capturas/entrada.webp)
 
-O progresso fica salvo em cada aparelho. No iPhone, o jogo instalado não enxerga o progresso feito no Safari.
+## Os quatro mundos
 
-## Estrutura
-- `src/game/game.js` — cidade, expedição, portões, UI. `vale.js` e `castelo.js` (com `aventura.js` e os `-mapa.js`) — as duas aventuras.
-- `src/styles/style.css` — estilos.
-- `assets/` — sprites, sheets de personagens (com contorno preto), mapa da cidade (`city/`), UI.
-- `vendor/phaser.min.js` — engine.
-- `tools/build.py` — gera o `jogar.html` embutindo tudo (`python tools/build.py`; precisa de Pillow e, para compactar, de Node).
-- `tools/smoke_test.py` — teste de fumaça no navegador (Playwright).
-- `tools/slice_sheet.py` — recorta sheets de assets gerados e remove o fundo magenta.
-- `marca/` — ícone, logo, miniatura e fundo da tela inicial.
-- `CREDITOS.md` — origem e licença de cada arte.
-- `docs/` — prompts para gerar novos assets e capturas de tela.
-- `MAPA-DO-CODIGO.md` — resumo do código: onde fica cada sistema e as fórmulas.
-- `tools/balanceamento.js` — simulador das classes (`node tools/balanceamento.js`).
-- `CHANGELOG.md` — histórico de mudanças.
+| Mundo | Estilo | O que tem |
+|---|---|---|
+| **Expedição** (sul) | Hordas, *bullet heaven* | Ondas cada vez mais fortes, melhorias a cada nível, 12 poderes que evoluem, chefe a cada 7 hordas e almas que viram aliados |
+| **Vale das Runas** (oeste) | Aventura vista de cima, estilo Zelda antigo | 53 telas, templos com chaves, alavancas e salas secretas, 12 moradores para conversar, missão principal de 20 passos, 7 pedidos e 5 poderes próprios |
+| **Castelo Carmesim** (leste) | Ação de lado, estilo Castlevania antigo | 26 salas ligadas, pulo e deslize, armas secundárias, 3 habilidades próprias por classe e chefes até o Conde |
+| **Labirinto** (norte) | Caça aos chefes | 10 portões, um chefe em cada, abertos conforme as hordas vencidas, com os melhores itens do jogo |
+
+Equipamento, moedas e nível de classe acompanham você em todos os mundos. Poderes, melhorias e habilidades de cada mundo só valem nele.
+
+| Vale das Runas | Castelo Carmesim |
+|---|---|
+| ![Vale das Runas](docs/capturas/vale.webp) | ![Castelo Carmesim](docs/capturas/castelo.webp) |
+| **Expedição** | **No celular** |
+| ![Expedição](docs/capturas/expedicao.webp) | ![No celular](docs/capturas/celular.webp) |
+
+## A cidade
+
+A praça central tem uma avenida para cada mundo e um pátio para cada morador: Treinador (classe, atributos e habilidades), Mercador, Banco e Tecelã de Almas, que funde almas em outras mais fortes.
+
+![A cidade vista de cima](docs/capturas/cidade.webp)
+
+## Classes
+
+São sete, cada uma com visual masculino e feminino.
+
+| Classe | Como joga | Como liberar |
+|---|---|---|
+| Vanguarda | Espada e investida | Já vem liberada |
+| Ceifador | Foice; explode almas ou as transforma em fantasmas | Já vem liberada |
+| Arcanista | Magia à distância | Já vem liberada |
+| Paladino | Luta a cavalo e ganha velocidade no galope | Já vem liberada |
+| Druida | Sementes que perseguem o alvo, raízes que prendem e cura | Recupere a segunda runa do Vale |
+| Templário | Espada, ondas sagradas e chão consagrado | Complete a história do Vale |
+| Caçador | Corrente longa que fura a fila e tempestade de adagas | Derrote o Conde no Castelo |
 
 ## Controles
-- Tela inicial: Enter, Espaço ou clique em Jogar
-- Celular: detectado sozinho. Direcional à esquerda, botões à direita e toque no item para ver as ações. No computador, `?celular=1` no endereço mostra a mesma interface.
-- Movimento: setas / WASD. Interagir e pegar itens: E. Esquiva: Espaço.
-- Vale das Runas: J ou clique ataca, K ou botão direito usa a ferramenta, T troca, C bebe o frasco, M abre o mapa, L as missões e P os poderes.
-- Castelo Carmesim: Espaço pula (segurar vai mais alto), S + Espaço desce, Shift desliza, J ou clique ataca, K usa a arma secundária, M abre o mapa e P as habilidades.
-- Nas duas aventuras: Q, R e X usam as habilidades daquele mundo.
-- Na expedição, habilidade da classe: Q (no Ceifador, explode as almas do chão; o E chama fantasmas). Relíquia de chefe: F. Absorver fantasmas (Ceifador): segurar R. Mochila: H. Pausa: Esc. Voltar à cidade sem perder a expedição: ícone da casa, no canto.
+
+No celular, os botões aparecem sozinhos: direcional à esquerda, ações à direita. Toque num item para ver o que dá para fazer com ele.
+
+No computador:
+
+| Ação | Tecla |
+|---|---|
+| Andar | WASD ou setas |
+| Falar, entrar, pegar | E |
+| Esquivar | Espaço |
+| Habilidade da classe | Q (e R, no Paladino) |
+| Relíquia de chefe | F |
+| Absorver fantasmas (Ceifador) | segurar R |
+| Mochila | H |
+| Pausa | Esc |
+
+No Vale e no Castelo:
+
+| Ação | Vale das Runas | Castelo Carmesim |
+|---|---|---|
+| Atacar | J ou clique | J ou clique |
+| Habilidades do mundo | Q, R e X | Q, R e X |
+| Ferramenta ou arma secundária | K ou botão direito (T troca) | K |
+| Pular | – | Espaço (segurar vai mais alto; S + Espaço desce) |
+| Deslizar | – | Shift |
+| Beber o frasco | C | C |
+| Mapa | M | M |
+| Missões / poderes | L / P | – / P |
+
+## Progresso salvo
+
+- São 10 slots, para jogar com classes e caminhos diferentes. O jogo salva sozinho no slot em uso.
+- O progresso fica no aparelho. Para levar a outro, abra **Configurações**, baixe a cópia e restaure lá.
+- Quando sai uma versão nova, o botão **Jogar** vira **Atualizar**. O progresso é mantido.
+
+## Instalar no celular
+
+Abra o [jogo](https://virusdosol.github.io/survivors-hell/) no celular:
+
+- **Android (Chrome):** menu ⋮ → Adicionar à tela inicial → Instalar.
+- **iPhone (Safari):** Compartilhar → Adicionar à Tela de Início. O jogo instalado não enxerga o progresso feito no Safari; leve-o com a cópia.
+
+Depois de instalado, funciona sem internet. Também dá para baixar só o `jogar.html` e abrir com duplo clique; nesse caso, ele não se atualiza sozinho.
+
+## Para quem vai mexer no código
+
+Feito com Phaser 3 em JavaScript puro. O código fica em `src/` e o `jogar.html` é **gerado**: não o edite à mão.
+
+Abrir em modo de desenvolvimento:
+
+```bash
+python -m http.server 8000
+```
+
+Depois acesse `http://localhost:8000/dev.html?debug=1` (some `&celular=1` para ver a interface de toque).
+
+Gerar o `jogar.html` (precisa de Python com Pillow e de Node):
+
+```bash
+python tools/build.py
+```
+
+| Onde | O que é |
+|---|---|
+| [`MAPA-DO-CODIGO.md`](MAPA-DO-CODIGO.md) | Onde fica cada sistema, as fórmulas, as receitas e os testes. Comece por aqui |
+| [`CHANGELOG.md`](CHANGELOG.md) | O que mudou em cada versão |
+| [`CREDITOS.md`](CREDITOS.md) | Autor e licença de cada arte |
+| `src/game/` | Cidade, expedição e labirinto (`game.js`), Vale (`vale*.js`) e Castelo (`castelo*.js`) |
+| `assets/` | Desenhos, fontes e as artes originais que os geradores leem |
+| `tools/` | Gerador do jogo, geradores de arte, testes e simuladores de dificuldade |
+
+## Créditos
+
+As artes são de vários autores, entre eles Battle for Wesnoth, Liberated Pixel Cup, Dungeon Crawl Stone Soup, LuizMelo, Voxmill e Game-icons.net. A lista completa, com as licenças, está em [`CREDITOS.md`](CREDITOS.md) e no botão **Créditos** da tela de entrada. As artes têm licenças próprias: não as reaproveite fora do jogo sem conferir a de cada uma.

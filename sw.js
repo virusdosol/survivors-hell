@@ -1,7 +1,7 @@
 // Faz o jogo instalado abrir sem internet. A VERSAO é trocada por tools/build.py quando o jogo muda;
 // aí o navegador baixa a versão nova por trás e ela entra na próxima vez que o jogo for aberto,
 // ou na hora, pelo botão Atualizar da tela de entrada (`atualizaJogo` no game.js).
-const VERSAO = "213df2fce732";
+const VERSAO = "301ca8f95e22";
 const PREFIXO = "survivors-hell-";
 const ARQUIVOS = ["jogar.html", "app.webmanifest", "assets/app/icone-180.png", "assets/app/icone-192.png", "assets/app/icone-512.png", "assets/app/icone-recorte-512.png"];
 const endereco = (f) => new URL(f, self.registration.scope).href;
