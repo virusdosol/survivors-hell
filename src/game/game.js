@@ -996,7 +996,7 @@ var tr = [`vanguard`, `reaper`, `arcanist`, `paladin`, `templar`, `druid`, `hunt
       accentColor: `#4aa3df`,
       weaponType: `staff`,
       baseWeaponItemId: `weapon_arcanist_oak_staff`,
-      baseAttributes: { strength: 1, agility: 3, intellect: 7, vitality: 3 },
+      baseAttributes: { strength: 1, agility: 3, intellect: 7, vitality: 5 },
       activeAbility: {
         id: `arcanist_arcane_blast`,
         name: `Explosão Arcana`,
@@ -1864,8 +1864,9 @@ const HORDE = {
   minionsMax: 5,
   minionRespawnSeconds: 5,
   // força do n-ésimo chefe de horda em relação ao monstro comum da mesma horda
-  bossHpMult: (k) => 4 + 7 * k,
-  bossDamageMult: (k) => 0.85 + 0.25 * k,
+  // o primeiro (k < 1) é a porta de entrada do jogo: mais leve, para não barrar quem ainda não tem equipamento
+  bossHpMult: (k) => (k < 1 ? 6 : 4 + 7 * k),
+  bossDamageMult: (k) => (k < 1 ? 0.85 : 0.85 + 0.25 * k),
   enrageSeconds: 90,
   minionHpMult: 0.8,
   minionSpeedMult: 1.1,

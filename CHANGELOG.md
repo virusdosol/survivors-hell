@@ -2,6 +2,14 @@
 
 ## [Não lançado]
 
+### Consolidação e qualidade (relatório em `docs/AUDITORIA.md`)
+- **Saves:** um save danificado é consertado ou recuperado da cópia de segurança, em vez de virar jogo novo. Fechar o app no meio da horda não perde progresso, e duas abas não apagam mais o jogo uma da outra.
+- **Sons:** golpes, habilidades, coletas, chefes e menus têm efeitos sonoros. O volume fica em Configurações, com opção de mudo.
+- **Menus:** o Inventário mostra dano, golpes por segundo, crítico, vida e defesa finais. A vitória mostra os itens ganhos, a Loja compra com o clique comum, os números têm ponto de milhar e encerrar a expedição pede confirmação.
+- **Celular:** abas que cabem na tela em pé, logotipo inteiro na entrada e botões que não se sobrepõem.
+- **Equilíbrio:** o primeiro chefe Colossal (horda 7) ficou mais leve, e o Arcanista ganhou 2 de Vitalidade inicial.
+- **Desempenho e controles:** hordas cheias pesam cerca de um terço no cálculo, e toques rápidos de tecla não se perdem mais.
+
 ### Habilidades de classe
 - Cada classe tem agora três níveis (personagem nos níveis 1, 5 e 12) e quatro habilidades próprias, que mudam o jeito de jogar em vez de somar porcentagem de atributo. São 20 novas:
   - **Vanguarda:** Muralha de Escudos, Grilhões, Queda do Titã. **Ceifador:** Hora Marcada, Chamado dos Mortos, Forma da Morte. **Arcanista:** Passo Arcano, Orbe do Vazio, Céu em Chamas.

@@ -1,8 +1,8 @@
 # Situação atual do projeto
 
-Última atualização: caminhada dos heróis refeita, casas no Vale e README novo (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
+Última atualização: ciclo de consolidação (saves, sons, menus, equilíbrio do começo e desempenho). Relatório e pendências em `docs/AUDITORIA.md`; resumo do código em `MAPA-DO-CODIGO.md`.
 
-## Onde paramos (28/12/2026)
+## Onde paramos (29/12/2026)
 
 - **Falta:** testar num celular de verdade (só houve emulação); teste com gente jogando; conferir as licenças pendentes do `CREDITOS.md`, agora também a das runas.
 - **Medição com o robô** (horda em que ele cai, uma partida por caso): sem equipamento 7; equipamento 5, Vanguarda 167, Arcanista 77 e Ceifador (absorvendo fantasmas) ainda vivo na 250; equipamentos 8 e 10, Vanguarda ainda viva na 337. Cada horda leva uns 20 s.

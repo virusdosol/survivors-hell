@@ -205,7 +205,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `rare`
 - `uncommon`
 
-## Textos da interface (554)
+## Textos da interface (558)
 -  a linha dos pés, 
 -  até 
 - +1 projétil com 55% do dano
@@ -245,8 +245,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Armadura de Ossos Cristalizados
 - Armadura do Coração Fóssil
 - Armazenamento de almas cheio.
-- Armazenamento indisponível.
-- Armazenamento indisponível: progresso será mantido só nesta sessão.
 - Arrasto de cristal
 - arremessa uma bomba que explode em área
 - As 3 almas precisam ser do mesmo nível.
@@ -258,17 +256,17 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Açoite do Juízo
 - Ação disponível só na cidade.
 - Ações do lado
+- Baixamos o arquivo do jogo que não abriu.
 - Baixando a versão nova
 - Baixar cópia
+- Baixar resgate
 - Bando de sombras
-- bankItems inválido
 - Barreira que anula um golpe e explode ao quebrar
 - Bastião
 - Battle for Wesnoth, licença GNU GPL v2 ou posterior, recoloridos para este jogo
 - Bomba Alquímica
 - Bomba Caseira
 - Bosque das Estações
-- Botão direito
 - Botão Relíquia
 - Bumerangue Lunar
 - Buraco de estrela
@@ -302,6 +300,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Cetro de Tempestade
 - Cetro do Ouro Negro
 - Chamar fantasma
+- Chance de acerto crítico
 - Chapéu
 - Chefe aliado
 - Chefe derrotado!
@@ -350,11 +349,13 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Cripta Dourada
 - Crânio Coroado de Sal
 - Créditos
+- Crítico
 - Cura 35% da vida e cancela projéteis e ataques em curso.
 - Cura mais e dura mais
 - Cuspe de Dentes
 - Círculo que cura você e protege de 25% do dano
 - Cópia baixada.
+- Dano de cada golpe, antes do crítico
 - Dança de Sangue
 - Dardos Arcanos
 - Dardos mágicos que perseguem o alvo
@@ -366,6 +367,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Descer ao labirinto
 - Deserto de Sal
 - Desistir da luta
+- Desistir desta luta? O chefe volta com a vida cheia.
 - Diadema das Marés
 - Dilúvio Bento
 - Domínio
@@ -388,7 +390,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Entre parênteses: diferença para o equipado
 - Enxame Arcano
 - Enxame de Morcegos
-- equipamento inválido
 - Escolha 3 almas guardadas.
 - Escolher 3 iguais
 - Espada de Cristal Fraturado
@@ -408,6 +409,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Este arquivo não é uma cópia do Survivors Hell.
 - Este item não está à venda.
 - Este item não pode ser vendido.
+- Este navegador não deixa guardar o progresso.
+- Este navegador não deixa guardar o progresso: ele vale só até fechar o jogo.
 - Estilhaçamento
 - Estilhaçar
 - Estilhaço
@@ -476,15 +479,14 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Instalar o jogo
 - Inteligência
 - Inventário
-- inventário com tamanho inválido
 - Inverno Eterno
 - Investida de vigia
 - Ira do Céu
 - Item único só pode ser adicionado em quantidade 1
 - Itens excedentes foram enviados ao banco.
 - Itens, estátuas e portões
+- Jogo aberto em outra aba
 - Jogos salvos
-- JSON inválido
 - Já existe uma atividade em andamento.
 - já existe uma expedição ativa
 - Lança
@@ -563,11 +565,12 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Novo poder
 - Nuvem Tóxica
 - Não
+- Não abriu
 - Não deu para atualizar agora. Jogue assim e tente mais tarde.
+- Não deu para salvar: falta espaço no aparelho. Baixe uma cópia em Configurações.
 - Não foi possível comprar.
 - Não foi possível equipar.
 - Não foi possível guardar o item.
-- Não foi possível salvar o progresso.
 - Não foi possível trocar a classe.
 - Não foi possível vender.
 - Não é possível equipar.
@@ -618,7 +621,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Poça de maré
 - Poça Ácida
 - Praia Afogada
-- profileLevel inválido
 - Projéteis de longo alcance que queimam, congelam e eletrocutam. Pouca vida.
 - Projétil Extra
 - Prova de vitória contra um chefe. Vale um bom preço.
@@ -629,6 +631,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Quantidade insuficiente na mochila
 - Quantidade insuficiente no banco
 - Quantidade inválida.
+- Quanto do dano recebido é cortado
 - Quebre os totens!
 - Queda das Estrelas
 - Queda de cacos
@@ -677,7 +680,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Salvar e ir para a cidade
 - Salão dos Ecos
 - Santuário
-- save não é objeto
 - Saída
 - Sede de Sangue
 - Sede Espectral
@@ -713,6 +715,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Tempestade de Cristal
 - Templário
 - Tempo Congelado
+- Tentar abrir
+- Tente abrir: o jogo volta para a última cópia boa.
 - The Cinzel Project Authors, Rodrigo Fuenzalida, Nicolas Massi
 - Ticket de Troca de Classe
 - Titã de Vidro Quebrado
@@ -732,7 +736,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Uma fada atira luz e cura você aos poucos
 - uma mordida só, com o triplo do dano
 - Uma vez por partida, volta da morte com a vida cheia
-- unlockedBossPortals inválido
 - Usado no Treinador para trocar de classe.
 - Vai e volta, cortando todos nos dois sentidos
 - Vale das Runas
@@ -740,6 +743,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Valor de depósito inválido.
 - Valor de saque inválido.
 - Vassalos de ouro
+- Vida máxima
 - Vidro Vivo
 - Você ainda não tem 3 almas do mesmo nível guardadas.
 - Você foi marcado: corra!
@@ -748,6 +752,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Volta mais rápido e explode mais forte
 - Voltar à cidade
 - Voltar à cidade: a expedição fica pausada aqui
+- Volume dos sons
 - Voto de Aço
 - Voz que afoga
 - Vulnerável!
@@ -757,6 +762,5 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Épico
 - Ícones dos botões
 - Ígneo
-- índice de portal fora de 1..10
 - Órbita de ouro
 - ✓ Você está na versão mais nova

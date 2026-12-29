@@ -4,6 +4,7 @@
 // SO_HORDA=1 mede só as hordas; N e SEG mudam o número de partidas e o limite de segundos por tarefa.
 // CLASSES=templar,druid,hunter mede as classes das aventuras (e paladin, o Paladino).
 // CHEFE=1 troca as peças da loja pelo conjunto do chefe anterior ao portal medido.
+// PERFIS=0:0,10:2 mede só as hordas desses perfis (nível:equipamento).
 // HAB=1, 2 ou 3 escolhe a habilidade de classe do X (o Q fica com a primeira).
 // O robô não absorve fantasmas; use EAT=1 para ele segurar R com o Ceifador.
 const fs=require('fs'),vm=require('vm'),path=require('path');
@@ -81,7 +82,7 @@ if(process.argv[2]==='--tarefa'){
   else{for(let i=0;i<(+process.env.NP||12);i++)r.push(play({...b,seed:i*91+5,boss:X.ii[n-1],souls:ALMAS(n)},{maxT:500}));const w=r.filter(x=>x.reason==='boss-victory');
     console.log(`portal ${String(n).padStart(2)} nível ${L} equip ${g} ${c.padEnd(9)} vence ${w.length}/${r.length} em ${w.length?md(w.map(x=>x.t|0)):'-'}s; golpe tira ${r[0].golpes[0]}% da vida; nas derrotas o chefe fica com ${r.filter(x=>x.reason!=='boss-victory').map(x=>x.sim.portalBoss?Math.round(100*(x.sim.boss?.hp??0)/(x.sim.boss?.maxHp??1))+'%':'').join(' ')}`);}
 }else{
-  const fila=[];if(!process.env.SO_PORTAL)for(const[L,g]of[[0,0],[20,5],[40,8],[55,10]])for(const c of CL)fila.push(['horda',c,L,g]);
+  const fila=[];if(!process.env.SO_PORTAL)for(const[L,g]of process.env.PERFIS?process.env.PERFIS.split(',').map(x=>x.split(':').map(Number)):[[0,0],[20,5],[40,8],[55,10]])for(const c of CL)fila.push(['horda',c,L,g]);
   if(!process.env.SO_HORDA)for(const[n,L,g]of[[1,20,5],[5,40,8],[10,55,10],...(process.env.CHEFE?[[2,25,6],[3,30,7],[7,45,9]]:[])])for(const c of CL)fila.push(['portal',c,L,g,n]);
   const prox=()=>{const t=fila.shift();t&&fork(__filename,['--tarefa',...t.map(String)]).on('exit',prox)};for(let i=0;i<4;i++)prox();
 }
