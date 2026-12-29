@@ -5,7 +5,7 @@ const junta=(f)=>fs.readFileSync(path.join(R,f),'utf8').replace(/^import \{([^}]
 let s=fs.readFileSync(path.join(__dirname,'balanceamento.js'),'utf8').split('// almas que um jogador')[0];
 s=s.replace("let s=fs.readFileSync(path.join(__dirname,'../src/game/game.js'),'utf8');","let s=junta('game.js');")
  .replace("s=s.slice(0,s.indexOf('var dh = class extends'))","s=s.slice(0,s.indexOf('function i_(e)'))")
- .replace("ii,HORDE","ii,tr,vale,castelo,HORDE").replace("innerHeight:720","innerHeight:720,HTMLElement:class{},requestAnimationFrame:()=>0");
+ .replace("cls=classeNo(cls,L);",'').replace("ii,HORDE","ii,tr,ativasDe,novaAlma,ARVORE,PASSIVAS,CLASSES,PROVAS,pontosGastos,pontosLivres,travaHab,nivelHab,potencia,recarga,maxHab,vale,castelo,HORDE").replace("innerHeight:720","innerHeight:720,HTMLElement:class{},requestAnimationFrame:()=>0");
 const historia=new Function(fs.readFileSync(path.join(R,'vale-historia.js'),'utf8').replace(/^export /mg,'')+';return{HISTORIA,MISSOES,NPCS,CONTA,MARCOS,caminho}')();
 const corpo=`
 let erros=0;const conf=(ok,m)=>{ok||(erros++,console.log('ERRO: '+m))};
@@ -14,7 +14,7 @@ const novo=(qual,cls,extra={})=>{const V=qual==='vale',C=X[qual],sim=new (V?C.Va
 const roda=(sim,t,inp={})=>{for(let T=0;T<t;T+=1/60){sim.step(1/60,{moveX:0,moveY:0,...inp});inp={};while(sim.fala)sim.fechaFala()}};
 const entradas=['ability','hab1','hab2'];
 // ----- Castelo: três habilidades por classe
-for(const cls of ['vanguard','reaper','arcanist','paladin','templar','druid','hunter']){
+for(const cls of X.tr){
   const ids=X.castelo.CASTELO.habs({classId:cls});conf(ids.length===3,cls+' sem três habilidades');
   ids.forEach((h,i)=>{
     const sim=novo('castelo',cls);sim.entra('salao',{x:300,y:14*32});sim.limpaCampo();roda(sim,.3);
@@ -79,40 +79,62 @@ for(const m of MISSOES){
  const m=sim.placeEnemy('brute',p.x+315,p.y,{hpMultiplier:900,damageMultiplier:0,speedMultiplier:.01}),h=m.hp;sim.abilityCd=0;sim.useAbility();
  conf(m.hp<h,'a explosão não feriu o monstro');conf(!sim.corpses.length,'sobraram almas no chão');conf(sim.allies.length===0,'o Q ainda cria fantasmas');conf(sim.ghostForce===3,'as almas não viraram dano: '+sim.ghostForce);
  sim.corpses=[{x:p.x+5,y:p.y,arch:'skeleton'}];sim.loot=[];sim.soulDrops=[];sim.pickup();conf(sim.allies.length===1&&sim.ghostForce===3,'o E não chamou o fantasma');}
-// ----- Expedição: níveis de classe, encaixes e cada habilidade
-{const fam=new Set();
+// ----- Árvore: 15 classes, pontos que fecham, requisitos possíveis e nenhum ícone repetido
+{const ico=new Map();
 for(const cls of X.tr){
- const l=X.HABS_CLASSE[cls],eq=(n,q)=>X.habsEquipadas({classId:cls,profileLevel:n,habsClasse:{[cls]:q}});
- conf(l.length===4&&l.filter(h=>h.nv===1).length===2&&l[2].nv===2&&l[3].nv===3,cls+': níveis errados');
- for(const h of l){const k=h.ico.join();conf(!fam.has(k),'ícone repetido: '+h.id+' '+k);fam.add(k);conf(!/\d%.*(dano|ataque|crítico|velocidade)/.test(h.txt),h.id+' fala de porcentagem de atributo')}
- conf(eq(1).join()===l[0].id+','+l[1].id,cls+': padrão errado');conf(!eq(4,[l[3].id,l[2].id]).some(x=>x===l[2].id||x===l[3].id),cls+': trancada equipada');
- conf(eq(5,[l[2].id,null])[0]===l[2].id&&!eq(5).includes(l[3].id)&&eq(12,[l[3].id,l[3].id]).join()===l[3].id+','+l[0].id,cls+': encaixes errados');
- l.forEach((h,i)=>{for(const enc of [0,1]){
-  const cd=enc?'segCd':'abilityCd',tecla=enc?'habX':'ability',habs=enc?[null,h.id]:[h.id,null];
-  const sim=new X.dm({...build(cls,20,5),habs,seed:3+i,startWave:3,souls:[]}),p=sim.player;sim.weaponCd=1e9;sim.fireWeapon=()=>{};
+ for(const h of X.ARVORE[cls].habs){const d=X.PASSIVAS[h.id]??X.HABS[h.id];conf(!!d,cls+': '+h.id+' sem texto');const k=d.ico.join(),q=ico.get(k);conf(!q||q===h.id,'ícone repetido: '+h.id+' e '+q);ico.set(k,h.id);
+  if(h.req)conf(X.caminhoDe(cls).some(c=>X.ARVORE[c].habs.some(o=>o.id===h.req)),h.id+' pede '+h.req+', que não está no caminho')}
+ for(const h of X.ARVORE[cls].herda??[])conf(X.caminhoDe(cls).some(c=>X.ARVORE[c].habs.some(o=>o.id===h))&&X.maxHab(cls,h)===10,cls+' não herda '+h);
+ for(const L of [1,9,10,29,30,60,120]){const p={classId:cls,profileLevel:L,habil:{}};p.habil=X.distribui(p);conf(X.pontosLivres(p)===0||L>=60,cls+' nível '+L+': sobraram '+X.pontosLivres(p)+' pontos');conf(X.pontosLivres(p)>=0,cls+' gastou mais do que tem');
+  const eq=X.habsEquipadas(p).filter(Boolean);conf(new Set(eq).size===eq.length&&eq.every(id=>X.nivelHab(p,id)>0),cls+': encaixe inválido '+eq);conf(L<10||eq.length>=2,cls+' nível '+L+' com '+eq.length+' habilidade(s)')}
+}
+conf(X.tr.length===15&&X.CLASSES.filter(c=>X.grauDe(c)===3).length===6,'faltam classes');
+for(const c in X.PROVAS){const v=X.PROVAS[c],t=X.vale.TELAS[v.vale[0]],q=X.castelo.SALAS[v.castelo[0]];conf(!!t&&t.nome===v.vale[3],c+': tela da prova errada');conf(!!q&&q.nome===v.castelo[2],c+': sala da prova errada '+q?.nome);
+ for(const qual of ['vale','castelo']){const sim=novo(qual,c,{prova:v[qual]}),V=qual==='vale';sim.entra(v[qual][0],V?{x:0,y:200}:{x:300,y:14*32},V?{corte:true}:undefined);const m=sim.enemies.find(m=>m.active&&m.guardiao);conf(m?.guardiao===v[qual][V?2:1],c+': guardião errado no '+qual+': '+m?.guardiao);
+  if(m){roda(sim,2);conf(V?sim.livre?.(m.x,m.y,m.radius)!==false:m.y>40&&m.y<sim.sala.H,c+': guardião fora do chão no '+qual);sim.drain?.();sim.player.invuln=99;sim.damageEnemy(m,1e9,0,0);conf(!sim.prova&&!m.active,c+': o guardião não deu o selo no '+qual)}}}}
+// ----- Expedição: cada habilidade ativa, nos três encaixes
+for(const cls of X.tr){
+ const l=X.ARVORE[cls].habs.filter(h=>!X.PASSIVAS[h.id]).map(h=>X.HABS[h.id]);
+ l.forEach((h,i)=>{for(const enc of [0,1,2]){
+  const CDS=['abilityCd','segCd','terCd'],cd=CDS[enc],tecla=['ability','habX','habC'][enc],habs=[null,null,null];habs[enc]=h.id;
+  const sim=new X.dm({...build(cls,20,5),habs,niveis:{[h.id]:1},seed:3+i,startWave:3,souls:[]}),p=sim.player;sim.weaponCd=1e9;sim.fireWeapon=()=>{};
   const f=(t,inp={})=>{for(let T=0;T<t;T+=1/60){sim.levelChoice=null;sim.pendingLevelUps=0;sim.step(1/60,{moveX:0,moveY:0,...inp});inp={moveX:inp.anda?1:0,anda:inp.anda}}};
   for(const m of sim.enemies)m.active=false;
   const alvos=[60,-75,95,130].map((dx,j)=>sim.placeEnemy('brute',p.x+dx,p.y+j*12-18,{hpMultiplier:60,damageMultiplier:0,speedMultiplier:.01}));
-  if(h.id==='almas'||h.id==='chamado'||i===0&&cls==='reaper')sim.corpses=[{x:p.x+60,y:p.y,arch:'skeleton'},{x:p.x-60,y:p.y,arch:'skeleton'}];
+  if(['almas','chamado','reaper_spectral_whirl','legiao','ossos'].includes(h.id))sim.corpses=[{x:p.x+60,y:p.y,arch:'skeleton'},{x:p.x-60,y:p.y,arch:'skeleton'}];
   if(h.id==='ceifa')alvos[0].hp=alvos[0].maxHp*.2;
   p.hp=sim.maxHp*.5;const hp0=p.hp,g0=sim.allies.length;
-  f(1/60,{[tecla]:true,moveX:1});conf(sim[cd]>0,cls+' '+h.id+' não entrou em recarga');conf(!(sim[enc?'abilityCd':'segCd']>0),h.id+' gastou a outra recarga');
+  f(1/60,{[tecla]:true,moveX:1});conf(sim[cd]>0,cls+' '+h.id+' não entrou em recarga');conf(CDS.every(c=>c===cd||!(sim[c]>0)),h.id+' gastou outra recarga');
   if(h.id==='muralha'||h.id==='casca'){p.invuln=0;const v=p.hp;sim.damagePlayer(30);conf(p.hp>=v,h.id+' deixou passar o golpe')}
   if(h.id==='morte'){p.invuln=0;sim.damagePlayer(1e6);conf(p.hp>=1&&!sim.ended,'a Forma da Morte morreu');p.hp=hp0}
   if(h.id==='voto'){conf(sim.escudos===3,'sem três selos');p.invuln=0;const v=p.hp;sim.damagePlayer(30);conf(p.hp>v&&sim.escudos===2,'o selo não curou')}
+  if(h.id==='bencao')conf(p.hp>hp0&&sim.escudos>0,'a Bênção não curou nem protegeu');
+  if(h.id==='estandarte'){f(.1);conf(sim.naBandeira,'o Estandarte não fortalece')}
+  if(h.id==='legiao')conf(sim.allies.length>g0,'a Legião não se ergueu');
   if(h.id==='presa'){const a=sim.hc.presa.m,v=alvos.map(m=>m.hp);sim.damageEnemy(a,1000,p.x,p.y);conf(alvos.some((m,j)=>m!==a&&m.hp<v[j]),'a marca não espalhou');sim.damageEnemy(a,1e9,p.x,p.y);f(.1);conf(sim.hc.presa&&sim.hc.presa.m!==a,'a marca não pulou')}
   if(h.id==='esporos'){const n=sim.zonas.length,z=sim.zonas[0];const m=sim.placeEnemy('brute',z.x,z.y,{hpMultiplier:1,damageMultiplier:0,speedMultiplier:.01});sim.damageEnemy(m,1e9,p.x,p.y);conf(sim.zonas.length===n+1,'o canteiro não se espalhou')}
-  const x0=p.x,t0=sim[cd];if(h.id==='armadilhas'){alvos[0].x=sim.armas[0].x;alvos[0].y=sim.armas[0].y}
+  if(h.id==='praga'){const m=[...sim.hc.praga.l][0];conf(!!m,'a Praga não pegou ninguém')}
+  const t0=sim[cd];if(h.id==='armadilhas'){alvos[0].x=sim.armas[0].x;alvos[0].y=sim.armas[0].y}
   f(1,{});f(2.4,{moveX:1,anda:1});
-  if(h.id==='ceifa')conf(sim.runKills>0&&sim.corpses.length>0,'a Hora Marcada não ceifou, ou a alma sumiu');
-  conf(h.id==='morte'||alvos.some(m=>!m.active||m.hp<m.maxHp),cls+' '+h.id+' não feriu ninguém');
-  conf(sim.allies.length===g0,h.id+' criou fantasma');
-  f(Math.max(0,t0)+.5);conf(!(sim[cd]>0),h.id+' não recarregou');conf(!Object.keys(sim.hc).some(k=>sim.hc[k]&&!['voto','presa'].includes(k)),h.id+' não terminou');
+  if(h.id==='ceifa')conf(sim.runKills>0&&(sim.corpses.length>0||!sim.ceifaAlmas),'a Hora Marcada não ceifou, ou a alma sumiu');
+  conf(['morte','bencao'].includes(h.id)||alvos.some(m=>!m.active||m.hp<m.maxHp),cls+' '+h.id+' não feriu ninguém');
+  f(Math.max(0,t0)+.5);conf(!(sim[cd]>0),h.id+' não recarregou');conf(!Object.keys(sim.hc).some(k=>sim.hc[k]&&!['voto','presa'].includes(k)),h.id+' não terminou: '+Object.keys(sim.hc).filter(k=>sim.hc[k]));
   conf(Number.isFinite(p.x+p.y+p.hp),h.id+' estragou a posição');
  }});
- // recarga guardada na pausa
- const a=new X.dm({...build(cls,20,5),seed:1,startWave:2,souls:[]});a.segCd=7;conf(new X.dm({...build(cls,20,5),seed:1,startWave:2,souls:[],salvo:a.retrato()}).segCd===7,cls+': recarga do X não foi guardada');
-}}
-console.log(erros?erros+' erro(s)':'OK: habilidades do Castelo e do Vale, missões, jogo salvo antigo e as 28 habilidades de classe da expedição funcionam.');process.exitCode=erros?1:0;
+ // recargas guardadas na pausa e nível que pesa na força
+ const o={...build(cls,20,5),seed:1,startWave:2,souls:[]},a=new X.dm(o);a.segCd=7;a.terCd=5;const b=new X.dm({...o,salvo:a.retrato()});conf(b.segCd===7&&b.terCd===5,cls+': recarga do X ou do C não foi guardada');
+}
+conf(X.potencia(5)>X.potencia(1)&&X.recarga(5)<X.recarga(1),'subir a habilidade não muda nada');
+// ----- Almas de chefe nos três mundos, também quando equipadas lá dentro
+for(const qual of ['vale','castelo']){
+ const A=[1,2,3,4,5,6,7,8,9].map(a=>X.novaAlma(3,a,a));
+ for(const a of A){const sim=novo(qual,'vanguard'),q=qual==='vale';sim.entra(q?'vale:2,2':'salao',q?{x:0,y:60}:{x:300,y:14*32});roda(sim,.8);sim.limpaCampo();const v=sim.maxHp;
+  conf(!sim.soulAllies.length,'alma sem ninguém equipar');sim.setSouls([a]);conf(sim.soulAllies.length===1,qual+': a alma equipada lá dentro não apareceu');
+  const m=sim.poe('brute',sim.player.x+110,sim.player.y-.01,{hp:900,vel:.01,dano:0});sim.preparaCorpo?.(m);m.dorme=false;sim.fireWeapon=()=>{};roda(sim,8);
+  conf(m.hp<m.maxHp,qual+': a alma '+a.aspecto+' não feriu ninguém');conf(Number.isFinite(sim.soulAllies[0].x+sim.soulAllies[0].y),qual+': alma perdida');
+  sim.setSouls([]);roda(sim,.1);conf(!sim.soulAllies.length&&!sim.soulMinions.length&&sim.maxHp===v,qual+': tirar a alma não desfez o efeito')}
+ const sim=novo(qual,'vanguard',{souls:[A[7]]});conf(sim.soulAllies.length===1&&sim.maxHp>novo(qual,'vanguard').maxHp,qual+': a alma já equipada não entrou');
+}
+console.log(erros?erros+' erro(s)':'OK: habilidades do Castelo e do Vale, missões, jogo salvo antigo, almas nos três mundos, a árvore das 15 classes e todas as habilidades ativas da expedição funcionam.');process.exitCode=erros?1:0;
 `;
 new Function('require','process','__filename','__dirname','console','junta','H',s+corpo)(require,process,__filename,__dirname,console,junta,historia);

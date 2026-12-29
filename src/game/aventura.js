@@ -1,7 +1,7 @@
 // Base das aventuras (Vale das Runas e Castelo Carmesim): o que os dois mapas têm em comum.
 // A luta e o desenho vêm de `dm` e `dh` (game.js); aqui entram exploração, objetos, progresso, habilidades e HUD.
-// Melhorias, poderes e almas da expedição não entram aqui: cada mundo tem as próprias habilidades, compradas com pontos de nível.
-// Só o equipamento e o XP da classe são os mesmos em todo lugar.
+// Melhorias e poderes da expedição não entram aqui: cada mundo tem as próprias habilidades, compradas com pontos de nível.
+// Equipamento, almas de chefe e XP da classe são os mesmos em todo lugar.
 // `cria(G)` recebe do game.js as peças de que precisa e devolve as classes que vale.js e castelo.js estendem.
 
 // Quadros de assets/aventura/pecas.png — gerado por tools/recortar_aventuras.py
@@ -30,7 +30,7 @@ export function criaAventura(G) {
   // ===== Simulação =====
   class AvSim extends dm {
     constructor(cfg, def) {
-      super({ ...cfg, souls: [], boss: undefined, salvo: undefined });
+      super({ ...cfg, boss: undefined, salvo: undefined });
       ((this.def = def), (this.aventura = def.id));
       this.itens = []; // corações, moedas e bombas soltos no chão
       this.coisas = []; // objetos da sala
@@ -41,6 +41,7 @@ export function criaAventura(G) {
       this.cds = {}; // recarga de cada habilidade
       this.agendados = []; // golpes que saem um pouco depois
       this.querHab = null;
+      this.prova = cfg.prova ?? null; // guardião da Prova de Ascensão: [lugar, …], ou nada se não há prova ou o selo já veio
       let salvo = cfg.progresso ?? {},
         s = (this.s = { ciclo: 1, nivel: 1, xp: 0, pontos: 0, hab: {}, atr: {}, dom: {}, frascosMax: 3, frascos: 3, frag: 0, bombas: 0, bombasMax: 10, flags: {}, chaves: {}, visto: {}, pega: [], ferramenta: null, tempo: 0, mortes: 0, abates: 0, ...def.inicio(), ...salvo });
       // jogo salvo antes das habilidades próprias: os achados ficam e cada nível vira um ponto
@@ -63,8 +64,6 @@ export function criaAventura(G) {
     xpNivel(n) {
       return xpAventura(n);
     }
-    // As almas equipadas só lutam na expedição.
-    setSouls() {}
     recalc() {
       super.recalc();
       let s = this.s,
@@ -154,7 +153,13 @@ export function criaAventura(G) {
       this.guarda();
     }
     killEnemy(e) {
+      let nome = e.guardiao;
       super.killEnemy(e);
+      if (nome) {
+        ((e.guardiao = null), (this.prova = null), this.push({ type: `av-selo` }));
+        this.diz(nome, `Um dos três selos da sua Prova de Ascensão. A Mestra das Classes vai reconhecê-lo.`, { achado: this.def.selo.nome, ico: this.def.selo.ico });
+        this.guarda();
+      }
       this.dons.armadura === 9 && Object.keys(this.cds).forEach((k) => (this.cds[k] = Math.max(0, this.cds[k] - 0.15)));
     }
     // Quanto a sala fica mais forte: área do mapa, ciclo e parte da força do herói.
@@ -180,6 +185,14 @@ export function criaAventura(G) {
       if (!m) return null;
       ((m.cooldown = 0.9 + this.rng.next() * 0.6), (m.tinta = extra.tinta ?? null), (m.guarda = null));
       extra.skin && (m.skin = extra.skin);
+      return m;
+    }
+    // Guardião da prova: um monstro de elite bem mais duro, que dá o selo ao cair.
+    poeGuardiao(nome, tipo, x, y, extra) {
+      let m = this.poe(tipo, x, y, { hp: 13, dano: 1.5, vel: 1.15, ...extra });
+      if (!m) return null;
+      ((m.forte = !0), (m.elite = `blindado`), (m.guardiao = nome));
+      this.push({ type: `notice`, text: `${m.guardiao}\nGuardião da prova` });
       return m;
     }
     // Chefe da aventura: mesmo cérebro dos chefes dos portões, com outro corpo.
@@ -886,10 +899,20 @@ export function criaAventura(G) {
         return ev.text && this.time.now > (this.avisouEm ?? 0) + 900 ? ((this.avisouEm = this.time.now), this.banner(ev.text, `#d8c8a8`, 1100, 18)) : void 0;
       }
       if (ev.type === `av-descobre`) return this.sceneData.onDescobre?.(ev.id);
-      if (ev.type === `av-classe`) return this.sceneData.onClasse?.(ev.id);
+      if (ev.type === `av-selo`) return this.sceneData.onSelo?.();
+      if (ev.type === `av-historia`) return this.festa();
       if (ev.type === `av-sala`) return this.montaSala(ev);
       if (ev.type === `av-lista`) return this.listaDe(ev.qual);
       super.onSimEvent(ev);
+    }
+    // Fim da história: a tela de classe nova cobre tudo, e o jogo espera atrás.
+    festa() {
+      let f = this.sceneData.onHistoria?.(),
+        s = this.sim;
+      if (!f) return;
+      // `invOpen`: a mesma trava da mochila, para não abrir o menu de pausa atrás
+      ((this.invOpen = !0), (s.paused = !0));
+      G.celebra(this.hud.el.parentNode, f).then(() => ((this.invOpen = !1), (s.paused = !1), this.keys?.pause.reset(), (this.semPausa = this.time.now + 250)));
     }
     listaDe() {}
     // Sprite de objeto do quadro atual (reaproveitado): peça de pecas.png pelo nome ou quadro de outra folha.
@@ -906,6 +929,14 @@ export function criaAventura(G) {
       this.nob = 0;
       this.desenhaSala(g);
       let now = this.time.now;
+      // o guardião da prova pisa num círculo de ouro que pulsa
+      if (this.sim.prova)
+        for (let m of this.sim.enemies) {
+          if (!m.active || !m.guardiao) continue;
+          let q = ch(m.x, m.y),
+            r = 40 + 5 * Math.sin(now / 240);
+          (this.disco(q.sx, q.sy, r * 2, r * 0.8, 0xffc24a, 0.22), this.disco(q.sx, q.sy, r * 2, r * 0.8, 0xffd76a, 0.95, 3));
+        }
       for (let i of this.sim.itens) {
         if (i.t < 3 && Math.floor(now / 120) % 2) continue;
         let q = ch(i.x, i.y),

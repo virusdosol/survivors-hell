@@ -2,6 +2,28 @@
 
 ## [Não lançado]
 
+### Classes em árvore, no estilo Ragnarok
+- São 15 classes em três graus. A inicial abre dois caminhos no nível 10, e cada caminho tem a sua 3ª classe no nível 30. As novas são Necromante, Elementalista, Cavaleiro Real, Marechal, Algoz, Arauto da Morte, Arquidruida e Arquimago.
+- **Pontos de habilidade:** um por nível, mais bônus ao subir de classe e ao terminar histórias. A árvore no Treinador mostra requisitos, o que muda no próximo nível e onde usar cada ativa. Dá para refazer de graça.
+- As iniciais dividem três passivas e têm as próprias; a 3ª classe herda duas ativas da 2ª e as leva até o nível 10. Há três encaixes: Q, X e C.
+- **Mestra das Classes**, na praça: mostra a linhagem inteira e faz a subida. Para a 3ª classe ela dá uma prova com três selos, um na expedição, um no Vale e um no Castelo.
+- Os tickets de troca saíram: os que você tinha viraram moedas. O nível agora é um só, o mais alto que você tinha, e quem já jogava ganha uma troca de classe livre.
+- Terminar o Vale libera trocar para a classe irmã; terminar o Castelo, para as outras linhagens.
+- **Visual por grau:** cada classe usa uma unidade mais forte que a anterior. O cavalo ficou só para a 3ª classe do Paladino, e todos têm desenho de costas ao andar para cima.
+
+### Fim das histórias
+- Terminar o Vale ou o Castelo abre uma tela de parabéns com as classes liberadas, o desenho e as habilidades de cada uma.
+- O herói não fica mais preso no portal ao sair de uma aventura.
+
+### Almas em todos os mundos
+- As almas de chefe lutam ao seu lado também no Vale e no Castelo. Equipar ou tirar uma lá dentro vale na hora.
+
+### Itens, progressão e sons
+- Itens iguais se empilham na mochila, no banco e na Tecelã, até 99. O menu vende ou descarta um ou todos.
+- A expedição sobe de nível mais rápido, e cada nível soma 1% de dano e de vida. Com tudo no máximo, cada nível vira uma Ascensão de 4%, para a força acompanhar até a horda 1000.
+- Do 2º portão em diante os chefes têm mais vida, para acompanhar as classes novas.
+- Passos com som de grama, pedra, terra, areia, neve, água ou tapete, conforme o chão; o Cavaleiro Real trota e galopa; a esquiva tem um som de vento.
+
 ### Consolidação e qualidade (relatório em `docs/AUDITORIA.md`)
 - **Saves:** um save danificado é consertado ou recuperado da cópia de segurança, em vez de virar jogo novo. Fechar o app no meio da horda não perde progresso, e duas abas não apagam mais o jogo uma da outra.
 - **Sons:** golpes, habilidades, coletas, chefes e menus têm efeitos sonoros. O volume fica em Configurações, com opção de mudo.
@@ -11,13 +33,11 @@
 - **Desempenho e controles:** hordas cheias pesam cerca de um terço no cálculo, e toques rápidos de tecla não se perdem mais.
 
 ### Habilidades de classe
-- Cada classe tem agora três níveis (personagem nos níveis 1, 5 e 12) e quatro habilidades próprias, que mudam o jeito de jogar em vez de somar porcentagem de atributo. São 20 novas:
+- As classes que já existiam ganharam habilidades próprias, que mudam o jeito de jogar em vez de somar porcentagem de atributo. São 20 novas:
   - **Vanguarda:** Muralha de Escudos, Grilhões, Queda do Titã. **Ceifador:** Hora Marcada, Chamado dos Mortos, Forma da Morte. **Arcanista:** Passo Arcano, Orbe do Vazio, Céu em Chamas.
   - **Paladino:** Empinar (que já tinha), Rastro Consagrado, Carga da Ordem. **Templário:** Martelos da Fé, Voto de Proteção, Juízo Final.
   - **Druida:** Vagens Vivas, Jardim de Esporos, Casca Ancestral. **Caçador:** Dentes de Ferro, Salto das Sombras, Presa Marcada.
-- Duas ficam equipadas, no Q e no X. Troca-se na cidade, na aba Habilidades do Treinador ou do Inventário, que mostra também as das outras classes. No celular há um segundo botão.
-- A árvore de porcentagens saiu. O bônus dela agora vem sozinho com o nível, para ninguém ficar mais fraco; não há mais pontos de habilidade para gastar.
-- Valem na expedição e nos portões. O Vale e o Castelo não mudaram.
+- Valem na expedição e nos portões. O Vale e o Castelo têm as deles.
 
 ### Vale das Runas: herói preso na porta
 - O herói não fica mais preso ao entrar numa sala com chefe ou trancada: a posição passou a ser escolhida depois de as portas fecharem, sempre num ponto com saída.

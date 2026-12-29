@@ -209,7 +209,7 @@ def bracelete(t, i, cor):
 
 
 def diversos(t, i, _):
-    if i == 0:  # ticket de classe
+    if i == 0:  # célula do antigo ticket de classe
         p = rot([(3, 10), (29, 10), (29, 23), (3, 23)], -0.24, 16, 16)
         m = t.pinta(t.m_poly(p), ramp(0xF2E0B0), 1, dither=0)
         for x in (3, 29):
@@ -358,12 +358,44 @@ def classe():
     return saida
 
 
+# Passivas e habilidades da árvore de classes, na ordem do segundo número de `arvore` em classes.js. Uma cor no fim do nome
+# (os símbolos brancos de `skills`) pinta o desenho: ouro para a Vanguarda, água para o Ceifador e azul para o Arcanista.
+ARVORE = """skills/long_blades#e8c46a spells/enchantment/haste spells/earth/stoneskin skills/polearms#e8c46a
+spells/conjuration/force_lance skills/shields#e8c46a spells/enchantment/song_of_slaying skills/invocations#e8c46a
+spells/air/swiftness spells/enchantment/sure_blade skills/fighting#e8c46a skills/armour#e8c46a skills/axes#7fd8cf
+spells/necromancy/excruciating_wounds spells/necromancy/vampiric_draining skills/throwing#7fd8cf skills/stabbing#7fd8cf
+skills/short_blades#7fd8cf spells/necromancy/symbol_of_torment spells/necromancy/haunt spells/necromancy/sublimation_of_blood
+spells/necromancy/control_undead spells/necromancy/death_channel skills/spellcasting#8fb8ff
+invocations/qazlal_elemental_force spells/conjuration/magic_dart spells/poison/cure_poison spells/summoning/summon_forest
+spells/earth/statue_form spells/summoning/summon_butterflies spells/fire/inner_flame spells/air/conjure_ball_lightning
+spells/conjuration/battlesphere spells/translocation/disjunction spells/translocation/phase_shift
+invocations/tso_bless_weapon invocations/elyvilon_heal_other spells/necromancy/bolt_of_draining
+spells/necromancy/animate_dead spells/fire/ring_of_flames spells/ice/ice_storm spells/air/chain_lightning
+spells/summoning/recall invocations/kiku_bless_weapon spells/poison/olgrebs_toxic_radiance
+spells/summoning/monstrous_menagerie spells/conjuration/orb_of_destruction""".split()
+
+
+def arvore():
+    saida = []
+    for nome in ARVORE:
+        nome, _, cor = nome.partition("#")
+        a = np.array(Image.open(RAIZ / "assets/fontes/dcss/e/gui" / f"{nome}.png").convert("RGBA"))
+        if cor:
+            c = np.array([int(cor[i : i + 2], 16) for i in (0, 2, 4)])
+            a[..., :3] = (a[..., :3].max(-1, keepdims=True) / 255 * c).astype("uint8")
+        a[[0, 1, 2, 3, -4, -3, -2, -1]] = 0
+        a[:, [0, 1, 2, 3, -4, -3, -2, -1]] = 0
+        a[a[..., :3].max(-1) < 26] = 0
+        saida.append(Image.fromarray(a))
+    return saida
+
+
 FAMILIAS = [
     ("sword", dcss.ESPADAS), ("scythe", dcss.FOICES), ("staff", dcss.CAJADOS),
     ("relicario", dcss.RELICARIOS), ("orbe", orbe, LOJA), ("amuleto", dcss.AMULETOS_SAGRADOS), ("bossrelic", reliquia_chefe, CHEFE),
     ("book", dcss.LIVROS), ("ring", anel, ACESSORIOS), ("amulet", dcss.COLARES), ("talisman", dcss.TALISMAS), ("bracelet", bracelete, ACESSORIOS),
     ("helmet", dcss.ELMOS), ("armor", dcss.ARMADURAS), ("misc", diversos, [None] * 6), ("glyph", glifo, [None] * 16),
-    ("poder", gerar_poderes.icones_poder()), ("hud", hud, [None] * 6), ("habil", habilidades()), ("classe", classe()),
+    ("poder", gerar_poderes.icones_poder()), ("hud", hud, [None] * 6), ("habil", habilidades()), ("classe", classe()), ("arvore", arvore()),
 ]
 
 

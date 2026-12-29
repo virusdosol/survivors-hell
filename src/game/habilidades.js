@@ -1,36 +1,13 @@
-// Habilidades de classe da expedição e dos portões: quatro por classe, liberadas em três níveis e usadas em dois encaixes (Q e X).
-// A primeira de cada classe (e o Empinar do Paladino) está em `nr`, no game.js. Aqui ficam as outras 20: texto e efeito.
-// `usa(s, k)` recebe a simulação (`dm`) e o dano de um golpe comum; se devolver `false`, a recarga não é gasta.
+// Habilidades ativas de classe da expedição e dos portões. Quem aprende o quê, e com que requisito, está em classes.js.
+// As que já vinham com as primeiras classes estão em `HABS_BASE`, no game.js; aqui ficam as outras: texto e efeito.
+// `usa(s, k)` recebe a simulação (`dm`) e o dano de um golpe comum, já com a força do nível da habilidade. Se devolver `false`,
+// a recarga não é gasta; se devolver um número, a recarga é multiplicada por ele.
 
-// Nível de personagem em que cada classe chega aos níveis I, II e III.
-export const NIVEL_CLASSE = [1, 5, 12];
-export const nivelClasse = (nivel) => NIVEL_CLASSE.filter((n) => nivel >= n).length;
-
-// O que cada nível de personagem acrescenta à classe, sozinho: [atributo, % por ponto, pontos]. São as contas da antiga árvore de habilidades,
-// para ninguém ficar mais fraco sem ela. Um ponto por nível, na ordem da lista.
-export const CRESCE = {
-  vanguard: [[`damagePct`, 6, 5], [`critChancePct`, 6, 2], [`attackSpeedPct`, 5, 4], [`damagePct`, 10, 3], [`dashCooldownReductionPct`, 8, 3], [`rangePct`, 8, 3], [`cooldownReductionPct`, 6, 4], [`cooldownReductionPct`, 5, 2], [`maxHpPct`, 3, 5], [`defensePct`, 4, 4], [`lifestealPct`, 1, 3], [`maxHpPct`, 4, 3]],
-  reaper: [[`damagePct`, 9, 5], [`attackSpeedPct`, 8, 4], [`effectChancePct`, 5, 3], [`critChancePct`, 5, 2], [`cooldownReductionPct`, 7, 3], [`rangePct`, 10, 3], [`dashCooldownReductionPct`, 8, 3], [`cooldownReductionPct`, 5, 2], [`lifestealPct`, 3, 3], [`defensePct`, 6, 3], [`maxHpPct`, 6, 4], [`lifestealPct`, 4, 2]],
-  arcanist: [[`damagePct`, 6, 5], [`effectChancePct`, 6, 4], [`critChancePct`, 5, 2], [`damagePct`, 8, 3], [`rangePct`, 8, 3], [`cooldownReductionPct`, 7, 4], [`attackSpeedPct`, 5, 4], [`cooldownReductionPct`, 5, 2], [`defensePct`, 3, 4], [`maxHpPct`, 4, 4], [`lifestealPct`, 3, 3]],
-  paladin: [[`damagePct`, 6, 5], [`attackSpeedPct`, 5, 4], [`critChancePct`, 5, 3], [`damagePct`, 9, 3], [`rangePct`, 8, 3], [`cooldownReductionPct`, 6, 4], [`dashCooldownReductionPct`, 8, 3], [`maxHpPct`, 4, 5], [`defensePct`, 5, 4], [`lifestealPct`, 1, 3]],
-  templar: [[`damagePct`, 6, 5], [`attackSpeedPct`, 5, 4], [`critChancePct`, 5, 3], [`damagePct`, 9, 3], [`rangePct`, 8, 3], [`cooldownReductionPct`, 6, 4], [`dashCooldownReductionPct`, 8, 3], [`maxHpPct`, 4, 5], [`defensePct`, 5, 4], [`lifestealPct`, 1, 3]],
-  druid: [[`damagePct`, 6, 5], [`attackSpeedPct`, 5, 4], [`effectChancePct`, 6, 4], [`critChancePct`, 6, 2], [`rangePct`, 8, 3], [`cooldownReductionPct`, 7, 4], [`dashCooldownReductionPct`, 8, 3], [`maxHpPct`, 4, 5], [`defensePct`, 4, 4], [`lifestealPct`, 2, 3]],
-  hunter: [[`damagePct`, 7, 5], [`critChancePct`, 5, 3], [`attackSpeedPct`, 6, 4], [`damagePct`, 9, 3], [`rangePct`, 8, 3], [`dashCooldownReductionPct`, 9, 3], [`cooldownReductionPct`, 6, 4], [`defensePct`, 5, 4], [`maxHpPct`, 5, 4], [`lifestealPct`, 2, 3]],
-};
-// Bônus acumulados de `pontos` níveis, somados em `m`.
-export function cresce(cls, pontos, m) {
-  for (let [k, v, max] of CRESCE[cls]) {
-    let n = Math.min(max, Math.max(0, pontos));
-    ((m[k] += v * n), (pontos -= n));
-  }
-  return m;
-}
-
-export const HABS_NOVAS = {
-  vanguard: [
-    { id: `muralha`, nv: 1, nome: `Muralha de Escudos`, cd: 11, ico: [`habil`, 0], txt: `Por 2,5 s você apara tudo. Ao baixar o escudo, devolve numa onda a força de cada golpe aparado.`, usa: (s) => void (s.hc.muralha = { t: 2.5, n: 0 }) },
+export const HABS_NOVAS = [
+  // --- vanguard
+    { id: `muralha`, nome: `Muralha de Escudos`, cd: 11, ico: [`habil`, 0], txt: `Por 2,5 s você apara tudo. Ao baixar o escudo, devolve numa onda a força de cada golpe aparado.`, usa: (s) => void (s.hc.muralha = { t: 2.5, n: 0 }) },
     {
-      id: `grilhoes`, nv: 2, nome: `Grilhões`, cd: 10, ico: [`classe`, 0], txt: `Correntes agarram quem está longe e arrastam todos até a sua espada, presos e atordoados.`,
+      id: `grilhoes`, nome: `Grilhões`, cd: 10, ico: [`classe`, 0], txt: `Correntes agarram quem está longe e arrastam todos até a sua espada, presos e atordoados.`,
       usa(s, k) {
         let p = s.player,
           l = s.near(p.x, p.y, 340 * s.mods.area);
@@ -45,7 +22,7 @@ export const HABS_NOVAS = {
       },
     },
     {
-      id: `tita`, nv: 3, nome: `Queda do Titã`, cd: 15, ico: [`classe`, 1], txt: `Salta sobre o maior grupo e racha o chão: fendas correm em seis direções a partir de onde você cai.`,
+      id: `tita`, nome: `Queda do Titã`, cd: 15, ico: [`classe`, 1], txt: `Salta sobre o maior grupo e racha o chão: fendas correm em seis direções a partir de onde você cai.`,
       usa(s) {
         let p = s.player,
           q = s.grupo(430, 190);
@@ -53,11 +30,10 @@ export const HABS_NOVAS = {
         p.invuln = Math.max(p.invuln, 0.95);
       },
     },
-  ],
-  reaper: [
-    { id: `ceifa`, nv: 1, nome: `Hora Marcada`, cd: 13, ico: [`habil`, 5], txt: `Por 6 s, quem estiver perto e com menos de 30% da vida é ceifado na hora, e a alma fica no chão para você usar.`, usa: (s, k) => ((s.hc.ceifa = { t: 6, tique: 0 }), void s.near(s.player.x, s.player.y, 240).forEach((m) => s.acerta(m, k * 1.2))) },
+  // --- reaper
+    { id: `ceifa`, nome: `Hora Marcada`, cd: 13, ico: [`habil`, 5], txt: `Por 6 s, quem estiver perto e com menos de 30% da vida é ceifado na hora.`, usa: (s, k) => ((s.hc.ceifa = { t: 6, tique: 0 }), void s.near(s.player.x, s.player.y, 240).forEach((m) => s.acerta(m, k * 1.2))) },
     {
-      id: `chamado`, nv: 2, nome: `Chamado dos Mortos`, cd: 9, ico: [`classe`, 2], txt: `As almas do chão voam atrás dos vivos e trazem vida. Seus fantasmas aparecem todos juntos em volta do inimigo mais forte e atacam.`,
+      id: `chamado`, nome: `Chamado dos Mortos`, cd: 9, ico: [`classe`, 2], txt: `As almas do chão voam atrás dos vivos e trazem vida. Seus fantasmas aparecem todos juntos em volta do inimigo mais forte e atacam.`,
       usa(s, k) {
         let p = s.player,
           almas = s.corpses.splice(0, 24),
@@ -74,11 +50,10 @@ export const HABS_NOVAS = {
         }
       },
     },
-    { id: `morte`, nv: 3, nome: `Forma da Morte`, cd: 24, ico: [`classe`, 3], txt: `Por 6 s você é a própria morte: nenhum golpe tira o seu último ponto de vida, e cada abate devolve 3% dela.`, usa: (s) => ((s.hc.morte = { t: 6 }), void s.addEffect({ kind: `burst`, x: s.player.x, y: s.player.y, radius: 130, life: 0.5, color: 0xb36cff })) },
-  ],
-  arcanist: [
+    { id: `morte`, nome: `Forma da Morte`, cd: 24, ico: [`classe`, 3], txt: `Por 6 s você é a própria morte: nenhum golpe tira o seu último ponto de vida, e cada abate devolve 3% dela.`, usa: (s) => ((s.hc.morte = { t: 5.5 + 0.5 * s.nivelHab(`morte`) }), void s.addEffect({ kind: `burst`, x: s.player.x, y: s.player.y, radius: 130, life: 0.5, color: 0xb36cff })) },
+  // --- arcanist
     {
-      id: `passo`, nv: 1, nome: `Passo Arcano`, cd: 7, ico: [`classe`, 4], txt: `Some e reaparece adiante, na direção em que anda. No lugar fica uma imagem sua, que estoura em gelo e congela.`,
+      id: `passo`, nome: `Passo Arcano`, cd: 7, ico: [`classe`, 4], txt: `Some e reaparece adiante, na direção em que anda. No lugar fica uma imagem sua, que estoura em gelo e congela.`,
       usa(s, k) {
         let p = s.player,
           [ux, uy] = s.rumo();
@@ -90,19 +65,18 @@ export const HABS_NOVAS = {
       },
     },
     {
-      id: `orbe`, nv: 2, nome: `Orbe do Vazio`, cd: 12, ico: [`classe`, 5], txt: `Uma esfera viaja devagar, engole quem encontra, carrega todos junto e explode no fim.`,
+      id: `orbe`, nome: `Orbe do Vazio`, cd: 12, ico: [`classe`, 5], txt: `Uma esfera viaja devagar, engole quem encontra, carrega todos junto e explode no fim.`,
       usa(s, k) {
         let p = s.player,
           a = s.mira(520) ?? Math.atan2(p.facingY, p.facingX);
         s.addZona({ tipo: `fenda`, amigo: !0, x: p.x + Math.cos(a) * 50, y: p.y + Math.sin(a) * 50, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, r: 92 * s.mods.area, t: 3.4, dano: k * 0.45, fimDano: k * 4.5 });
       },
     },
-    { id: `cometas`, nv: 3, nome: `Céu em Chamas`, cd: 18, ico: [`classe`, 6], txt: `Doze cometas caem em sequência onde houver inimigos. Cada cratera continua queimando.`, usa: (s) => void (s.hc.cometas = { t: 0, n: 12 }) },
-  ],
-  paladin: [
-    { id: `rastro`, nv: 2, nome: `Rastro Consagrado`, cd: 13, ico: [`habil`, 10], txt: `Por 6 s o cavalo dispara a pleno galope e cada pegada vira chama sagrada. Cerque a horda e ela queima.`, usa: (s) => ((s.hc.rastro = { t: 6, d: 0 }), void (s.galope = 1)) },
+    { id: `cometas`, nome: `Céu em Chamas`, cd: 18, ico: [`classe`, 6], txt: `Doze cometas caem em sequência onde houver inimigos. Cada cratera continua queimando.`, usa: (s) => void (s.hc.cometas = { t: 0, n: 12 }) },
+  // --- paladin
+    { id: `rastro`, nome: `Rastro Consagrado`, cd: 13, ico: [`habil`, 10], txt: `Por 6 s o cavalo dispara a pleno galope e cada pegada vira chama sagrada. Cerque a horda e ela queima.`, usa: (s) => ((s.hc.rastro = { t: 6, d: 0 }), void (s.galope = 1)) },
     {
-      id: `cavalaria`, nv: 3, nome: `Carga da Ordem`, cd: 17, ico: [`habil`, 8], txt: `Cinco cavaleiros de luz surgem atrás de você e atravessam a arena lado a lado, atropelando e atordoando.`,
+      id: `cavalaria`, nome: `Carga da Ordem`, cd: 17, ico: [`habil`, 8], txt: `Cinco cavaleiros de luz surgem atrás de você e atravessam a arena lado a lado, atropelando e atordoando.`,
       usa(s, k) {
         let p = s.player,
           a = s.mira(560) ?? Math.atan2(p.facingY, p.facingX),
@@ -111,20 +85,19 @@ export const HABS_NOVAS = {
         s.push({ type: `shake`, power: 0.006 });
       },
     },
-  ],
-  templar: [
+  // --- templar
     {
-      id: `martelos`, nv: 1, nome: `Martelos da Fé`, cd: 9, ico: [`habil`, 2], txt: `Três martelos de luz abrem uma espiral ao seu redor e voltam para a sua mão, acertando na ida e na volta.`,
+      id: `martelos`, nome: `Martelos da Fé`, cd: 9, ico: [`habil`, 2], txt: `Três martelos de luz abrem uma espiral ao seu redor e voltam para a sua mão, acertando na ida e na volta.`,
       usa(s, k) {
         for (let i = 0; i < 3; i++) s.tiroAliado(s.player, 0, 300, k * 1.5, 26, 3.6, `martelo`, { fura: new Set(), orbita: { g: (i / 3) * Math.PI * 2, t: 0, T: 3.6 } });
       },
     },
     {
-      id: `voto`, nv: 2, nome: `Voto de Proteção`, cd: 16, ico: [`habil`, 9], txt: `Três selos de luz giram em você. Cada um anula um golpe inteiro, explode em quem bateu e cura 6% da vida.`,
+      id: `voto`, nome: `Voto de Proteção`, cd: 16, ico: [`habil`, 9], txt: `Três selos de luz giram em você. Cada um anula um golpe inteiro, explode em quem bateu e cura 6% da vida.`,
       usa: (s) => ((s.escudos = Math.max(s.escudos, 3)), void (s.hc.voto = { n: 3 })),
     },
     {
-      id: `juizo`, nv: 3, nome: `Juízo Final`, cd: 17, ico: [`habil`, 11], txt: `Até 14 inimigos são julgados. Uma estrela cai sobre cada um: quanto mais ferido ele estiver, mais forte o golpe.`,
+      id: `juizo`, nome: `Juízo Final`, cd: 17, ico: [`habil`, 11], txt: `Até 14 inimigos são julgados. Uma estrela cai sobre cada um: quanto mais ferido ele estiver, mais forte o golpe.`,
       usa(s, k) {
         let p = s.player,
           l = s.near(p.x, p.y, 540).sort((a, b) => b.hp - a.hp).slice(0, 14);
@@ -132,11 +105,10 @@ export const HABS_NOVAS = {
         l.forEach((m, i) => s.addHazard(null, { shape: `circle`, friendly: !0, meteoro: !0, estrela: !0, segueAlvo: m, x: m.x, y: m.y, r: 46 + m.radius, t: 0.6 + i * 0.07, dmg: k * (2.4 + 3 * (1 - m.hp / m.maxHp)), color: 0xffe08a }));
       },
     },
-  ],
-  druid: [
-    { id: `vagens`, nv: 1, nome: `Vagens Vivas`, cd: 8, ico: [`habil`, 14], txt: `Dez sementes saem caçando. Cada uma que acerta suga a seiva do inimigo e cura 0,8% da sua vida.`, usa: (s, k) => s.roda2(10, 330, k * 1.5, `fada`, { homing: 7, cura: 0.008 }) },
+  // --- druid
+    { id: `vagens`, nome: `Vagens Vivas`, cd: 8, ico: [`habil`, 14], txt: `Dez sementes saem caçando. Cada uma que acerta suga a seiva do inimigo e cura 0,8% da sua vida.`, usa: (s, k) => s.roda2(10, 330, k * 1.5, `fada`, { homing: 7, cura: 0.008 }) },
     {
-      id: `esporos`, nv: 2, nome: `Jardim de Esporos`, cd: 13, ico: [`habil`, 15], txt: `Planta quatro canteiros de esporos. Quem morre dentro deles vira adubo: um canteiro novo brota no lugar.`,
+      id: `esporos`, nome: `Jardim de Esporos`, cd: 13, ico: [`habil`, 15], txt: `Planta quatro canteiros de esporos. Quem morre dentro deles vira adubo: um canteiro novo brota no lugar.`,
       usa(s, k) {
         let p = s.player,
           l = s.near(p.x, p.y, 430);
@@ -147,11 +119,10 @@ export const HABS_NOVAS = {
         }
       },
     },
-    { id: `casca`, nv: 3, nome: `Casca Ancestral`, cd: 22, ico: [`classe`, 7], txt: `Por 5 s a sua pele vira árvore antiga: cada golpe que levaria cura você, e raízes brotam sob quem encosta.`, usa: (s) => void (s.hc.casca = { t: 5, tique: 0 }) },
-  ],
-  hunter: [
+    { id: `casca`, nome: `Casca Ancestral`, cd: 22, ico: [`classe`, 7], txt: `Por 5 s a sua pele vira árvore antiga: cada golpe que levaria cura você, e raízes brotam sob quem encosta.`, usa: (s) => void (s.hc.casca = { t: 4.6 + 0.4 * s.nivelHab(`casca`), tique: 0 }) },
+  // --- hunter
     {
-      id: `armadilhas`, nv: 1, nome: `Dentes de Ferro`, cd: 9, ico: [`habil`, 13], txt: `Arma quatro armadilhas ao seu redor. Quem pisa fica preso por 2,5 s e leva o estouro junto com os vizinhos.`,
+      id: `armadilhas`, nome: `Dentes de Ferro`, cd: 9, ico: [`habil`, 13], txt: `Arma quatro armadilhas ao seu redor. Quem pisa fica preso por 2,5 s e leva o estouro junto com os vizinhos.`,
       usa(s, k) {
         let p = s.player;
         for (let i = 0; i < 4; i++) {
@@ -162,7 +133,7 @@ export const HABS_NOVAS = {
       },
     },
     {
-      id: `sombra`, nv: 2, nome: `Salto das Sombras`, cd: 12, ico: [`habil`, 17], txt: `Aparece nas costas de até sete inimigos, um atrás do outro, sempre com golpe crítico, e volta para onde estava.`,
+      id: `sombra`, nome: `Salto das Sombras`, cd: 12, ico: [`habil`, 17], txt: `Aparece nas costas de até sete inimigos, um atrás do outro, sempre com golpe crítico, e volta para onde estava.`,
       usa(s) {
         let p = s.player,
           l = s.near(p.x, p.y, 460).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)).slice(0, 7);
@@ -172,28 +143,101 @@ export const HABS_NOVAS = {
       },
     },
     {
-      id: `presa`, nv: 3, nome: `Presa Marcada`, cd: 16, ico: [`habil`, 18], txt: `Marca o inimigo mais forte por 9 s. Metade do que ele sofre atinge quem está perto; se cair, a marca pula para o próximo.`,
+      id: `presa`, nome: `Presa Marcada`, cd: 16, ico: [`habil`, 18], txt: `Marca o inimigo mais forte por 9 s. Metade do que ele sofre atinge quem está perto; se cair, a marca pula para o próximo.`,
       usa(s) {
         let m = s.maisForte(640);
         if (!m) return !1;
         s.hc.presa = { t: 9, m };
       },
     },
-  ],
-};
+  // --- das classes novas
+  { id: `lancas`, nome: `Lanças de Luz`, cd: 8, ico: [`arvore`, 35], txt: `Cinco lanças de luz se abrem em leque e atravessam a fila inteira.`, usa(s, k) {
+      let p = s.player,
+        a = s.mira(520) ?? Math.atan2(p.facingY, p.facingX);
+      for (let i = -2; i <= 2; i++) s.tiroAliado(p, a + i * 0.15, 540, k * 2.1, 17, 0.95, `lancaluz`, { fura: new Set() });
+    } },
+  { id: `bencao`, nome: `Bênção`, cd: 14, ico: [`arvore`, 36], txt: `Cura 14% da vida, dá um selo que anula o próximo golpe e atordoa quem estiver em volta.`, usa(s, k) {
+      let p = s.player;
+      s.healPlayer(s.maxHp * 0.14 * (1 + 0.06 * (s.nivelHab(`bencao`) - 1)));
+      s.escudos = Math.max(s.escudos, 1);
+      s.addEffect({ kind: `quake`, shape: `circle`, x: p.x, y: p.y, r0: 0, radius: 180, life: 0.45, color: 0xffe9a8 });
+      for (let m of s.near(p.x, p.y, 180 * s.mods.area)) (s.stun(m, 0.9), s.acerta(m, k * 1.8));
+    } },
+  { id: `estandarte`, nome: `Estandarte de Guerra`, cd: 20, ico: [`arvore`, 42], txt: `Finca o estandarte por 10 s. Perto dele você bate 30% mais forte e 25% mais rápido, e a terra queima quem entra.`, usa(s, k) {
+      let p = s.player;
+      s.zonas = s.zonas.filter((z) => z.tipo !== `bandeira`);
+      s.addZona({ tipo: `bandeira`, amigo: !0, x: p.x, y: p.y, r: 200 * s.mods.area, t: 10, dano: k * 0.3 });
+      s.addEffect({ kind: `quake`, shape: `circle`, x: p.x, y: p.y, r0: 0, radius: 200, life: 0.45, color: 0xff7a5a });
+      for (let m of s.near(p.x, p.y, 200 * s.mods.area)) (s.stun(m, 0.8), s.acerta(m, k * 1.6));
+    } },
+  { id: `sentenca`, nome: `Sentença`, cd: 11, ico: [`arvore`, 43], txt: `Um golpe só no inimigo mais forte, mais pesado quanto mais ferido ele estiver. Se ele cair, mais da metade da recarga volta.`, usa(s, k) {
+      let p = s.player,
+        m = s.maisForte(460);
+      if (!m) return !1;
+      let dx = m.x - p.x, dy = m.y - p.y, d = Math.hypot(dx, dy) || 1;
+      s.addEffect({ kind: `corrente`, x: p.x, y: p.y, angle: Math.atan2(dy, dx), radius: d, life: 0.25, color: 0xff4a4a });
+      s.addEffect({ kind: `sweep`, x: m.x, y: m.y, angle: s.elapsed * 9, halfArc: 0, radius: 70, life: 0.35, color: 0xff4a4a });
+      p.invuln = Math.max(p.invuln, 0.4);
+      let golpe = k * (5 + 6 * (1 - m.hp / m.maxHp));
+      for (let o of s.near(m.x, m.y, 70)) o !== m && s.acerta(o, golpe * 0.4);
+      s.acerta(m, golpe);
+      s.push({ type: `shake`, power: 0.006 });
+      return m.active ? 1 : 0.4;
+    } },
+  { id: `ossos`, nome: `Lança de Ossos`, cd: 7, ico: [`arvore`, 37], txt: `Ossos rasgam o chão em linha reta. Com três almas por perto, saem três lanças. As almas continuam lá.`, usa(s, k) {
+      let p = s.player,
+        a = s.mira(480) ?? Math.atan2(p.facingY, p.facingX),
+        perto = s.corpses.filter((c) => Math.hypot(c.x - p.x, c.y - p.y) < 420).length;
+      for (let l of perto >= 3 ? [-0.34, 0, 0.34] : [0])
+        for (let i = 1; i <= 8; i++) s.addHazard(null, { shape: `circle`, friendly: !0, osso: !0, x: p.x + Math.cos(a + l) * i * 54, y: p.y + Math.sin(a + l) * i * 54, r: 42, t: 0.05 * i, dmg: k * 1.5, color: 0xe8e2d0 });
+    } },
+  { id: `legiao`, nome: `Erguer a Legião`, cd: 15, ico: [`arvore`, 38], txt: `As seis almas mais próximas se levantam como fantasmas. Por 6 s, todos eles correm e atacam no dobro do ritmo. Sem almas, três espectros vêm por 10 s.`, usa(s) {
+      let p = s.player,
+        d = (c) => Math.hypot(c.x - p.x, c.y - p.y),
+        l = [...s.corpses].sort((a, b) => d(a) - d(b)).slice(0, Math.min(5 + s.nivelHab(`legiao`), 200 - s.allies.length));
+      s.corpses = s.corpses.filter((c) => !l.includes(c));
+      for (let c of l) s.allies.push({ x: c.x, y: c.y, arch: c.arch, cd: 0 });
+      if (!l.length) for (let i = 0; i < 3; i++) s.allies.push({ x: p.x + Math.cos(i * 2.1) * 40, y: p.y + Math.sin(i * 2.1) * 40, arch: `skeleton`, cd: 0, fim: s.elapsed + 10 });
+      s.hc.legiao = { t: 6 };
+      s.addEffect({ kind: `burst`, x: p.x, y: p.y, radius: 150, life: 0.5, color: 0x5fe8dc });
+    } },
+  { id: `praga`, nome: `Praga`, cd: 15, ico: [`arvore`, 44], txt: `Oito inimigos adoecem por 8 s. Quando um deles cai, a doença salta para os dois mais próximos.`, usa(s, k) {
+      let p = s.player,
+        l = s.near(p.x, p.y, 480).sort((a, b) => b.hp - a.hp).slice(0, 8);
+      if (!l.length) return !1;
+      s.hc.praga = { t: 8, tique: 0, d: k * 0.42, l: new Set(l) };
+      s.addEffect({ kind: `burst`, x: p.x, y: p.y, radius: 120, life: 0.45, color: 0x8fdc4a });
+    } },
+  { id: `murofogo`, nome: `Círculo de Fogo`, cd: 10, ico: [`arvore`, 39], txt: `Um anel de chamas nasce em volta de você e se abre pela arena, queimando por onde passa.`, usa(s, k) {
+      let p = s.player;
+      for (let i = 0; i < 10; i++) {
+        let a = (i / 10) * Math.PI * 2;
+        s.addZona({ tipo: `fogo`, amigo: !0, x: p.x + Math.cos(a) * 62, y: p.y + Math.sin(a) * 62, vx: Math.cos(a) * 62, vy: Math.sin(a) * 62, r: 50 * s.mods.area, t: 3.2, dano: k * 0.75 });
+      }
+      for (let m of s.near(p.x, p.y, 110)) s.acerta(m, k * 1.4);
+    } },
+  { id: `nevasca`, nome: `Nevasca`, cd: 13, ico: [`arvore`, 40], txt: `Por 5 s estacas de gelo caem sobre quem estiver perto. Todos em volta ficam lentos.`, usa: (s) => void (s.hc.nevasca = { t: 5, tique: 0 }) },
+  { id: `tempestade`, nome: `Tempestade Viva`, cd: 14, ico: [`arvore`, 41], txt: `Por 5 s raios saem de você e saltam de inimigo em inimigo.`, usa: (s) => void (s.hc.tempestade = { t: 5, tique: 0 }) },
+  { id: `selva`, nome: `Fúria da Selva`, cd: 14, ico: [`arvore`, 45], txt: `Por 5 s espinheiros correm pelo chão até os inimigos, ferem e prendem.`, usa: (s) => void (s.hc.selva = { t: 5, tique: 0 }) },
+  { id: `colapso`, nome: `Colapso`, cd: 18, ico: [`arvore`, 46], txt: `Uma estrela morta nasce no meio do maior grupo, puxa todos e explode.`, usa(s, k) {
+      let q = s.grupo(480, 190);
+      s.addZona({ tipo: `fenda`, amigo: !0, x: q.x, y: q.y, r: 145 * s.mods.area, t: 2.4, dano: k * 0.6, fimDano: k * 6.5 });
+    } },
+];
 
 // Um passo das habilidades que duram. `e` = segundos do passo.
 export function tickHabs(s, e) {
   let h = s.hc,
     p = s.player,
-    k = s.hitPower;
+    kd = s.hitPower,
+    forca = (id) => kd * s.potHab(id);
   if (h.muralha && (h.muralha.t -= e) <= 0) {
     let n = Math.min(12, h.muralha.n),
       r = (170 + 6 * n) * s.mods.area;
     h.muralha = null;
     s.addEffect({ kind: `quake`, shape: `circle`, x: p.x, y: p.y, r0: 0, radius: r, life: 0.45, color: 0xf2c46d });
     s.push({ type: `shake`, power: 0.008 });
-    for (let m of s.near(p.x, p.y, r)) (s.stun(m, 1), s.acerta(m, k * (2 + 0.6 * n)));
+    for (let m of s.near(p.x, p.y, r)) (s.stun(m, 1), s.acerta(m, forca(`muralha`) * (2 + 0.6 * n)));
   }
   let j = h.salto;
   if (j) {
@@ -204,8 +248,8 @@ export function tickHabs(s, e) {
       h.salto = null;
       s.push({ type: `shake`, power: 0.012 });
       s.addEffect({ kind: `quake`, shape: `circle`, x: p.x, y: p.y, r0: 0, radius: 190, life: 0.45, color: 0xffb45a });
-      for (let m of s.near(p.x, p.y, 190 * s.mods.area)) (s.stun(m, 1.4), s.acerta(m, k * 3.6));
-      for (let i = 0; i < 6; i++) s.addHazard(null, { shape: `line`, friendly: !0, x: p.x, y: p.y, ang: (i / 6) * Math.PI * 2, len: 330, w: 24, t: 0.3, dmg: k * 1.8, color: 0xff9a3d });
+      for (let m of s.near(p.x, p.y, 190 * s.mods.area)) (s.stun(m, 1.4), s.acerta(m, forca(`tita`) * 3.6));
+      for (let i = 0; i < 6; i++) s.addHazard(null, { shape: `line`, friendly: !0, x: p.x, y: p.y, ang: (i / 6) * Math.PI * 2, len: 330, w: 24, t: 0.3, dmg: forca(`tita`) * 1.8, color: 0xff9a3d });
     }
   }
   if (h.ceifa) {
@@ -228,14 +272,14 @@ export function tickHabs(s, e) {
       a = s.rng.next() * 6.28,
       d = 80 + s.rng.next() * 220;
     c.t = 0.2;
-    s.addHazard(null, { shape: `circle`, friendly: !0, meteoro: !0, fogo: !0, x: m?.x ?? p.x + Math.cos(a) * d, y: m?.y ?? p.y + Math.sin(a) * d, r: 84 * s.mods.area, t: 0.6, dmg: k * 2.1, color: 0xff7a2a });
+    s.addHazard(null, { shape: `circle`, friendly: !0, meteoro: !0, fogo: !0, x: m?.x ?? p.x + Math.cos(a) * d, y: m?.y ?? p.y + Math.sin(a) * d, r: 84 * s.mods.area, t: 0.6, dmg: forca(`cometas`) * 2.1, color: 0xff7a2a });
     --c.n <= 0 && (h.cometas = null);
   }
   let r = h.rastro;
   if (r) {
     ((r.t -= e), (s.galope = 1));
     r.d += Math.hypot(p.vx || 0, p.vy || 0) * e;
-    if (r.d > 46) ((r.d = 0), s.addZona({ tipo: `fogo`, amigo: !0, x: p.x, y: p.y, r: 48 * s.mods.area, t: 3, dano: k * 0.55 }));
+    if (r.d > 46) ((r.d = 0), s.addZona({ tipo: `fogo`, amigo: !0, x: p.x, y: p.y, r: 48 * s.mods.area, t: 3, dano: forca(`rastro`) * 0.55 }));
     r.t <= 0 && (h.rastro = null);
   }
   let q = h.casca;
@@ -243,7 +287,7 @@ export function tickHabs(s, e) {
     q.t -= e;
     if ((q.tique -= e) <= 0) {
       q.tique = 0.8;
-      for (let m of s.near(p.x, p.y, 150 * s.mods.area)) (s.stun(m, 0.7), s.addHazard(null, { shape: `circle`, friendly: !0, raiz: !0, x: m.x, y: m.y, r: 20 + m.radius, t: 0.1, dmg: k * 1.1, color: 0x8fce5a }));
+      for (let m of s.near(p.x, p.y, 150 * s.mods.area)) (s.stun(m, 0.7), s.addHazard(null, { shape: `circle`, friendly: !0, raiz: !0, x: m.x, y: m.y, r: 20 + m.radius, t: 0.1, dmg: forca(`casca`) * 1.1, color: 0x8fce5a }));
     }
     q.t <= 0 && (h.casca = null);
   }
@@ -257,8 +301,54 @@ export function tickHabs(s, e) {
       s.addEffect({ kind: `corrente`, x: p.x, y: p.y, angle: Math.atan2(dy, dx), radius: d, life: 0.18, color: 0xb36cff });
       ((p.x = m.x + (dx / d) * (m.radius + 18)), (p.y = m.y + (dy / d) * (m.radius + 18)), s.fit(p));
       ((p.facingX = -dx / d), (p.facingY = -dy / d), (p.attackId = (p.attackId || 0) + 1));
-      s.damageEnemy(m, k * 1.5 * s.mods.critMult, p.x, p.y, { crit: !0 });
+      s.damageEnemy(m, forca(`sombra`) * 1.5 * s.mods.critMult, p.x, p.y, { crit: !0 });
     }
+  }
+  if (h.legiao && (h.legiao.t -= e) <= 0) h.legiao = null;
+  let n = h.nevasca;
+  if (n) {
+    n.t -= e;
+    if ((n.tique -= e) <= 0) {
+      n.tique = 0.28;
+      let l = s.near(p.x, p.y, 380 * s.mods.area),
+        a = s.rng.next() * 6.28,
+        d = 60 + s.rng.next() * 240,
+        m = l.length ? l[Math.floor(s.rng.next() * l.length)] : { x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d };
+      for (let o of l) o.chill = Math.max(o.chill, 0.8);
+      s.addEffect({ kind: `poder`, fr: `frio`, x: m.x, y: m.y, radius: 78, life: 0.45, color: 0xffffff });
+      for (let o of s.near(m.x, m.y, 78)) s.acerta(o, forca(`nevasca`) * 1.25);
+    }
+    n.t <= 0 && (h.nevasca = null);
+  }
+  let v = h.tempestade;
+  if (v) {
+    v.t -= e;
+    if ((v.tique -= e) <= 0) ((v.tique = 0.42), s.cadeiaDeRaios(5, forca(`tempestade`) * 1.35, 0xa7d8ff));
+    v.t <= 0 && (h.tempestade = null);
+  }
+  let g = h.selva;
+  if (g) {
+    g.t -= e;
+    if ((g.tique -= e) <= 0) {
+      g.tique = 0.5;
+      let l = s.near(p.x, p.y, 440);
+      for (let i = 0; i < 2 && l.length; i++) {
+        let m = l.splice(Math.floor(s.rng.next() * l.length), 1)[0],
+          d = Math.hypot(m.x - p.x, m.y - p.y) || 1,
+          q = Math.max(1, Math.min(8, Math.ceil((d - 30) / 56)));
+        for (let j = 1; j <= q; j++) s.addHazard(null, { shape: `circle`, friendly: !0, raiz: !0, prende: 0.6, x: p.x + ((m.x - p.x) * j) / q, y: p.y + ((m.y - p.y) * j) / q, r: 38, t: 0.05 * j, dmg: forca(`selva`) * 1.7, color: 0x8fce5a });
+      }
+    }
+    g.t <= 0 && (h.selva = null);
+  }
+  let b = h.praga;
+  if (b) {
+    b.t -= e;
+    if ((b.tique -= e) <= 0) {
+      b.tique = 0.5;
+      for (let m of [...b.l]) m.active ? (s.damageEnemy(m, b.d, m.x, m.y), s.addEffect({ kind: `burst`, x: m.x, y: m.y, radius: 20, life: 0.25, color: 0x8fdc4a })) : b.l.delete(m);
+    }
+    (b.t <= 0 || !b.l.size) && (h.praga = null);
   }
   let z = h.presa;
   if (z) {
@@ -296,6 +386,8 @@ export function seguraGolpe(s, dano) {
 // Um inimigo caiu.
 export function caiu(s, m) {
   s.hc.morte && s.healPlayer(s.maxHp * 0.03);
+  let b = s.hc.praga;
+  if (b?.l.delete(m) && b.l.size < 24) for (let o of s.near(m.x, m.y, 260).filter((o) => !b.l.has(o)).sort((x, y) => Math.hypot(x.x - m.x, x.y - m.y) - Math.hypot(y.x - m.x, y.y - m.y)).slice(0, 2)) b.l.add(o);
   let z = s.zonas.find((q) => q.esporo && q.t > 0 && Math.hypot(q.x - m.x, q.y - m.y) <= q.r + m.radius);
   z && s.zonas.reduce((n, q) => n + (q.esporo ? 1 : 0), 0) < 12 && s.addZona({ tipo: `veneno`, esporo: 1, amigo: !0, x: m.x, y: m.y, r: z.r * 0.9, t: 4, dano: z.dano });
 }

@@ -15,7 +15,7 @@ RPG de ação em pixel art, em português, que roda no navegador do computador e
 | **Castelo Carmesim** (leste) | Ação de lado, estilo Castlevania antigo | 26 salas ligadas, pulo e deslize, armas secundárias, 3 habilidades próprias por classe e chefes até o Conde |
 | **Labirinto** (norte) | Caça aos chefes | 10 portões, um chefe em cada, abertos conforme as hordas vencidas, com os melhores itens do jogo |
 
-Equipamento, moedas e nível de classe acompanham você em todos os mundos. Poderes, melhorias e habilidades de cada mundo só valem nele.
+Equipamento, moedas, nível e almas de chefe acompanham você em todos os mundos. Poderes, melhorias e habilidades de cada mundo só valem nele.
 
 | Vale das Runas | Castelo Carmesim |
 |---|---|
@@ -25,23 +25,26 @@ Equipamento, moedas e nível de classe acompanham você em todos os mundos. Pode
 
 ## A cidade
 
-A praça central tem uma avenida para cada mundo e um pátio para cada morador: Treinador (classe, atributos e habilidades de classe), Mercador, Banco e Tecelã de Almas, que funde almas em outras mais fortes.
+A praça central tem uma avenida para cada mundo e um pátio para cada morador: Treinador (atributos e habilidades), Mercador, Banco e Tecelã de Almas, que funde almas em outras mais fortes. No centro fica a Mestra das Classes.
 
 ![A cidade vista de cima](docs/capturas/cidade.webp)
 
 ## Classes
 
-São sete, cada uma com visual masculino e feminino.
+São 15, cada uma com visual masculino e feminino. Você escolhe uma inicial, e ela abre dois caminhos.
 
-| Classe | Como joga | Como liberar |
+| 1ª classe | 2ª classe (nível 10) | 3ª classe (nível 30 e prova) |
 |---|---|---|
-| Vanguarda | Espada e investida | Já vem liberada |
-| Ceifador | Foice; explode almas ou as transforma em fantasmas | Já vem liberada |
-| Arcanista | Magia à distância | Já vem liberada |
-| Paladino | Luta a cavalo e ganha velocidade no galope | Já vem liberada |
-| Druida | Sementes que perseguem o alvo, raízes que prendem e cura | Recupere a segunda runa do Vale |
-| Templário | Espada, ondas sagradas e chão consagrado | Complete a história do Vale |
-| Caçador | Corrente longa que fura a fila e tempestade de adagas | Derrote o Conde no Castelo |
+| **Vanguarda** – espada e investida | **Paladino** – lança longa e bênçãos | **Cavaleiro Real** – a cavalo, ganha força no galope |
+| | **Templário** – ondas sagradas e chão consagrado | **Marechal** – estandarte de guerra e juízo |
+| **Ceifador** – foice e almas | **Caçador** – corrente que fura a fila e adagas | **Algoz** – marca a presa e executa |
+| | **Necromante** – exército de fantasmas | **Arauto da Morte** – pragas e a Forma da Morte |
+| **Arcanista** – magia à distância | **Druida** – sementes, raízes e cura | **Arquidruida** – floresta que luta por você |
+| | **Elementalista** – fogo, gelo e trovão | **Arquimago** – cometas e colapso arcano |
+
+- **Subir de classe:** fale com a Mestra das Classes, na praça. A 3ª classe pede uma prova com três selos: vencer a horda 21 e derrotar um guardião no Vale e outro no Castelo.
+- **Habilidades:** cada nível dá um ponto para gastar na árvore, com o Treinador. As ativas vão para Q, X e C. A 3ª classe herda duas habilidades da 2ª e as leva até o nível 10.
+- **Mudar de caminho:** terminar o Vale libera a classe irmã; terminar o Castelo libera as outras linhagens. O nível se mantém.
 
 ## Controles
 
@@ -54,9 +57,9 @@ No computador:
 | Andar | WASD ou setas |
 | Falar, entrar, pegar | E |
 | Esquivar | Espaço |
-| Habilidades da classe | Q e X |
+| Habilidades da classe | Q, X e C |
 | Relíquia de chefe | F |
-| Absorver fantasmas (Ceifador) | segurar R |
+| Absorver fantasmas (Ceifador e a linha do Necromante) | segurar R |
 | Mochila | H |
 | Pausa | Esc |
 

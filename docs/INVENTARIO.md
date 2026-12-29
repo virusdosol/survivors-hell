@@ -47,15 +47,18 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - ${def.name} de Campanha ${[
 - ${wn} de Campanha ${tn}
 - Abraço da Mata
-- Afinidade Elemental
 - Alcance
+- Algoz
 - Ampulheta Partida
 - Amuleto
 - Anel
+- Arauto da Morte
 - Arauto das Brasas Eternas
 - Arcanista
 - Armadura de Campanha ${tn}
 - Armadura de Couro
+- Arquidruida
+- Arquimago
 - Aura de Chamas
 - Barreira
 - Bastião
@@ -70,6 +73,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Cajado
 - Cajado de Carvalho
 - Carga Montada
+- Cavaleiro Real
 - Caçador
 - Ceifador
 - Ceifeiro das Estações Perdidas
@@ -90,7 +94,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Corrente
 - Corte Largo
 - Cota de Malha
-- Couraça
 - Couro Reforçado
 - Cuspe de Dentes
 - Dança de Sangue
@@ -99,6 +102,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Druida
 - Eco
 - Eco Sem Rosto
+- Elementalista
 - Elixir
 - Elmo de Campanha ${tn}
 - Elmo de Couro
@@ -129,7 +133,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Goblin Saqueador
 - Golpe Traiçoeiro
 - Guarda Espectral
-- Instinto
 - Investida
 - Lança
 - Lança de Cristal
@@ -138,14 +141,15 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Lâminas Orbitais
 - Manto de Ninguém
 - Marca da Ceifa
+- Marechal
 - Maré
 - Minério de Ferro
-- Montaria de Guerra
 - Morcego Sombrio
 - Mordidas
 - Muralha
 - Mãe das Marés Cinzentas
 - Mímico Faminto
+- Necromante
 - Nova Glacial
 - Nuvem Tóxica
 - Olhar Maldito
@@ -171,8 +175,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Ritmo de Guerra
 - Santuário
 - Sede de Sangue
-- Sede Espectral
-- Seiva
 - Senhor do Vazio Dourado
 - Sentinela de Ferro Oxidado
 - Singularidade Negra
@@ -185,7 +187,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Tempestade de Adagas
 - Templário
 - Tempo Congelado
-- Ticket de Troca de Classe
 - Titã de Vidro Quebrado
 - Tornado
 - Trevo de Quatro Folhas
@@ -195,31 +196,25 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Vazio
 - Veloz
 - Vigor
-- Voto de Aço
 - Água Benta
 
 ## Raridades
 - `common`
 - `epic`
 - `mythic`
-- `rare`
 - `uncommon`
 
-## Textos da interface (558)
+## Textos da interface (600)
 -  a linha dos pés, 
 -  até 
+-  são as posições delas em 
 - +1 projétil com 55% do dano
-- +10% de crítico, esquiva 15% mais rápida e 1,5% do dano vira vida.
-- +10% de vida máxima, +10 de defesa e 1% do dano causado vira vida.
-- +12% de chance de efeito elemental e +10% de vida máxima.
 - +12% de chance de itens, moedas e bônus
-- +12% de vida máxima, 2% do dano vira vida e +8% de chance de efeito elemental.
 - +5% de crítico e +10% de sorte
 - +6% de chance e +12% de dano crítico
 - +6% de velocidade e esquiva 12% mais rápida
 - +7% de velocidade de ataque e recargas 7% mais rápidas
 - +8% de dano e +4% de crítico
-- +8% de vida máxima, +8 de defesa e 1% do dano causado vira vida.
 - +9% de alcance e de área dos poderes
 - A cada 20 s ganha uma barreira que anula um golpe
 - A cada 4 ataques, uma onda atravessa a fila e deixa lento
@@ -229,17 +224,23 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - A cada 5 ataques, uma fileira de ossos sai do chão
 - A cada 6 ataques, raízes prendem e ferem 5 inimigos
 - A cada 9 ataques, um buraco dourado suga e explode
+- A mata inteira num corpo só. Quatro sementes por disparo, pele de árvore e espinheiros que caçam.
+- A Mestra das Classes chama você
 - Abraço da Mata
+- Abre com a 2ª classe
+- Aceitar a prova
 - Acessório
 - Acessório vazio
 - Acessórios
 - Afinidade Elemental
+- Agora você evolui: a 1ª classe abre dois caminhos, e cada um tem a sua 3ª classe. Seu nível foi mantido.
 - Alma não encontrada.
 - Almas míticas não sobem mais.
 - Ampulheta Partida
 - Amuleto Sagrado
 - Ao cair, renasce uma vez por expedição com metade da vida.
 - Ao ser ferido, solta 8 estilhaços em volta
+- Arauto da Morte
 - Arauto das Brasas Eternas
 - Armadura de Couro
 - Armadura de Ossos Cristalizados
@@ -248,6 +249,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Arrasto de cristal
 - arremessa uma bomba que explode em área
 - As 3 almas precisam ser do mesmo nível.
+- As classes mudaram
 - ataca muito rápido
 - Aura de Chamas
 - Avança sem poder ser ferido, atordoa quem estiver no caminho e recebe 32% menos dano por 3 s.
@@ -294,6 +296,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Castelo Carmesim
 - Castelo Carmesim ›
 - Castelo: cenário, chefes, inimigos e moradores
+- Cavaleiro Real
 - Caçador
 - CC BY 3.0
 - Ceifeiro das Estações Perdidas
@@ -320,14 +323,15 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Colosso de estilhaços
 - Colosso de Sal e Ossos
 - Com menos de 40% da vida, recebe 35% menos dano
+- Comanda do meio da batalha. A onda sagrada sai a cada dois golpes e o estandarte dobra a luta a seu favor.
 - Combustão
 - Cometa de brasa
-- Complete a história do Vale das Runas
 - Configurações
 - Conjurador Sombrio
 - Consagra o chão por 6 s: cura você, fere quem entrar e reduz 25% do dano recebido lá dentro.
 - Contragolpe Elétrico
 - Coração Coroado de Estrelas Mortas
+- Coração da Floresta
 - Coração de Gravidade Invertida
 - Coração Reserva
 - Coração Reserva: você voltou!
@@ -360,16 +364,22 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Dardos Arcanos
 - Dardos mágicos que perseguem o alvo
 - de crítico
+- de dano crítico
 - de vida máxima
 - deixa o chão em brasa por três segundos
 - deixa ácido no chão
-- Derrote o Conde no Castelo Carmesim
+- Descartar 1
 - Descer ao labirinto
 - Deserto de Sal
 - Desistir da luta
 - Desistir desta luta? O chefe volta com a vida cheia.
+- Devolver todos os pontos de habilidade? É de graça, e você distribui de novo como quiser.
 - Diadema das Marés
 - Dilúvio Bento
+- Disponível
+- Distribuir por mim
+- Dois caminhos se abriram
+- Dois tiros por vez, estrelas que caem e estrelas que morrem. O maior dano do jogo num corpo frágil.
 - Domínio
 - Doze meteoros de 180% do seu dano caem sobre os inimigos.
 - Dungeon Crawl Stone Soup
@@ -383,14 +393,16 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Elmo de Couro
 - Elmo de Ferro
 - Em uso
+- Encaixe vazio
 - Encerrar expedição
-- Encerre a expedição pausada antes de trocar de classe.
+- Encerre a expedição pausada antes de mudar de classe.
 - Entrar no Castelo Carmesim
 - Entrar no Vale das Runas
 - Entre parênteses: diferença para o equipado
 - Enxame Arcano
 - Enxame de Morcegos
 - Escolha 3 almas guardadas.
+- Escolhe um nome e apaga. Corrente mais longa, críticos brutais e sentenças que não erram.
 - Escolher 3 iguais
 - Espada de Cristal Fraturado
 - Espada de Ferro
@@ -405,6 +417,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Esqueleto Errante
 - Esta alma já está no nível máximo.
 - Esta ação só pode ser feita na cidade
+- Esta prova não é da sua classe.
 - Estala dos dois lados e fura a fila inteira
 - Este arquivo não é uma cópia do Survivors Hell.
 - Este item não está à venda.
@@ -438,6 +451,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Floresta Faminta
 - Fluxo Dourado
 - Fogo que nunca apaga
+- Fogo, gelo e trovão. Quase todo tiro queima, congela ou eletrocuta.
 - Foice das Quatro Estações
 - Foice de Asas Partidas
 - Foice de Cinzas
@@ -462,12 +476,14 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Fúria do Trovão
 - Galopa por 1,6 s sem poder ser ferido. Você guia o cavalo: ele atropela, joga longe e atordoa quem estiver na frente.
 - Gancho de Corrente Úmida
+- Gaste os pontos de habilidade com o Treinador e fale com a Mestra das Classes, no centro da praça.
 - Geleira Partida
 - Goblin Saqueador
 - Goblin, cogumelo, esqueleto e olho voador
 - Golpe Traiçoeiro
 - golpeia o chão e atordoa todos em volta
 - Guarda Espectral
+- Guarda Jurada
 - Guardar no banco
 - Guardar tudo
 - Guardiã da primeira ponte
@@ -489,6 +505,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Jogos salvos
 - Já existe uma atividade em andamento.
 - já existe uma expedição ativa
+- Já trilhada
 - Lança
 - Lança de Cristal
 - Lança que atravessa todos em linha reta
@@ -500,7 +517,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Linha de frente. Golpes fortes em arco, muita vida e defesa.
 - Lorc, Delapouite e outros autores do Game-icons.net
 - Lua Cheia
-- Luta montado, de lança em riste. Sem parar de andar, o cavalo embala: corre mais, bate mais forte e atropela.
 - Lâmina da Sentinela
 - Lâmina de Relâmpago Caído
 - Lâmina do Ocaso
@@ -532,7 +548,9 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Maré
 - Maré Cortante
 - Maça de Pedra Branca
+- Mente Suprema
 - Mergulho de tempestade
+- Mestra das Classes
 - Minério de Ferro
 - Mochila cheia.
 - Mochila cheia: libere um slot antes de adicionar
@@ -569,10 +587,9 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Não deu para atualizar agora. Jogue assim e tente mais tarde.
 - Não deu para salvar: falta espaço no aparelho. Baixe uma cópia em Configurações.
 - Não foi possível comprar.
-- Não foi possível equipar.
 - Não foi possível guardar o item.
-- Não foi possível trocar a classe.
 - Não foi possível vender.
+- Não foi possível.
 - Não é possível equipar.
 - Névoa Gélida
 - Névoa que envenena e deixa lento
@@ -581,6 +598,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - O chefe venceu desta vez. Seu progresso permanente foi preservado.
 - O fim que pulsa
 - O golpe deixa o chão em chamas sob o alvo
+- O Paladino ganha um cavalo de guerra. Sem parar de andar, ele embala: corre mais, bate mais forte e atropela.
 - O portão continua aberto para uma segunda luta, que dá as armas.
 - O portão se fechou para sempre.
 - O que repete tua voz
@@ -596,11 +614,13 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Orbes perseguidores
 - Os 5 slots de alma estão cheios.
 - Os dez chefes
+- Os mortos obedecem. Ergue legiões de fantasmas e faz os ossos lutarem.
 - Osso Duro
 - Ossos que se erguem
 - Pacto de Sangue
 - Para instalar: Compartilhar → Adicionar à Tela de Início
 - Para instalar: menu ⋮ do Chrome → Adicionar à tela inicial → Instalar
+- Parabéns!
 - Paralisa por 2 s tudo ao redor e causa 250% do seu dano.
 - Passo de colosso
 - Passo de Eco
@@ -611,8 +631,11 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Pisão de bigorna
 - Placa Forjada
 - Placas de Vidro Temperado
+- Pode trocar
 - Poderes e habilidades recarregam 3× mais rápido
 - Poderes, habilidade e relíquia recarregam 9% mais rápido
+- Pontos devolvidos.
+- Pontos distribuídos. Troque o que quiser.
 - Por 3 s um vórtice à sua frente puxa e fere monstros e engole projéteis.
 - Por 7 s cada ataque ecoa: mais dois golpes com 40% do dano.
 - Portal de expedição
@@ -623,9 +646,12 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Praia Afogada
 - Projéteis de longo alcance que queimam, congelam e eletrocutam. Pouca vida.
 - Projétil Extra
+- Prova aceita. Os três selos podem vir em qualquer ordem.
 - Prova de vitória contra um chefe. Vale um bom preço.
 - Punho do Colapso Estelar
 - Pântano Mortal
+- Q e X
+- Q, X e C
 - quantidade de XP inválida
 - Quantidade deve ser inteiro positivo
 - Quantidade insuficiente na mochila
@@ -652,8 +678,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Rebites Vivos
 - Recompensa não concedida
 - Recupera 25% da vida
-- Recupere a segunda runa do Vale das Runas
 - Redemoinho Espectral
+- Refazer do zero
 - Reforçado
 - Regenera 0,8% da vida por segundo
 - Rei-Corvo das Tempestades
@@ -679,11 +705,16 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Salvar aqui
 - Salvar e ir para a cidade
 - Salão dos Ecos
+- Sangue Elemental
 - Santuário
 - Saída
 - Sede de Sangue
 - Sede Espectral
+- Seiva Antiga
 - Seiva Eterna
+- Selo da Batalha
+- Selo das Runas
+- Selo de Sangue
 - Sem pontos.
 - Sementes que perseguem o alvo, raízes que prendem e cura.
 - Senhor das asas de raio
@@ -702,6 +733,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Solo profano
 - Solo Sagrado
 - Sombra Veloz
+- Subir tudo
 - Suga os inimigos para um ponto e explode
 - Sugar Sangue
 - Supernova anelar
@@ -717,15 +749,16 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Tempo Congelado
 - Tentar abrir
 - Tente abrir: o jogo volta para a última cópia boa.
+- Termine antes a Prova de Ascensão.
 - The Cinzel Project Authors, Rodrigo Fuenzalida, Nicolas Massi
-- Ticket de Troca de Classe
 - Titã de Vidro Quebrado
-- Todas as habilidades liberadas
 - Todos os inimigos param
 - Totens de proteção
 - Tremor da tela
 - Trevo de Quatro Folhas
 - Tridente Afogado
+- Troca a espada pela lança: golpes retos que furam a fila, luz e cura.
+- Trono Vazio
 - Três voltas de adagas saem em todas as direções e atravessam os inimigos. Você fica intocável enquanto lança.
 - Turbilhão Faminto
 - Tóxico
@@ -736,24 +769,32 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Uma fada atira luz e cura você aos poucos
 - uma mordida só, com o triplo do dano
 - Uma vez por partida, volta da morte com a vida cheia
-- Usado no Treinador para trocar de classe.
+- Usar em
 - Vai e volta, cortando todos nos dois sentidos
 - Vale das Runas
 - Valor da compra excede o limite.
 - Valor de depósito inválido.
 - Valor de saque inválido.
 - Vassalos de ouro
+- Veja a Mestra
+- Veste a própria morte. A foice alcança mais, os fantasmas batem mais forte e a praga se espalha sozinha.
 - Vida máxima
 - Vidro Vivo
+- Você
+- Você agora é da 2ª classe
 - Você ainda não tem 3 almas do mesmo nível guardadas.
+- Você alcançou a 3ª classe
 - Você foi marcado: corra!
-- Você precisa de um Ticket de Troca de Classe.
+- Você liberou novas classes
+- Você liberou uma nova classe
 - Você voltou à cidade.
 - Volta mais rápido e explode mais forte
 - Voltar à cidade
 - Voltar à cidade: a expedição fica pausada aqui
 - Volume dos sons
 - Voto de Aço
+- Voz de Comando
+- Voz do Além
 - Voz que afoga
 - Vulnerável!
 - Água Benta

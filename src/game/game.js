@@ -2,9 +2,10 @@ import { criaAventura } from "./aventura.js";
 import { criaVale } from "./vale.js";
 import { criaCastelo } from "./castelo.js";
 import { ICO_ACAO } from "./icones-acao.js";
-import { toca, preparaSom, volumeSom, poeVolume, criaOuvido } from "./som.js";
-import { perfilNovo, lePerfil, retratoValido } from "./perfil.js";
-import { NIVEL_CLASSE, nivelClasse, cresce, HABS_NOVAS, tickHabs, seguraGolpe, caiu } from "./habilidades.js";
+import { toca, preparaSom, volumeSom, poeVolume, criaOuvido, criaPassos } from "./som.js";
+import { perfilNovo, lePerfil, retratoValido, ALMAS_GUARDADAS } from "./perfil.js";
+import { HABS_NOVAS, tickHabs, seguraGolpe, caiu } from "./habilidades.js";
+import { MAE, CLASSES, INICIAIS, ARVORE, PASSIVAS, PROVAS, GRAUS, NIVEL_GRAU, caminhoDe, raizDe, grauDe, filhasDe, irmaDe, potencia, recarga, habsDoCaminho, maxHab, nivelHab, pontosGastos, pontosLivres, historiaFeita, travaHab, somaPassivas, distribui, arrumaHabil, opcoes, selosDaProva } from "./classes.js";
 import { VILA_ARTE } from "./vila-arte.js";
 import { BICHOS, GENTE } from "./castelo-bichos.js";
 var e = Object.create,
@@ -325,6 +326,22 @@ var _ = class {
 };
 // Cidade: tudo é medido em blocos de 64 a partir do centro da praça, em espelho. O chão, com os mesmos números, sai de
 // tools/gerar_cenario.py. Cada mundo tem a sua avenida (oeste, norte, leste e sul) e cada morador, o seu pátio.
+// Chão que o herói pisa na cidade, para o som dos passos. É o `bloco()` do gerador, só que separando mato, tapete e calçamento.
+const pisoDaCidade = (x, y) => {
+  let u = Math.floor(x / 64) + 0.5 - 17,
+    v = Math.floor(y / 64) + 0.5 - 16,
+    au = Math.abs(u),
+    av = Math.abs(v);
+  for (let [px, py] of [[-6, -5], [6, -5], [-6, 5], [6, 5]]) {
+    let a = Math.abs(x / 64 - 17 - px),
+      b = Math.abs(y / 64 - 16 - py);
+    if (a < 1.5 && b < 1.5) return `tapete`;
+    if (a < 2 && b < 2) return `pedra`;
+  }
+  if ((au <= 4 && av <= 4) || (av < 1 && au <= 12) || (au < 1 && av <= 11)) return `pedra`;
+  for (let [mx, my] of [[-12, 0], [12, 0], [0, -11], [0, 11]]) if (Math.abs(u - mx) <= 3 && Math.abs(v - my) <= 3 && Math.abs(u - mx) + Math.abs(v - my) <= 3) return `pedra`;
+  return `grama`;
+};
 const bl = (u, v) => [17 * 64 + u * 64, 16 * 64 + v * 64],
   // repete [u, v, …] nos lados pedidos: `x` espelha na horizontal, `y` na vertical
   espelho = (eixos, ...l) => l.flatMap(([u, v, ...r]) => [[u, v, ...r], ...(eixos.includes(`x`) ? [[-u, v, ...r]] : []), ...(eixos.includes(`y`) ? [[u, -v, ...r]] : []), ...(eixos.length > 1 ? [[-u, -v, ...r]] : [])]),
@@ -343,6 +360,7 @@ var CITY_MAP = {
   merchant: bl(6, -4.8),
   banker: bl(-6, 5.2),
   tecela: bl(6, 5.2),
+  mestra: bl(0, -2.6), // na praça, de frente para quem chega
   postes: espelho(`xy`, [1.5, 4.4]).concat(espelho(`x`, [4.4, -1.4], [4.4, 1.7])).map(([u, v]) => bl(u, v)),
   // fogos-fátuos: dois por trecho da avenida e quatro em volta de cada portal
   luzes: {
@@ -455,6 +473,7 @@ var P = [
   { id: `vale`, lugar: `cidade`, label: `Entrar no Vale das Runas`, x: CITY_MAP.vale[0], y: CITY_MAP.vale[1] },
   { id: `castelo`, lugar: `cidade`, label: `Entrar no Castelo Carmesim`, x: CITY_MAP.castelo[0], y: CITY_MAP.castelo[1] },
   { id: `trainer`, lugar: `cidade`, label: `Treinador`, x: CITY_MAP.trainer[0], y: CITY_MAP.trainer[1] },
+  { id: `mestra`, lugar: `cidade`, label: `Mestra das Classes`, x: CITY_MAP.mestra[0], y: CITY_MAP.mestra[1] },
   { id: `shop`, lugar: `cidade`, label: `Mercador`, x: CITY_MAP.merchant[0], y: CITY_MAP.merchant[1] },
   { id: `bank`, lugar: `cidade`, label: `Banco`, x: CITY_MAP.banker[0], y: CITY_MAP.banker[1] },
   { id: `tecela`, lugar: `cidade`, label: `Tecelã de Almas`, x: CITY_MAP.tecela[0], y: CITY_MAP.tecela[1] },
@@ -471,7 +490,7 @@ function R(lugar) {
     return [...LAB.braseiros.map((b) => F(b.x, b.y - 6, 40, 20)), ...LAB.becos.map((b) => F(b.x, b.y - 8, 44, 18)), ...Object.entries(LAB.portoes).map(([n, q]) => F(q.x, q.y - 8, +n === 10 ? 170 : 72, 16)), F(LAB.spawn.x, LAB.spawn.y - 12, 72, 16)];
   return [
     ...POSTES.map((p) => F(p.x, p.y - 7, 22, 14)),
-    ...[`trainer`, `merchant`, `banker`, `tecela`].map((k) => F(CITY_MAP[k][0], CITY_MAP[k][1], 32, 28)),
+    ...[`trainer`, `mestra`, `merchant`, `banker`, `tecela`].map((k) => F(CITY_MAP[k][0], CITY_MAP[k][1], 32, 28)),
     F(CITY_MAP.portal[0], CITY_MAP.portal[1], 40, 24),
     ...[`vale`, `castelo`].map((k) => F(CITY_MAP[k][0], CITY_MAP[k][1] - 12, 96, 20)),
     ...CITY_MAP.pecas.map(([x, y, f]) => (f === `av-grandes` ? F(x, y - 6, 26, 14) : F(x, y - 10, 44, 18))),
@@ -659,13 +678,14 @@ function posteMagico(e, bx, by, d, glow, add, ups) {
     core.setAlpha(0.08 + 0.75 * k);
   });
 }
-const MORADORES = [`eremita`, `mercador`, `cavaleiro`, `viking`, `kira`, `pim`, `boticaria`, `jardineiro`, `ferreiro`, `coveiro`];
+const MORADORES = [`eremita`, `mercador`, `cavaleiro`, `viking`, `kira`, `pim`, `boticaria`, `jardineiro`, `ferreiro`, `coveiro`, `mestra`];
 // moradores do Vale: uma linha cada em moradores.png, na ordem de tools/gerar_herois.py
 const NPCS_VALE = Object.fromEntries(MORADORES.map((k, i) => [`m-${k}`, { tex: `moradores`, fr: i * 2, anim: `morador-${i}`, esc: 2, oy: 72 / 80 }]));
 const NPCS = {
   trainer: { tex: `knightIdle`, anim: `trainer-idle`, esc: 2, oy: 0.6, nome: `Treinador` },
   merchant: { tex: `vikingIdle`, anim: `merchant-idle`, esc: 1.9, oy: 0.6, nome: `Mercador` },
   banker: { tex: `koboldIdle`, anim: `banker-idle`, esc: 1.15, oy: 0.6, nome: `Banco` },
+  mestra: { ...NPCS_VALE[`m-mestra`], nome: `Mestra das Classes` },
   tecela: { tex: `tecela`, esc: PIXEL, oy: 46 / 48, nome: `Tecelã de Almas` },
 };
 const PLACA = { fontFamily: `Cinzel, Georgia, serif`, fontSize: `12px`, color: `#d9cfe8`, stroke: `#0b0a12`, strokeThickness: 3 };
@@ -695,7 +715,7 @@ function en(e, lugar) {
     for (let [x, y, nome, cor] of CITY_MAP.rumos) placa(x, y, nome, X + 2).setColor(cor).setAlpha(0.75);
     for (let [k, n] of Object.entries(NPCS)) {
       let [x, y] = CITY_MAP[k],
-        im = a(e.add.sprite(x, y, n.tex, 0).setOrigin(0.5, n.oy).setScale(n.esc).setDepth(y));
+        im = a(e.add.sprite(x, y, n.tex, n.fr ?? 0).setOrigin(0.5, n.oy).setScale(n.esc).setDepth(y));
       a(e.add.ellipse(x, y + 2, 44, 14, 0x0a0612, 0.4).setDepth(y - 0.5));
       n.anim ? im.play(n.anim) : ups.push((t) => im.setPosition(x, y + Math.round(Math.sin(t / 420)) * PIXEL));
       placa(x, y - 104, n.nome, y + 2);
@@ -840,8 +860,7 @@ function trevasTextura(e) {
   tex.setFilter(l.default.Textures.FilterMode.NEAREST);
   return key;
 }
-var nn = { vanguard: U.classVanguard, reaper: U.classReaper, arcanist: U.classArcanist },
-  rn = class {
+var rn = class {
     sprite;
     shadow;
     classId;
@@ -935,178 +954,62 @@ function er(e, t, n) {
   let r = 1 - (1 - E.followLerp) ** (n * 60);
   return e + (t - e) * r;
 }
-// Quatro se escolhem no começo; as outras se liberam nas aventuras. Só três têm armas próprias (`CLASSES_ARMA`): as demais usam as de uma delas (`ARMA_DE`).
-const CLASSES_ARMA = [`vanguard`, `reaper`, `arcanist`],
-  CLASSES_INICIAIS = [...CLASSES_ARMA, `paladin`],
-  ARMA_DE = { paladin: `vanguard`, templar: `vanguard`, hunter: `reaper`, druid: `arcanist` },
-  armaDe = (c) => ARMA_DE[c] ?? c,
-  classeLivre = (p, c) => CLASSES_INICIAIS.includes(c) || (p.classesLivres ?? []).includes(c),
+// Quinze classes numa árvore (classes.js). Só as três iniciais têm armas próprias (`CLASSES_ARMA`): as outras usam as da classe de onde vieram.
+const CLASSES_ARMA = INICIAIS,
+  armaDe = raizDe,
   serveNaClasse = (d, c) => !d.classRestriction || d.classRestriction === armaDe(c),
-  nomesDaArma = (c) => tr.filter((x) => armaDe(x) === c).map((x) => nr[x].name).join(`, `);
-var tr = [`vanguard`, `reaper`, `arcanist`, `paladin`, `templar`, `druid`, `hunter`],
+  nomesDaArma = (c) => `${nr[c].name} e quem vem dele`,
+  // as que juntam almas do chão e absorvem fantasmas
+  CEIFA_ALMAS = [`reaper`, `necromancer`, `deathlord`];
+var tr = CLASSES,
   nr = {
-    vanguard: {
-      id: `vanguard`,
-      name: `Vanguarda`,
-      description: `Linha de frente. Golpes fortes em arco, muita vida e defesa.`,
-      accentColor: `#c8843a`,
-      weaponType: `sword`,
-      baseWeaponItemId: `weapon_vanguard_iron_sword`,
-      baseAttributes: { strength: 6, agility: 3, intellect: 1, vitality: 7 },
-      activeAbility: {
-        id: `vanguard_charge`,
-        name: `Investida`,
-        description: `Avança sem poder ser ferido, atordoa quem estiver no caminho e recebe 32% menos dano por 3 s.`,
-        cooldownSeconds: 7,
-        durationSeconds: 0,
-        stunSeconds: 1.2,
-        guardSeconds: 3,
-        damageMultiplier: 3.2,
-        effect: `dash-impact`,
-      },
-      passive: { name: `Couraça`, description: `+8% de vida máxima, +8 de defesa e 1% do dano causado vira vida.`, modifiers: { maxHpPct: 8, defensePct: 8, lifestealPct: 1 } },
-    },
-    reaper: {
-      id: `reaper`,
-      name: `Ceifador`,
-      description: `Foice que acerta tudo ao redor. As almas dos mortos explodem ou lutam ao seu lado.`,
-      accentColor: `#7b4fb8`,
-      weaponType: `scythe`,
-      baseWeaponItemId: `weapon_reaper_iron_scythe`,
-      baseAttributes: { strength: 4, agility: 5, intellect: 2, vitality: 4 },
-      activeAbility: {
-        id: `reaper_spectral_whirl`,
-        name: `Redemoinho Espectral`,
-        description: `Todas as almas do chão explodem, ferem quem estiver em volta e viram dano para a foice, que gira por 3 s. Só as almas pegas com E viram fantasmas.`,
-        cooldownSeconds: 9,
-        durationSeconds: 3,
-        damageMultiplier: 0.9,
-        effect: `spectral-whirl`,
-      },
-      passive: {
-        name: `Sede Espectral`,
-        description: `+2% do dano causado vira vida e +12 de defesa.`,
-        modifiers: { lifestealPct: 2, defensePct: 12 },
-      },
-    },
-    arcanist: {
-      id: `arcanist`,
-      name: `Arcanista`,
-      description: `Projéteis de longo alcance que queimam, congelam e eletrocutam. Pouca vida.`,
-      accentColor: `#4aa3df`,
-      weaponType: `staff`,
-      baseWeaponItemId: `weapon_arcanist_oak_staff`,
-      baseAttributes: { strength: 1, agility: 3, intellect: 7, vitality: 5 },
-      activeAbility: {
-        id: `arcanist_arcane_blast`,
-        name: `Explosão Arcana`,
-        description: `Explode onde há mais inimigos e congela os monstros próximos por 2 s. Chefes só ficam lentos.`,
-        cooldownSeconds: 9,
-        durationSeconds: 0,
-        freezeSeconds: 2,
-        freezeRadius: 320,
-        damageMultiplier: 4.5,
-        effect: `arcane-explosion`,
-      },
-      passive: {
-        name: `Afinidade Elemental`,
-        description: `+12% de chance de efeito elemental e +10% de vida máxima.`,
-        modifiers: { effectChancePct: 12, maxHpPct: 10 },
-      },
-    },
-    paladin: {
-      id: `paladin`,
-      name: `Paladino`,
-      description: `Luta montado, de lança em riste. Sem parar de andar, o cavalo embala: corre mais, bate mais forte e atropela.`,
-      accentColor: `#7fa8ff`,
-      weaponType: `sword`,
-      baseWeaponItemId: `weapon_vanguard_iron_sword`,
-      baseAttributes: { strength: 6, agility: 4, intellect: 1, vitality: 6 },
-      activeAbility: {
-        id: `paladin_charge`,
-        name: `Carga Montada`,
-        description: `Galopa por 1,6 s sem poder ser ferido. Você guia o cavalo: ele atropela, joga longe e atordoa quem estiver na frente.`,
-        cooldownSeconds: 9,
-        durationSeconds: 1.6,
-        stunSeconds: 0.9,
-        damageMultiplier: 2.6,
-        effect: `carga`,
-      },
-      // segunda habilidade da expedição, na tecla R
-      segunda: {
-        id: `empinar`,
-        name: `Empinar`,
-        description: `O cavalo empina e desce com tudo: fere e atordoa em volta por 1,3 s, cura 6% da vida e deixa você 3 s mais resistente.`,
-        cooldownSeconds: 12,
-        stunSeconds: 1.3,
-        guardSeconds: 3,
-        damageMultiplier: 2.4,
-        raio: 165,
-      },
-      passive: { name: `Montaria de Guerra`, description: `+8% de vida máxima, +8 de defesa e 1% do dano causado vira vida.`, modifiers: { maxHpPct: 8, defensePct: 8, lifestealPct: 1 } },
-    },
-    templar: {
-      id: `templar`,
-      name: `Templário`,
-      description: `Espada e fé. A cada três golpes, uma onda sagrada atravessa os inimigos.`,
-      accentColor: `#e8c860`,
-      weaponType: `sword`,
-      baseWeaponItemId: `weapon_vanguard_iron_sword`,
-      baseAttributes: { strength: 6, agility: 3, intellect: 2, vitality: 6 },
-      onde: `Complete a história do Vale das Runas`,
-      activeAbility: {
-        id: `templar_ground`,
-        name: `Solo Consagrado`,
-        description: `Consagra o chão por 6 s: cura você, fere quem entrar e reduz 25% do dano recebido lá dentro.`,
-        cooldownSeconds: 11,
-        durationSeconds: 6,
-        damageMultiplier: 0.75,
-        effect: `consagrar`,
-      },
-      passive: { name: `Voto de Aço`, description: `+10% de vida máxima, +10 de defesa e 1% do dano causado vira vida.`, modifiers: { maxHpPct: 10, defensePct: 10, lifestealPct: 1 } },
-    },
-    druid: {
-      id: `druid`,
-      name: `Druida`,
-      description: `Sementes que perseguem o alvo, raízes que prendem e cura.`,
-      accentColor: `#6fbf4a`,
-      weaponType: `staff`,
-      baseWeaponItemId: `weapon_arcanist_oak_staff`,
-      baseAttributes: { strength: 1, agility: 3, intellect: 6, vitality: 5 },
-      onde: `Recupere a segunda runa do Vale das Runas`,
-      activeAbility: {
-        id: `druid_roots`,
-        name: `Abraço da Mata`,
-        description: `Raízes prendem todos em volta por 2,2 s e ferem. Cura 12% da sua vida.`,
-        cooldownSeconds: 10,
-        durationSeconds: 0,
-        damageMultiplier: 2.6,
-        effect: `raizes`,
-      },
-      passive: { name: `Seiva`, description: `+12% de vida máxima, 2% do dano vira vida e +8% de chance de efeito elemental.`, modifiers: { maxHpPct: 12, lifestealPct: 2, effectChancePct: 8 } },
-    },
-    hunter: {
-      id: `hunter`,
-      name: `Caçador`,
-      description: `Corrente longa que fura a fila; a ponta fere mais. Rápido e certeiro.`,
-      accentColor: `#c8503a`,
-      weaponType: `scythe`,
-      baseWeaponItemId: `weapon_reaper_iron_scythe`,
-      baseAttributes: { strength: 4, agility: 6, intellect: 1, vitality: 4 },
-      onde: `Derrote o Conde no Castelo Carmesim`,
-      activeAbility: {
-        id: `hunter_barrage`,
-        name: `Tempestade de Adagas`,
-        description: `Três voltas de adagas saem em todas as direções e atravessam os inimigos. Você fica intocável enquanto lança.`,
-        cooldownSeconds: 9,
-        durationSeconds: 0.6,
-        damageMultiplier: 1.1,
-        effect: `adagas`,
-      },
-      passive: { name: `Instinto`, description: `+10% de crítico, esquiva 15% mais rápida e 1,5% do dano vira vida.`, modifiers: { critChancePct: 10, dashCooldownReductionPct: 15, lifestealPct: 1.5 } },
-    },
+    vanguard: { name: `Vanguarda`, description: `Linha de frente. Golpes fortes em arco, muita vida e defesa.`, accentColor: `#c8843a`, passiva: [`Couraça`, { maxHpPct: 8, defensePct: 8, lifestealPct: 1 }] },
+    reaper: { name: `Ceifador`, description: `Foice que acerta tudo ao redor. As almas dos mortos explodem ou lutam ao seu lado.`, accentColor: `#7b4fb8`, passiva: [`Sede Espectral`, { lifestealPct: 2, defensePct: 12 }] },
+    arcanist: { name: `Arcanista`, description: `Projéteis de longo alcance que queimam, congelam e eletrocutam. Pouca vida.`, accentColor: `#4aa3df`, passiva: [`Afinidade Elemental`, { effectChancePct: 12, maxHpPct: 10 }] },
+    paladin: { name: `Paladino`, description: `Troca a espada pela lança: golpes retos que furam a fila, luz e cura.`, accentColor: `#7fa8ff`, passiva: [`Guarda Jurada`, { maxHpPct: 16, defensePct: 14, damagePct: 8, lifestealPct: 1.2 }] },
+    templar: { name: `Templário`, description: `Espada e fé. A cada três golpes, uma onda sagrada atravessa os inimigos.`, accentColor: `#e8c860`, passiva: [`Voto de Aço`, { maxHpPct: 16, defensePct: 14, damagePct: 8, lifestealPct: 1.2 }] },
+    hunter: { name: `Caçador`, description: `Corrente longa que fura a fila; a ponta fere mais. Rápido e certeiro.`, accentColor: `#c8503a`, passiva: [`Instinto`, { critChancePct: 10, dashCooldownReductionPct: 15, lifestealPct: 2, damagePct: 8, defensePct: 12, maxHpPct: 6 }] },
+    necromancer: { name: `Necromante`, description: `Os mortos obedecem. Ergue legiões de fantasmas e faz os ossos lutarem.`, accentColor: `#5fb8a8`, passiva: [`Voz do Além`, { ghostPct: 15, lifestealPct: 2.5, damagePct: 8, defensePct: 14, maxHpPct: 10 }] },
+    druid: { name: `Druida`, description: `Sementes que perseguem o alvo, raízes que prendem e cura.`, accentColor: `#6fbf4a`, passiva: [`Seiva Antiga`, { maxHpPct: 18, lifestealPct: 2, effectChancePct: 10, damagePct: 8, defensePct: 5 }] },
+    elementalist: { name: `Elementalista`, description: `Fogo, gelo e trovão. Quase todo tiro queima, congela ou eletrocuta.`, accentColor: `#e8823a`, passiva: [`Sangue Elemental`, { effectChancePct: 16, damagePct: 10, maxHpPct: 14, defensePct: 5 }] },
+    royal: { name: `Cavaleiro Real`, description: `O Paladino ganha um cavalo de guerra. Sem parar de andar, ele embala: corre mais, bate mais forte e atropela.`, accentColor: `#9fc0ff`, passiva: [`Montaria de Guerra`, { maxHpPct: 26, defensePct: 22, damagePct: 20, lifestealPct: 1.5, speedPct: 4 }] },
+    marshal: { name: `Marechal`, description: `Comanda do meio da batalha. A onda sagrada sai a cada dois golpes e o estandarte dobra a luta a seu favor.`, accentColor: `#ffd76a`, passiva: [`Voz de Comando`, { maxHpPct: 28, defensePct: 26, damagePct: 18, attackSpeedPct: 5, lifestealPct: 1.5 }] },
+    executioner: { name: `Algoz`, description: `Escolhe um nome e apaga. Corrente mais longa, críticos brutais e sentenças que não erram.`, accentColor: `#e0483a`, passiva: [`Frieza`, { critChancePct: 14, critDamagePct: 15, dashCooldownReductionPct: 20, lifestealPct: 2.5, damagePct: 18, defensePct: 16, maxHpPct: 12 }] },
+    deathlord: { name: `Arauto da Morte`, description: `Veste a própria morte. A foice alcança mais, os fantasmas batem mais forte e a praga se espalha sozinha.`, accentColor: `#8fdc4a`, passiva: [`Trono Vazio`, { ghostPct: 30, lifestealPct: 3, damagePct: 18, defensePct: 20, maxHpPct: 18 }] },
+    archdruid: { name: `Arquidruida`, description: `A mata inteira num corpo só. Quatro sementes por disparo, pele de árvore e espinheiros que caçam.`, accentColor: `#a8e060`, passiva: [`Coração da Floresta`, { maxHpPct: 28, lifestealPct: 2.5, effectChancePct: 12, damagePct: 18, defensePct: 10 }] },
+    archmage: { name: `Arquimago`, description: `Dois tiros por vez, estrelas que caem e estrelas que morrem. O maior dano do jogo num corpo frágil.`, accentColor: `#b48aff`, passiva: [`Mente Suprema`, { effectChancePct: 22, damagePct: 22, maxHpPct: 20, defensePct: 10, cooldownReductionPct: 5 }] },
   },
-  rr = {
+  LINHAGEM = {
+    vanguard: { weaponType: `sword`, baseWeaponItemId: `weapon_vanguard_iron_sword`, baseAttributes: { strength: 6, agility: 3, intellect: 1, vitality: 7 } },
+    reaper: { weaponType: `scythe`, baseWeaponItemId: `weapon_reaper_iron_scythe`, baseAttributes: { strength: 4, agility: 5, intellect: 2, vitality: 4 } },
+    arcanist: { weaponType: `staff`, baseWeaponItemId: `weapon_arcanist_oak_staff`, baseAttributes: { strength: 1, agility: 3, intellect: 7, vitality: 5 } },
+  },
+  // como cada bônus se lê
+  NOME_MOD = {
+    maxHpPct: `de vida máxima`, damagePct: `de dano`, attackSpeedPct: `de velocidade de ataque`, cooldownReductionPct: `de recarga das habilidades`, dashCooldownReductionPct: `de recarga da esquiva`, defensePct: `de defesa`,
+    effectChancePct: `de chance de efeito`, critChancePct: `de crítico`, critDamagePct: `de dano crítico`, rangePct: `de alcance`, lifestealPct: `do dano vira vida`, speedPct: `de velocidade ao andar`, ghostPct: `de dano dos fantasmas`,
+  },
+  leMods = (m, n = 1) =>
+    Object.entries(m)
+      .map(([k, v]) => `${/Reduction/.test(k) ? `−` : `+`}${String(+(v * n).toFixed(1)).replace(`.`, `,`)}${k === `defensePct` ? `` : `%`} ${NOME_MOD[k]}`)
+      .join(`, `);
+// O que é igual em toda a linhagem (arma e atributos de base) entra aqui, e a passiva ganha o texto.
+for (let id of tr) {
+  let { passiva: [name, modifiers], ...c } = nr[id];
+  nr[id] = { id, ...c, ...LINHAGEM[raizDe(id)], passive: { name, description: `${leMods(modifiers)}.`, modifiers } };
+}
+// As habilidades que já vinham com as primeiras classes. As outras estão em habilidades.js.
+const HABS_BASE = {
+  vanguard_charge: { id: `vanguard_charge`, name: `Investida`, description: `Avança sem poder ser ferido, atordoa quem estiver no caminho e recebe 32% menos dano por 3 s.`, cooldownSeconds: 7, durationSeconds: 0, stunSeconds: 1.2, guardSeconds: 3, damageMultiplier: 3.2, effect: `dash-impact`, ico: [`poder`, 11] },
+  reaper_spectral_whirl: { id: `reaper_spectral_whirl`, name: `Redemoinho Espectral`, description: `Todas as almas do chão explodem, ferem quem estiver em volta e viram dano para a foice, que gira por 3 s. Só as almas pegas com E viram fantasmas.`, cooldownSeconds: 9, durationSeconds: 3, damageMultiplier: 0.9, effect: `spectral-whirl`, ico: [`poder`, 10] },
+  arcanist_arcane_blast: { id: `arcanist_arcane_blast`, name: `Explosão Arcana`, description: `Explode onde há mais inimigos e congela os monstros próximos por 2 s. Chefes só ficam lentos.`, cooldownSeconds: 9, durationSeconds: 0, freezeSeconds: 2, freezeRadius: 320, damageMultiplier: 4.5, effect: `arcane-explosion`, ico: [`poder`, 7] },
+  paladin_charge: { id: `paladin_charge`, name: `Carga Montada`, description: `Galopa por 1,6 s sem poder ser ferido. Você guia o cavalo: ele atropela, joga longe e atordoa quem estiver na frente.`, cooldownSeconds: 9, durationSeconds: 1.6, stunSeconds: 0.9, damageMultiplier: 2.6, effect: `carga`, ico: [`habil`, 6] },
+  empinar: { id: `empinar`, name: `Empinar`, description: `O cavalo empina e desce com tudo: fere e atordoa em volta por 1,3 s, cura 6% da vida e deixa você 3 s mais resistente.`, cooldownSeconds: 12, stunSeconds: 1.3, guardSeconds: 3, damageMultiplier: 2.4, raio: 165, ico: [`habil`, 7] },
+  templar_ground: { id: `templar_ground`, name: `Solo Consagrado`, description: `Consagra o chão por 6 s: cura você, fere quem entrar e reduz 25% do dano recebido lá dentro.`, cooldownSeconds: 11, durationSeconds: 6, damageMultiplier: 0.75, effect: `consagrar`, ico: [`habil`, 12] },
+  druid_roots: { id: `druid_roots`, name: `Abraço da Mata`, description: `Raízes prendem todos em volta por 2,2 s e ferem. Cura 12% da sua vida.`, cooldownSeconds: 10, durationSeconds: 0, damageMultiplier: 2.6, effect: `raizes`, ico: [`poder`, 13] },
+  hunter_barrage: { id: `hunter_barrage`, name: `Tempestade de Adagas`, description: `Três voltas de adagas saem em todas as direções e atravessam os inimigos. Você fica intocável enquanto lança.`, cooldownSeconds: 9, durationSeconds: 0.6, damageMultiplier: 1.1, effect: `adagas`, ico: [`habil`, 16] },
+};
+var rr = {
     maxHpPct: 0,
     damagePct: 0,
     attackSpeedPct: 0,
@@ -1117,6 +1020,9 @@ var tr = [`vanguard`, `reaper`, `arcanist`, `paladin`, `templar`, `druid`, `hunt
     critChancePct: 0,
     rangePct: 0,
     lifestealPct: 0,
+    critDamagePct: 0,
+    speedPct: 0,
+    ghostPct: 0,
   },
   or = { sellRatio: 0.5, minSellValue: 1, maxQuantityPerTransaction: 99 },
   sr = Object.freeze([
@@ -1546,7 +1452,7 @@ var dr = `material-boss-shard`,
           rarity: t.rarity,
           type: `accessory`,
           slot: `accessory`,
-          stackMax: 1,
+          stackMax: 99,
           stats: t.stats ?? {},
           price: t.price,
           unique: !1,
@@ -1574,7 +1480,7 @@ var dr = `material-boss-shard`,
         rarity: t.rarity,
         type: di[n],
         slot: n,
-        stackMax: 1,
+        stackMax: 99,
         ...(t.requiredClass ? { classRestriction: t.requiredClass } : {}),
         stats: t.stats ?? ui[t.itemId] ?? {},
         price: t.price,
@@ -1592,7 +1498,7 @@ var dr = `material-boss-shard`,
         rarity: t.rarity,
         type: di[t.slot],
         slot: t.slot,
-        stackMax: 1,
+        stackMax: 99,
         stats: n,
         price: 0,
         value: Math.round(itemPrice(t.slot, lv) * BOSS_PRECO),
@@ -1613,7 +1519,7 @@ var dr = `material-boss-shard`,
         rarity: rar,
         type: `helmet`,
         slot: `helmet`,
-        stackMax: 1,
+        stackMax: 99,
         stats: itemStats(ITEM_W.helmet.base, lv),
         price: 0,
         value: itemPrice(`helmet`, lv) * 0.5,
@@ -1625,7 +1531,7 @@ var dr = `material-boss-shard`,
         rarity: rar,
         type: `armor`,
         slot: `armor`,
-        stackMax: 1,
+        stackMax: 99,
         stats: itemStats(ITEM_W.armor.base, lv),
         price: 0,
         value: itemPrice(`armor`, lv) * 0.5,
@@ -1643,7 +1549,7 @@ var dr = `material-boss-shard`,
           type: `weapon`,
           slot: `weapon`,
           classRestriction: c,
-          stackMax: 1,
+          stackMax: 99,
           stats: itemStats(ITEM_W.weapon[c], lv),
           price: 0,
           value: itemPrice(`weapon`, lv) * 0.5,
@@ -1659,24 +1565,13 @@ var dr = `material-boss-shard`,
           rarity: [`common`, `uncommon`, `rare`, `epic`, `legendary`][t - 1],
           type: `accessory`,
           slot: `accessory`,
-          stackMax: 1,
+          stackMax: 99,
           stats: itemStats(def.w, DROP_LEVEL[t - 1]),
           price: 0,
           value: itemPrice(`accessory`, DROP_LEVEL[t - 1]) * 0.5,
           unique: !1,
         };
       }
-    e.material_class_ticket = {
-      id: `material_class_ticket`,
-      name: `Ticket de Troca de Classe`,
-      rarity: `rare`,
-      type: `material`,
-      stackMax: 99,
-      stats: {},
-      price: 0,
-      value: 120,
-      unique: !1,
-    };
     return (
       (e[dr] = {
         id: dr,
@@ -2004,6 +1899,17 @@ const SERVO_GOLPES = {
   soldier: { nome: `Soldado`, name: `Flecha Longa`, cd: 1.6, alc: 280, txt: `flecha que atravessa a fila` },
 };
 // Monstro que a alma invoca. Almas antigas sem essa informação ganham um fixo, tirado do aspecto.
+// Almas iguais (nível, tipo e monstro) aparecem numa pilha só: `l` são as posições delas em `soulBag`.
+const pilhasDeAlma = (bag, celulas = 30) => {
+  let m = new Map();
+  bag.forEach((s, i) => {
+    if (!s) return;
+    let k = `${soulLevel(s)}|${soulAspecto(s)}|${soulServo(s)}`;
+    m.has(k) ? m.get(k).l.push(i) : m.set(k, { s, l: [i] });
+  });
+  let r = [...m.values()].sort((a, b) => soulLevel(b.s) - soulLevel(a.s) || soulAspecto(a.s) - soulAspecto(b.s));
+  return [...r, ...Array.from({ length: Math.max(0, celulas - r.length) }, () => ({}))];
+};
 const soulServo = (s) => (SERVO_GOLPES[s?.minionSkin] ? s.minionSkin : SOUL_TIPOS[(soulAspecto(s) * 2) % 9].id);
 const soulQtdServos = (s) => (soulLevel(s) >= 5 ? 4 : soulLevel(s) >= 3 ? 3 : 2);
 function soulInfoText(s) {
@@ -2016,15 +1922,15 @@ function pickSkin(rng) {
   return HORDE_SKINS[Math.floor(rng.next() * HORDE_SKINS.length)].id;
 }
 // Quantos quadros tem o golpe de cada herói. Escrito por tools/gerar_herois.py.
-const HERO_GOLPE = { 'vanguard-m': 6, 'vanguard-f': 7, 'reaper-m': 3, 'reaper-f': 3, 'arcanist-m': 4, 'arcanist-f': 4, 'templar-m': 5, 'templar-f': 4, 'druid-m': 4, 'druid-f': 6, 'hunter-m': 4, 'hunter-f': 4, 'paladin-m': 6, 'paladin-f': 6 };
+const HERO_GOLPE = { 'vanguard-m': 4, 'vanguard-f': 6, 'reaper-m': 3, 'reaper-f': 3, 'arcanist-m': 4, 'arcanist-f': 4, 'paladin-m': 3, 'paladin-f': 7, 'templar-m': 3, 'templar-f': 6, 'hunter-m': 4, 'hunter-f': 4, 'necromancer-m': 3, 'necromancer-f': 3, 'druid-m': 4, 'druid-f': 4, 'elementalist-m': 4, 'elementalist-f': 4, 'royal-m': 6, 'royal-f': 6, 'marshal-m': 5, 'marshal-f': 4, 'executioner-m': 4, 'executioner-f': 4, 'deathlord-m': 3, 'deathlord-f': 4, 'archdruid-m': 4, 'archdruid-f': 6, 'archmage-m': 4, 'archmage-f': 4 };
 // Herói: um por classe e gênero (unidades do Battle for Wesnoth, preparadas por tools/gerar_herois.py).
 const HERO = {
   w: 96,
   h: 80,
   pe: 72, // linha dos pés no quadro: a posição do herói é onde ele pisa
   scale: 2.0,
-  montado: { w: 160, h: 112, pe: 100 }, // quadro do Paladino, que anda a cavalo
-  // Uma linha de quadros por herói, olhando para a direita: 2 parado, 8 andando e o golpe (HERO_GOLPE). O jogo espelha.
+  montado: { w: 160, h: 112, pe: 100 }, // quadro do Cavaleiro Real, que anda a cavalo
+  // Duas linhas por herói, olhando para a direita: de frente e de costas. Em cada uma, 2 parado, 8 andando e o golpe (HERO_GOLPE). O jogo espelha.
   sheets: {
     'vanguard-m': `assets/hero/vanguard-m.png`,
     'vanguard-f': `assets/hero/vanguard-f.png`,
@@ -2036,16 +1942,32 @@ const HERO = {
     'paladin-f': `assets/hero/paladin-f.png`,
     'templar-m': `assets/hero/templar-m.png`,
     'templar-f': `assets/hero/templar-f.png`,
-    'druid-m': `assets/hero/druid-m.png`,
-    'druid-f': `assets/hero/druid-f.png`,
     'hunter-m': `assets/hero/hunter-m.png`,
     'hunter-f': `assets/hero/hunter-f.png`,
+    'necromancer-m': `assets/hero/necromancer-m.png`,
+    'necromancer-f': `assets/hero/necromancer-f.png`,
+    'druid-m': `assets/hero/druid-m.png`,
+    'druid-f': `assets/hero/druid-f.png`,
+    'elementalist-m': `assets/hero/elementalist-m.png`,
+    'elementalist-f': `assets/hero/elementalist-f.png`,
+    'royal-m': `assets/hero/royal-m.png`,
+    'royal-f': `assets/hero/royal-f.png`,
+    'marshal-m': `assets/hero/marshal-m.png`,
+    'marshal-f': `assets/hero/marshal-f.png`,
+    'executioner-m': `assets/hero/executioner-m.png`,
+    'executioner-f': `assets/hero/executioner-f.png`,
+    'deathlord-m': `assets/hero/deathlord-m.png`,
+    'deathlord-f': `assets/hero/deathlord-f.png`,
+    'archdruid-m': `assets/hero/archdruid-m.png`,
+    'archdruid-f': `assets/hero/archdruid-f.png`,
+    'archmage-m': `assets/hero/archmage-m.png`,
+    'archmage-f': `assets/hero/archmage-f.png`,
   },
   attackMs: 480,
 };
 const generoHeroi = () => (TIP_PROFILE?.()?.gender === `feminino` ? `f` : `m`),
   heroiDe = (cls, g = generoHeroi()) => `${HERO.sheets[`${cls}-${g}`] ? cls : `vanguard`}-${g}`;
-const quadroHeroi = (id) => (id.startsWith(`paladin`) ? HERO.montado : HERO);
+const quadroHeroi = (id) => (id.startsWith(`royal`) ? HERO.montado : HERO);
 function carregaHerois(cena) {
   for (let [id, folha] of Object.entries(HERO.sheets)) cena.load.spritesheet(`hero-${id}`, folha, { frameWidth: quadroHeroi(id).w, frameHeight: quadroHeroi(id).h });
 }
@@ -2059,9 +1981,12 @@ function animaHerois(cena) {
     for (let q of t.getFrameNames()) ((t.get(q).customPivot = !0), (t.get(q).pivotX = 0.5), (t.get(q).pivotY = m.pe / m.h));
     let cria = (nome, ini, qtd, fps, volta) =>
       cena.anims.create({ key: `ad-${id}-${nome}`, frames: cena.anims.generateFrameNumbers(tex, { start: ini, end: ini + qtd - 1 }), frameRate: fps, repeat: volta });
-    cria(`idle`, 0, 2, 1.8, -1);
-    cria(`run`, 2, 8, PASSO_FPS, -1);
-    cria(`atk`, 10, n, (n * 1000) / HERO.attackMs, 0);
+    let linha = t.getSourceImage().width / m.w;
+    for (let [c, i] of [[``, 0], [`-c`, linha]]) {
+      cria(`idle${c}`, i, 2, 1.8, -1);
+      cria(`run${c}`, i + 2, 8, PASSO_FPS, -1);
+      cria(`atk${c}`, i + 10, n, (n * 1000) / HERO.attackMs, 0);
+    }
   }
 }
 // Figura do herói para os menus: o quadro parado, de frente (anda quando a opção está em foco).
@@ -2071,27 +1996,32 @@ function heroEl(cls, g, esc = 2) {
   el.style.cssText = `--e:${esc};background-image:url("${HERO.sheets[id]}")`;
   return el;
 }
-// Lado para onde o herói olha, pelo movimento na tela. Andar só para cima ou para baixo mantém o lado em que ele já estava.
-function viraHeroi(sp, dx) {
+// Lado para onde o herói olha, pelo movimento na tela, e se está de costas: subindo mais do que indo de lado, ele mostra as costas;
+// descendo, a frente. Entre um e outro fica como estava, para não piscar na diagonal.
+function viraHeroi(sp, dx, dy = 0) {
   if (Math.abs(dx) > 0.05) sp.setFlipX(dx < 0);
+  let a = Math.abs(dx) * 0.45 + 0.05;
+  dy < -a ? (sp.costas = !0) : (dy > a * 0.4 || Math.abs(dx) > Math.abs(dy) * 3.2) && (sp.costas = !1);
 }
 // Escolhe e toca a animação do herói (parado, andando ou golpe). `mira` = para onde vai o golpe.
 // `moving` pode falhar por um quadro (tela mais rápida que a simulação, encostar na parede): só para de andar depois de 0,12 s.
 function heroUpdate(sp, dx, dy, moving, attackId, now, mira) {
-  if (moving) (viraHeroi(sp, dx), (sp.heroAnda = now));
+  let golpeando = now < (sp.heroAtkUntil || 0);
+  if (moving) (golpeando || viraHeroi(sp, dx, dy), (sp.heroAnda = now));
   else moving = now - (sp.heroAnda ?? -1e9) < 120;
   if (attackId !== undefined && attackId !== sp.heroAtkSeen) {
     // golpes seguidos encurtam a animação, para cada um aparecer inteiro
     // e, andando, o golpe é mais curto, para as pernas não deslizarem paradas
     let ms = Math.max(170, Math.min(moving ? 260 : HERO.attackMs, now - (sp.heroAtkAt ?? 0)));
     ((sp.heroAtkSeen = attackId), (sp.heroAtkAt = now), (sp.heroAtkUntil = now + ms));
-    mira && viraHeroi(sp, mira.x);
-    sp.play(`ad-${sp.heroId}-atk`, !1);
+    // parado, ele se vira para o alvo; andando, continua virado para onde vai
+    mira && !moving && viraHeroi(sp, mira.x, mira.y);
+    sp.play(`ad-${sp.heroId}-atk${sp.costas ? `-c` : ``}`, !1);
     sp.anims.timeScale = HERO.attackMs / ms;
     return;
   }
-  if (now < (sp.heroAtkUntil || 0)) return;
-  let key = `ad-${sp.heroId}-${moving ? `run` : `idle`}`;
+  if (golpeando) return;
+  let key = `ad-${sp.heroId}-${moving ? `run` : `idle`}${sp.costas ? `-c` : ``}`;
   // o passo segue o relógio: depois do golpe, continua de onde estaria
   if (sp.anims.currentAnim?.key !== key) ((sp.anims.timeScale = 1), sp.play({ key, startFrame: moving ? Math.floor((now * PASSO_FPS) / 1000) % 8 : 0 }, !0));
 }
@@ -2100,16 +2030,16 @@ const ICONES_SRC = `assets/sprites/icones.png`,
   ICONE_COLS = 20,
   ICONE_FAMILIAS = [
     [`sword`, 26], [`scythe`, 26], [`staff`, 26], [`relicario`, 10], [`orbe`, 10], [`amuleto`, 10], [`bossrelic`, 10],
-    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`helmet`, 47], [`armor`, 47], [`misc`, 6], [`glyph`, 16], [`poder`, 18], [`hud`, 6], [`habil`, 19], [`classe`, 8],
+    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`helmet`, 47], [`armor`, 47], [`misc`, 6], [`glyph`, 16], [`poder`, 18], [`hud`, 6], [`habil`, 19], [`classe`, 8], [`arvore`, 47],
   ],
   ICONE_BASE = {};
 ICONE_FAMILIAS.reduce((n, [k, q]) => ((ICONE_BASE[k] = n), n + q), 0);
 const icone = (fam, i = 0) => ICONE_BASE[fam] + i;
 const GLYPH = { damage: 0, crit: 1, haste: 2, dash: 3, range: 4, cooldown: 5, hp: 6, defense: 7, leech: 8, effect: 9, helmet: 10, armor: 11, relic: 12, acc: 13, lock: 14, soul: 15 };
-const CLASS_WEAPON_FAM = { vanguard: `sword`, reaper: `scythe`, arcanist: `staff`, paladin: `sword`, templar: `sword`, druid: `staff`, hunter: `scythe` };
-const CLASS_ICO = { paladin: 25, templar: 8, druid: 5, hunter: 13 }; // arma que representa a classe; as iniciais usam a 3
-// Ícone da habilidade Q de cada classe na expedição, diferente do ícone da arma.
-const CLASS_HAB = { vanguard: [`poder`, 11], reaper: [`poder`, 10], arcanist: [`poder`, 7], paladin: [`habil`, 6], templar: [`habil`, 12], druid: [`poder`, 13], hunter: [`habil`, 16] };
+const FAM_ARMA = { vanguard: `sword`, reaper: `scythe`, arcanist: `staff` },
+  CLASS_WEAPON_FAM = Object.fromEntries(CLASSES.map((c) => [c, FAM_ARMA[raizDe(c)]]));
+// arma que representa a classe; as iniciais usam a 3
+const CLASS_ICO = { paladin: 12, templar: 8, hunter: 13, necromancer: 9, druid: 5, elementalist: 9, royal: 25, marshal: 22, executioner: 21, deathlord: 25, archdruid: 14, archmage: 25 };
 const classeIco = (c, lado = 40) => icoEl(CLASS_WEAPON_FAM[c], CLASS_ICO[c] ?? 3, lado);
 const loadSheet = (src) => {
   let i = new Image();
@@ -2135,7 +2065,8 @@ function iconCell(id) {
     return ico(m[1], 1 + { elmo: 0, capacete: 10, coroa: 20, armadura: 0, peitoral: 10, couraca: 20 }[m[2]] + +m[3]);
   if ((m = id.match(/^drop_(helmet|armor)_(\d)$/))) return ico(m[1], 31 + +m[2]);
   if ((m = id.match(/^boss-(\d+)-(helmet|armor)$/))) return ico(m[2], 36 + +m[1]);
-  let mi = [`material_class_ticket`, `material_iron_ore`, `material_leather_scrap`, dr].indexOf(id);
+  let mi = [null, // célula do antigo ticket, sem uso
+     `material_iron_ore`, `material_leather_scrap`, dr].indexOf(id);
   return mi >= 0 ? ico(`misc`, mi) : null;
 }
 function cellUrl(key, c) {
@@ -2315,7 +2246,6 @@ function fillItemTip(t, itemId, o = {}) {
   }
   let rel = ri.get(itemId);
   rel && t.append(line(`${rel.cooldown ? `${TOQUE ? `Botão Relíquia` : `Tecla F`} (recarga ${rel.cooldown}s): ` : `Passiva: `}${rel.description}`, `margin-top:6px;color:#e6b8ff;font-size:12px`));
-  if (itemId === `material_class_ticket`) t.append(line(`Usado no Treinador para trocar de classe.`, `margin-top:6px;font-size:12px`));
   if (itemId === dr) t.append(line(`Prova de vitória contra um chefe. Vale um bom preço.`, `margin-top:6px;font-size:12px`));
   let sv = sellValue(itemId);
   if (o.price) t.append(line(`Preço: ${numero(o.price)} moedas`, `margin-top:6px;color:${o.poor ? `#ff7b7b` : `#f2c46b`}`));
@@ -2601,6 +2531,41 @@ function sa(e) {
     }
   );
 }
+// ===== Festa de classe nova =====
+// Cobre a tela inteira por cima de tudo: raios de luz, o herói grande de cada classe e o que ela traz. Devolve uma promessa que se cumpre ao fechar.
+function celebra(host, { titulo, classes, genero, txt, habs = [], botao = `Continuar` }) {
+  return new Promise((fim) => {
+    let deitado = innerHeight < 520,
+      esc = classes.length === 1 ? (deitado ? 2.5 : 4) : classes.length === 2 ? (deitado || innerWidth < 640 ? 2 : 3) : deitado || innerWidth < 760 ? 1.5 : 2,
+      fecha = () => {
+        (document.removeEventListener(`keydown`, tecla, !0), el.remove(), toca(`fecha`), fim());
+      },
+      tecla = (ev) => {
+        // nenhuma tecla chega ao jogo parado atrás; Enter, Espaço, E e Esc fecham
+        (ev.stopPropagation(), [`Enter`, ` `, `Escape`, `e`, `E`].includes(ev.key) && !ev.repeat && pronto && (ev.preventDefault(), fecha()));
+      },
+      pronto = !1,
+      el = Z(
+        `div`,
+        { class: `festa`, role: `dialog`, "aria-modal": `true`, "aria-label": titulo },
+        Z(`i`, { class: `festa-raios`, "aria-hidden": `true` }),
+        Z(`div`, { class: `festa-poeira`, "aria-hidden": `true` }, ...Array.from({ length: 22 }, (_, i) => Z(`i`, { style: `left:${(i * 37) % 100}%;--dx:${((i * 53) % 90) - 45}px;animation-delay:${-((i * 0.61) % 7).toFixed(2)}s;animation-duration:${(5 + ((i * 1.7) % 5)).toFixed(1)}s` }))),
+        Z(
+          `div`,
+          { class: `festa-corpo` },
+          Z(`small`, { class: `festa-sobre` }, `Parabéns!`),
+          Z(`h2`, {}, titulo),
+          Z(`div`, { class: `festa-herois n${classes.length}` }, ...classes.map((c) => Z(`figure`, {}, heroEl(c, genero, esc), Z(`figcaption`, {}, Z(`strong`, {}, nr[c].name), Z(`small`, {}, GRAUS[grauDe(c)]))))),
+          Z(`p`, {}, txt),
+          habs.length ? Z(`div`, { class: `festa-habs` }, ...habs.map((id) => Z(`div`, {}, Z(`span`, { class: `hc-ico` }, icoEl(...icoHab(id), 32)), Z(`small`, {}, nomeHab(id))))) : ``,
+          ia(botao, fecha, `primary`),
+        ),
+      );
+    (host.append(el), toca(`festa`), document.addEventListener(`keydown`, tecla, !0));
+    // um instante de espera: quem estava batendo ou pulando fala não fecha a tela sem ver
+    setTimeout(() => ((pronto = !0), el.classList.add(`pronta`), el.querySelector(`.btn`)?.focus()), 900);
+  });
+}
 var ca = [
     [`strength`, `Força`],
     [`agility`, `Agilidade`],
@@ -2635,71 +2600,22 @@ var ca = [
     }
     showTrainer(e) {
       let t = this.open(`Treinador`, { wide: !0, onClose: e }),
-        tab = `classe`,
-        sub = null,
+        tab = `habilidades`,
         render = () => {
           let p = this.s.getProfile(),
             cls = nr[p.classId];
-          (t.body.replaceChildren(),
-            t.body.append(
-              Z(
-                `div`,
-                { class: `tabs` },
-                ...[
-                  [`classe`, `Classe`],
-                  [`atributos`, `Atributos`],
-                  [`habilidades`, `Habilidades`],
-                ].map(([k, l]) =>
-                  ia(
-                    l,
-                    () => {
-                      ((tab = k), render());
-                    },
-                    tab === k ? `primary` : `ghost`,
-                  ),
-                ),
-              ),
-            ));
-          if (tab === `classe`) {
-            t.body.append(
-              Z(
-                `p`,
-                {},
-                `${cls.name} · nível ${p.profileLevel} · ${p.profileXp} / ${this.s.xpForNextLevel(p.profileLevel)} XP`,
-              ),
-            );
-            let list = Z(`div`, { class: `tabs` });
-            for (let id of tr) {
-              let c = nr[id],
-                cur = id === p.classId;
-              list.append(
-                Z(
-                  `button`,
-                  {
-                    class: `icon-btn${cur ? ` on` : ``}${classeLivre(p, id) ? `` : ` off`}`,
-                    title: classeLivre(p, id) ? c.name : `${c.name}: ${c.onde}`,
-                    type: `button`,
-                    onclick: () => {
-                      if (cur) return;
-                      let r = this.s.changeClass(id);
-                      (this.notify(
-                        r.ok ? `Classe: ${c.name}.` : (r.message ?? `Não foi possível trocar a classe.`),
-                        r.ok ? `success` : `warning`,
-                      ),
-                        render());
-                    },
-                  },
-                  classeIco(id),
-                ),
-              );
-            }
-            (t.body.append(list),
-              t.body.append(
-                Z(`p`, {}, `${cls.name}: ${cls.description}`),
-                Z(`p`, {}, `Tickets de troca: ${this.s.tickets()}`),
-                ...tr.filter((id) => !classeLivre(p, id)).map((id) => Z(`p`, { class: `falta` }, `${nr[id].name}: ${nr[id].onde}.`)),
-              ));
-          } else if (tab === `atributos`) {
+          t.body.replaceChildren(
+            Z(
+              `div`,
+              { class: `tabs` },
+              ...[
+                [`habilidades`, `Habilidades`],
+                [`atributos`, `Atributos`],
+              ].map(([k, l]) => ia(l, () => ((tab = k), render()), tab === k ? `primary` : `ghost`)),
+            ),
+          );
+          if (tab === `habilidades`) t.body.append(...this.arvore(render));
+          else {
             let gastos = ca.reduce((s, [k]) => s + p.attributes[k], 0);
             t.body.append(
               Z(
@@ -2746,59 +2662,209 @@ var ca = [
                   ),
                 ),
               );
-          } else {
-            t.body.append(...this.habsClasse(sub ?? p.classId, render, (id) => ((sub = id), render())));
           }
         };
       render();
     }
-    // Habilidades de uma classe: os três níveis, os dois encaixes e as quatro habilidades. A classe em uso pode trocar; as outras só se veem.
-    habsClasse(cid, refaz, muda) {
+    // ===== Árvore de habilidades =====
+    // Uma aba por classe do caminho, os encaixes no alto, a grade com os requisitos e, ao lado, a habilidade escolhida.
+    arvore(refaz) {
       let p = this.s.getProfile(),
-        minha = cid === p.classId,
-        nvP = nivelDaClasse(p, cid),
-        nv = nivelClasse(nvP),
-        eq = habsEquipadas(p, cid),
-        l = HABS_CLASSE[cid],
+        via = caminhoDe(p.classId),
+        st = (this.arv ??= {}),
         naCidade = !this.s.inRun(),
-        poe = (id, i) => {
-          let r = this.s.equipaHab(id, i);
-          (r.ok || this.notify(r.message ?? `Não foi possível equipar.`, `warning`), refaz());
+        eq = habsEquipadas(p),
+        livres = pontosLivres(p),
+        muda = (o) => (Object.assign(st, o), refaz()),
+        faz = (r, ok) => (r.ok ? ok && this.notify(ok, `success`) : this.notify(r.message ?? `Não foi possível.`, `warning`), refaz()),
+        aprende = (id, q = 1) => {
+          let r = { ok: !0 };
+          for (let i = 0; i < q && r.ok; i++) ((r = this.s.aprende(id)), i && !r.ok && (r = { ok: !0, fim: !0 }));
+          (r.ok && toca(`nivel`), faz(r));
+        };
+      via.includes(st.aba) || (st.aba = p.classId);
+      let habs = ARVORE[st.aba].habs;
+      habs.some((h) => h.id === st.sel) || (st.sel = habs[0].id);
+      let sel = habs.find((h) => h.id === st.sel),
+        no = (h) => {
+          let nv = nivelHab(p, h.id),
+            max = maxHab(p.classId, h.id),
+            q = travaHab(p, h.id),
+            falta = q?.req, // requisito que ainda não foi cumprido
+            i = eq.indexOf(h.id);
+          return Z(
+            `button`,
+            {
+              class: `ha-no${nv ? ` tem` : ``}${falta ? ` trancada` : ``}${!q && naCidade ? ` pode` : ``}${st.sel === h.id ? ` sel` : ``}${HABS[h.id] ? ` ativa` : ``}${h.req ? ` filha` : ``}${h.req && nivelHab(p, h.req) >= h.reqNv ? ` ligada` : ``}`,
+              style: `grid-column:${h.col + 1};grid-row:${h.lin + 1}`,
+              type: `button`,
+              "aria-label": `${nomeHab(h.id)}, nível ${nv} de ${max}`,
+              onclick: () => muda({ sel: h.id }),
+            },
+            Z(`span`, { class: `hc-ico` }, icoEl(...icoHab(h.id), 32), i >= 0 ? Z(`kbd`, {}, TOQUE ? i + 1 : TECLAS_CLASSE[i]) : ``),
+            Z(`b`, {}, `${nv}/${max}`),
+            Z(`small`, {}, nomeHab(h.id)),
+          );
         };
       return [
-        muda ? Z(`div`, { class: `tabs classes` }, ...tr.map((id) => Z(`button`, { class: `icon-btn${cid === id ? ` on` : ``}`, title: nr[id].name, "aria-label": nr[id].name, type: `button`, onclick: () => muda(id) }, classeIco(id)))) : ``,
         Z(
           `div`,
-          { class: `hc-topo` },
-          Z(`div`, { class: `hc-nivel` }, Z(`strong`, {}, `${nr[cid].name} · nível ${ROMANOS[nv]}`), Z(`small`, {}, nv < 3 ? `Nível ${ROMANOS[nv + 1]} no nível ${NIVEL_CLASSE[nv]} do personagem (está no ${nvP})` : `Todas as habilidades liberadas`), Z(`span`, { class: `hc-marcos` }, ...[1, 2, 3].map((n) => Z(`i`, { class: n <= nv ? `cheio` : `` }, ROMANOS[n])))),
+          { class: `ha-topo` },
+          Z(`div`, { class: `ha-pontos${livres > 0 ? ` tem` : ``}` }, Z(`strong`, {}, `${Math.max(0, livres)}`), Z(`span`, {}, livres === 1 ? `ponto de habilidade` : `pontos de habilidade`)),
           Z(
             `div`,
-            { class: `hc-encaixes` },
-            ...eq.map((id, i) => {
-              let h = l.find((x) => x.id === id);
-              return Z(`div`, { class: `hc-encaixe${h ? `` : ` vazio`}` }, Z(`span`, { class: `hc-ico` }, h ? icoEl(...h.ico, 32) : icoEl(`glyph`, GLYPH.lock, 32), TOQUE ? `` : Z(`kbd`, {}, TECLAS_CLASSE[i])), Z(`small`, {}, h?.nome ?? `Vazio`));
-            }),
+            { class: `ha-encaixes` },
+            ...[0, 1, 2].map((i) =>
+              i < eq.length
+                ? Z(`button`, { class: `ha-encaixe`, type: `button`, "aria-label": eq[i] ? nomeHab(eq[i]) : `Encaixe vazio`, onclick: () => eq[i] && muda({ aba: habsDoCaminho(p.classId).find((h) => h.id === eq[i]).classe, sel: eq[i] }) }, Z(`span`, { class: `hc-ico` }, eq[i] ? icoEl(...icoHab(eq[i]), 32) : ``, Z(`kbd`, {}, TOQUE ? i + 1 : TECLAS_CLASSE[i])))
+                : Z(`span`, { class: `ha-encaixe fechado`, title: `Abre com a 2ª classe` }, Z(`span`, { class: `hc-ico` }, icoEl(`glyph`, GLYPH.lock, 32))),
+            ),
           ),
         ),
         Z(
           `div`,
-          { class: `hc-lista` },
-          ...l.map((h) => {
-            let tem = h.nv <= nv,
-              onde = eq.indexOf(h.id);
-            return Z(
-              `div`,
-              { class: `hc-carta${tem ? `` : ` trancada`}${onde >= 0 ? ` ativa` : ``}` },
-              Z(`span`, { class: `hc-ico` }, icoEl(...h.ico, 32), Z(`b`, {}, ROMANOS[h.nv])),
-              Z(`div`, { class: `hc-txt` }, Z(`strong`, {}, h.nome), Z(`p`, {}, h.txt), Z(`em`, {}, tem ? `Recarga de ${h.cd} s` : `Libera no nível ${ROMANOS[h.nv]} da classe (personagem no ${NIVEL_CLASSE[h.nv - 1]})`)),
-              tem && minha
-                ? Z(`div`, { class: `hc-botoes` }, ...[0, 1].map((i) => Z(`button`, { class: onde === i ? `ativo` : ``, type: `button`, disabled: !naCidade || onde === i, "aria-label": `${h.nome} no encaixe ${TOQUE ? i + 1 : TECLAS_CLASSE[i]}`, onclick: () => poe(h.id, i) }, TOQUE ? `Botão ${i + 1}` : TECLAS_CLASSE[i])))
-                : tem ? `` : icoEl(`glyph`, GLYPH.lock, 32, `hc-tranca`),
-            );
-          }),
+          { class: `ha-abas` },
+          ...via.map((c, i) => Z(`button`, { class: st.aba === c ? `on` : ``, type: `button`, onclick: () => muda({ aba: c, sel: null }) }, Z(`small`, {}, GRAUS[i + 1]), nr[c].name)),
+          ...(filhasDe(p.classId).length ? [Z(`span`, { class: `ha-futura` }, Z(`small`, {}, GRAUS[via.length + 1]), p.profileLevel < NIVEL_GRAU[via.length] ? `Nível ${NIVEL_GRAU[via.length]}` : `Veja a Mestra`)] : []),
         ),
-        Z(`p`, { class: `hc-nota` }, !minha ? `Troque para esta classe para equipar as habilidades dela.` : naCidade ? `Valem na expedição e nos portões. O Vale e o Castelo têm habilidades próprias.` : `As habilidades só se trocam na cidade.`),
+        Z(`div`, { class: `ha-corpo` }, Z(`div`, { class: `ha-grade` }, ...habs.map(no)), this.fichaHab(p, sel, { eq, naCidade, aprende, faz })),
+        naCidade
+          ? Z(
+              `div`,
+              { class: `row row-centro ha-pe` },
+              ia(`Distribuir por mim`, () => faz(this.s.refazHabil(!0), `Pontos distribuídos. Troque o que quiser.`), `ghost`, livres < 1),
+              ia(
+                `Refazer do zero`,
+                async () => (await oa(this.host, `Devolver todos os pontos de habilidade? É de graça, e você distribui de novo como quiser.`)) && faz(this.s.refazHabil(!1), `Pontos devolvidos.`),
+                `danger`,
+                pontosGastos(p) < 1,
+              ),
+            )
+          : Z(`p`, { class: `hc-nota` }, `Os pontos e os encaixes só mudam na cidade.`),
       ];
+    }
+    // A habilidade escolhida: o que faz agora, o que faz no próximo nível, e os botões de aprender e equipar.
+    fichaHab(p, h, { eq, naCidade, aprende, faz }) {
+      let a = HABS[h.id],
+        nv = nivelHab(p, h.id),
+        max = maxHab(p.classId, h.id),
+        q = travaHab(p, h.id),
+        efeito = (n) => (a ? `${n > 1 ? `+${Math.round((potencia(n) - 1) * 100)}% de força, ` : ``}recarga de ${String(+(a.cd * recarga(n)).toFixed(1)).replace(`.`, `,`)} s` : leMods(PASSIVAS[h.id].mods, n)),
+        herdada = max === 10 && a;
+      return Z(
+        `div`,
+        { class: `ha-ficha` },
+        Z(`div`, { class: `ha-nome` }, Z(`span`, { class: `hc-ico` }, icoEl(...icoHab(h.id), 32)), Z(`div`, {}, Z(`strong`, {}, nomeHab(h.id)), Z(`small`, {}, `${a ? `Ativa` : `Passiva`} · nível ${nv} de ${max}`))),
+        a ? Z(`p`, {}, a.txt) : ``,
+        nv ? Z(`p`, { class: `ha-agora` }, Z(`b`, {}, `Agora: `), efeito(nv)) : ``,
+        nv < max ? Z(`p`, { class: `ha-depois` }, Z(`b`, {}, nv ? `Próximo nível: ` : `No nível 1: `), efeito(nv + 1)) : ``,
+        herdada ? Z(`p`, { class: `ha-herda` }, `A sua 3ª classe leva esta habilidade até o nível 10.`) : ``,
+        q?.req ? Z(`p`, { class: `ha-falta` }, `Pede ${nomeHab(q.req)} no nível ${q.nv}.`) : ``,
+        naCidade
+          ? Z(
+              `div`,
+              { class: `ha-botoes` },
+              nv < max ? Z(`button`, { class: `btn btn-primary`, type: `button`, disabled: q !== null, onclick: () => aprende(h.id) }, nv ? `Subir para ${nv + 1}` : `Aprender`) : ``,
+              max - nv > 1 ? Z(`button`, { class: `btn btn-ghost`, type: `button`, disabled: q !== null || pontosLivres(p) < 2, onclick: () => aprende(h.id, max - nv) }, `Subir tudo`) : ``,
+            )
+          : ``,
+        naCidade && a && nv
+          ? Z(
+              `div`,
+              { class: `ha-equipa` },
+              Z(`span`, {}, `Usar em`),
+              ...eq.map((id, i) => Z(`button`, { class: id === h.id ? `ativo` : ``, type: `button`, disabled: id === h.id, "aria-label": `${a.nome} no encaixe ${TOQUE ? i + 1 : TECLAS_CLASSE[i]}`, onclick: () => faz(this.s.equipaHab(h.id, i)) }, TOQUE ? `${i + 1}` : TECLAS_CLASSE[i])),
+            )
+          : ``,
+      );
+    }
+    // ===== Mestra das Classes =====
+    // A linhagem inteira de um lado, a classe escolhida do outro. É aqui que se vira 2ª e 3ª classe e que se troca de caminho.
+    showMestra(e) {
+      let t = this.open(`Mestra das Classes`, { wide: !0, onClose: e }),
+        p = this.s.getProfile(),
+        prox = opcoes(p),
+        raiz = raizDe(p.classId),
+        sel = prox.find((o) => o.id === p.prova?.classe)?.id ?? (prox.length === 1 ? prox[0].id : p.classId),
+        feito = (id, r, titulo) => {
+          if (!r.ok) return this.notify(r.message ?? `Não foi possível.`, `warning`);
+          t.close();
+          celebra(this.host, { titulo, classes: [id], genero: p.gender[0], txt: nr[id].description, habs: ARVORE[id].habs.map((h) => h.id), botao: `Continuar` });
+        },
+        render = () => {
+          p = this.s.getProfile();
+          prox = opcoes(p);
+          let g = p.gender[0],
+            via = caminhoDe(p.classId),
+            troca = trocasLivres(p),
+            carta = (id) => {
+              let o = prox.find((x) => x.id === id),
+                estado = id === p.classId ? `Você` : via.includes(id) ? `Já trilhada` : o ? (o.falta === `nivel` ? `Nível ${o.nivel}` : o.falta === `prova` ? (p.prova?.classe === id ? `Selos: ${selosDaProva(p.prova)} de 3` : `Prova`) : `Disponível`) : troca.includes(id) ? `Pode trocar` : `Nível ${NIVEL_GRAU[grauDe(id) - 1]}`,
+                aberta = via.includes(id) || troca.includes(id) || (o && o.falta !== `nivel`);
+              return Z(
+                `button`,
+                { class: `mc-carta${id === sel ? ` sel` : ``}${id === p.classId ? ` atual` : ``}${via.includes(id) ? ` via` : ``}${aberta ? `` : ` longe`}${o && !o.falta ? ` pronta` : ``}`, type: `button`, onclick: () => ((sel = id), render()) },
+                heroEl(id, g, 1),
+                Z(`strong`, {}, nr[id].name),
+                Z(`small`, {}, estado),
+              );
+            },
+            ramos = filhasDe(raiz);
+          t.body.replaceChildren(
+            Z(`div`, { class: `ha-abas` }, ...INICIAIS.map((c) => Z(`button`, { class: raiz === c ? `on` : ``, type: `button`, onclick: () => ((raiz = c), (sel = via.includes(c) ? p.classId : c), render()) }, Z(`small`, {}, `Linhagem`), nr[c].name))),
+            Z(
+              `div`,
+              { class: `mc-corpo` },
+              Z(`div`, { class: `mc-arvore` }, Z(`div`, { class: `mc-raiz` }, carta(raiz)), ...ramos.map((c) => Z(`div`, { class: `mc-ramo` }, carta(c), carta(filhasDe(c)[0])))),
+              this.fichaClasse(p, sel, { prox, troca, feito, render }),
+            ),
+          );
+        };
+      render();
+    }
+    fichaClasse(p, id, { prox, troca, feito, render }) {
+      let c = nr[id],
+        o = prox.find((x) => x.id === id),
+        prova = PROVAS[id],
+        dela = p.prova?.classe === id,
+        partes = [];
+      if (o?.falta === `nivel`) partes.push(Z(`p`, { class: `ha-falta` }, `Volte no nível ${o.nivel}. Você está no ${p.profileLevel}.`));
+      else if (o?.falta === `prova`) {
+        partes.push(Z(`h3`, {}, prova.titulo), Z(`p`, { class: `mc-fala` }, `“${prova.fala}”`));
+        partes.push(
+          Z(
+            `div`,
+            { class: `mc-selos` },
+            ...[
+              [`horda`, `Expedição: vença a horda ${prova.horda}`],
+              [`vale`, `Vale das Runas: ${prova.vale[2]} guarda o selo em ${prova.vale[3]}`],
+              [`castelo`, `Castelo Carmesim: ${prova.castelo[1]} guarda o selo em ${prova.castelo[2]}`],
+            ].map(([k, txt]) => {
+              let tem = dela && p.prova[k];
+              return Z(`div`, { class: `mc-selo${tem ? ` tem` : ``}` }, icoEl(...SELOS[k].ico, 32), Z(`span`, {}, Z(`strong`, {}, SELOS[k].nome), Z(`small`, {}, tem ? `Conquistado` : txt)));
+            }),
+          ),
+        );
+        dela || partes.push(ia(`Aceitar a prova`, () => ((r) => (r.ok ? (this.notify(`Prova aceita. Os três selos podem vir em qualquer ordem.`, `success`), render()) : this.notify(r.message, `warning`)))(this.s.comecaProva(id)), `primary`));
+      } else if (o) partes.push(ia(`Virar ${c.name}`, () => feito(id, this.s.evolui(id), grauDe(id) === 3 ? `Você alcançou a 3ª classe` : `Você agora é da 2ª classe`), `primary`));
+      else if (troca.includes(id)) {
+        partes.push(
+          Z(`p`, {}, raizDe(id) === raizDe(p.classId) ? `Você mantém o nível. Os pontos das habilidades que não servem mais ficam guardados para quando voltar.` : `Você mantém o nível. Os atributos voltam para distribuir de novo, e a arma antiga vai para a mochila.`),
+          ia(`Trocar para ${c.name}`, async () => (await oa(this.host, `Trocar de ${nr[p.classId].name} para ${c.name}?`)) && feito(id, this.s.trocaClasse(id), `Você agora é ${c.name}`), `primary`),
+        );
+      } else if (id !== p.classId && !caminhoDe(p.classId).includes(id)) {
+        let outra = raizDe(id) !== raizDe(p.classId);
+        partes.push(Z(`p`, { class: `ha-falta` }, outra ? `Outra linhagem: termine a história do Castelo Carmesim para poder trocar.` : grauDe(id) > grauDe(p.classId) ? `Primeiro siga o caminho até ${nr[MAE[id]].name}.` : `Outro caminho: termine a história do Vale das Runas para poder trocar.`));
+      }
+      return Z(
+        `div`,
+        { class: `mc-ficha` },
+        Z(`div`, { class: `mc-topo` }, heroEl(id, p.gender[0], 1.5), Z(`div`, { class: `mc-nome` }, Z(`small`, {}, GRAUS[grauDe(id)]), Z(`strong`, {}, c.name))),
+        Z(`p`, {}, c.description),
+        Z(`p`, { class: `ha-agora` }, Z(`b`, {}, `${c.passive.name}: `), c.passive.description),
+        Z(`div`, { class: `mc-habs` }, ...ARVORE[id].habs.filter((h) => HABS[h.id]).map((h) => ligaDica(Z(`span`, { class: `hc-ico` }, icoEl(...icoHab(h.id), 32)), (tip) => tip.replaceChildren(Z(`b`, {}, nomeHab(h.id)), Z(`div`, {}, HABS[h.id].txt))))),
+        ...partes,
+      );
     }
     showInventory(e) {
       let t = this.open(`Inventário`, { wide: !0, onClose: e }),
@@ -2922,9 +2988,9 @@ var ca = [
               ),
             );
           } else if (tab === `skills`) {
-            t.body.append(...this.habsClasse(p.classId, n));
+            t.body.append(...this.arvore(n));
           } else if (tab === `souls`) {
-            let bag = Array.isArray(p.soulBag) ? p.soulBag : Array.from({ length: 30 }, () => null),
+            let bag = Array.isArray(p.soulBag) ? p.soulBag : Array.from({ length: ALMAS_GUARDADAS }, () => null),
               eqs = Array.isArray(p.soulEquipped) ? p.soulEquipped : Array.from({ length: 5 }, () => null),
               run = (r) => {
                 r.ok || this.notify(r.message ?? `Falhou.`, `warning`);
@@ -2958,11 +3024,12 @@ var ca = [
             t.body.append(Z(`ul`, { class: `efeitos` }, ...(efeitos.length ? efeitos.map((a) => Z(`li`, {}, Z(`strong`, {}, a.name), ` ${a.txt(soma[a.id])}`)) : [Z(`li`, {}, `Equipe almas de chefe para ganhar os efeitos delas na expedição.`)])));
             t.body.append(Z(`h3`, {}, `Almas guardadas`));
             let store = Z(`div`, { class: `bag-grid shop-area cols-10` });
-            bag.forEach((s, i) => {
-              let box = Z(`div`, { class: `slot slot-bare cell${s ? ` rar-${s.rarity}` : ` slot-empty`}` });
+            pilhasDeAlma(bag).forEach(({ s, l }) => {
+              let i = l?.at(-1),
+                box = Z(`div`, { class: `slot slot-bare cell${s ? ` rar-${s.rarity}` : ` slot-empty`}` });
               if (s) {
                 attachSoulTip(box, s);
-                box.append(soulIconEl(s));
+                box.append(soulIconEl(s), l.length > 1 ? Z(`small`, { class: `qty` }, `${l.length}`) : ``);
                 ligaAcoes(box, soulNome(s), () => run(this.s.equipSoul(i)), () => [
                     { label: `Equipar`, fn: () => run(this.s.equipSoul(i)) },
                     {
@@ -3001,8 +3068,8 @@ var ca = [
                   menu: () => [
                     this.canEquip(d) && { label: `Equipar`, fn: equip },
                     { label: `Guardar no banco`, fn: () => run(this.s.moveToBank(it.itemId, it.quantity), `Falhou.`) },
-                    this.sellOption(it, `bag`, n),
-                    this.dropOption(it, n),
+                    ...this.sellOption(it, `bag`, n),
+                    ...this.dropOption(it, n),
                   ],
                 }),
               );
@@ -3015,38 +3082,42 @@ var ca = [
     canEquip(d) {
       return !!d.slot && serveNaClasse(d, this.s.getProfile().classId);
     }
-    confirmDrop(id) {
-      let run = this.s.inRun();
-      return ocMini(this.host, run ? `Largar ${ta(id)} no chão?` : `Descartar ${ta(id)} para sempre?`, run ? `Largar` : `Descartar`);
+    confirmDrop(id, n = 1) {
+      let run = this.s.inRun(),
+        nome = `${ta(id)}${n > 1 ? ` ×${n}` : ``}`;
+      return ocMini(this.host, run ? `Largar ${nome} no chão?` : `Descartar ${nome} para sempre?`, run ? `Largar` : `Descartar`);
     }
-    dropItem(it) {
-      let r = this.s.drop(it.itemId, it.quantity);
-      this.notify(r.ok ? `${ta(it.itemId)} ${this.s.inRun() ? `largado no chão` : `descartado`}.` : (r.message ?? `Falhou.`), r.ok ? `success` : `warning`);
+    dropItem(it, n = it.quantity) {
+      let r = this.s.drop(it.itemId, n);
+      this.notify(r.ok ? `${ta(it.itemId)}${n > 1 ? ` ×${n}` : ``} ${this.s.inRun() ? `largado no chão` : `descartado`}.` : (r.message ?? `Falhou.`), r.ok ? `success` : `warning`);
+    }
+    // Numa pilha dá para agir em um só ou em todos.
+    quantias(it) {
+      return it.quantity > 1 ? [1, it.quantity] : [1];
     }
     dropOption(it, done) {
-      return {
-        label: `Descartar`,
+      return this.quantias(it).map((n) => ({
+        label: n > 1 ? `Descartar todos (${n})` : it.quantity > 1 ? `Descartar 1` : `Descartar`,
         color: `#ff5c5c`,
         fn: async () => {
-          if (!(await this.confirmDrop(it.itemId))) return;
-          this.dropItem(it);
+          if (!(await this.confirmDrop(it.itemId, n))) return;
+          this.dropItem(it, n);
           done();
         },
-      };
+      }));
     }
     sellOption(it, from, done) {
       let v = sellValue(it.itemId);
-      return (
-        v > 0 && {
-          label: `Vender${it.quantity > 1 ? ` ×${it.quantity}` : ``} (${numero(v * it.quantity)} moedas)`,
-          color: `#f2c12e`,
-          fn: async () => {
-            if (ea[it.itemId].unique && !(await ocMini(this.host, `${ta(it.itemId)} é único e não volta. Vender?`, `Vender`))) return;
-            let r = this.s.sell(it.itemId, it.quantity, from);
-            (r.ok || this.notify(r.message ?? `Não foi possível vender.`, `warning`), done());
-          },
-        }
-      );
+      if (!(v > 0)) return [];
+      return this.quantias(it).map((n) => ({
+        label: `Vender${n > 1 ? ` todos (${n})` : it.quantity > 1 ? ` 1` : ``}: ${numero(v * n)} moedas`,
+        color: `#f2c12e`,
+        fn: async () => {
+          if (ea[it.itemId].unique && !(await ocMini(this.host, `${ta(it.itemId)} é único e não volta. Vender?`, `Vender`))) return;
+          let r = this.s.sell(it.itemId, n, from);
+          (r.ok || this.notify(r.message ?? `Não foi possível vender.`, `warning`), done());
+        },
+      }));
     }
     showBank(e) {
       let t = this.open(`Banco`, { wide: !0, onClose: e }),
@@ -3077,7 +3148,7 @@ var ca = [
                 menu: () => [
                   { label: `Retirar`, fn: take },
                   this.canEquip(ea[it.itemId]) && { label: `Equipar`, fn: () => run(this.s.equip(it.itemId), `Não é possível equipar.`) },
-                  this.sellOption(it, `bank`, n),
+                  ...this.sellOption(it, `bank`, n),
                 ],
               }),
             );
@@ -3092,7 +3163,7 @@ var ca = [
             bag.append(
               itemBox(it, {
                 click: put,
-                menu: () => [{ label: `Guardar`, fn: put }, this.sellOption(it, `bag`, n), this.dropOption(it, n)],
+                menu: () => [{ label: `Guardar`, fn: put }, ...this.sellOption(it, `bag`, n), ...this.dropOption(it, n)],
               }),
             );
           }
@@ -3234,9 +3305,15 @@ var ca = [
             (attachSoulTip(sai, f), sai.append(soulIconEl(f)), sai.classList.add(`rar-${f.rarity}`));
           } else sai.classList.add(`slot-empty`);
           let grade = Z(`div`, { class: `bag-grid shop-area cols-10` });
-          bag.forEach((s, i) => {
-            let box = Z(`div`, { class: `slot slot-bare cell${s ? ` rar-${s.rarity}` : ` slot-empty`}${sel.includes(i) ? ` escolhida` : ``}${s && nivel && soulLevel(s) !== nivel ? ` off` : ``}` });
-            s && (attachSoulTip(box, s), box.append(soulIconEl(s)), box.addEventListener(`click`, () => alterna(i)));
+          pilhasDeAlma(bag).forEach(({ s, l }) => {
+            // cada toque põe mais uma da pilha; com todas postas, tira a última
+            let postas = l?.filter((i) => sel.includes(i)) ?? [],
+              i = l?.find((x) => !sel.includes(x)),
+              box = Z(`div`, { class: `slot slot-bare cell${s ? ` rar-${s.rarity}` : ` slot-empty`}${postas.length ? ` escolhida` : ``}${s && nivel && soulLevel(s) !== nivel ? ` off` : ``}` });
+            s &&
+              (attachSoulTip(box, s),
+              box.append(soulIconEl(s), l.length > 1 ? Z(`small`, { class: `qty` }, `${postas.length ? `${postas.length}/` : ``}${l.length}`) : ``),
+              box.addEventListener(`click`, () => alterna(i === undefined || (postas.length && sel.length === 3) ? postas.at(-1) : i)));
             grade.append(box);
           });
           t.body.replaceChildren(
@@ -3272,14 +3349,14 @@ var ca = [
         step2 = (gender) => {
           (b.replaceChildren(), b.append(Z(`p`, {}, `Escolha a classe inicial:`)));
           let list = Z(`div`, { class: `option-list` });
-          for (let id of CLASSES_INICIAIS) {
+          for (let id of INICIAIS) {
             let c = nr[id];
             list.append(
               Z(
                 `button`,
                 { class: `btn option com-figura`, type: `button`, onclick: () => (panel.close(), done({ gender: gender, classId: id })) },
                 heroEl(id, gender[0], 1.5),
-                Z(`span`, {}, Z(`strong`, {}, c.name), c.description),
+                Z(`span`, {}, Z(`strong`, {}, c.name), c.description, Z(`small`, { class: `abre` }, `Depois: ${filhasDe(id).map((x) => nr[x].name).join(` ou `)}`)),
               ),
             );
           }
@@ -3338,7 +3415,7 @@ var ca = [
       e.close();
     }
   },
-  to = { base: 150, growth: 90, pot: 1.35 },
+  to = { base: 140, growth: 75, pot: 1.35 },
   no = { attribute: 1, skill: 0 },
   io = [`strength`, `agility`, `intellect`, `vitality`],
   ao = {
@@ -3550,52 +3627,47 @@ var ss = {
   INSUFFICIENT_POINTS: `INSUFFICIENT_POINTS`,
   INSUFFICIENT_GOLD: `INSUFFICIENT_GOLD`,
 };
-function swapProgress(o, e) {
-  let pk = (x) => ({
-      profileLevel: x.profileLevel,
-      profileXp: x.profileXp,
-      unspentAttributePoints: x.unspentAttributePoints,
-      unspentSkillPoints: x.unspentSkillPoints,
-      attributes: { ...x.attributes },
-      unlockedSkills: { ...x.unlockedSkills },
-    }),
-    saved = { ...(o.classProgress || {}), [o.classId]: pk(o) },
-    nx = saved[e] || {
-      profileLevel: 1,
-      profileXp: 0,
-      unspentAttributePoints: 0,
-      unspentSkillPoints: 0,
-      attributes: { strength: 0, agility: 0, intellect: 0, vitality: 0 },
-      unlockedSkills: {},
-    };
-  return {
-    ...nx,
-    attributes: { ...nx.attributes },
-    unlockedSkills: { ...nx.unlockedSkills },
-    classProgress: saved,
-  };
-}
 // ===== Habilidades de classe =====
-// As quatro de cada classe, na ordem em que se liberam. `nv` = nível da classe (I, II ou III).
-const HABS_CLASSE = Object.fromEntries(
-  tr.map((c) => {
-    let da = (a, ico) => ({ id: a.id, nv: 1, nome: a.name, txt: a.description, cd: a.cooldownSeconds, ico, base: a });
-    return [c, [da(nr[c].activeAbility, CLASS_HAB[c]), ...(nr[c].segunda ? [da(nr[c].segunda, [`habil`, 7])] : []), ...HABS_NOVAS[c]]];
-  }),
-);
-const ROMANOS = [``, `I`, `II`, `III`],
-  TECLAS_CLASSE = [`Q`, `X`];
-// O que está nos encaixes Q e X, já sem repetidas nem trancadas. Encaixe sem escolha fica com a primeira livre.
-function habsEquipadas(p, cls = p.classId) {
-  let nv = nivelClasse(nivelDaClasse(p, cls)),
-    livres = HABS_CLASSE[cls].filter((h) => h.nv <= nv).map((h) => h.id),
-    q = (Array.isArray(p.habsClasse?.[cls]) ? p.habsClasse[cls] : []).slice(0, 2).map((id) => (livres.includes(id) ? id : null));
-  q[1] === q[0] && (q[1] = null);
-  for (let i = 0; i < 2; i++) q[i] ??= livres.find((id) => !q.includes(id)) ?? null;
+const nomeHab = (id) => HABS[id]?.nome ?? PASSIVAS[id].nome,
+  icoHab = (id) => HABS[id]?.ico ?? PASSIVAS[id].ico;
+// Todas as ativas, por id. Quem aprende cada uma está em `ARVORE` (classes.js).
+const HABS = Object.fromEntries([...Object.values(HABS_BASE).map((a) => ({ id: a.id, nome: a.name, txt: a.description, cd: a.cooldownSeconds, ico: a.ico, base: a })), ...HABS_NOVAS].map((h) => [h.id, h]));
+const ativasDe = (c) => habsDoCaminho(c).filter((h) => HABS[h.id]).map((h) => h.id),
+  TECLAS_CLASSE = [`Q`, `X`, `C`],
+  // o terceiro encaixe vem com a 2ª classe
+  vagasHab = (p) => (grauDe(p.classId) > 1 ? 3 : 2);
+// O que está nos encaixes Q, X e C, já sem repetidas nem o que não foi aprendido. Encaixe sem escolha fica com a primeira aprendida.
+function habsEquipadas(p) {
+  let sabe = ativasDe(p.classId).filter((id) => nivelHab(p, id) > 0),
+    n = vagasHab(p),
+    q = Array.from({ length: n }, (_, i) => (sabe.includes(p.encaixes?.[i]) ? p.encaixes[i] : null)).map((id, i, l) => (l.indexOf(id) === i ? id : null));
+  for (let i = 0; i < n; i++) q[i] ??= sabe.find((id) => !q.includes(id)) ?? null;
   return q;
 }
-// Cada classe tem o próprio nível de personagem; o das que não estão em uso fica em `classProgress`.
-const nivelDaClasse = (p, cls) => (cls === p.classId ? p.profileLevel : p.classProgress?.[cls]?.profileLevel ?? 1);
+// Nível de cada ativa do caminho, para a simulação.
+const niveisHab = (p) => Object.fromEntries(ativasDe(p.classId).map((id) => [id, Math.max(1, nivelHab(p, id))]));
+// Classes para as quais dá para mudar sem perder nada: o outro caminho da linhagem (depois do Vale) e as outras linhagens (depois do Castelo).
+// Quem veio de um jogo salvo antigo tem uma escolha livre (`p.livre`).
+function trocasLivres(p) {
+  let g = grauDe(p.classId),
+    r = raizDe(p.classId);
+  return CLASSES.filter((c) => c !== p.classId && grauDe(c) === g && (p.livre || historiaFeita(p, raizDe(c) === r ? `vale` : `castelo`)));
+}
+const SELOS = {
+  horda: { nome: `Selo da Batalha`, ico: [`sword`, 3] },
+  vale: { nome: `Selo das Runas`, ico: [`glyph`, 9] },
+  castelo: { nome: `Selo de Sangue`, ico: [`glyph`, 8] },
+};
+// O que cada história liberta, para a tela de festa.
+function premioHistoria(p, k) {
+  let r = raizDe(p.classId),
+    g = grauDe(p.classId);
+  if (k === `vale`)
+    return g === 1
+      ? { titulo: `Dois caminhos se abriram`, classes: filhasDe(p.classId), txt: `As duas segundas classes da sua linhagem são suas. Escolha uma no nível ${NIVEL_GRAU[1]} com a Mestra das Classes e troque pela outra quando quiser.` }
+      : { titulo: `Você liberou uma nova classe`, classes: [irmaDe(p.classId)], txt: `O outro caminho da sua linhagem também é seu. Na cidade, a Mestra das Classes troca um pelo outro quando você quiser, sem perder nível.` };
+  return { titulo: `Você liberou novas classes`, classes: CLASSES.filter((c) => raizDe(c) !== r && grauDe(c) === g), txt: `As outras linhagens agora também são suas. Na cidade, a Mestra das Classes muda você de uma para outra quando quiser, sem perder nível.` };
+}
 var nc = class {
     ports;
     constructor(e) {
@@ -3617,57 +3689,94 @@ var nc = class {
         vitality: e.attributes.vitality + t.vitality,
       };
     }
-    changeClass(e, free) {
-      let t = this.requireCity();
-      if (!t.ok) return t;
-      if (tr.includes(e) && !classeLivre(this.ports.store.getProfile(), e)) return os(`LOCKED`, `${nr[e].name} ainda não foi liberado: ${nr[e].onde}.`);
-      if (!free && this.ports.tickets.count() < 1)
-        return os(`NO_TICKET`, `Você precisa de um Ticket de Troca de Classe.`);
+    // Muda a classe e, se a arma for de outra linhagem, guarda a que estava em uso e dá a inicial da nova.
+    mudaPara(e, extra = {}) {
       if (!tr.includes(e)) return os(ss.UNKNOWN_CLASS, `Classe desconhecida: ${e}`);
-      let n = this.ports.store.getProfile();
-      if (n.classId === e) return as({ classId: e, movedWeapon: null });
-      let r = nr[e],
+      let p = this.ports.store.getProfile(),
         i = null,
-        a = n.equipment.weapon;
-      if (a !== null && this.ports.items.getWeaponType(a.itemId) !== r.weaponType) {
-        let e = this.ports.inventory.unequip(`weapon`);
-        if (!e.ok) return os(e.code, e.message);
-        i = e.value.destination;
+        a = p.equipment.weapon;
+      if (p.classId === e) return as({ classId: e, movedWeapon: null });
+      if (a !== null && this.ports.items.getWeaponType(a.itemId) !== nr[e].weaponType) {
+        let t = this.ports.inventory.unequip(`weapon`);
+        if (!t.ok) return os(t.code, t.message);
+        i = t.value.destination;
       }
       if (this.ports.store.getProfile().equipment.weapon === null) {
-        let e = this.ports.inventory.grantAndEquip(r.baseWeaponItemId);
-        if (!e.ok) return os(e.code, e.message);
+        let t = this.ports.inventory.grantAndEquip(nr[e].baseWeaponItemId);
+        if (!t.ok) return os(t.code, t.message);
       }
-      if (!free) {
-        let sp = this.ports.tickets.spend();
-        if (!sp.ok) return os(`NO_TICKET`, `Você precisa de um Ticket de Troca de Classe.`);
-      }
-      let o = this.ports.store.getProfile();
-      return (
-        this.ports.store.setProfile({ ...o, ...swapProgress(o, e), classId: e }),
-        this.ports.events.emit(`class:changed`, { classId: e }),
-        as({ classId: e, movedWeapon: i })
-      );
+      let o = { ...this.ports.store.getProfile(), ...extra, classId: e };
+      // outra linhagem usa outros atributos: os pontos voltam
+      if (raizDe(e) !== raizDe(p.classId)) ((o.unspentAttributePoints += io.reduce((n, k) => n + o.attributes[k], 0)), (o.attributes = Object.fromEntries(io.map((k) => [k, 0]))));
+      o.habil = arrumaHabil(o);
+      this.ports.store.setProfile(o);
+      this.ports.events.emit(`class:changed`, { classId: e });
+      return as({ classId: e, movedWeapon: i });
     }
-    // Põe a habilidade `id` no encaixe `i` (0 = Q, 1 = X). Se ela já estava no outro, as duas trocam de lugar.
+    // Sobe para a 2ª ou a 3ª classe.
+    evolui(id) {
+      let t = this.requireCity(),
+        p = this.ports.store.getProfile(),
+        o = opcoes(p).find((x) => x.id === id);
+      if (!t.ok) return t;
+      if (!o) return os(`WRONG_PATH`, `${nr[id]?.name ?? id} não vem da sua classe.`);
+      if (o.falta) return os(`LOCKED`, o.falta === `nivel` ? `${nr[id].name} pede o nível ${o.nivel}.` : `Termine antes a Prova de Ascensão.`);
+      return this.mudaPara(id, { prova: null, livre: 0 });
+    }
+    // Troca por outra classe do mesmo grau. Uma prova em andamento continua, com os selos já ganhos.
+    troca(id) {
+      let t = this.requireCity(),
+        p = this.ports.store.getProfile();
+      if (!t.ok) return t;
+      if (!trocasLivres(p).includes(id)) return os(`LOCKED`, `${nr[id]?.name ?? id} ainda não foi liberada para você.`);
+      let nova = filhasDe(id)[0];
+      return this.mudaPara(id, { livre: historiaFeita(p, raizDe(id) === raizDe(p.classId) ? `vale` : `castelo`) ? p.livre : 0, prova: p.prova && grauDe(id) === 2 ? { ...p.prova, classe: nova } : null });
+    }
+    comecaProva(id) {
+      let p = this.ports.store.getProfile(),
+        o = opcoes(p).find((x) => x.id === id);
+      if (!o || grauDe(id) !== 3) return os(`WRONG_PATH`, `Esta prova não é da sua classe.`);
+      if (o.falta === `nivel`) return os(`LOCKED`, `A Prova de Ascensão pede o nível ${o.nivel}.`);
+      if (p.prova?.classe === id) return as(void 0);
+      this.ports.store.setProfile({ ...p, prova: { classe: id, horda: 0, vale: 0, castelo: 0 } });
+      return as(void 0);
+    }
+    // Pontos de habilidade: gastam-se e se devolvem na cidade, de graça.
+    aprende(id) {
+      let t = this.requireCity(),
+        p = this.ports.store.getProfile(),
+        q = travaHab(p, id);
+      if (!t.ok) return t;
+      if (q) return os(`LOCKED`, typeof q == `string` ? q : `Pede ${nomeHab(q.req)} no nível ${q.nv}.`);
+      return (this.ports.store.setProfile({ ...p, habil: { ...p.habil, [id]: nivelHab(p, id) + 1 } }), as(void 0));
+    }
+    refazHabil(sugere) {
+      let t = this.requireCity(),
+        p = this.ports.store.getProfile();
+      if (!t.ok) return t;
+      let h = { ...p.habil };
+      if (sugere) h = distribui(p);
+      else for (let { id } of habsDoCaminho(p.classId)) delete h[id];
+      return (this.ports.store.setProfile({ ...p, habil: h }), as(void 0));
+    }
+    // Põe a habilidade `id` no encaixe `i` (0 = Q, 1 = X, 2 = C). Se ela já estava em outro, as duas trocam de lugar.
     equipaHab(id, i) {
       let t = this.requireCity();
       if (!t.ok) return t;
       let p = this.ports.store.getProfile(),
-        h = HABS_CLASSE[p.classId].find((x) => x.id === id);
-      if (!h || (i !== 0 && i !== 1)) return os(ss.UNKNOWN_SKILL, `Habilidade desconhecida: ${id}`);
-      if (h.nv > nivelClasse(p.profileLevel)) return os(`LOCKED`, `${h.nome} se libera no nível ${ROMANOS[h.nv]} da classe.`);
-      let q = habsEquipadas(p);
-      q[1 - i] === id && (q[1 - i] = q[i]);
+        q = habsEquipadas(p);
+      if (!HABS[id] || !ativasDe(p.classId).includes(id) || !(i in q)) return os(ss.UNKNOWN_SKILL, `Habilidade desconhecida: ${id}`);
+      if (nivelHab(p, id) < 1) return os(`LOCKED`, `Aprenda ${HABS[id].nome} antes de equipar.`);
+      let j = q.indexOf(id);
+      j >= 0 && (q[j] = q[i]);
       q[i] = id;
-      this.ports.store.setProfile({ ...p, habsClasse: { ...p.habsClasse, [p.classId]: q } });
+      this.ports.store.setProfile({ ...p, encaixes: q });
       return as(q);
     }
     getActiveModifiers() {
       let e = this.ports.store.getProfile(),
-        t = cresce(e.classId, e.profileLevel - 1, { ...rr }),
-        n = nr[e.classId].passive.modifiers;
-      for (let e of Object.keys(n)) t[e] += n[e] ?? 0;
+        t = somaPassivas(e, { ...rr });
+      for (let [k, v] of Object.entries(nr[e.classId].passive.modifiers)) t[k] += v;
       return t;
     }
     requireCity() {
@@ -3717,7 +3826,7 @@ function dc(e, t) {
   for (let r of e) r && r.itemId === t && (n += r.quantity);
   return n;
 }
-// Banco: material empilha até o limite; equipamento ocupa uma célula por peça.
+// Banco: itens iguais ficam na mesma pilha.
 function el(e, t, n) {
   let max = ea[t]?.stackMax ?? 99,
     left = n;
@@ -3892,10 +4001,6 @@ var al = class {
       if (dc(this.state.bag, e) < t) return Q(`INSUFFICIENT_QUANTITY`, `Quantidade insuficiente na mochila`);
       let n = nl(this.state.bag);
       return (uc(n, e, t), (this.state.bag = n), sc(void 0));
-    }
-    consumeTicket() {
-      let r = this.removeItem(`material_class_ticket`, 1);
-      return r.ok ? r : this.removeFromBank(`material_class_ticket`, 1);
     }
     equip(e, target) {
       let t = this.getItemDef(e);
@@ -4324,6 +4429,8 @@ var rd = () => ({ ok: !0, value: void 0 }),
       switch (e.kind) {
         case `trainer`:
           return this.openPanel((e) => this.deps.classes.openTrainer(e));
+        case `mestra`:
+          return this.openPanel((e) => this.deps.classes.openMestra(e));
         case `shop`:
           return this.openPanel((e) => this.deps.economy.openShop(e));
         case `bank`:
@@ -4427,14 +4534,24 @@ var rd = () => ({ ok: !0, value: void 0 }),
       projectileRadius: 6,
       color: 6543103,
     },
-    // `onda` = a cada quantos golpes sai a onda sagrada
-    templar: { id: `longsword`, classId: `templar`, name: `Espada`, kind: `arc`, damage: 19, cooldown: 0.62, range: 98, arcHalfAngle: 1.15, projectileSpeed: 0, projectileRadius: 0, color: 0xffe08a, onda: 3 },
-    // `tiros` sementes por disparo, cada uma com `parte` do dano
-    druid: { id: `staff`, classId: `druid`, name: `Cajado`, kind: `bolt`, damage: 15, cooldown: 0.62, range: 350, arcHalfAngle: 0, projectileSpeed: 300, projectileRadius: 6, color: 0x8fe070, tiros: 3, parte: 0.44, persegue: 4.5 },
-    // lança: a mesma linha reta da corrente, mais curta e mais larga
-    paladin: { id: `longsword`, classId: `paladin`, name: `Lança`, kind: `lash`, damage: 18, cooldown: 0.66, range: 138, arcHalfAngle: 0, projectileSpeed: 0, projectileRadius: 0, color: 0xcfe0ff, largura: 34, lanca: !0 },
-    // corrente: linha reta de `largura`, com a ponta mais forte
-    hunter: { id: `scythe`, classId: `hunter`, name: `Corrente`, kind: `lash`, damage: 19, cooldown: 0.66, range: 178, arcHalfAngle: 0, projectileSpeed: 0, projectileRadius: 0, color: 0xff9a6a, largura: 26 },
+    // Armas da 2ª e da 3ª classe. `onda` = a cada quantos golpes sai a onda sagrada; `tiros` por disparo, cada um com `parte` do dano;
+    // `lash` = linha reta de `largura`, com a ponta mais forte (`lanca` só muda o desenho).
+    ...Object.fromEntries(
+      Object.entries({
+        paladin: { name: `Lança`, kind: `lash`, damage: 19, cooldown: 0.64, range: 138, color: 0xcfe0ff, largura: 34, lanca: !0 },
+        templar: { name: `Espada`, kind: `arc`, damage: 20, cooldown: 0.61, range: 98, arcHalfAngle: 1.15, color: 0xffe08a, onda: 3 },
+        hunter: { name: `Corrente`, kind: `lash`, damage: 20, cooldown: 0.64, range: 178, color: 0xff9a6a, largura: 27 },
+        necromancer: { name: `Foice`, kind: `sweep`, damage: 17, cooldown: 0.78, range: 98, color: 0x5fe8dc },
+        druid: { name: `Cajado`, kind: `bolt`, damage: 15.5, cooldown: 0.61, range: 350, projectileSpeed: 300, projectileRadius: 6, color: 0x8fe070, tiros: 3, parte: 0.44, persegue: 4.5 },
+        elementalist: { name: `Cajado`, kind: `bolt`, damage: 16.5, cooldown: 0.52, range: 385, projectileSpeed: 370, projectileRadius: 7, color: 0xff9a4a },
+        royal: { name: `Lança`, kind: `lash`, damage: 21, cooldown: 0.62, range: 150, color: 0xdfeaff, largura: 40, lanca: !0 },
+        marshal: { name: `Espada`, kind: `arc`, damage: 21, cooldown: 0.6, range: 104, arcHalfAngle: 1.25, color: 0xffe08a, onda: 2 },
+        executioner: { name: `Corrente`, kind: `lash`, damage: 22, cooldown: 0.61, range: 196, color: 0xff6a5a, largura: 31 },
+        deathlord: { name: `Foice`, kind: `sweep`, damage: 19, cooldown: 0.75, range: 112, color: 0x8fdc4a },
+        archdruid: { name: `Cajado`, kind: `bolt`, damage: 16.5, cooldown: 0.6, range: 365, projectileSpeed: 310, projectileRadius: 7, color: 0xb8f070, tiros: 4, parte: 0.42, persegue: 5 },
+        archmage: { name: `Cajado`, kind: `bolt`, damage: 17.5, cooldown: 0.51, range: 400, projectileSpeed: 390, projectileRadius: 7, color: 0xb48aff, tiros: 2, parte: 0.62 },
+      }).map(([classId, w]) => [classId, { id: { arc: `longsword`, lash: `longsword`, sweep: `scythe`, bolt: `staff` }[w.kind], classId, arcHalfAngle: 0, projectileSpeed: 0, projectileRadius: 0, ...w }]),
+    ),
   };
 function cd(e) {
   return sd[e] ?? sd.vanguard;
@@ -4485,6 +4602,9 @@ function ef(e) {
       abilityCdMult: 1 - Math.min(45, t.cooldownReductionPct) / 100,
       dashCdMult: 1 - Math.min(40, t.dashCooldownReductionPct) / 100,
       effectChance: Math.min(0.5, t.effectChancePct / 100),
+      critDmg: t.critDamagePct / 100,
+      speed: t.speedPct / 100,
+      ghost: 1 + t.ghostPct / 100,
     },
   };
 }
@@ -4507,6 +4627,7 @@ function of(e) {
   let t = { x: 0, y: 0, radius: 0, label: `` };
   if (e === `main-portal`) return { ...t, id: e, kind: `expedition` };
   if (e === `trainer`) return { ...t, id: e, kind: `trainer` };
+  if (e === `mestra`) return { ...t, id: e, kind: `mestra` };
   if (e === `shop`) return { ...t, id: e, kind: `shop` };
   if ([`bank`, `tecela`, `labirinto`, `saida`].includes(e)) return { ...t, id: e, kind: e };
   if (e === `vale` || e === `castelo`) return { ...t, id: e, kind: `aventura` };
@@ -4560,10 +4681,6 @@ var sf = class {
           },
           economy: { spendBankGold: (e) => this.spendBankGold(e) },
           items: { getWeaponType: (e) => ra(e) },
-          tickets: {
-            count: () => this.inventory.getTotal(`material_class_ticket`),
-            spend: () => this.inv(() => this.inventory.consumeTicket()),
-          },
           events: { emit: (e, t) => this.bus.emit(e, t) },
         })),
         (this.economy = new ul({
@@ -4607,7 +4724,7 @@ var sf = class {
             isPortalUnlocked: (e) => this.bosses.isPortalUnlocked(e),
             startBoss: (e) => this.startBoss(e),
           },
-          classes: { openTrainer: (e) => this.ui?.showTrainer(e) },
+          classes: { openTrainer: (e) => this.ui?.showTrainer(e), openMestra: (e) => this.ui?.showMestra(e) },
           economy: { openShop: (e) => this.ui?.showShop(e), openBank: (e) => this.ui?.showBank(e), openTecela: (e) => this.ui?.showTecela(e) },
           lugar: (e) => this.vaiPara(e),
           aventura: (e) => this.startAventura(e),
@@ -4616,6 +4733,8 @@ var sf = class {
         this.unsubs.push(
           this.bus.on(`combat:wave-complete`, ({ wave: e }) => {
             ((this.runBestWave = Math.max(this.runBestWave, e)), this.bosses.unlockMilestone(e));
+            let v = this.store.getProfile().prova;
+            v && e >= PROVAS[v.classe].horda && this.ganhaSelo(`horda`);
           }),
           this.bus.on(`run:checkpoint`, (e) => this.saveCheckpoint(e)),
           this.bus.on(`expedition:pickup`, ({ itemId: id }) => this.pickupRunLoot(id)),
@@ -4715,7 +4834,7 @@ var sf = class {
     bankSouls(list) {
       if (!list.length) return;
       let p = this.store.getProfile(),
-        bag = Array.isArray(p.soulBag) ? [...p.soulBag] : Array.from({ length: 30 }, () => null),
+        bag = Array.isArray(p.soulBag) ? [...p.soulBag] : Array.from({ length: ALMAS_GUARDADAS }, () => null),
         lost = 0;
       for (let s of list) {
         let i = bag.indexOf(null);
@@ -4726,7 +4845,7 @@ var sf = class {
     }
     soulDrop(where, idx) {
       let p = this.store.getProfile(),
-        bag = Array.isArray(p.soulBag) ? [...p.soulBag] : Array.from({ length: 30 }, () => null),
+        bag = Array.isArray(p.soulBag) ? [...p.soulBag] : Array.from({ length: ALMAS_GUARDADAS }, () => null),
         eq = Array.isArray(p.soulEquipped) ? [...p.soulEquipped] : Array.from({ length: 5 }, () => null),
         arr = where === `eq` ? eq : bag;
       if (!arr[idx]) return nf(`NOT_FOUND`, `Alma não encontrada.`);
@@ -4737,7 +4856,7 @@ var sf = class {
     }
     soulSell(idx) {
       let p = this.store.getProfile(),
-        bag = Array.isArray(p.soulBag) ? [...p.soulBag] : Array.from({ length: 30 }, () => null),
+        bag = Array.isArray(p.soulBag) ? [...p.soulBag] : Array.from({ length: ALMAS_GUARDADAS }, () => null),
         s = bag[idx];
       if (!s) return nf(`NOT_FOUND`, `Alma não encontrada.`);
       let price = soulPrice(s);
@@ -4748,7 +4867,7 @@ var sf = class {
     }
     soulAction(kind, idx) {
       let p = this.store.getProfile(),
-        bag = Array.isArray(p.soulBag) ? [...p.soulBag] : Array.from({ length: 30 }, () => null),
+        bag = Array.isArray(p.soulBag) ? [...p.soulBag] : Array.from({ length: ALMAS_GUARDADAS }, () => null),
         eq = Array.isArray(p.soulEquipped) ? [...p.soulEquipped] : Array.from({ length: 5 }, () => null);
       if (kind === `equip`) {
         let s = bag[idx];
@@ -4771,7 +4890,7 @@ var sf = class {
       let r = rf(this.prog(() => this.progression.bankRunProgress({ id: t, xp: e.totalXp })));
       r.ok
         ? r.value.levelsGained > 0 &&
-          this.notify(`Nível ${this.store.getProfile().profileLevel}! Distribua seus pontos no Treinador.`, `success`)
+          this.notify(`Nível ${this.store.getProfile().profileLevel}! Você tem pontos novos: abra o Treinador.`, `success`)
         : this.notify(r.message, `warning`);
       let i = this.economy.settleRun(t, e.runCoins, calado);
       i.ok || this.notify(i.message, `warning`);
@@ -4803,12 +4922,15 @@ var sf = class {
     uiServices() {
       return {
         bus: this.bus,
-        tickets: () => this.inventory.getTotal(`material_class_ticket`),
         getProfile: () => this.store.getProfile(),
         xpForNextLevel: (e) => this.progression.getXpForNextLevel(e),
         allocateAttribute: (e, q) => af(this.prog(() => this.progression.allocateAttribute(e, q))),
         resetAttributes: () => af(this.prog(() => this.progression.resetAttributes())),
-        changeClass: (e) => (this.pausada ? { ok: !1, message: `Encerre a expedição pausada antes de trocar de classe.` } : af(this.classes.changeClass(e))),
+        evolui: (id) => this.mudaClasse(() => this.classes.evolui(id)),
+        trocaClasse: (id) => this.mudaClasse(() => this.classes.troca(id)),
+        comecaProva: (id) => af(this.classes.comecaProva(id)),
+        aprende: (id) => af(this.classes.aprende(id)),
+        refazHabil: (sugere) => af(this.classes.refazHabil(sugere)),
         fuseSouls: (l) => this.fuseSouls(l),
         equipaHab: (id, i) => af(this.classes.equipaHab(id, i)),
         equip: (e, t) => this.equipAndEvent(e, t),
@@ -4835,8 +4957,36 @@ var sf = class {
         ? this.hub.interact(of(e))
         : nf(`not-in-city`, `Ação disponível só na cidade.`);
     }
+    mudaClasse(faz) {
+      return this.pausada ? { ok: !1, message: `Encerre a expedição pausada antes de mudar de classe.` } : af(faz());
+    }
     chooseStart(e) {
-      this.classes.changeClass(e, !0);
+      INICIAIS.includes(e) && this.classes.mudaPara(e);
+    }
+    // ===== Prova de Ascensão =====
+    // Um selo ganho numa horda, no Vale ou no Castelo.
+    ganhaSelo(k) {
+      let v = this.store.getProfile().prova;
+      if (!v || v[k]) return;
+      this.store.update((t) => ({ ...t, prova: { ...t.prova, [k]: 1 } }));
+      let n = selosDaProva(this.store.getProfile().prova);
+      toca(`nivel`);
+      this.notify(`${SELOS[k].nome} conquistado (${n} de 3). ${n === 3 ? `Volte à Mestra das Classes.` : `Falta ${n === 2 ? `um selo` : `mais ${3 - n} selos`}.`}`, `success`);
+    }
+    // O aviso de save convertido aparece uma vez só.
+    aviso() {
+      return this.store.getProfile().aviso === `arvore` && (this.store.update(({ aviso, ...t }) => t), !0);
+    }
+    // Histórias terminadas cuja festa ainda não apareceu.
+    festasPendentes() {
+      let p = this.store.getProfile();
+      return [`vale`, `castelo`].filter((k) => historiaFeita(p, k) && !(p.festas ?? []).includes(k));
+    }
+    festaHistoria(k) {
+      let p = this.store.getProfile();
+      if ((p.festas ?? []).includes(k)) return null;
+      this.store.update((t) => ({ ...t, festas: [...(t.festas ?? []), k] }));
+      return premioHistoria(p, k);
     }
     takePendingResult() {
       let e = this.pending;
@@ -4921,7 +5071,10 @@ var sf = class {
         progresso: p.aventuras?.[id] ?? null,
         onGuarda: (prog, t) => this.guardaAventura(id, prog, t),
         onDescobre: (x) => this.store.update((t) => ({ ...t, descobertas: [...new Set([...(t.descobertas ?? []), x])] })),
-        onClasse: (c) => this.store.update((t) => ({ ...t, classesLivres: [...new Set([...(t.classesLivres ?? []), c])] })),
+        // história terminada: a festa das classes novas
+        onHistoria: () => this.festaHistoria(id),
+        prova: p.prova && !p.prova[id] ? PROVAS[p.prova.classe][id] : null,
+        onSelo: () => this.ganhaSelo(id),
         ouro: () => this.store.getProfile().bankGold,
         onGasta: (v) => this.spendBankGold(v).ok,
         onSai: () => this.saiAventura(id),
@@ -4941,7 +5094,7 @@ var sf = class {
     }
     runLoadout() {
       let p = this.store.getProfile();
-      return { souls: p.soulEquipped.filter(Boolean), relicId: p.equipment.relic?.itemId ?? null, dons: donsDoEquipamento(p.equipment), achados: p.descobertas ?? [], habs: habsEquipadas(p) };
+      return { souls: p.soulEquipped.filter(Boolean), relicId: p.equipment.relic?.itemId ?? null, dons: donsDoEquipamento(p.equipment), achados: p.descobertas ?? [], habs: habsEquipadas(p), niveis: niveisHab(p) };
     }
     // Equipamento trocado durante a luta passa a valer na hora.
     refreshRun() {
@@ -5006,11 +5159,9 @@ var sf = class {
     }
     writeProgression(e) {
       let antes = this.store.getProfile(),
-        nv = nivelClasse(e.profile.level);
-      if (nv > nivelClasse(antes.profileLevel)) {
-        let l = HABS_CLASSE[antes.classId].filter((h) => h.nv === nv).map((h) => h.nome).join(` e `);
-        this.notify(`${nr[antes.classId].name} nível ${ROMANOS[nv]}: ${l} liberada. Equipe no Treinador ou no Inventário.`, `success`);
-      }
+        g = grauDe(antes.classId),
+        marco = NIVEL_GRAU[g];
+      if (marco && antes.profileLevel < marco && e.profile.level >= marco) this.notify(g === 1 ? `Nível ${marco}: você já pode escolher a sua 2ª classe com a Mestra das Classes, na praça.` : `Nível ${marco}: a Mestra das Classes tem uma prova para você.`, `success`);
       this.store.update((t) => ({
         ...t,
         profileXp: e.profile.xp,
@@ -5276,6 +5427,8 @@ var uf = class extends l.default.Scene {
       let p = this.s.store.getProfile(),
         precisa = so(p.profileLevel, to),
         pontos = p.unspentAttributePoints,
+        hab = pontosLivres(p),
+        sobe = opcoes(p).find((o) => o.falta !== `nivel` && p.prova?.classe !== o.id),
         barra = Z(`i`, { class: `cheia` });
       barra.style.width = `${Math.min(100, (100 * p.profileXp) / precisa)}%`;
       this.mapa = this.lugar === `labirinto` ? Z(`canvas`, { class: `mini`, width: LAB_MAPA[0].length * 5, height: LAB_MAPA.length * 5, style: `width:${LAB_MAPA[0].length * 3}px` }) : null;
@@ -5285,7 +5438,10 @@ var uf = class extends l.default.Scene {
           { class: `hub-eu` },
           Z(`strong`, {}, `${nr[p.classId].name} · ${p.profileLevel}`),
           Z(`div`, { class: `fio`, title: `${p.profileXp} / ${precisa} XP` }, Z(`div`, { class: `cano` }, barra), Z(`i`, { class: `arte` })),
-          pontos ? Z(`small`, {}, `${pontos} ${pontos > 1 ? `pontos` : `ponto`} para gastar no Treinador`) : ``,
+          hab > 0 ? Z(`small`, {}, `${hab} ${hab > 1 ? `pontos` : `ponto`} de habilidade no Treinador`) : ``,
+          pontos ? Z(`small`, {}, `${pontos} ${pontos > 1 ? `pontos` : `ponto`} de atributo no Treinador`) : ``,
+          sobe ? Z(`small`, { class: `sobe` }, `A Mestra das Classes chama você`) : ``,
+          p.prova ? Z(`small`, { class: `sobe` }, `${PROVAS[p.prova.classe].titulo}: ${selosDaProva(p.prova)} de 3 selos`) : ``,
           p.pendingRun ? Z(`small`, { class: `pausa` }, `Expedição pausada · horda ${p.pendingRun.wave}`) : ``,
         ),
         Z(
@@ -5406,11 +5562,21 @@ var uf = class extends l.default.Scene {
         ));
       let a = r.takePendingResult();
       (a && i.showResult(a.title, a.lines, () => void 0),
+        this.festas(r, i, !!a),
         this.scale.on(`resize`, this.layout, this),
         this.cleanups.push(() => this.scale.off(`resize`, this.layout, this)),
         this.layout(),
         (this.camReady = !1),
         this.events.once(l.default.Scenes.Events.SHUTDOWN, this.teardown, this));
+    }
+    // Histórias terminadas antes de existir a festa, e o aviso de quem vem de um save de antes da árvore. Esperam a tela de entrada e a
+    // janela de resultado saírem.
+    festas(r, ui, espera) {
+      if (NA_ENTRADA) return void window.addEventListener(`entrou`, () => this.sys.isActive() && this.festas(r, ui), { once: !0 });
+      if (espera || ui.hasOpenPanel()) return void this.time.delayedCall(400, () => this.festas(r, ui));
+      if (r.aviso()) return void ui.showResult(`As classes mudaram`, [`Agora você evolui: a 1ª classe abre dois caminhos, e cada um tem a sua 3ª classe. Seu nível foi mantido.`, `Gaste os pontos de habilidade com o Treinador e fale com a Mestra das Classes, no centro da praça.`], () => this.festas(r, ui));
+      let k = r.festasPendentes()[0];
+      k && celebra(ui.host, r.festaHistoria(k)).then(() => this.festas(r, ui));
     }
     // Onde o herói aparece: ao lado de onde ele veio.
     chegada(lugar, portal) {
@@ -5434,10 +5600,12 @@ var uf = class extends l.default.Scene {
       ((o.x !== 0 || o.y !== 0) && (this.facing = o),
         (this.hud.esquiva || tocou(this.keys.dash) ||
           tocou(this.keys.shift)) &&
-          this.dash.tryStart(o, this.facing));
+          this.dash.tryStart(o, this.facing) &&
+          toca(`esquiva`));
       this.hud.esquiva = !1;
       for (let e = 0; e < r; e += 1) this.simulate(i, o);
       let s = o.x !== 0 || o.y !== 0 || this.dash.isDashing();
+      (this.passos ??= criaPassos()).anda(this.pos.x, this.pos.y, this.lugar === `labirinto` ? `pedra` : pisoDaCidade(this.pos.x, this.pos.y), { montado: this.services.store.getProfile().classId === `royal`, calado: this.dash.isDashing() });
       (this.avatar?.update({
         pos: this.pos,
         facingX: this.facing.x,
@@ -5627,10 +5795,13 @@ var uf = class extends l.default.Scene {
     coinChance: 0.1,
     maxStepSeconds: 0.05,
   };
-// XP do nível da run: sobe devagar no começo e pesa nas hordas altas (cerca de uma melhoria por horda até a 10 e uma a cada 3 depois da 30).
+// XP do nível da run: sobe devagar no começo e pesa nas hordas altas. Todas as melhorias ficam prontas por volta da horda 250.
 function cp(e) {
-  return Math.floor(36 + 4.4 * Math.max(1, e) ** 2.07);
+  return Math.floor(30 + 3.3 * Math.max(1, e) ** 1.88);
 }
+// O que cada nível da expedição dá sozinho, além da melhoria escolhida, e o que dá cada Ascensão (nível ganho com tudo no máximo).
+const POR_NIVEL = 0.01,
+  POR_ASCENSAO = 0.04;
 // Moedas por dificuldade da horda: rende menos depois do nível 8, para o ouro não disparar nas hordas altas.
 function lp(e) {
   return 1 + Math.floor(e <= 8 ? e / 2 : 4 + (e - 8) * 0.15);
@@ -5682,7 +5853,6 @@ const elitesDaHorda = (w) => (w < 4 ? 0 : 1 + Math.floor(nivelHorda(w) / 12));
 const DROP = {
   monstro: 0.006,
   elite: 0.16,
-  bilhete: 0.03, // por horda vencida
   bonus: 0.014,
   espaco: [[`accessory`, 34], [`helmet`, 26], [`armor`, 22], [`weapon`, 18]],
   // horda mínima e peso de cada nível de item (1 a 5)
@@ -5719,8 +5889,8 @@ function em() {
     regen: 0,
   };
 }
-const RUN_BASE = { damageMult: 1, attackSpeedMult: 1, incomingDamageMult: 1, critChance: 0, lifesteal: 0, rangeMult: 1, abilityCdMult: 1, dashCdMult: 1, effectChance: 0 };
-const RUN_UPS = { dmg: 0, haste: 0, range: 0, speed: 0, hp: 0, dash: 0, ability: 0, shots: 0, guard: 0, crit: 0, critDmg: 0, leech: 0, effect: 0, regen: 0, luck: 0 };
+const RUN_BASE = { damageMult: 1, attackSpeedMult: 1, incomingDamageMult: 1, critChance: 0, lifesteal: 0, rangeMult: 1, abilityCdMult: 1, dashCdMult: 1, effectChance: 0, critDmg: 0, speed: 0, ghost: 1 };
+const RUN_UPS = { asc: 0, dmg: 0, haste: 0, range: 0, speed: 0, hp: 0, dash: 0, ability: 0, shots: 0, guard: 0, crit: 0, critDmg: 0, leech: 0, effect: 0, regen: 0, luck: 0 };
 // Melhorias passivas da run. `add` soma em RUN_UPS a cada nível; `max` é o nível máximo.
 var tm = [
   { id: `might`, glyph: `damage`, name: `Força Bruta`, description: `+12% de dano`, max: 5, add: { dmg: 0.12 } },
@@ -5728,9 +5898,9 @@ var tm = [
   { id: `crit`, glyph: `crit`, name: `Olho Certeiro`, description: `+6% de chance e +12% de dano crítico`, max: 5, add: { crit: 0.06, critDmg: 0.12 } },
   { id: `reach`, glyph: `range`, name: `Alcance`, description: `+9% de alcance e de área dos poderes`, max: 4, add: { range: 0.09 } },
   { id: `mastery`, glyph: `cooldown`, name: `Domínio`, description: `Poderes, habilidade e relíquia recarregam 9% mais rápido`, max: 5, add: { ability: 0.09 } },
-  { id: `multishot`, glyph: `damage`, name: `Projétil Extra`, description: `+1 projétil com 55% do dano`, max: 3, classes: [`arcanist`, `druid`], add: { shots: 1 } },
-  { id: `war_cry`, glyph: `defense`, name: `Bastião`, description: `−8% de dano recebido e +6% de dano`, max: 4, classes: [`vanguard`, `templar`], add: { guard: 0.08, dmg: 0.06 } },
-  { id: `reaping`, glyph: `effect`, name: `Marca da Ceifa`, description: `+8% de dano e +4% de crítico`, max: 4, classes: [`reaper`, `hunter`], add: { dmg: 0.08, crit: 0.04 } },
+  { id: `multishot`, glyph: `damage`, name: `Projétil Extra`, description: `+1 projétil com 55% do dano`, max: 3, classes: [`arcanist`], add: { shots: 1 } },
+  { id: `war_cry`, glyph: `defense`, name: `Bastião`, description: `−8% de dano recebido e +6% de dano`, max: 4, classes: [`vanguard`], add: { guard: 0.08, dmg: 0.06 } },
+  { id: `reaping`, glyph: `effect`, name: `Marca da Ceifa`, description: `+8% de dano e +4% de crítico`, max: 4, classes: [`reaper`], add: { dmg: 0.08, crit: 0.04 } },
   { id: `swift`, glyph: `dash`, name: `Passo Leve`, description: `+6% de velocidade e esquiva 12% mais rápida`, max: 5, add: { speed: 0.06, dash: 0.12 } },
   { id: `vigor`, glyph: `hp`, name: `Vigor`, description: `+12% de vida máxima (cura o mesmo valor)`, max: 5, add: { hp: 0.12 } },
   { id: `hide`, glyph: `defense`, name: `Couro Reforçado`, description: `−4% de dano recebido e regenera 0,2% da vida por segundo`, max: 5, add: { guard: 0.04, regen: 0.002 } },
@@ -5775,7 +5945,7 @@ const naoAchado = (x, achados) => x.achado && !achados.includes(x.id);
 const PODER_FR = { lamina: [0, 8], cristal: [8, 8], gelo: [16, 8], flecha: [24, 8], onda: [32, 8], dardo: [40, 4], brasa: [44, 4], veneno: [48, 3], frio: [51, 3], espectro: [54, 3], fenda: [57, 3], tornado: [60, 4], arcano: [64, 4], estouro: [68, 4], santo: [72, 1], pedra: [73, 1], bomba: [74, 1], osso: [75, 3], estrela: [78, 2], acido: [80, 3] };
 // </poderes>
 // Séries dos poderes das aventuras: as mesmas folhas, com outra cor.
-const PODER_ALIAS = { lua: [`lamina`, 0xcfe4ff], raiz: [`osso`, 0x8fce5a], fada: [`arcano`, 0x9fe8ff], luz: [`arcano`, 0xffe58a], bento: [`frio`, 0x8fd0ff], martelo: [`lamina`, 0xffe58a] };
+const PODER_ALIAS = { lua: [`lamina`, 0xcfe4ff], raiz: [`osso`, 0x8fce5a], fada: [`arcano`, 0x9fe8ff], luz: [`arcano`, 0xffe58a], bento: [`frio`, 0x8fd0ff], martelo: [`lamina`, 0xffe58a], lancaluz: [`cristal`, 0xffe58a] };
 const PODER_IDX = Object.fromEntries(PODERES.map((p, i) => [p.id, i]));
 // Bônus momentâneos: frascos que caem no chão e valem por alguns segundos. A ordem é a de assets/sprites/bonus.png.
 const BONUS = [
@@ -5943,7 +6113,7 @@ const PORTAL_ARENA_R = 520;
 const bossMarcas = (portal) => (portal >= 10 ? [0.8, 0.6, 0.4, 0.2] : portal >= 7 ? [0.75, 0.5, 0.25] : [0.66, 0.33]);
 // Força do chefe do portão n (1 a 10), medida com o equipamento de quem chega às hordas 100, 200, … 1000.
 // Do 2º em diante, contam com o conjunto que o portão anterior solta.
-const PORTAL_HP = [38e3, 19e4, 3e5, 43e4, 6e5, 7e5, 79e4, 87e4, 95e4, 115e4],
+const PORTAL_HP = [38e3, 22e4, 39e4, 57e4, 8e5, 93e4, 105e4, 116e4, 127e4, 155e4],
   PORTAL_DANO = [85, 300, 430, 585, 765, 945, 1140, 1350, 1590, 1890];
 const portalBossHp = (n) => PORTAL_HP[n - 1];
 const portalBossDamage = (n) => PORTAL_DANO[n - 1];
@@ -6014,7 +6184,9 @@ var dm = class {
     galope = 0; // embalo do cavalo do Paladino, de 0 a 1
     cargaT = 0; // tempo que falta da Carga Montada
     segCd = 0; // recarga da habilidade do X (`abilityCd` é a do Q)
-    encaixes = []; // habilidades de classe nos encaixes Q e X
+    terCd = 0; // recarga da habilidade do C
+    niveis = {}; // nível de cada habilidade de classe
+    encaixes = []; // habilidades de classe nos encaixes Q, X e C
     hc = {}; // habilidades de classe em andamento
     armas = []; // armadilhas do Caçador
     pisados = new Map(); // inimigo -> quando pode ser atropelado de novo
@@ -6038,7 +6210,7 @@ var dm = class {
       this.relicId = e.relicId ?? null;
       this.dons = e.dons ?? {};
       this.achados = e.achados ?? [];
-      this.poeHabs(e.habs);
+      this.poeHabs(e.habs, e.niveis);
       this.almas = soulSoma(e.souls || []);
       this.recalc();
       ((this.player = {
@@ -6084,33 +6256,46 @@ var dm = class {
         u = this.ups,
         s = this.almas,
         m = this.mods;
-      m.damageMult = b.damageMult * (1 + u.dmg + (1.2 * s.ossos) / 100);
+      let nivel = this.aventura ? 0 : POR_NIVEL * (this.runLevel - 1) + POR_ASCENSAO * u.asc;
+      m.damageMult = b.damageMult * (1 + u.dmg + (1.2 * s.ossos) / 100) * (1 + nivel);
       m.cooldownMult = Math.max(0.33, 1 / (b.attackSpeedMult + u.haste));
       m.rangeMult = Math.min(this.weapon.kind === `bolt` ? 1.4 : 1.9, b.rangeMult + u.range);
       m.area = 1 + u.range;
-      m.speedMult = 1 + Math.min(0.4, u.speed);
+      m.speedMult = 1 + b.speed + Math.min(0.4, u.speed);
       m.dashCooldownMult = Math.max(0.4, b.dashCdMult / (1 + u.dash));
       m.abilityCdMult = Math.max(0.4, b.abilityCdMult / (1 + u.ability + (2.5 * s.vazio) / 100));
       m.poderCd = Math.max(0.45, 1 / (1 + u.ability + (2.5 * s.vazio) / 100));
       m.critChance = Math.min(0.75, b.critChance + u.crit + (1.5 * s.estilhaco) / 100);
-      m.critMult = 2 + u.critDmg;
+      m.critMult = 2 + b.critDmg + u.critDmg;
       m.lifesteal = b.lifesteal + u.leech;
       m.incomingDamageMult = Math.max(0.3, b.incomingDamageMult * (1 - Math.min(0.55, u.guard + (3 * s.muralha) / 100)));
-      m.maxHpBonus = Math.round(this.baseMaxHp * (u.hp + (3.5 * s.ossos) / 100));
+      m.maxHpBonus = Math.round(this.baseMaxHp * ((1 + u.hp + (3.5 * s.ossos) / 100) * (1 + nivel) - 1));
       m.extraProjectiles = u.shots;
       m.effectChance = Math.min(0.6, b.effectChance + u.effect);
       m.regen = u.regen + (0.12 * s.mare) / 100 + (this.dons?.armadura === 6 ? 0.008 : 0);
       m.luck = 1 + u.luck;
     }
-    // Trocar equipamento no meio da expedição vale na hora.
-    // Encaixes Q e X. Sem escolha (robôs de teste), as duas primeiras da classe.
-    poeHabs(ids) {
-      let l = HABS_CLASSE[this.classId];
-      this.encaixes = (ids ?? [l[0].id, l[1].id]).map((id) => l.find((h) => h.id === id) ?? null);
+    // Encaixes Q, X e C. Sem escolha (robôs de teste), as primeiras ativas da classe.
+    poeHabs(ids, niveis = {}) {
+      this.niveis = niveis;
+      this.encaixes = [0, 1, 2].map((i) => HABS[(ids ?? ativasDe(this.classId))[i]] ?? null);
     }
-    setBase({ maxHp, bonuses, relicId, dons, achados, habs }) {
-      // só as da classe que entrou na expedição, mesmo que o herói tenha trocado de classe durante a pausa
-      habs?.some((id) => HABS_CLASSE[this.classId].some((h) => h.id === id)) && this.poeHabs(habs);
+    nivelHab(id) {
+      return this.niveis[id] ?? 1;
+    }
+    potHab(id) {
+      return potencia(this.nivelHab(id));
+    }
+    get montado() {
+      return this.classId === `royal`;
+    }
+    get ceifaAlmas() {
+      return CEIFA_ALMAS.includes(this.classId);
+    }
+    // Trocar equipamento no meio da expedição vale na hora.
+    setBase({ maxHp, bonuses, relicId, dons, achados, habs, niveis }) {
+      // só as da classe que entrou na expedição, mesmo que o herói tenha mudado de classe durante a pausa
+      habs?.some((id) => habsDoCaminho(this.classId).some((h) => h.id === id)) && this.poeHabs(habs, niveis);
       let k = this.player.hp / this.maxHp;
       this.baseMaxHp = maxHp;
       this.base = { ...RUN_BASE, ...bonuses };
@@ -6133,9 +6318,9 @@ var dm = class {
           ups: this.ups, temporaryUpgrades: this.temporaryUpgrades, poderes: this.poderes, trocas: this.trocas, escudos: this.escudos,
           drops: this.drops, loot: this.loot, soulDrops: this.soulDrops, corpses: this.corpses, bonusChao: this.bonusChao, boons: this.boons,
           elites: this.elites ?? [],
-          allies: this.allies.map((g) => ({ x: g.x, y: g.y, arch: g.arch })),
+          allies: this.allies.filter((g) => !g.fim).map((g) => ({ x: g.x, y: g.y, arch: g.arch })),
           ghostForce: this.ghostForce, rebirthUsed: this.rebirthUsed, bossOrder: this.bossOrder, bossCount: this.bossCount, soulSeq: this.soulSeq,
-          abilityCd: this.abilityCd, segCd: this.segCd, relicCd: this.relicCd, pendingLevelUps: this.pendingLevelUps + (this.levelChoice ? 1 : 0),
+          abilityCd: this.abilityCd, segCd: this.segCd, terCd: this.terCd, relicCd: this.relicCd, pendingLevelUps: this.pendingLevelUps + (this.levelChoice ? 1 : 0),
           player: limpa(this.player),
           inimigos: this.enemies.filter((m) => m.active).map((m) => ({ ...limpa(m), ai: m.ai && { ...limpa(m.ai), marcas: m.ai.marcas, raro: m.ai.raro } })),
         }),
@@ -6160,7 +6345,7 @@ var dm = class {
     }
     // Dano de um golpe comum, sem crítico.
     get hitPower() {
-      let k = (this.buffs.cloak > 0 ? 1.6 : 1) * (this.boons.furia > 0 ? 1.5 : 1) * (1 + (this.colheita * 0.35 * this.almas.colheita) / 100) * (1 + 0.25 * this.galope);
+      let k = (this.buffs.cloak > 0 ? 1.6 : 1) * (this.boons.furia > 0 ? 1.5 : 1) * (1 + (this.colheita * 0.35 * this.almas.colheita) / 100) * (1 + 0.25 * this.galope) * (this.naBandeira ? 1.3 : 1);
       return (this.weapon.damage + ghostBonus(this.ghostForce)) * this.mods.damageMult * k;
     }
     fit(o) {
@@ -6182,7 +6367,8 @@ var dm = class {
           this.separateSouls(),
           this.consumeGhosts(n, !!t.consume),
           t.ability && this.useAbility(),
-          (t.habX || (t.consume && this.classId !== `reaper`)) && this.usaSegunda(),
+          (t.habX || (t.consume && !this.ceifaAlmas)) && this.usaSegunda(),
+          t.habC && !this.aventura && this.usaEncaixe(2),
           t.relic && this.useRelic(),
           t.pick && this.pickup(),
           this.trackPlayer(n, t),
@@ -6390,7 +6576,6 @@ var dm = class {
       this.loot = this.loot.filter((l) => l.w >= e);
       this.push({ type: `wave-complete`, wave: e });
       e % 10 === 0 && this.trocas++;
-      this.rng.next() < DROP.bilhete && this.addLoot(`material_class_ticket`, this.player.x, this.player.y);
       this.beginWave(e + 1);
       // progresso gravado em silêncio
       this.push({ type: `salvar`, wave: e });
@@ -6489,6 +6674,7 @@ var dm = class {
         (i.horde = !1),
         (i.skin = i.tinta = i.dorme = null),
         (i.forte = i.semPremio = !1),
+        (i.guardiao = null),
         (i.marca = 0),
         (i.archetype = e),
         (i.x = t),
@@ -7126,7 +7312,7 @@ var dm = class {
       ((t.attackCooldown = Math.max(0, t.attackCooldown - e)),
         t.attackCooldown > 0 ||
           (this.fireWeapon() &&
-            ((t.attackCooldown = (this.weapon.cooldown * this.mods.cooldownMult) / (this.boons.pressa > 0 ? 1.35 : 1)), (t.attackId = (t.attackId || 0) + 1), this.aposAtaque())));
+            ((t.attackCooldown = (this.weapon.cooldown * this.mods.cooldownMult) / (this.boons.pressa > 0 ? 1.35 : 1) / (this.naBandeira ? 1.25 : 1)), (t.attackId = (t.attackId || 0) + 1), this.aposAtaque())));
     }
     // Direção do golpe: o inimigo mais próximo ao alcance. As aventuras trocam por mira manual.
     mira(r) {
@@ -7297,7 +7483,7 @@ var dm = class {
       e.isBoss && this.bossReward(e);
       this.aspectoAbate(e);
       caiu(this, e);
-      this.dons.armadura === 9 && ((this.abilityCd = Math.max(0, this.abilityCd - 0.15)), (this.segCd = Math.max(0, this.segCd - 0.15)), (this.relicCd = Math.max(0, this.relicCd - 0.15)));
+      this.dons.armadura === 9 && ((this.abilityCd = Math.max(0, this.abilityCd - 0.15)), (this.segCd = Math.max(0, this.segCd - 0.15)), (this.terCd = Math.max(0, this.terCd - 0.15)), (this.relicCd = Math.max(0, this.relicCd - 0.15)));
       if (this.dons.arma === 4 && this.elapsed > (this.donT.caco ?? 0)) {
         this.donT.caco = this.elapsed + 0.2;
         this.roda(e, 5, 380, this.hitPower * 0.8, `cristal`, 11, 0.6);
@@ -7312,7 +7498,7 @@ var dm = class {
         this.rng.next() < (e.elite ? DROP.elite : DROP.monstro) * sorte && this.grantDrop(this.dropTier(sorte), e.x, e.y);
         this.soltaBonus(e);
       }
-      this.classId === `reaper` && !this.aventura && this.corpses.length < 200 && this.corpses.push({ x: e.x, y: e.y, arch: e.archetype });
+      this.ceifaAlmas && !this.aventura && this.corpses.length < 200 && this.corpses.push({ x: e.x, y: e.y, arch: e.archetype });
     }
     // ===== Almas equipadas =====
     aspectoAbate(e) {
@@ -7452,7 +7638,7 @@ var dm = class {
     }
     tickZonas(e) {
       let p = this.player;
-      this.noSantuario = !1;
+      this.noSantuario = this.naBandeira = !1;
       if (!this.zonas.length) return;
       for (let z of this.zonas) {
         ((z.t -= e), (z.tique -= e));
@@ -7465,6 +7651,8 @@ var dm = class {
         if (z.tipo === `santuario`) {
           let dentro = Math.hypot(p.x - z.x, p.y - z.y) <= z.r;
           dentro && ((this.noSantuario = !0), this.healPlayer(this.maxHp * z.cura * e));
+        } else if (z.tipo === `bandeira`) {
+          Math.hypot(p.x - z.x, p.y - z.y) <= z.r && (this.naBandeira = !0);
         } else if (z.tipo === `tornado`) {
           // vaga atrás do grupo mais próximo, com curva larga
           let alvo = this.nearestEnemy(z.x, z.y, 420),
@@ -7802,7 +7990,14 @@ var dm = class {
     addXp(e) {
       for (this.totalXp += e, this.runXp += e; this.runXp >= this.xpNivel(this.runLevel); ) ((this.runXp -= this.xpNivel(this.runLevel)), this.runLevel++, this.pendingLevelUps++);
       this.push({ type: `run-xp`, current: this.runXp, needed: this.xpNivel(this.runLevel), level: this.runLevel });
+      if (this.pendingLevelUps > 0 && !this.aventura) this.cresceVida();
       this.pendingLevelUps > 0 && this.levelChoice === null && this.openLevelChoice();
+    }
+    // Refaz a conta dos atributos e entrega já a vida que o nível deu.
+    cresceVida() {
+      let antes = this.maxHp;
+      this.recalc();
+      this.player.hp > 0 && (this.player.hp += Math.max(0, this.maxHp - antes));
     }
     nivelDe(id) {
       return id in PODER_IDX ? (this.poderes[id] ?? 0) : this.temporaryUpgrades.reduce((n, x) => n + (x === id ? 1 : 0), 0);
@@ -7821,7 +8016,7 @@ var dm = class {
           return n < max && (n > 0 || !cheio);
         },
         poder = PODERES.filter((x) => (this.poderes[x.id] || this.ofereceNovo(x)) && vale(x.id, PODER_MAX, donos >= PODER_SLOTS)).map((x) => x.id),
-        passiva = tm.filter((u) => (this.nivelDe(u.id) || !naoAchado(u, this.achados)) && (!u.classes || u.classes.includes(this.classId)) && vale(u.id, u.max, tipos >= PASSIVA_SLOTS)).map((u) => u.id),
+        passiva = tm.filter((u) => (this.nivelDe(u.id) || !naoAchado(u, this.achados)) && (!u.classes || u.classes.includes(raizDe(this.classId))) && vale(u.id, u.max, tipos >= PASSIVA_SLOTS)).map((u) => u.id),
         out = [],
         pega = (l) => {
           l = l.filter((x) => !out.includes(x));
@@ -7830,10 +8025,13 @@ var dm = class {
         };
       (pega(poder), pega(passiva), pega(this.rng.next() < 0.5 ? poder : passiva));
       while (out.length < 3 && [...poder, ...passiva].some((x) => !out.includes(x))) pega([...poder, ...passiva]);
-      // tudo no máximo: em vez de menu, vida e moedas na hora
+      // tudo no máximo: em vez de menu, uma Ascensão, que soma dano e vida até o fim da expedição
       if (!out.length) {
         this.levelChoice = null;
+        this.ups.asc += this.pendingLevelUps + 1;
         this.pendingLevelUps = 0;
+        this.cresceVida();
+        this.push({ type: `notice`, text: `Ascensão ${this.ups.asc}\n+${Math.round(100 * POR_ASCENSAO)}% de dano e de vida` });
         this.healPlayer(this.maxHp * 0.2);
         this.reward(this.player.x, this.player.y, `coin`, this.valePular());
         return;
@@ -7891,9 +8089,9 @@ var dm = class {
     }
     // Q do Ceifador: cada alma do chão explode, fere quem está em volta e é absorvida como força.
     // As almas de quem morre nessa explosão ficam no chão para a próxima.
-    explodeAlmas() {
+    explodeAlmas(forca = this.hitPower) {
       let almas = this.corpses,
-        dano = this.hitPower * 1.2,
+        dano = forca * 1.2,
         feridos = new Map(),
         p = this.player;
       if (!almas.length) return;
@@ -7988,14 +8186,14 @@ var dm = class {
           ((a.x -= ux * push * wa), (a.y -= uy * push * wa), (b.x += ux * push * (1 - wa)), (b.y += uy * push * (1 - wa)));
         }
     }
-    // ===== Paladino: tudo a cavalo =====
+    // ===== Cavaleiro Real: tudo a cavalo =====
     // Velocidade do galope, que entra na conta do movimento nos três mundos.
     get passada() {
-      return this.classId !== `paladin` ? 1 : this.cargaT > 0 ? 2.3 : 1 + 0.2 * this.galope;
+      return !this.montado ? 1 : this.cargaT > 0 ? 2.3 : 1 + 0.2 * this.galope;
     }
     // O embalo cresce com o cavalo andando e some em meio segundo parado. Cheio, o cavalo atropela quem encostar.
     tickGalope(e, t) {
-      if (this.classId !== `paladin`) return;
+      if (!this.montado) return;
       let p = this.player,
         anda = Math.hypot(p.vx, p.vy) > 60,
         carga = this.cargaT > 0;
@@ -8006,7 +8204,7 @@ var dm = class {
         if (this.cargaT <= 0) (p.invuln = Math.max(p.invuln, 0.35)), this.addEffect({ kind: `quake`, x: p.x, y: p.y, radius: 80, r0: 0, shape: `circle`, life: 0.3, color: 0xcfe0ff });
       }
       if (this.galope < 1) return;
-      let a = nr.paladin.activeAbility,
+      let a = HABS_BASE.paladin_charge,
         v = Math.hypot(p.vx, p.vy) || 1;
       for (let m of this.near(p.x, p.y, carga ? 58 : 34)) {
         if ((this.pisados.get(m) ?? 0) > this.elapsed) continue;
@@ -8038,12 +8236,14 @@ var dm = class {
     }
     usaEncaixe(i) {
       let h = this.encaixes[i],
-        cd = i ? `segCd` : `abilityCd`;
+        cd = [`abilityCd`, `segCd`, `terCd`][i];
       if (!h || this[cd] > 0) return;
-      let k = this.hitPower;
-      if (h.base ? this.usaBase(h.base) === !1 : h.usa(this, k) === !1) return;
-      this[cd] = h.cd * this.mods.abilityCdMult;
+      let k = this.hitPower * this.potHab(h.id),
+        r = h.base ? this.usaBase(h.base, k) : h.usa(this, k);
+      if (r === !1) return;
+      this[cd] = h.cd * recarga(this.nivelHab(h.id)) * this.mods.abilityCdMult * (typeof r == `number` ? r : 1);
       this.player.attackId = (this.player.attackId || 0) + 1;
+      this.push({ type: `hab`, id: h.id });
     }
     // Golpe de habilidade: pode sair crítico.
     acerta(m, dano) {
@@ -8254,7 +8454,9 @@ var dm = class {
       this.soulMinions = this.soulMinions.filter((m) => m.life > 0 && this.soulAllies.includes(m.owner));
     }
     tickAllies(e) {
-      let share = ghostShare(this.allies.length);
+      let share = ghostShare(this.allies.length) * this.base.ghost,
+        legiao = this.hc.legiao ? 2 : 1;
+      this.allies.some((g) => g.fim < this.elapsed) && (this.allies = this.allies.filter((g) => !(g.fim < this.elapsed)));
       for (let g of this.allies) {
         g.tt = (g.tt || 0) - e;
         if (g.tt <= 0 || !g.tgt || !g.tgt.active) {
@@ -8268,7 +8470,7 @@ var dm = class {
             d < bd && ((bd = d), (g.tgt = o));
           }
         }
-        ((g.atkT = Math.max(0, (g.atkT || 0) - e)), (g.cd = Math.max(0, g.cd - e)));
+        ((g.atkT = Math.max(0, (g.atkT || 0) - e)), (g.cd = Math.max(0, g.cd - e * legiao)));
         let best = g.tgt,
           p = this.player;
         if (best) {
@@ -8277,7 +8479,7 @@ var dm = class {
             ranged = spec.kind === `ranged`,
             reach = ranged ? Math.min(260, spec.preferredRange || 230) : best.radius + Math.max(22, (spec.contactRange || 0) + 4);
           if (d > reach) {
-            let k = (110 * e) / d;
+            let k = (110 * legiao * e) / d;
             ((g.x += (best.x - g.x) * k), (g.y += (best.y - g.y) * k));
           } else if (g.cd <= 0) {
             ((g.cd = this.weapon.cooldown * this.mods.cooldownMult), (g.atkT = 0.4));
@@ -8292,17 +8494,18 @@ var dm = class {
         } else {
           let d = Math.hypot(p.x - g.x, p.y - g.y);
           if (d > 70) {
-            let k = (110 * e) / d;
+            let k = (110 * legiao * e) / d;
             ((g.x += (p.x - g.x) * k), (g.y += (p.y - g.y) * k));
           }
         }
       }
     }
-    // As habilidades que já vinham com a classe, descritas em `nr`.
-    usaBase(a) {
+    // As habilidades de `HABS_BASE`. `forca` = dano de um golpe comum, já com o nível da habilidade.
+    usaBase(a, forca) {
       let p = this.player;
-      if (a === nr.paladin.segunda) return this.empina(a.raio * this.mods.area, this.hitPower * a.damageMultiplier, a.stunSeconds, a.guardSeconds, 0.06);
-      let dmg = this.hitPower * a.damageMultiplier,
+      if (a === HABS_BASE.empinar) return this.empina(a.raio * this.mods.area, forca * a.damageMultiplier, a.stunSeconds, a.guardSeconds, 0.06);
+      let dmg = forca * a.damageMultiplier,
+        q = this.potHab(a.id),
         hit = (en, k = 1) => {
           let c = this.rollCrit();
           this.damageEnemy(en, dmg * k * (c ? this.mods.critMult : 1), p.x, p.y, { crit: c });
@@ -8325,13 +8528,13 @@ var dm = class {
         for (let k = 0; k <= 3; k++)
           this.addEffect({ kind: `burst`, x: x0 + (dx * k) / 3, y: y0 + (dy * k) / 3, radius: 40 + k * 18, life: 0.2 + k * 0.05, color: this.weapon.color });
       } else if (a.effect === `spectral-whirl`) {
-        this.explodeAlmas();
-        this.whirls.push({ o: p, left: a.durationSeconds, tick: 0, k: a.damageMultiplier, r: 115 });
+        this.explodeAlmas(forca);
+        this.whirls.push({ o: p, left: a.durationSeconds, tick: 0, k: a.damageMultiplier * q, r: 115 });
         // só os 5 fantasmas mais próximos giram, com metade do dano
         [...this.allies]
           .sort((g, h) => Math.hypot(g.x - p.x, g.y - p.y) - Math.hypot(h.x - p.x, h.y - p.y))
           .slice(0, 5)
-          .forEach((o) => this.whirls.push({ o, left: a.durationSeconds, tick: 0.2, k: a.damageMultiplier * 0.25, r: 80 }));
+          .forEach((o) => this.whirls.push({ o, left: a.durationSeconds, tick: 0.2, k: a.damageMultiplier * 0.25 * q, r: 80 }));
       } else if (a.effect === `consagrar`) {
         this.addZona({ tipo: `santuario`, amigo: !0, x: p.x, y: p.y, r: 135 * this.mods.area, t: a.durationSeconds, cura: 0.022, dano: dmg * 0.8 });
         this.addEffect({ kind: `burst`, x: p.x, y: p.y, radius: 135, life: 0.4, color: this.weapon.color });
@@ -8340,7 +8543,7 @@ var dm = class {
         this.addEffect({ kind: `burst`, x: p.x, y: p.y, radius: 90, life: 0.4, color: this.weapon.color });
         for (let m of this.near(p.x, p.y, 260)) (this.stun(m, 2.2), this.addHazard(null, { shape: `circle`, friendly: !0, raiz: !0, x: m.x, y: m.y, r: 30 + m.radius, t: 0.12, dmg, color: 0x8fce5a }));
       } else if (a.effect === `carga`) {
-        this.comecaCarga(a.durationSeconds, a.damageMultiplier);
+        this.comecaCarga(a.durationSeconds, a.damageMultiplier * q);
       } else if (a.effect === `adagas`) {
         p.invuln = Math.max(p.invuln, a.durationSeconds);
         this.adagas = { n: 3, t: 0, dmg };
@@ -8356,6 +8559,7 @@ var dm = class {
     tickAbility(e) {
       this.abilityCd = Math.max(0, this.abilityCd - e);
       this.segCd = Math.max(0, this.segCd - e);
+      this.terCd = Math.max(0, this.terCd - e);
       tickHabs(this, e);
       let ad = this.adagas;
       if (ad && (ad.t -= e) <= 0) {
@@ -8436,6 +8640,7 @@ var dm = class {
           dons: e.dons,
           achados: e.achados,
           habs: e.habs,
+          niveis: e.niveis,
           boss: e.boss,
           ciclo: e.ciclo,
         })),
@@ -8619,6 +8824,22 @@ function arenaMask(chefe) {
 // Monta o chão do tema numa textura de 32 pixels por célula (exibida em escala 2).
 // temas com chão de mato, areia ou terra (os de pedra terminam reto)
 const BEIRA = new Set([0, 2, 4, 6, 7, 8]);
+// O que está desenhado em cada célula: chão, remendo ou caminho.
+function arenaTipo(x, y, tema, chefe) {
+  let t = arenaCel(x, y);
+  if (!chefe || !`.:+`.includes(t)) return t;
+  // luta de portal: praça no centro e um anel de pedra marcando o limite da arena
+  let q = arenaCentro(x, y),
+    d = Math.hypot(q.x, q.sy / 0.8);
+  if (d < 130 || Math.abs(d - PORTAL_ARENA_R - 60) < 46) return `+`;
+  return d < PORTAL_ARENA_R ? (sorteio(x >> 1, y >> 1, tema) < 0.2 ? `:` : `.`) : t === `+` ? `.` : t;
+}
+// Som do passo em cada tema: [chão, remendo]. O caminho (`+`) é sempre de pedra. Segue TEMAS do tools/gerar_arenas.py.
+const PISO_TEMA = [[`grama`, `terra`], [`pedra`, `terra`], [`areia`, `terra`], [`pedra`, `pedra`], [`neve`, `neve`], [`pedra`, `terra`], [`grama`, `terra`], [`terra`, `terra`], [`areia`, `areia`], [`pedra`, `terra`], [`pedra`, `terra`]];
+function pisoDaArena(x, y, tema, chefe) {
+  let t = arenaTipo(Math.floor((x + (ARENA_COLS * ARENA_CEL) / 2) / ARENA_CEL), Math.floor((y * 0.8 + (ARENA_LINS * ARENA_CEL) / 2) / ARENA_CEL), tema, chefe);
+  return t === `+` ? `pedra` : (PISO_TEMA[tema]?.[t === `:` ? 1 : 0] ?? `pedra`);
+}
 function arenaTextura(scene, tema, chefe) {
   let key = `chao-${tema}${chefe ? `-chefe` : ``}`;
   if (scene.textures.exists(key)) return key;
@@ -8628,15 +8849,7 @@ function arenaTextura(scene, tema, chefe) {
     // [primeira coluna, quantas variações]
     cols = { ".": [0, 6], ":": [6, 3], "+": [9, 3], "~": [12, 2], "#": [14, 2] };
   c.imageSmoothingEnabled = !1;
-  let tipo = (x, y) => {
-    let t = arenaCel(x, y);
-    if (!chefe || !`.:+`.includes(t)) return t;
-    // luta de portal: praça no centro e um anel de pedra marcando o limite da arena
-    let q = arenaCentro(x, y),
-      d = Math.hypot(q.x, q.sy / 0.8);
-    if (d < 130 || Math.abs(d - PORTAL_ARENA_R - 60) < 46) return `+`;
-    return d < PORTAL_ARENA_R ? (sorteio(x >> 1, y >> 1, tema) < 0.2 ? `:` : `.`) : t === `+` ? `.` : t;
-  };
+  let tipo = (x, y) => arenaTipo(x, y, tema, chefe);
   for (let y = 0; y < ARENA_LINS; y++)
     for (let x = 0; x < ARENA_COLS; x++) {
       let t = tipo(x, y);
@@ -8822,7 +9035,7 @@ class RunHud {
       i = (cls) => Z(`i`, { class: cls }),
       d = (cls, ...n) => Z(`div`, { class: cls }, ...n),
       cls = s.classId,
-      [h1, h2] = s.encaixes,
+      [h1, h2, h3] = s.encaixes,
       rel = s.relicDef ? icone(`bossrelic`, +s.relicId.slice(6) - 1) : null,
       icoF = () => icoEl(`bossrelic`, +s.relicId.slice(6) - 1, 32),
       fila = (k) => () => (k === `dash` ? (c.dashQueued = !0) : (c.touchQueue[k] = !0));
@@ -8876,13 +9089,15 @@ class RunHud {
         ...(h1 ? [{ id: `ability`, cls: `tq-q`, nome: h1.nome, ico: icoEl(...h1.ico, 32), aperta: fila(`ability`) }] : []),
         ...(h2 ? [{ id: `habX`, cls: `tq-q tq-x`, nome: h2.nome, ico: icoEl(...h2.ico, 32), aperta: fila(`habX`) }] : []),
         ...(rel === null ? [] : [{ id: `relic`, cls: `tq-f`, nome: `Relíquia`, ico: icoF(), aperta: fila(`relic`) }]),
-        ...(cls === `reaper` ? [{ id: `consume`, cls: `tq-r`, nome: `Absorver`, ico: acaoEl(`absorver`), segura: !0 }] : []),
+        ...(h3 ? [{ id: `habC`, cls: `tq-q tq-c`, nome: h3.nome, ico: icoEl(...h3.ico, 32), aperta: fila(`habC`) }] : []),
+        ...(s.ceifaAlmas ? [{ id: `consume`, cls: `tq-r`, nome: `Absorver`, ico: acaoEl(`absorver`), segura: !0 }] : []),
         { id: `pick`, cls: `tq-e`, nome: `Pegar`, ico: acaoEl(`pegar`), aperta: fila(`pick`) },
       ], fila));
     } else {
       this.habs = this.listaHabs([
         ...(h1 ? [{ id: `ability`, cls: `habilidade`, tecla: `Q`, ico: icoEl(...h1.ico, 32), dica: `${h1.nome}\n${h1.txt}` }] : []),
         ...(h2 ? [{ id: `habX`, cls: `habilidade`, tecla: `X`, ico: icoEl(...h2.ico, 32), dica: `${h2.nome}\n${h2.txt}` }] : []),
+        ...(h3 ? [{ id: `habC`, cls: `habilidade`, tecla: `C`, ico: icoEl(...h3.ico, 32), dica: `${h3.nome}\n${h3.txt}` }] : []),
         ...(rel === null ? [] : [{ id: `relic`, tecla: `F`, ico: icoF(), dica: `${ta(s.relicId)}\n${ea[s.relicId]?.description ?? ``}` }]),
         { id: `dash`, tecla: `␣`, ico: acaoEl(`esquiva`), dica: `Esquiva: atravessa golpes sem se ferir` },
       ], fila);
@@ -8962,7 +9177,7 @@ class RunHud {
       ico !== (this.icoPick ?? `pegar`) && (b.pick.icoEl.replaceWith((b.pick.icoEl = acaoEl(ico))), (this.icoPick = ico));
       b.consume && poeCls(b.consume.el, `some`, !e.allies.length);
     }
-    poeTxt(this.espirito, e.classId === `reaper` && (e.allies.length || e.ghostForce) ? `${e.allies.length} fantasmas${e.ghostForce ? ` · +${Math.round(ghostBonus(e.ghostForce))} de força` : ``}${e.allies.length && !TOQUE ? ` · segure R para absorver` : ``}` : ``);
+    poeTxt(this.espirito, e.ceifaAlmas && (e.allies.length || e.ghostForce) ? `${e.allies.length} fantasmas${e.ghostForce ? ` · +${Math.round(ghostBonus(e.ghostForce))} de força` : ``}${e.allies.length && !TOQUE ? ` · segure R para absorver` : ``}` : ``);
     // selos
     for (let id in e.poderes) {
       let nv = e.poderes[id],
@@ -8984,14 +9199,16 @@ class RunHud {
   }
   // Por botão: fração da recarga que falta (`f`), segundos (`s`), quantidade (`qtd`) e se não dá para usar (`sem`).
   faltas(e) {
-    let [h1, h2] = e.encaixes,
-      rd = e.relicDef,
-      dash = e.player.dashCooldown;
+    let rd = e.relicDef,
+      dash = e.player.dashCooldown,
+      hab = (h, falta) => (h ? { f: falta / (h.cd * recarga(e.nivelHab(h.id)) * e.mods.abilityCdMult), s: falta } : { f: 0 }),
+      [h1, h2, h3] = e.encaixes;
     return {
-      ...(h1 ? { ability: { f: e.abilityCd / (h1.cd * e.mods.abilityCdMult), s: e.abilityCd } } : {}),
+      ability: hab(h1, e.abilityCd),
+      habX: hab(h2, e.segCd),
+      habC: hab(h3, e.terCd),
       relic: rd ? (rd.cooldown ? { f: e.relicCd / (rd.cooldown * e.mods.abilityCdMult), s: e.relicCd } : { f: e.rebirthUsed ? 1 : 0 }) : { f: 0 },
       dash: { f: dash / (op.dashCooldown * e.mods.dashCooldownMult), s: 0 },
-      ...(h2 ? { habX: { f: e.segCd / (h2.cd * e.mods.abilityCdMult), s: e.segCd } } : {}),
     };
   }
   pintaTopo(e, boss) {
@@ -9106,7 +9323,7 @@ class RunHud {
           ok && !c.finished && ((s.paused = !1), s.end(`returned`), c.finish());
         }, `danger`),
         !this.chefe && Z(`p`, {}, `A expedição fica guardada neste ponto.`),
-        Z(`p`, {}, TOQUE ? `Arraste o direcional para andar. O herói ataca sozinho.` : `WASD move · Espaço esquiva · Q e X habilidades · F relíquia · E pega${s.classId === `reaper` ? ` · R absorve fantasmas` : ``} · H inventário`),
+        Z(`p`, {}, TOQUE ? `Arraste o direcional para andar. O herói ataca sozinho.` : `WASD move · Espaço esquiva · ${[`Q`, `Q`, `Q e X`, `Q, X e C`][s.encaixes.length]} habilidades · F relíquia · E pega${s.ceifaAlmas ? ` · R absorve fantasmas` : ``} · H inventário`),
       ),
     );
   }
@@ -9166,7 +9383,8 @@ var dh = class extends l.default.Scene {
         (this.ferida = 0),
         (this.menuLivre = 0),
         (this.invOpen = !1),
-        (this.ouvido = criaOuvido()));
+        (this.ouvido = criaOuvido()),
+        (this.passos = criaPassos()));
     }
     create() {
       ((this.director = new eh(this.sceneData.bus)),
@@ -9194,6 +9412,7 @@ var dh = class extends l.default.Scene {
           dons: this.sceneData.dons,
           achados: this.sceneData.achados,
           habs: this.sceneData.habs,
+          niveis: this.sceneData.niveis,
           boss: this.sceneData.boss,
           cria: this.sceneData.cria,
           ciclo: this.sceneData.ciclo,
@@ -9300,10 +9519,11 @@ var dh = class extends l.default.Scene {
           ability: `Q`,
           consume: `R`,
           habX: `X`,
+          habC: `C`,
           pick: `E`,
           relic: `F`,
         })),
-        this.filaTeclas({ dash: `dash`, dashShift: `dash`, ability: `ability`, habX: `habX`, relic: `relic`, pick: `pick` })),
+        this.filaTeclas({ dash: `dash`, dashShift: `dash`, ability: `ability`, habX: `habX`, habC: `habC`, relic: `relic`, pick: `pick` })),
         this.input.on(`pointerdown`, this.onPointerDown, this),
         this.scale.on(`resize`, this.onResize, this),
         this.events.once(l.default.Scenes.Events.SHUTDOWN, this.cleanup, this));
@@ -9332,7 +9552,10 @@ var dh = class extends l.default.Scene {
         (this.abreMochila());
       let r = this.readInput();
       for (let ev of this.director.update(t / 1e3, r)) this.onSimEvent(ev);
+      // sair pelo portal da aventura desliga a cena aqui no meio: a câmera já não existe
+      if (this.finished) return;
       this.ouvido.olha(n);
+      this.ouvePassos(n);
       (n.ended && n.endReason !== `death`
           ? this.finish()
           : (this.syncOverlay(), this.updateCamera(), this.drawWorld(), this.desenhaEsquiva(), this.trocouReliquia(), this.hud.update()));
@@ -9427,7 +9650,8 @@ var dh = class extends l.default.Scene {
           ability: !!q.ability,
           relic: !!q.relic,
           consume: !!q.consume || !!c?.seguro.consume || (!!e && !!e.consume && (e.consume.isDown || tocou(e.consume))),
-          habX: !!q.habX && !this.sim?.aventura, // nas aventuras o X é a terceira habilidade
+          habX: !!q.habX && !this.sim?.aventura, // nas aventuras o X é a terceira habilidade e o C, o frasco
+          habC: !!q.habC && !this.sim?.aventura,
           pick: !!q.pick,
         }
       );
@@ -9461,6 +9685,15 @@ var dh = class extends l.default.Scene {
       let o = isImage ? this.add.image(0, 0, key) : this.add.sprite(0, 0, key, 0);
       this.worldLayer.add(o);
       return o;
+    }
+    // Chão que o herói pisa agora (nada = no ar). As aventuras têm o próprio.
+    piso(p) {
+      let boss = this.sceneData.boss;
+      return pisoDaArena(p.x, p.y, boss ? boss.portal : temaDaHorda(this.sim.wave), !!boss);
+    }
+    ouvePassos(s) {
+      let p = s.player;
+      s.paused || s.ended || this.passos.anda(p.x, p.y, this.piso(p), { montado: s.montado, galope: s.galope > 0.5 || !!s.hc?.rastro, calado: p.dashTimer > 0 });
     }
     drawGround() {
       ARENA_MASK = arenaMask(!!this.sceneData.boss);
@@ -9598,11 +9831,11 @@ var dh = class extends l.default.Scene {
       im.setVisible(!0).setFrame(quadro).setPosition(x, y).setScale(esc).setTint(cor).setAlpha(alpha).setDepth(depth);
     }
     // Sprite de poder do quadro atual: `nome` é uma série de PODER_FR e `i` o quadro dentro dela.
-    // Cavaleiro de luz da Carga da Ordem: a folha do próprio Paladino, tingida.
+    // Cavaleiro de luz da Carga da Ordem: a folha do próprio Cavaleiro Real, tingida.
     cavaleiro(e, i) {
       let t = ch(e.x, e.y),
         im = this.poderImgs[this.npx] || (this.poderImgs[this.npx] = this.makeSprite(`poderes`)),
-        tex = `hero-${heroiDe(`paladin`)}`,
+        tex = `hero-${heroiDe(`royal`)}`,
         a = Math.min(1, e.life * 3);
       this.npx++;
       this.sombra(t, 58, 0);
@@ -9652,6 +9885,25 @@ var dh = class extends l.default.Scene {
       if (h.ceifa) (aro(280 * e.mods.area, 0x5fe8dc, 0.4), gira(`lamina`, 2, 60, 26, 260, PIXEL, 0x5fe8dc));
       if (h.morte) (aro(46, 0xb36cff), gira(`fenda`, 6, 36, 20, 500));
       if (h.casca) (aro(150 * e.mods.area, 0x8fce5a, 0.35), gira(`raiz`, 7, 34, 10, 2400));
+      if (h.legiao) aro(58, 0x5fe8dc, 0.6);
+      if (h.nevasca) (aro(230 * e.mods.area, 0x9fdcff, 0.4), gira(`cristal`, 8, 52, 30, 520, PIXEL * 0.6, 0xbfe9ff));
+      if (h.tempestade) {
+        aro(48, 0xa7d8ff);
+        // três raios curtos em volta do herói, que mudam de forma o tempo todo
+        for (let i = 0; i < 3; i++) {
+          let a = now / 210 + i * 2.09,
+            r = 26 + 10 * Math.sin(now / 47 + i);
+          this.risca([{ x: p.sx + Math.cos(a) * 12, y: p.sy - 62 }, { x: p.sx + Math.cos(a) * r, y: p.sy - 38 + 6 * Math.sin(now / 31 + i) }, { x: p.sx + Math.cos(a) * r * 0.7, y: p.sy - 18 }, { x: p.sx + Math.cos(a) * (r + 12), y: p.sy + Math.sin(a) * 14 }], 3, 0xd8f0ff, 0.9, p.sy + 2);
+        }
+      }
+      if (h.selva) (aro(52, 0x8fce5a), gira(`raiz`, 6, 44, 10, 700));
+      if (h.praga)
+        for (let m of h.praga.l) {
+          if (!m.active) continue;
+          let q = ch(m.x, m.y);
+          this.disco(q.sx, q.sy, m.radius * 2 + 22, (m.radius * 2 + 22) * th, 0x8fdc4a, 0.55, 3);
+          this.px(`veneno`, f + (m.idx ?? 0), q.sx, q.sy - m.radius * 2 - 16, q.sy + 2, PIXEL * 0.6, 0.85);
+        }
       let m = h.presa?.m;
       if (m?.active) {
         let q = ch(m.x, m.y),
@@ -9693,6 +9945,21 @@ var dh = class extends l.default.Scene {
           for (let i = 0; i < 8; i++) {
             let a = (i / 8) * Math.PI * 2 + now / 2600;
             this.px(`santo`, 0, q.sx + Math.cos(a) * z.r, q.sy + Math.sin(a) * z.r * th - 8, q.sy + Math.sin(a) * z.r * th, PIXEL * 0.5, 0.9 * al);
+          }
+        } else if (z.tipo === `bandeira`) {
+          this.disco(q.sx, q.sy, d, d * th, 0xb02a34, 0.1 * al);
+          this.disco(q.sx, q.sy, d, d * th, 0xffb45a, (0.5 + 0.15 * Math.sin(now / 240)) * al, 3);
+          this.disco(q.sx, q.sy, 34, 12, 0x0a0612, 0.45 * al);
+          // mastro, ponteira e o pano em cinco tiras que ondulam
+          this.risca([{ x: q.sx, y: q.sy }, { x: q.sx, y: q.sy - 112 }], 8, 0x1c1210, al, q.sy + 0.1);
+          this.risca([{ x: q.sx, y: q.sy }, { x: q.sx, y: q.sy - 112 }], 4, 0xa9793f, al, q.sy + 0.2);
+          this.risca([{ x: q.sx, y: q.sy - 112 }, { x: q.sx, y: q.sy - 122 }], 8, 0xffd76a, al, q.sy + 0.3);
+          for (let i = 0; i < 6; i++) {
+            let onda = (j) => Math.round(Math.sin(now / 170 - j * 0.9) * j * 0.8) * PIXEL,
+              x0 = q.sx + 4 + i * 10,
+              alto = i === 5 ? 34 : 50;
+            this.risca([{ x: x0 + 5, y: q.sy - 106 + onda(i) }, { x: x0 + 5, y: q.sy - 106 + alto + onda(i) }], 10, [0xb02a34, 0x97222c][i & 1], al, q.sy + 0.4);
+            this.risca([{ x: x0 + 5, y: q.sy - 88 + onda(i) }, { x: x0 + 5, y: q.sy - 80 + onda(i) }], 10, 0xffd76a, al, q.sy + 0.5);
           }
         } else if (z.tipo === `tornado`) {
           g.fillStyle(0x0a0612, 0.3 * al).fillEllipse(q.sx, q.sy, d * 0.8, d * 0.8 * th, 32);
@@ -9969,7 +10236,7 @@ var dh = class extends l.default.Scene {
           mk = MON_ANIMS[sk],
           im = this.soulAllyImgs[i] || (this.soulAllyImgs[i] = this.makeSprite(monTex(sk))),
           q = ch(s.x, s.y),
-          k = q.s * monEsc(sk, !0) * 0.78, // menor que o chefe inimigo, para cinco aliados não taparem o herói
+          k = q.s * monEsc(sk, !0) * (e.aventura ? 0.5 : 0.78), // menor que o chefe inimigo, para cinco aliados não taparem o herói; nas aventuras a tela é mais apertada
           dx = q.sx - (im.lastSx ?? q.sx);
         im.lastSx = q.sx;
         Math.abs(dx) > 0.4 && im.setFlipX(dx < 0);
@@ -9979,7 +10246,7 @@ var dh = class extends l.default.Scene {
           .setOrigin(0.5, mk.footY)
           .setPosition(q.sx, q.sy)
           .setScale(k)
-          .setAlpha(0.85)
+          .setAlpha(e.aventura ? 0.7 : 0.85)
           .setDepth(q.sy);
       });
       for (let i = e.soulAllies.length; i < this.soulAllyImgs.length; i++)
@@ -9992,9 +10259,9 @@ var dh = class extends l.default.Scene {
           .play(`mon-${m.skin}-${m.atkT > 0 ? `attack` : `walk`}`, !0)
           .setOrigin(0.5, ma.footY)
           .setPosition(q.sx, q.sy)
-          .setScale(q.s * monEsc(m.skin))
+          .setScale(q.s * monEsc(m.skin) * (e.aventura ? 0.75 : 1))
           .setTint(0xdfe8ff)
-          .setAlpha(0.6)
+          .setAlpha(e.aventura ? 0.5 : 0.6)
           .setDepth(q.sy - 1);
       });
       for (let i = e.soulMinions.length; i < this.soulMinionImgs.length; i++)
@@ -10025,7 +10292,7 @@ var dh = class extends l.default.Scene {
         t = ch(e.x, e.y),
         n = e.invuln > 0 && e.dashTimer <= 0 && Math.floor(this.time.now / 70) % 2 == 0 ? 0.7 : 1,
         r = this.playerSprite;
-      this.sombra(t, this.sim.classId === `paladin` ? 58 : 22, 0);
+      this.sombra(t, this.sim.classId === `royal` ? 58 : 22, 0);
       r &&
         (heroUpdate(
           r,
@@ -10377,9 +10644,10 @@ function ajustaTela(g) {
 }
 // Peças do jogo que as aventuras usam (aventura.js, vale.js e castelo.js).
 const G = {
+  PISO_TEMA,
   tocou,
   Phaser: l.default, dm, dh, RunHud, Z, ia, icoEl, icone, folhaEl, BONUS_IMG, itemEl: icEl, ligaDica, GLYPH, PODERES, PODER_IDX, PODER_MAX, tm, ea, ta, ch, maskOk, livrePerto, anda, op, sp, ip, TYPE_OF, MON_ANIMS, PIXEL, TIRO_ALT, TOQUE, ELITES,
-  poeTxt, poeEst, poeCls, perspectiva, corDeFundo, mixHex, uh, nr, CHAO, botaoConfig, acaoEl, xis, GOLPE_ALVO, CLASS_WEAPON_FAM, CLASS_ICO, HERO, heroUpdate, BOSS_KIT, BOSS_MOVES, disco: null,
+  poeTxt, poeEst, poeCls, perspectiva, corDeFundo, mixHex, uh, nr, CHAO, botaoConfig, acaoEl, xis, GOLPE_ALVO, CLASS_WEAPON_FAM, CLASS_ICO, HERO, heroUpdate, BOSS_KIT, BOSS_MOVES, disco: null, celebra, grauDe, raizDe,
   GENTE,
   NPCS: { kobold: NPCS.banker, knight: NPCS.trainer, viking: NPCS.merchant, tecela: NPCS.tecela, ...NPCS_VALE },
   setMask: (m) => (ARENA_MASK = m),
@@ -10472,7 +10740,7 @@ new (class {
     });
   }
   bootGame(t) {
-    ((this.game = new l.default.Game(i_(t))), (window.__game = this.game), vigiaRitmo(this.game), contadorMs(this.game), this.exposeDebugHook());
+    ((this.game = new l.default.Game(i_(t))), (window.__game = this.game), seguraLaco(this.game), vigiaRitmo(this.game), contadorMs(this.game), this.exposeDebugHook());
     let espera = 0;
     window.addEventListener(`resize`, () => (clearTimeout(espera), (espera = setTimeout(() => this.game && ajustaTela(this.game), 60))));
   }
@@ -10527,6 +10795,7 @@ new (class {
           dons: e.dons,
           achados: e.achados,
           habs: e.habs,
+          niveis: e.niveis,
           boss: e.boss,
           onEnd: e.onEnd,
           onPausa: e.onPausa,
@@ -10535,12 +10804,28 @@ new (class {
       },
       toAventura: (id, e) => {
         let m = id === `vale` ? (c) => new vale.ValeSim(c, vale.VALE) : (c) => new castelo.CasteloSim(c, castelo.CASTELO);
-        this.switchTo(id, { ...e, cria: (c) => m({ ...c, progresso: e.progresso }) });
+        this.switchTo(id, { ...e, cria: (c) => m({ ...c, progresso: e.progresso, prova: e.prova }) });
       },
     };
   }
 })().start();
 
+// Um erro no meio do quadro mataria o laço do Phaser e o jogo ficaria congelado com os menus vivos.
+// Aqui ele aparece no console e o quadro seguinte acontece normalmente.
+function seguraLaco(game) {
+  let passo = game.step.bind(game),
+    visto = ``;
+  game.step = (t, d) => {
+    try {
+      passo(t, d);
+    } catch (e) {
+      let m = String(e?.stack ?? e);
+      m !== visto && ((visto = m), setTimeout(() => {
+        throw e;
+      }));
+    }
+  };
+}
 /* ---------- Tela cheia e instalação no celular ---------- */
 // Visto só ao abrir: depois, a tela cheia do navegador também responde `fullscreen`.
 const ABRIU_INSTALADO = navigator.standalone === !0 || [`fullscreen`, `standalone`].some((m) => window.matchMedia(`(display-mode: ${m})`).matches),

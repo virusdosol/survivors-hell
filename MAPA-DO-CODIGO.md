@@ -10,8 +10,9 @@ Procure pelo **nome do símbolo**; a tabela do fim traz as linhas atuais e é re
 | `src/game/game.js` | Cidade, labirinto, expedição, portões, menus e sessão. Edite aqui. |
 | `src/game/aventura.js` | Base das aventuras: `AvSim` (simulação, progresso, baús, falas, chefes), `AvHud` e `AvCena`, que estendem `dm`, `RunHud` e `dh` |
 | `src/game/perfil.js` | Save: `perfilNovo()`, `lePerfil()` e `arrumaPerfil()`, que conserta campo a campo. Campo novo no save começa aqui |
-| `src/game/som.js` | Efeitos sonoros gerados na hora (`SONS`, `toca(nome)`); `criaOuvido()` compara a simulação entre quadros e toca o que mudou. O volume fica em `survivors:som` |
-| `src/game/habilidades.js` | **Habilidades de classe** da expedição: textos e efeitos (`HABS_NOVAS`), o que dura (`tickHabs`), o que segura golpe (`seguraGolpe`), níveis (`NIVEL_CLASSE`) e o crescimento automático (`CRESCE`) |
+| `src/game/som.js` | Efeitos sonoros gerados na hora (`SONS`, `toca(nome)`); `criaOuvido()` compara a simulação entre quadros e toca o que mudou; `criaPassos()` toca passo, trote ou galope pela distância andada e pelo chão. O volume fica em `survivors:som` |
+| `src/game/classes.js` | **Árvore de classes**, só dados e contas: quem vem de quem (`MAE`), nível de cada grau (`NIVEL_GRAU`), passivas (`PASSIVAS`), a árvore de cada classe com requisitos e herança (`ARVORE`), pontos (`pontosTotais`, `travaHab`), sugestão (`distribui`) e as provas da 3ª classe (`PROVAS`) |
+| `src/game/habilidades.js` | **Habilidades ativas** da expedição: textos e efeitos (`HABS_NOVAS`), o que dura (`tickHabs`), o que segura golpe (`seguraGolpe`) |
 | `src/game/vale.js`, `vale-mapa.js` | **Vale das Runas** (visto de cima, estilo Zelda antigo): regras e cena; 53 telas em texto (`TELAS`) |
 | `src/game/vale-historia.js` | Moradores (`NPCS`), missão principal (`HISTORIA`, `CONTA`), pedidos (`MISSOES`), poderes (`PODERES_VALE`, `DOMS`) e o caminho entre telas (`caminho`) |
 | `src/game/castelo.js`, `castelo-mapa.js` | **Castelo Carmesim** (de lado, estilo Castlevania antigo): regras, chefes próprios e cena; 26 salas (`SALAS`) e a física (`FIS`, `passoHeroi`, `empurra`) |
@@ -29,7 +30,7 @@ Procure pelo **nome do símbolo**; a tabela do fim traz as linhas atuais e é re
 | `assets/city/portais.png`, `portal.png`, `poste.png`, `chao.png`, `assets/sprites/tiros.png`, `assets/exp/santa.png` (santa preta da expedição) | **Gerado** por `tools/gerar_cenario.py`. `chao()` desenha a praça octogonal, as quatro avenidas e os quatro pátios. `ground-tiles.png` é só fonte do chão |
 | `assets/exp/arenas.png`, `adornos.png` | **Gerado** por `tools/gerar_arenas.py`: ladrilhos e enfeites de cada tema; os quadros 33 a 36 de `adornos.png` são só da cidade. `exp-ground.png` é só fonte |
 | `assets/aventura/*.png` | **Gerado** por `tools/recortar_aventuras.py`: peças inteiras do LPC e do Dungeon Crawl, em células de 64×64 (o gerador para se alguma não couber, para nada sair cortado). O dono pediu para não criar sprites |
-| `assets/hero/<classe>-<m\|f>.png`, `moradores.png` | **Gerado** por `tools/gerar_herois.py --de <clone do Wesnoth>`: um herói por classe e gênero, com as unidades do Battle for Wesnoth, que têm a cabeça do tamanho da dos NPCs. Uma linha de quadros 96×80 olhando para a direita (o jogo espelha): 0-1 parado, 2-9 andando, 10+ golpe. O Wesnoth não tem caminhada para eles: `anda()` balança as pernas a partir do quadril (medidas em `PERNAS`), e o Paladino usa as patas do galope do cavaleiro comum (`galope()`). O Paladino, montado, usa quadros de 160×112 (`HERO.montado`). Também escreve `HERO_GOLPE`; fontes em `assets/fontes/wesnoth/` |
+| `assets/hero/<classe>-<m\|f>.png`, `moradores.png` | **Gerado** por `tools/gerar_herois.py --de <clone do Wesnoth>`: um herói por classe e gênero (15 classes), com as unidades do Battle for Wesnoth, que têm a cabeça do tamanho da dos NPCs; quanto maior o grau, mais forte a unidade. Duas linhas de quadros 96×80 olhando para a direita (o jogo espelha), de frente e de costas (`costas()`): 0-1 parado, 2-9 andando, 10+ golpe. O Wesnoth não tem caminhada para eles: `anda()` balança as pernas a partir do quadril (medidas em `PERNAS`), e o Cavaleiro Real usa as patas do galope do cavaleiro comum (`galope()`). Montado, ele usa quadros de 160×112 (`HERO.montado`). Também escreve `HERO_GOLPE`; fontes em `assets/fontes/wesnoth/` |
 | `tools/cenario_lpc.py`, `assets/fontes/lpc-cenario/` | Ladrilhos, árvores e móveis do LPC que os geradores de cenário usam: `ladrilho`, `franja`, `objeto` |
 | `assets/city/moveis.png` | **Gerado** por `tools/gerar_cenario.py` (lista `MOVEIS`): pilares, vaso, baús, caixote, barris, bigorna e caldeirão dos pátios |
 | `assets/fontes/` | Artes originais (CC0) que os geradores leem. O jogo não carrega nada daqui |
@@ -40,11 +41,11 @@ Procure pelo **nome do símbolo**; a tabela do fim traz as linhas atuais e é re
 | `assets/sprites/poderes.png`, `efeitos.png`, `bonus.png`, `saque.png`, `almas.png` | **Gerado** por `tools/gerar_poderes.py`: poderes, golpes dos aliados, explosão, fogo e gelo, frascos de bônus, baús (linha = raridade) e almas (linha = nível, coluna = tipo; vêm das runas de `assets/fontes/runas/`). Cor chapada, sem pontilhado |
 | `assets/maze/*`, `assets/city/tecela.png`, `assets/bosses/totem.png` | **Gerado** por `tools/gerar_labirinto.py`: ladrilhos, portões dos chefes, porta da clareira (`porta.png`), braseiro, enfeites de beco (`becos.png`), Tecelã e totem |
 | `tools/pixel.py`, `tools/padronizar_sprites.py` | Biblioteca de pixel art e funções de contorno, tamanho e cor usadas pelos geradores (precisam de Pillow) |
-| `tools/balanceamento.js` | `node tools/balanceamento.js`: robô joga hordas e portais com as 3 classes e mostra onde cada uma chega (`+` = parou por tempo, ainda vivo). `SO_HORDA=1`, `SO_PORTAL=1`, `N=9`, `SEG=22`, `MAXH=1100`, `MAXT=90000` e `SEM_BORDA=1` ajustam a medição; `CLASSES=paladin,templar,druid,hunter` mede as outras classes, `HAB=2` ou `3` põe outra habilidade de classe no X e `CHEFE=1` veste o conjunto do chefe anterior |
-| `tools/balanceamento_aventuras.js` | Robô contra os chefes do Vale e do Castelo, em 5 níveis de personagem (uns 10 s) |
+| `tools/balanceamento.js` | `node tools/balanceamento.js`: robô joga hordas e portais com as 3 classes e mostra onde cada uma chega (`+` = parou por tempo, ainda vivo). `SO_HORDA=1`, `SO_PORTAL=1`, `N=9`, `SEG=22`, `MAXH=1100`, `MAXT=90000` e `SEM_BORDA=1` ajustam a medição; a classe sobe de grau com o nível (`RAMO=1` segue o segundo caminho), `INICIO=300` começa nessa horda e `CHEFE=1` veste o conjunto do chefe anterior |
+| `tools/balanceamento_aventuras.js` | Robô contra os chefes do Vale e do Castelo, em 5 níveis de personagem (uns 30 s; `ALMAS=3` equipa cinco almas desse nível) |
 | `tools/testar_aventuras.mjs` | Prova que as duas histórias têm fim: abre cada baú e porta na ordem possível e, no Castelo, simula os pulos de verdade. Rode ao mexer em mapa ou física (`V=1` mostra as etapas) |
 | `tools/testar_entradas_vale.js` | No navegador: entra em cada tela do Vale por cada passagem (abertas, trancadas e sem chefe) e confere que o herói nasce solto e anda. Rode ao mexer em `entra()`, `poeSolto()` ou nas telas |
-| `tools/testar_habilidades.js` | Prova, sem navegador, que cada mundo só usa as próprias habilidades, que todas funcionam (inclusive as 28 de classe da expedição, nos dois encaixes), que a missão do Vale guia até o fim, que os pedidos se cumprem e que o save antigo é convertido. Rode ao mexer em habilidade, morador ou missão |
+| `tools/testar_habilidades.js` | Prova, sem navegador, que cada mundo só usa as próprias habilidades, que todas funcionam (inclusive as ativas das 15 classes, nos três encaixes), que a árvore fecha as contas, que as almas lutam nos três mundos, que os guardiões das provas dão o selo, que a missão do Vale guia até o fim, que os pedidos se cumprem e que o save antigo é convertido. Rode ao mexer em habilidade, morador ou missão |
 | `tools/testar_sessao.js`, `tools/testar_resistencia.js` | Sem navegador: saves danificados, milhares de ações ao acaso na sessão e partidas longas por classe |
 | `tools/testar_telas.js`, `tools/testar_som.js` | No navegador: cada tela em 6 tamanhos (fora da tela, cortado, coberto, letra miúda, contraste; `TELA=celular,pc`, `FOTOS=/pasta`) e os sons |
 | `docs/AUDITORIA.md` | Problemas encontrados, correções, medições e pendências do ciclo de consolidação |
@@ -89,10 +90,16 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 - **`dm` é a simulação pura** (sem Phaser): dá para rodar milhares de passos com `step(dt, input)` para testar balanceamento. `dh` só desenha.
 - **Cidade e labirinto são a mesma cena** (`np`); `sf.lugar` diz qual. Mapa do labirinto em `LAB_MAPA` (`#` parede, `.` chão, `,` salão, `1`–`9` e `X` portões, `S` saída, `b` braseiro, `o` enfeite de beco sem saída). A cidade liga os mundos: praça no centro e uma avenida para cada um — Vale (oeste), labirinto (norte, `CITY_MAP.porta`), Castelo (leste) e expedição (sul) —, com um pátio por morador nas diagonais. São 17×11 salas, 25 becos e 9 voltas.
 - **Parede só barra:** `anda(o, dx, dy, livre)` anda um eixo por vez e desliza; `livrePerto` só age se alguém nascer dentro de uma parede. Nada empurra o herói.
-- **Aventuras:** `startAventura(id)` abre a cena; ouro, XP, itens e nível de classe vão para o mesmo perfil da expedição. Nível, pontos, habilidades, chaves e baús da aventura ficam em `sim.s` (`flags`, `visto`, `ponto`, `pontos`, `hab`, `atr`, `dom`, `eq`), salvos por `guarda()`. O objeto `G`, no fim do `game.js`, é tudo o que os módulos enxergam do jogo. O que se acha lá (`descobertas`) entra nos sorteios da expedição; as classes liberadas ficam em `classesLivres`.
-- **Habilidades de classe (expedição e portões):** cada classe tem 4 (`HABS_CLASSE`) e dois encaixes, Q e X. O nível da classe (I, II, III) vem do nível de personagem dela (1, 5 e 12); duas se liberam no I, uma no II e uma no III. A escolha fica em `profile.habsClasse`; `habsEquipadas()` valida e completa. Troca-se na cidade, no Treinador ou no Inventário (`da.habsClasse`). Na simulação: `encaixes`, recargas `abilityCd` (Q) e `segCd` (X), e `hc` com o que está em andamento. O bônus que vinha da antiga árvore é automático por nível (`cresce`).
+- **Aventuras:** `startAventura(id)` abre a cena; ouro, XP, itens e nível de classe vão para o mesmo perfil da expedição. Nível, pontos, habilidades, chaves e baús da aventura ficam em `sim.s` (`flags`, `visto`, `ponto`, `pontos`, `hab`, `atr`, `dom`, `eq`), salvos por `guarda()`. O objeto `G`, no fim do `game.js`, é tudo o que os módulos enxergam do jogo. O que se acha lá (`descobertas`) entra nos sorteios da expedição.
+- **Classes em três graus** (`classes.js`): 1ª no nível 1, 2ª no 10, 3ª no 30 com a prova. O personagem tem um nível só. Pontos aprendidos ficam em `profile.habil`, e os três encaixes (Q, X, C) em `profile.encaixes`; `habsEquipadas()` valida e completa. A tela é `da.arvore` (Treinador e Inventário) e só muda na cidade. Na simulação: `encaixes`, `niveis`, recargas `abilityCd` (Q), `segCd` (X) e `terCd` (C), e `hc` com o que está em andamento.
+- **Mestra das Classes** (`da.showMestra`, morador `mestra` na praça): `evolui`, `comecaProva` e `trocaClasse`, todos em `nc`. A prova fica em `profile.prova` (`{classe, horda, vale, castelo}`); `ganhaSelo()` marca o selo. No Vale e no Castelo o guardião é `poeGuardiao()`, chamado quando `sim.prova[0]` é a tela atual.
+- **Trocas livres** (`trocasLivres`): terminar o Vale abre a classe irmã; o Castelo, as outras linhagens; save convertido ganha uma (`livre`).
+- **Fim de história:** o evento `av-historia` abre `celebra()`, a tela com as classes liberadas (`premioHistoria`). `profile.festas` guarda as já vistas; se o jogo fechou antes, ela aparece ao voltar à cidade.
+- **Almas nos três mundos:** `setSouls` vale em `dm` e nas aventuras, e `expedition:souls` as troca na hora. No Castelo, `tickSouls` as mantém dentro da sala.
+- **Passos:** `criaPassos().anda(x, y, piso)`; o piso vem de `pisoDaCidade`, `pisoDaArena` (`PISO_TEMA`) e do método `piso()` das cenas do Vale e do Castelo.
+- **Pilhas:** todo item junta até 99 (`stackMax`), também ao abrir um save antigo; almas iguais aparecem juntas (`pilhasDeAlma`).
 - **Entrada em tela do Vale:** `entra()` monta a tela e fecha as passagens antes de pôr o herói; `poeSolto()` o leva ao chão livre mais próximo que tenha saída. Escolher o ponto antes o prendia na porta.
-- **O que é de cada mundo:** melhorias, poderes (`tm`, `PODERES`) e almas só agem na expedição. No Castelo cada classe tem três habilidades próprias (`HABS`, com recarga; a 2ª abre no nível 3 e a 3ª no 6) e os selos achados são passivas (`SELOS`). No Vale são cinco poderes com energia, iguais para todas as classes, em três encaixes (`s.eq`). Só equipamento, moedas e XP de classe passam de um mundo a outro. Achar um poder numa aventura o libera nos sorteios da expedição.
+- **O que é de cada mundo:** melhorias e poderes (`tm`, `PODERES`) só agem na expedição. No Castelo cada classe tem três habilidades próprias (`HABS`, com recarga; a 2ª abre no nível 3 e a 3ª no 6) e os selos achados são passivas (`SELOS`). No Vale são cinco poderes com energia, iguais para todas as classes, em três encaixes (`s.eq`). Só equipamento, moedas, XP e almas passam de um mundo a outro. Achar um poder numa aventura o libera nos sorteios da expedição.
 - **Habilidade de aventura:** Q, R e X chamam `pedeHab(i)`, que guarda o toque por 0,3 s; `usaHab` confere nível, recarga e energia e chama `habilidade(id, força, nível)`. Cada nível da aventura dá 1 ponto (`melhora`, `redistribui`).
 - **Missão do Vale:** `passo` é o primeiro item aberto de `HISTORIA`; `guia()` põe a seta na tela e `marcasMapa()` marca o mapa. `sinal(o)` decide o `!` e o `?` dos moradores.
 - **Prêmio de chefe** fica na sala até ser pego (`poePremio`, marca `premio:<chefe>`): sem isso, sair da sala travaria a história.
@@ -115,10 +122,10 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 |---|---|
 | `perfilNovo()`, `lePerfil()` | Perfil zerado e leitura do save, em `perfil.js` |
 | `CITY_MAP`, `LAB_MAPA`, `P` | Mapa da cidade, mapa do labirinto e pontos da tecla E de cada lugar |
-| `tr`, `nr` | IDs e definição das classes: as iniciais (`CLASSES_INICIAIS`: `vanguard`, `reaper`, `arcanist`, `paladin`) e as das aventuras (`templar`, `druid`, `hunter`). Só as três primeiras têm armas próprias (`CLASSES_ARMA`); as outras usam as de uma delas (`ARMA_DE`). O Paladino tem também o Empinar (`segunda`; sai pelo R também) e o galope (`tickGalope`) (atributos base e a primeira habilidade) |
+| `tr`, `nr` | IDs e definição das 15 classes (atributos base, passiva e a primeira habilidade). Só as iniciais têm armas próprias (`CLASSES_ARMA`); as outras usam as da raiz (`raizDe`). O Cavaleiro Real (`royal`) é o único montado, com Empinar e galope (`tickGalope`) |
 | `sd` | Arma de cada classe: dano, recarga, alcance, tipo (`arc`, `sweep`, `bolt`, `lash`) |
 | `rr` | Lista de modificadores possíveis |
-| `HABS_CLASSE`, `habsEquipadas()`, `nivelDaClasse()` | As 4 habilidades de cada classe, o que está em Q e X, e o nível de cada classe |
+| `HABS`, `ativasDe()`, `habsEquipadas()` | Todas as ativas por id, as do caminho de uma classe e o que está em Q, X e C |
 | `or`, `sr`, `shopGen()` | Taxa de venda, catálogo da loja e gerador dos itens por nível |
 | `ii`, `ni`, `ri` | 10 chefes: nome, cores, rótulos dos golpes; recompensas; relíquias (tecla F) |
 | `BOSS_MOVES`, `BOSS_KIT` | Golpes de chefe (aviso, brecha, dano) e a personalidade de cada chefe (peso dos golpes por fase, distância, velocidade). `bossMarcas` = vida em que cada fase começa |
@@ -142,13 +149,13 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 |---|---|---|
 | `_` | Lê/grava o save | `load`, `save` |
 | `is` | XP e níveis | `bankRunProgress`, `grantProfileXp`, `allocateAttribute`, `resetAttributes` |
-| `nc` | Classe e habilidades | `changeClass`, `equipaHab`, `getActiveModifiers` |
+| `nc` | Classe e habilidades | `evolui`, `comecaProva`, `troca`, `aprende`, `refazHabil`, `equipaHab`, `getActiveModifiers` |
 | `al` | Mochila, banco, equipamento | `addItem`, `addToBank`, `moveToBank`, `moveFromBank`, `equip`, `unequip` |
 | `ul` | Ouro e loja | `buy`, `sell`, `settleRun`, `depositGold` |
 | `cu` | Portais e recompensas | `unlockMilestone`, `recordBossVictory` |
 | `od` | Interação com NPC/portal | `interactFrom`, `openPanel` |
 | `sf` | Sessão | `startExpedition`, `suspendExpedition`, `retomaExpedicao`, `encerraExpedicao`, `finishExpedition`, `vaiPara`, `fuseSouls`, `startBoss`, `finishBoss`, `settleRunResult`, `currentStats` |
-| `da` | Menus HTML | `showInventory`, `showBank`, `showShop`, `showTecela`, `showExpedicao` |
+| `da` | Menus HTML | `showInventory`, `showTrainer` → `arvore`, `showMestra`, `showBank`, `showShop`, `showTecela`, `showExpedicao` |
 | `HubHud` | HUD da cidade e minimapa do labirinto | `pinta`, `update` |
 | `RunHud` | HUD da expedição e do portal, em HTML | `update`, `faltas` (recarga, custo e trava de cada botão), `aviso`, `menuNivel`, `menuPausa`, `menuMorte` |
 | `Controles` | Direcional e botões de toque | `x`, `y`, `botoes` |
@@ -156,7 +163,7 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 | `eh` | Liga `dm` à cena e ao bus | `start`, `update`, `publish`, `result` |
 | `dh` | Desenho e HUD da expedição e do portal | `trocaArena`, `drawWorld`, `drawPoderes`, `px` (sprite de poder), `irCidade`, `pintaGfx` (camada em baixa resolução), `fx` (sprites de efeito), `sombra`, `drawProjectile`, `drawHazards`, `drawBossBar`, `updateHud`, `onSimEvent`, `applyZoom` |
 
-**Funções soltas:** `ef()` atributos finais · `lo()` atributo → stat · `dd()` soma do equipamento · `cresce()` bônus por nível da classe · `up()` configuração da horda · `cp()` XP por nível da run · `lc/uc/dc/el/tl/il()` inventário · `iconCell()` célula do ícone de um item · `icUrl()/icEl()/icoEl()` imagem · `itemBox()` célula de menu com dica e menu · `attachItemTip()/fillItemTip()` dica do item · `sellValue()` valor de venda · `openItemMenu()` menu do clique direito (ficha no celular) · `ligaDica()/ligaAcoes()` dica e cliques, no mouse e no toque · `fillSoulTip()` dica da alma: chefe, monstro invocado e bônus · `ch()/lh()` mundo ↔ tela · `maskOk()/arenaFit()` limite do mapa.
+**Funções soltas:** `ef()` atributos finais · `lo()` atributo → stat · `dd()` soma do equipamento · `up()` configuração da horda · `cp()` XP por nível da run · `lc/uc/dc/el/tl/il()` inventário · `iconCell()` célula do ícone de um item · `icUrl()/icEl()/icoEl()` imagem · `itemBox()` célula de menu com dica e menu · `attachItemTip()/fillItemTip()` dica do item · `sellValue()` valor de venda · `openItemMenu()` menu do clique direito (ficha no celular) · `ligaDica()/ligaAcoes()` dica e cliques, no mouse e no toque · `fillSoulTip()` dica da alma: chefe, monstro invocado e bônus · `ch()/lh()` mundo ↔ tela · `maskOk()/arenaFit()` limite do mapa.
 
 ## 5. Fórmulas
 
@@ -169,15 +176,18 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 | Roubo de vida | reserva que enche 3% da vida máxima por segundo |
 | Dificuldade da horda (`nivelHorda`) | igual à horda até a 6; depois 6 × (horda ÷ 6)^0,38: horda 100 → 17, 300 → 26, 500 → 32, 1000 → 42 |
 | Horda `n = nivelHorda−1` (`up`) | vida ×(1 + 0,42n + 0,02n²) · dano ×(1,15 + 0,2n + 0,009n²); depois do nível 13 (horda 46), ×1,1 e ×1,055 por horda · 40 s |
-| XP da run (`cp`) | 36 + 4,4 × nível^2,07 |
-| XP do perfil (`to`) | 150 + 90 × nível^1,35 |
+| XP da run (`cp`) | 30 + 3,3 × nível^1,88 |
+| Nível da run (`recalc`) | cada nível: +1% de dano e de vida (`POR_NIVEL`); com tudo no máximo, cada nível vira Ascensão (`ups.asc`): +4% (`POR_ASCENSAO`) |
+| XP do perfil (`to`) | 140 + 75 × nível^1,35 |
+| Pontos de habilidade (`pontosTotais`) | nível + 1, +3 na 2ª classe, +5 na 3ª e +3 por história terminada |
+| Nível de uma ativa | cada nível além do 1º: +12% de força e −3% de recarga (`potencia`, `recarga`); máximo 5, ou 10 se a 3ª classe a herda |
 | Item de nível `i` | atributos × 1,25^i · preço base × 1,8^i (`ITEM_PRICE`: arma 180, relíquia 155, armadura 145, elmo 100, acessório 90) · venda 50% |
 | Nível equivalente | drop tier 1 a 5 = níveis 0, 2, 4, 6, 8 · item de chefe `n` = 10,5 + 0,35(n−1) (`bossLevel`), com pesos maiores (`BOSS_W`) e preço × 1,5 |
 | Bônus dos itens de chefe | `BOSS_MODS` × (1 + 0,07(n−1)); 3 peças do mesmo chefe: +20% dano, +15% vida, +5% crítico |
 | Aventura (`escala`) | vida ×(1 + 0,55(área−1)) × dano do herói^0,72 × (1 + 0,8(ciclo−1)); dano ×(1 + 0,22(área−1)) × resistência^0,72 |
 | Chefes finais das aventuras (`duro: 1`, `dureza`) | no lugar da `escala` do herói usam também o que ele ganhou dentro da aventura: vida × (dano × vel. de ataque)^1,03 e dano × (vida ÷ 130 ÷ dano recebido)^1,03 (`DURO`), para nível alto não os derrubar em segundos |
 | Chefe de horda | a cada 7 hordas, um monstro comum em tamanho grande (`SOUL_TIPOS`, nome "X Colossal") com os golpes de `BOSS_KIT[tipo−1]`; no `k`-ésimo (contado pela dificuldade `nivelHorda`), vida ×(4 + 7k) e dano ×(0,85 + 0,25k) sobre o monstro da horda (`HORDE`); o primeiro, da horda 7, é mais leve (×6 e ×0,85); a horda só acaba quando ele cai. **Só ele solta alma** |
-| Portões de chefe | hordas 100, 200, … 1000 (`requiredWave`) · vida `PORTAL_HP` (38 mil; do 2º em diante, 190 mil a 1,15 milhão, contando com o conjunto do portão anterior) · dano `PORTAL_DANO` (85 a 1890) · duas lutas por portão (`nu`, `portaoEstado`): a 1ª dá elmo, armadura, relíquia e ouro 2500 × 1,22^(n−1); a 2ª dá as armas das três classes e 35% do ouro, e o portão fecha de vez · não soltam alma |
+| Portões de chefe | hordas 100, 200, … 1000 (`requiredWave`) · vida `PORTAL_HP` (38 mil; do 2º em diante, 220 mil a 1,55 milhão, contando com o conjunto do portão anterior) · dano `PORTAL_DANO` (85 a 1890) · duas lutas por portão (`nu`, `portaoEstado`): a 1ª dá elmo, armadura, relíquia e ouro 2500 × 1,22^(n−1); a 2ª dá as armas das três classes e 35% do ouro, e o portão fecha de vez · não soltam alma |
 | Golpe de chefe (`pesaGolpe`) | se um golpe tiraria menos que `GOLPE_ALVO` da vida do herói, o dano sobe para (parte atual)^0,35 × (alvo)^0,65. Alvos: horda 20 a 26%, portão 15 a 30%, aventura 20%, chefe final 17,5% |
 | Fusão de almas | 3 do mesmo nível + 300, 900, 2600, 7500 ou 21000 moedas → 1 do nível seguinte, com o aspecto da primeira |
 | Almas aliadas | golpe do chefe: `SOUL_POWER[nível]` × dano do herói · monstro invocado: 10% + 2,5% por nível |
@@ -207,11 +217,14 @@ Além dos golpes de contato: fendas cruzadas, muralha de tiros com passagem, esp
 - **Achado novo para a expedição:** poder ou passiva com `achado: 'vale'|'castelo'`, entregue por `da('poder:x')` num baú ou chefe.
 - **Visual do Castelo:** `CORPO` diz que desenho cada tipo de inimigo veste (a luta é a do tipo); `FUNDO`/`FUNDO_SALA` escolhem o fundo, pintado em `pintaFundo()`; `ALA` troca a cor dos ladrilhos. Bicho novo: linha em `BICHOS` do gerador. Falas dos moradores em `FALAS`.
 - **Golpe de chefe do Castelo:** `MOV` e `CHEFES` em `castelo.js`, aviso em `avisa()`, efeito em `golpe()`/`atua()`.
+- **Som de passo:** receita `passo-<piso>` em `SONS` e o piso na função da cena.
 - **Som novo:** receita em `SONS` e `toca(nome)`; se vier de evento da simulação, uma linha em `EVENTO`.
 - **Opção de configuração nova:** linha em `abreConfig()` e efeito em `aplicaPrefs()`.
 - **Botão de ação novo:** desenho em `ICO_ACAO`, lugar em `--x`/`--y` no bloco dos botões de toque do CSS; rode `python tools/testar_saves.py`.
 - **Item novo:** entrada em `ea` (ou no gerador), célula do ícone em `iconCell()` (nunca repita uma célula), preço em `sr` se vender na loja. Nunca renomeie IDs: os saves guardam o ID.
-- **Habilidade de classe nova:** entrada em `HABS_NOVAS` (`usa(s, k)`; devolver `false` não gasta a recarga), o que dura em `tickHabs()`, o desenho em `drawHabs()` e um ícone que nenhuma outra use. Campo novo em tiro precisa ser zerado em `spawnProjectile` (os tiros são reaproveitados). Depois `node tools/testar_habilidades.js`.
+- **Classe nova:** `MAE` e `ARVORE` em `classes.js` (e `PROVAS`, se for 3ª), definição em `nr`, golpe em `sd`, unidade em `HEROIS` do `gerar_herois.py` e as três habilidades do Castelo em `castelo.js`.
+- **Passiva nova:** `PASSIVAS` (com nomes de `rr`) e um lugar em `ARVORE`.
+- **Habilidade ativa nova:** entrada em `HABS_NOVAS` (`usa(s, k)`; devolver `false` não gasta a recarga), lugar em `ARVORE`, o que dura em `tickHabs()`, o desenho em `drawHabs()` e um ícone que nenhuma outra use. Campo novo em tiro precisa ser zerado em `spawnProjectile` (os tiros são reaproveitados). Depois `node tools/testar_habilidades.js`.
 - **Golpe de chefe novo:** entrada em `BOSS_MOVES`, peso em `BOSS_KIT`, aviso em `bossPick()` e efeito em `bossAct()`/`bossActing()`.
 - **Tamanho de sprite:** 1 pixel do desenho = `PIXEL` (2) do mundo. A exceção são os monstros, que usam a arte original na escala de `monEsc`. A posição de herói e monstro é a dos pés (`footY`).
 - **Cenário novo:** linha em `TEMAS` de `tools/gerar_arenas.py`, depois `ARENA_NOMES` e `HORDA_TEMAS`. Tema de portal = número do portal.
@@ -249,15 +262,15 @@ Depois registre em `CHANGELOG.md`.
 <!-- LINHAS:INICIO -->
 | Grupo | Símbolo: linha |
 |---|---|
-| Base e save | `f`: 111 · `_`: 275 · `chaveSlot`: 245 · `leSlot`: 254 · `gravaSlot`: 10669 · `vaiParaSlot`: 10662 · `abreJogos`: 10674 · `abreConfig`: 10752 · `versaoDoSite`: 10565 · `atualizaJogo`: 10576 |
-| Cidade e labirinto | `CITY_MAP`: 332 · `LAB_MAPA`: 383 · `LAB`: 441 · `P`: 452 · `R`: 469 · `NPCS`: 665 · `en`: 673 · `labTextura`: 789 · `trevasTextura`: 822 · `rn`: 844 · `np`: 5346 · `HubHud`: 5260 · `anda`: 5839 · `livrePerto`: 5828 |
-| Classes, skills e atributos | `tr`: 946 · `nr`: 947 · `rr`: 1109 · `sd`: 4390 · `lo`: 3372 · `dd`: 4445 · `ef`: 4458 · `is`: 3410 · `nc`: 3599 · `ARMA_DE`: 941 · `armaDe`: 942 · `CLASSES_ARMA`: 939 · `HABS_CLASSE`: 3580 · `habsEquipadas`: 3589 · `nivelDaClasse`: 3598 |
-| Itens e loja | `or`: 1121 · `sr`: 1122 · `shopGen`: 1168 · `ITEM_POW`: 144 · `ITEM_COST`: 145 · `ITEM_PRICE`: 146 · `ITEM_W`: 147 · `itemPrice`: 233 · `sellValue`: 1218 · `ea`: 1539 · `al`: 3795 · `ul`: 4003 · `lc`: 3688 · `el`: 3721 · `tl`: 3732 · `il`: 3743 |
-| Ícones e dicas | `ICONE_FAMILIAS`: 2101 · `icone`: 2107 · `iconCell`: 2121 · `icUrl`: 2151 · `icEl`: 2377 · `icoEl`: 2157 · `na`: 2389 · `itemBox`: 2470 · `attachItemTip`: 2374 · `fillItemTip`: 2273 · `openItemMenu`: 2507 · `ligaDica`: 2335 · `ligaAcoes`: 2365 |
-| Menus e sessão | `da`: 2612 · `od`: 4291 · `sf`: 4516 |
-| Chefes | `ii`: 1344 · `ni`: 1226 · `ri`: 1260 · `cu`: 4193 · `bossGold`: 4155 · `bossLevel`: 156 · `BOSS_W`: 157 · `BOSS_MODS`: 165 · `DONS`: 180 · `CONJUNTO`: 207 · `modsDoEquipamento`: 218 · `PORTAL_HP`: 5946 · `GOLPE_ALVO`: 5951 · `BOSS_MOVES`: 5890 · `GOLPE_NOME`: 5914 · `BOSS_KIT`: 5920 · `bossMarcas`: 5943 · `portalBossHp`: 5948 · `portalBossDamage`: 5949 · `CHEFE_SHEETS`: 1819 |
-| Horda | `ip`: 5542 · `rp`: 5541 · `op`: 5611 · `sp`: 5621 · `HORDE`: 1862 · `ELITES`: 5674 · `DROP`: 5682 · `WAVE_COMBOS`: 5638 · `up`: 5653 · `cp`: 5631 · `em`: 5704 · `RUN_UPS`: 5723 · `tm`: 5725 · `PODERES`: 5750 · `BONUS`: 5781 · `ghostBonus`: 5954 · `ghostShare`: 5956 · `dm`: 5957 · `eh`: 8407 · `dh`: 9134 · `RunHud`: 8818 · `Controles`: 8755 · `TOQUE`: 1918 · `NITIDEZ`: 10296 · `caixaGfx`: 8691 · `atlasFormas`: 8713 |
-| Almas | `SOUL_RARITY`: 1879 · `SOUL_FORCA`: 1881 · `SOUL_ASPECTOS`: 1884 · `FUSAO_CUSTO`: 1895 · `SOUL_PRICE`: 1919 · `novaAlma`: 1906 · `soulSoma`: 1910 · `soulInfoText`: 2009 · `soulIconEl`: 2246 · `SOUL_TIPOS`: 1983 · `nivelHorda`: 1877 · `SANTA`: 5795 · `SERVO_GOLPES`: 1995 · `SOUL_POWER`: 1979 · `fillSoulTip`: 1954 |
-| Sprites | `PIXEL`: 428 · `PODER_FR`: 5775 · `HORDE_SKINS`: 1698 · `PORTE`: 1811 · `FOLHA_NOME`: 1858 · `MON_ANIMS`: 1721 · `HERO`: 2021 · `heroUpdate`: 2080 · `uf`: 5125 |
+| Base e save | `f`: 112 · `_`: 276 · `chaveSlot`: 246 · `leSlot`: 255 · `gravaSlot`: 10954 · `vaiParaSlot`: 10947 · `abreJogos`: 10959 · `abreConfig`: 11037 · `versaoDoSite`: 10850 · `atualizaJogo`: 10861 |
+| Cidade e labirinto | `CITY_MAP`: 349 · `LAB_MAPA`: 401 · `LAB`: 459 · `P`: 470 · `R`: 488 · `NPCS`: 684 · `en`: 693 · `labTextura`: 809 · `trevasTextura`: 842 · `rn`: 863 · `np`: 5502 · `HubHud`: 5411 · `anda`: 6009 · `livrePerto`: 5998 |
+| Classes, skills e atributos | `tr`: 964 · `nr`: 965 · `rr`: 1012 · `sd`: 4497 · `lo`: 3449 · `dd`: 4562 · `ef`: 4575 · `is`: 3487 · `nc`: 3671 · `CLASSES_ARMA`: 958 · `HABS`: 3634 · `ativasDe`: 3635 · `habsEquipadas`: 3640 · `trocasLivres`: 3651 · `premioHistoria`: 3662 |
+| Itens e loja | `or`: 1027 · `sr`: 1028 · `shopGen`: 1074 · `ITEM_POW`: 145 · `ITEM_COST`: 146 · `ITEM_PRICE`: 147 · `ITEM_W`: 148 · `itemPrice`: 234 · `sellValue`: 1124 · `ea`: 1445 · `al`: 3904 · `ul`: 4108 · `lc`: 3797 · `el`: 3830 · `tl`: 3841 · `il`: 3852 |
+| Ícones e dicas | `ICONE_FAMILIAS`: 2031 · `icone`: 2037 · `iconCell`: 2051 · `icUrl`: 2082 · `icEl`: 2307 · `icoEl`: 2088 · `na`: 2319 · `itemBox`: 2400 · `attachItemTip`: 2304 · `fillItemTip`: 2204 · `openItemMenu`: 2437 · `ligaDica`: 2265 · `ligaAcoes`: 2295 |
+| Menus e sessão | `da`: 2577 · `od`: 4396 · `sf`: 4637 |
+| Chefes | `ii`: 1250 · `ni`: 1132 · `ri`: 1166 · `cu`: 4298 · `bossGold`: 4260 · `bossLevel`: 157 · `BOSS_W`: 158 · `BOSS_MODS`: 166 · `DONS`: 181 · `CONJUNTO`: 208 · `modsDoEquipamento`: 219 · `PORTAL_HP`: 6116 · `GOLPE_ALVO`: 6121 · `BOSS_MOVES`: 6060 · `GOLPE_NOME`: 6084 · `BOSS_KIT`: 6090 · `bossMarcas`: 6113 · `portalBossHp`: 6118 · `portalBossDamage`: 6119 · `CHEFE_SHEETS`: 1714 |
+| Horda | `ip`: 5710 · `rp`: 5709 · `op`: 5779 · `sp`: 5789 · `HORDE`: 1757 · `ELITES`: 5845 · `DROP`: 5853 · `WAVE_COMBOS`: 5809 · `up`: 5824 · `cp`: 5799 · `em`: 5874 · `RUN_UPS`: 5893 · `tm`: 5895 · `PODERES`: 5920 · `BONUS`: 5951 · `ghostBonus`: 6124 · `ghostShare`: 6126 · `dm`: 6127 · `eh`: 8611 · `dh`: 9351 · `RunHud`: 9031 · `Controles`: 8968 · `TOQUE`: 1813 · `NITIDEZ`: 10563 · `caixaGfx`: 8904 · `atlasFormas`: 8926 |
+| Almas | `SOUL_RARITY`: 1774 · `SOUL_FORCA`: 1776 · `SOUL_ASPECTOS`: 1779 · `FUSAO_CUSTO`: 1790 · `SOUL_PRICE`: 1814 · `novaAlma`: 1801 · `soulSoma`: 1805 · `soulInfoText`: 1915 · `soulIconEl`: 2177 · `SOUL_TIPOS`: 1878 · `nivelHorda`: 1772 · `SANTA`: 5965 · `SERVO_GOLPES`: 1890 · `SOUL_POWER`: 1874 · `fillSoulTip`: 1849 |
+| Sprites | `PIXEL`: 446 · `PODER_FR`: 5945 · `HORDE_SKINS`: 1593 · `PORTE`: 1706 · `FOLHA_NOME`: 1753 · `MON_ANIMS`: 1616 · `HERO`: 1927 · `heroUpdate`: 2008 · `uf`: 5276 |
 
 <!-- LINHAS:FIM -->

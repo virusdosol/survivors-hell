@@ -52,7 +52,8 @@ const HABS = {
     { id: `anel`, nome: `Anel de Gelo`, txt: `Congela por 2 s todos em volta.`, ico: [`habil`, 4], cd: 11 },
     { id: `raios`, nome: `Colunas de Raio`, txt: `Cinco raios caem do teto sobre os inimigos mais próximos.`, ico: [`habil`, 5], cd: 9 },
   ],
-  paladin: [
+  // o cavalo só vem com a 3ª classe
+  royal: [
     { id: `galopada`, nome: `Galopada`, txt: `O cavalo dispara por 1,3 s sem se ferir, atropela e joga longe quem estiver na frente. Dá para pular durante a corrida.`, ico: [`habil`, 6], cd: 8 },
     { id: `empinar`, nome: `Empinar`, txt: `As patas batem no chão: fere e atordoa em volta e protege você por 3 s.`, ico: [`habil`, 7], cd: 10 },
     { id: `lancas`, nome: `Lança do Rei`, txt: `Três lanças de luz atravessam a sala na direção em que você olha.`, ico: [`habil`, 8], cd: 9 },
@@ -73,6 +74,15 @@ const HABS = {
     { id: `marca`, nome: `Marca da Presa`, txt: `Marca um inimigo por 8 s: ele recebe 40% a mais. Se cair marcado, a recarga volta.`, ico: [`habil`, 18], cd: 12 },
   ],
 };
+// As outras classes usam golpes das que já existem: a chave é a classe e a lista, os golpes na ordem.
+{
+  let todos = Object.fromEntries(Object.values(HABS).flat().map((h) => [h.id, h]));
+  for (let [c, l] of Object.entries({
+    paladin: [`lancas`, `ariete`, `bencao`], marshal: [`juizo`, `muralha`, `bencao`], executioner: [`leque`, `marca`, `roda`], necromancer: [`gemeas`, `colheita`, `orbe`],
+    deathlord: [`roda`, `colheita`, `gemeas`], archdruid: [`enxame`, `espinhos`, `seiva`], elementalist: [`raios`, `anel`, `orbe`], archmage: [`raios`, `orbe`, `anel`],
+  }))
+    HABS[c] = l.map((id) => ({ ...todos[id] }));
+}
 for (let l of Object.values(HABS)) (l[1].nv = 3), (l[2].nv = 6);
 // Selos: achados que valem para qualquer classe, sem botão.
 const SELOS = {
@@ -92,7 +102,7 @@ const FUNDO = { 1: `nobre`, 2: `nobre`, 3: `vitral`, 4: `nobre`, 5: `gruta`, 6: 
 // Moradores: quem é e o que diz. `f` é o que o herói já fez.
 const FALAS = {
   moca: { nome: `Lavadeira`, txt: (f) => (f(`fim`) ? `Hoje o sol nasceu do lado certo. Foi você?` : f(`chefe-caiu:armadura`) ? `O barulho de ferro parou. Agora escuto asas, à noite.` : [`Meu lençol sumiu do varal. Está servindo de cortina lá em cima.`, `Quebre os braseiros quando passar: as armas secundárias vivem deles.`]) },
-  chapeu: { nome: `Caçador Cansado`, txt: (f) => (f(`fim`) ? `Deixei meu manual no trono. É seu.` : f(`tem:nevoa`) ? `O Ancião dorme na cripta, a oeste do poço. Ele voa: espere o mergulho e bata quando ele cansar.` : [`Cacei aqui por vinte anos. O Conde some e aparece nas suas costas.`, `Parede com cor diferente? Bata nela.`]) },
+  chapeu: { nome: `Caçador Cansado`, txt: (f) => (f(`fim`) ? `Uma noite inteira de silêncio. Obrigado.` : f(`tem:nevoa`) ? `O Ancião dorme na cripta, a oeste do poço. Ele voa: espere o mergulho e bata quando ele cansar.` : [`Cacei aqui por vinte anos. O Conde some e aparece nas suas costas.`, `Parede com cor diferente? Bata nela.`]) },
   ferreiro: { nome: `Ferreiro Perdido`, txt: (f) => (f(`chefe:castelo`) ? `Essa chave está pingando. A porta dela fica no Mirante da Lua.` : [`Desci atrás do meu cachorro. Voltei correndo dele.`, `Para o oeste ficam os mortos. Leve frascos cheios.`]) },
 };
 // Cor de cada ala: tijolo, fundo e nome no mapa.
@@ -181,6 +191,12 @@ export function criaCastelo(G, base) {
       if (c && !this.flag(`chefe-caiu:${c.chefe}`)) return void (this.esperaChefe = c);
       this.esperaChefe = null;
       if (c) return void (this.flag(`premio:${c.chefe}`) || this.poePremio(CHEFES[c.chefe === `conde` ? `fera` : c.chefe], t.W / 2));
+      if (this.prova?.[0] === t.id) {
+        // no lugar do monstro que anda mais perto do meio da sala: chão que se alcança
+        let d = t.mons.filter((d) => !VOA.has(d.tipo)).sort((a, b) => Math.abs((a.c + 0.5) * TILE - t.W / 2) - Math.abs((b.c + 0.5) * TILE - t.W / 2))[0],
+          q = this.poeGuardiao(this.prova[1], `soldier`, d ? (d.c + 0.5) * TILE : t.W / 2, d ? (d.l + 1) * TILE - 0.01 : this.chaoEm(t.W / 2, TILE * 2) - 0.01, { skin: this.prova[3] ?? corpoDe(`soldier`, t) });
+        q && this.preparaCorpo(q);
+      }
       let m = this.mortos[t.id];
       if (m !== undefined && this.s.tempo - m < 60) return;
       for (let d of t.mons) {
@@ -324,6 +340,16 @@ export function criaCastelo(G, base) {
     }
     bebeu() {
       this.pingaAgua();
+    }
+    // Aliados das almas flutuam até o alvo e, sem ninguém para enfrentar, descem para o chão.
+    tickSouls(e) {
+      super.tickSouls(e);
+      if (!this.sala) return;
+      let luta = this.aliveEnemies > 0;
+      for (let o of [...this.soulAllies, ...this.soulMinions]) {
+        o.y = Math.min(o.y, this.sala.H - 64);
+        luta || (o.y += ((this.chaoEm(o.x, o.y - 4) ?? o.y) - o.y) * Math.min(1, 7 * e));
+      }
     }
     killEnemy(m) {
       super.killEnemy(m);
@@ -836,8 +862,8 @@ export function criaCastelo(G, base) {
       if (d.id === `fera`)
         f &&
           (f.fim = () => {
-            (fim?.(), this.marca(`fim`), this.push({ type: `av-classe`, id: `hunter` }));
-            this.diz(`O relógio parou`, [`O castelo ainda está de pé, mas não respira mais. No trono, um manual de caça com o seu nome na capa.`, `Fale com o Treinador, na cidade, para usar a nova classe. O trono guarda uma segunda noite, mais escura, para quem quiser sentar.`], { achado: `Classe liberada: Caçador`, ico: [`av`, `reliquia0`] });
+            (fim?.(), this.marca(`fim`));
+            this.diz(`O relógio parou`, [`O castelo ainda está de pé, mas não respira mais.`, `O trono guarda uma segunda noite, mais escura, para quem quiser sentar.`], { fim: () => this.push({ type: `av-historia` }) });
             this.guarda();
           });
     }
@@ -910,7 +936,8 @@ export function criaCastelo(G, base) {
     icoFerramenta: (k) => (!k ? [`glyph`, 14] : ARMAS[k].ico[0] === `icones` ? [`av`, `reliquia0`] : ARMAS[k].ico),
     dicaFerramenta: (s) => (s.s.ferramenta ? `${ARMAS[s.s.ferramenta].nome}: ${ARMAS[s.s.ferramenta].txt} Gasta ${ARMAS[s.s.ferramenta].custo} de ${s.s.cargas} cargas. T troca de arma.` : `Arma secundária: ainda não achada`),
     qtdFerramenta: (s) => (s.s.ferramenta ? Math.floor(s.s.cargas / ARMAS[s.s.ferramenta].custo) : null),
-    legenda: [[`#ffb52e`, `Objetivo`], [`#7fe8ff`, `Santa`], [`#ff5a5a`, `Chefe`], [`#ffd86a`, `Baú`]],
+    selo: { nome: `Selo de Sangue`, ico: [`glyph`, 8] },
+    legenda: [[`#ffb52e`, `Objetivo`], [`#7fe8ff`, `Santa`], [`#e07aff`, `Prova`], [`#ff5a5a`, `Chefe`], [`#ffd86a`, `Baú`]],
     ajuda: `A e D andam · Espaço pula · S + Espaço desce · Shift desliza · J ou clique ataca (W mira para cima, S no ar golpeia para baixo) · Q, R e X habilidades · K arma secundária · T troca · C frasco · M mapa · P habilidades`,
     ajudaToque: `Arraste o direcional para andar e mirar. Pular segurado vai mais alto; para baixo e Pular desce da plataforma.`,
     bolsa: (s) => [
@@ -945,6 +972,8 @@ export function criaCastelo(G, base) {
         let b = s.objs.find((o) => o.k === `chefe`);
         b && ((g.fillStyle = sim.s.flags[`chefe-caiu:${b.chefe}`] ? `#8fe08a` : `#ff5a5a`), g.fillRect(x, y, px, px));
       }
+      let q = SALAS[sim.prova?.[0]];
+      if (q) ((g.fillStyle = `#e07aff`), g.fillRect(q.x * w + px + (q.w * w - px) / 2 - px, q.y * h + px + (q.h * h - px) / 2 - px, px * 2, px * 2));
       let alvo = SALAS[sim.alvoMapa()];
       if (alvo) {
         let x = alvo.x * w + px,
@@ -1132,6 +1161,11 @@ export function criaCastelo(G, base) {
         w = cam.width / cam.zoom / 2,
         h = cam.height / cam.zoom / 2;
       return { x: Math.max(w, Math.min(s.W - w, p.x + this.sim.corpo.olha * 40)), y: h * 2 > s.H ? s.H / 2 + (h * 2 - s.H) * 0.08 : Math.max(h, Math.min(s.H - h, p.y - 40)) };
+    }
+    // Só há passo com os pés no chão.
+    piso() {
+      let { sala, corpo } = this.sim;
+      return !sala || !corpo?.chao || corpo.desliza > 0 ? null : `pedra`;
     }
     updateCamera() {
       let q = this.alvoCam();

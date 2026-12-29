@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Teste de fumaça no navegador (Playwright) com o jogar.html: abre o jogo, escolhe a classe, entra na expedição,
-volta à cidade com ela pausada, retoma no mesmo ponto, recarrega a página, retoma de novo e luta com um chefe do labirinto. Depois entra pelos dois portais de
+sobe de classe com a Mestra, volta à cidade com ela pausada, retoma no mesmo ponto, recarrega a página, retoma de novo e luta com um chefe do labirinto. Depois entra pelos dois portais de
 aventura, confere o progresso salvo e vence os chefes finais.
 
 Uso: python tools/smoke_test.py   (requer: pip install playwright && playwright install chromium)
@@ -27,18 +27,24 @@ with sync_playwright() as p:
     pg.click("text=Jogar"); pg.click("text=Masculino"); pg.click("text=Ceifador")
     cena("CityScene"); pg.wait_for_timeout(800)
 
-    # a habilidade de classe escolhida no menu vai para a expedição e sai na tecla
-    pg.evaluate(f"()=>{{const s={SESSAO};s.progression.addProfileXp(2600);s.ui.showTrainer()}}")
-    pg.locator(".tabs .btn", has_text="Habilidades").click()
-    pg.locator(".hc-carta", has_text="Chamado dos Mortos").locator("button").nth(1).click()
-    assert perfil()["habsClasse"]["reaper"][1] == "chamado", "a habilidade escolhida não foi salva"
+    # no nível 10 a Mestra oferece os dois caminhos; a nova classe ganha tela própria, e a habilidade aprendida vai para o encaixe X
+    pg.evaluate(f"()=>{{const s={SESSAO};while(s.store.getProfile().profileLevel<12)s.progression.addProfileXp(2000);s.ui.showMestra()}}")
+    pg.locator(".mc-carta", has_text="Necromante").click()
+    pg.locator(".mc-ficha .btn-primary").click()
+    assert "Necromante" in pg.inner_text(".festa"), "a tela da nova classe não apareceu"
+    pg.wait_for_timeout(600); pg.locator(".festa .btn").click()
+    assert perfil()["classId"] == "necromancer", "a classe nova não foi salva"
+    pg.wait_for_timeout(300); pg.evaluate(f"()=>{{const s={SESSAO};s.ui.closeAll?.();document.querySelectorAll('.panel-close').forEach(b=>b.click());s.ui.showTrainer()}}")
+    pg.locator(".ha-no", has_text="Lança de Ossos").click(); pg.locator(".ha-botoes .btn", has_text="Aprender").click()
+    pg.locator(".ha-equipa button").nth(1).click()
+    assert (perfil()["habil"].get("ossos"), perfil()["encaixes"][1]) == (1, "ossos"), "a habilidade aprendida não foi salva"
     pg.click(".panel-close")
 
     # a horda termina, a próxima começa sem perguntar nada e o progresso fica salvo
     assert pg.evaluate(f"()=>{SESSAO}.startExpedition(10).ok"), "expedição não iniciou"
     cena("expedition"); pg.wait_for_timeout(800)
-    assert pg.evaluate(f"()=>{SIM}.encaixes[1]?.id") == "chamado", "a expedição não recebeu a habilidade escolhida"
-    pg.evaluate(f"()=>{{const s={SIM};s.corpses.push({{x:s.player.x+40,y:s.player.y,arch:'skeleton'}})}}")
+    assert pg.evaluate(f"()=>{SIM}.encaixes[1]?.id") == "ossos", "a expedição não recebeu a habilidade escolhida"
+    pg.evaluate(f"()=>{{const s={SIM};s.placeEnemy('brute',s.player.x+120,s.player.y,{{hpMultiplier:60}})}}")
     pg.keyboard.press("x", delay=150)
     pg.wait_for_function(f"()=>{SIM}.segCd>0", timeout=5000)
     pg.evaluate(f"()=>{{const s={SIM};s.mods.incomingDamageMult=0;s.poderes.laminas=3;s.runCoins=50;s.totalXp=100;s.waveElapsed=39.9}}")
@@ -91,7 +97,7 @@ with sync_playwright() as p:
 
     # aventuras: anda até o portal na cidade, entra com E, joga, sai, recarrega e continua do mesmo ponto
     pg.evaluate(f"()=>{SESSAO}.vaiPara('cidade')"); cena("CityScene"); pg.wait_for_timeout(500)
-    for id_, chefe, classe in (("vale", "sant", "templar"), ("castelo", "conde", "hunter")):
+    for id_, chefe in (("vale", "sant"), ("castelo", "conde")):
         AV = f"window.__game.scene.getScene('{id_}')"
         fala = f"const s={AV}.sim;for(let i=0;i<60&&s.fala;i++)s.fechaFala();"
         pg.evaluate(f"()=>{SESSAO}.startAventura('{id_}')"); cena(id_); pg.wait_for_timeout(900)
@@ -124,14 +130,19 @@ with sync_playwright() as p:
         for _ in range(60):
             pg.evaluate(f"()=>{{{fala}s.player.hp=s.maxHp=1e6;if(s.boss?.active){{s.boss.shield=0;s.killEnemy(s.boss)}}const o=(s.coisas??Object.values(s.grade)).find?.(o=>o.k==='premio');o&&(s.player.x=o.x,s.player.y=o.y,s.usa(o))}}")
             pg.wait_for_timeout(150)
-            if classe in json.dumps(perfil()): break
+            if id_ in perfil()["festas"]: break
             if not saiu and pg.evaluate(f"()=>{AV}.sim.flag('chefe-caiu:{chefe}')"):
                 # sair da sala antes de pegar o prêmio não pode perdê-lo
                 saiu = True
                 pg.evaluate(f"()=>{{{fala}const t=(s.tela??s.sala).id;s.voltaAoPonto();{fala.split(';',1)[1]}const q=(s.telas??s.salas)[t];s.entra(t,q.W?{{x:q.W/2,y:14*32}}:{{x:0,y:200}})}}")
-        assert classe in json.dumps(perfil()), f"{id_}: vencer o chefe final não liberou {classe}"
-        pg.wait_for_timeout(400); pg.evaluate(f"()=>{{{fala}}}")
-        pg.evaluate(f"()=>{AV}.irCidade()"); cena("CityScene"); pg.wait_for_timeout(500)
+        assert id_ in perfil()["festas"] and pg.locator(".festa .hero-el, .festa figure").count(), f"{id_}: o fim da história não mostrou a classe nova"
+        pg.evaluate("()=>document.querySelector('#title-screen')?.remove()")  # a página foi recarregada sem clicar em Jogar
+        pg.wait_for_timeout(700); pg.locator(".festa .btn").click(); pg.wait_for_timeout(400); pg.evaluate(f"()=>{{{fala}}}")
+        # sair com a história terminada: o herói volta andando
+        pg.evaluate(f"()=>{AV}.irCidade()"); cena("CityScene"); pg.wait_for_timeout(700)
+        pos = "()=>{const p=window.__game.scene.getScene('CityScene').pos;return [p.x,p.y]}"
+        antes_ = pg.evaluate(pos); pg.keyboard.down("s"); pg.wait_for_timeout(700); pg.keyboard.up("s"); depois = pg.evaluate(pos)
+        assert abs(depois[1] - antes_[1]) > 25, f"{id_}: o herói voltou preso no portal em {depois}"
     assert perfil().get("pendingRun"), "as aventuras apagaram a expedição pausada"
     b.close()
 
