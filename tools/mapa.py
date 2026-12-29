@@ -13,7 +13,7 @@ INI, FIM = "<!-- LINHAS:INICIO -->", "<!-- LINHAS:FIM -->"
 GRUPOS = {
     "Base e save": "f p _ b chaveSlot leSlot gravaSlot vaiParaSlot abreJogos abreConfig versaoDoSite atualizaJogo",
     "Cidade e labirinto": "CITY_MAP LAB_MAPA LAB P R NPCS en labTextura trevasTextura rn np HubHud anda livrePerto",
-    "Classes, skills e atributos": "tr nr rr ar sd lo dd ef tc is nc ARMA_DE armaDe CLASSES_ARMA",
+    "Classes, skills e atributos": "tr nr rr sd lo dd ef is nc ARMA_DE armaDe CLASSES_ARMA HABS_CLASSE habsEquipadas nivelDaClasse",
     "Itens e loja": "or sr shopGen ITEM_POW ITEM_COST ITEM_PRICE ITEM_W itemPrice sellValue ea al ul lc el tl il",
     "Ícones e dicas": "ICONE_FAMILIAS icone iconCell icUrl icEl icoEl na itemBox attachItemTip fillItemTip openItemMenu ligaDica ligaAcoes",
     "Menus e sessão": "da od sf",

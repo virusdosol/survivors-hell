@@ -4,10 +4,13 @@
 // SO_HORDA=1 mede só as hordas; N e SEG mudam o número de partidas e o limite de segundos por tarefa.
 // CLASSES=templar,druid,hunter mede as classes das aventuras (e paladin, o Paladino).
 // CHEFE=1 troca as peças da loja pelo conjunto do chefe anterior ao portal medido.
+// HAB=1, 2 ou 3 escolhe a habilidade de classe do X (o Q fica com a primeira).
 // O robô não absorve fantasmas; use EAT=1 para ele segurar R com o Ceifador.
 const fs=require('fs'),vm=require('vm'),path=require('path');
 let s=fs.readFileSync(path.join(__dirname,'../src/game/game.js'),'utf8');
-s=s.slice(0,s.indexOf('var dh = class extends')).replace(/^\s*import .*$/mg,'')+';globalThis.X={dm,ef,nr,ea,tc,ar,up,ii,HORDE,cp,BOSS_MOVES,itemPrice,tm,PODERES,novaAlma,shopGen,sellValue,icUrl:0,iconCell,maskOk,modsDoEquipamento,donsDoEquipamento,get mask(){return ARENA_MASK}};process.env.SEM_BORDA||(ARENA_MASK=arenaMask(process.argv[3]==="portal"));';
+// a arte do Castelo é um módulo à parte: a simulação só precisa dos nomes. As habilidades de classe entram inteiras.
+s=s.replace(/^import (\{[^}]*\}) from ".\/habilidades\.js";$/m,(_,n)=>`const ${n}=(()=>{${fs.readFileSync(path.join(__dirname,'../src/game/habilidades.js'),'utf8').replace(/^export /mg,'')}\nreturn ${n}})();`);
+s=s.slice(0,s.indexOf('var dh = class extends')).replace(/^\s*import \{([^}]*)\} from .*$/mg,(_,n)=>n.split(',').map(x=>`var ${x.trim()}={};`).join('')).replace(/^\s*import .*$/mg,'')+';globalThis.X={dm,ef,nr,ea,rr,cresce,habsEquipadas,HABS_CLASSE,up,ii,HORDE,cp,BOSS_MOVES,itemPrice,tm,PODERES,novaAlma,shopGen,sellValue,icUrl:0,iconCell,maskOk,modsDoEquipamento,donsDoEquipamento,get mask(){return ARENA_MASK}};process.env.SEM_BORDA||(ARENA_MASK=arenaMask(process.argv[3]==="portal"));';
 // remove o carregador de módulos do topo
 s=s.replace(/\(function \(\) \{\n  let e = document\.createElement\(`link`\)[\s\S]*?\n\}\)\(\);\n/,'');
 const stub=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k==='prototype'?{}:stub,apply:()=>stub,construct:()=>({})});
@@ -29,11 +32,12 @@ function build(cls,L,g,o={}){
   if(o.relic)eq.relic=o.relic;
   // conjunto do chefe `o.chefe`: as peças que ele solta nas duas lutas
   if(o.chefe)Object.assign(eq,{weapon:`boss-${o.chefe}-weapon-${arma}`,helmet:`boss-${o.chefe}-helmet`,armor:`boss-${o.chefe}-armor`,relic:`relic-${o.chefe}`});
-  let sk={},pts=L;for(const n of X.ar.filter(n=>n.cls===cls)){const r=Math.min(n.maxRank,Math.ceil(pts*.35));sk[n.id]=r;pts-=r;if(pts<=0)break;}
-  const m=X.tc(sk,cls);for(const[k,v]of Object.entries(c.passive.modifiers))m[k]+=v;
+  const m=X.cresce(cls,L,{...X.rr});for(const[k,v]of Object.entries(c.passive.modifiers))m[k]+=v;
   const corpo=Object.fromEntries(Object.entries(eq).filter(([,v])=>v).map(([k,v])=>[k,{itemId:v}]));
   for(const[k,v]of Object.entries(X.modsDoEquipamento(corpo)))m[k]+=v;
-  return {classId:cls,dons:X.donsDoEquipamento(corpo),...X.ef({classId:cls,effectiveAttributes:a,equipment:corpo,modifiers:m}),relicId:eq.relic&&/^relic-/.test(eq.relic)?eq.relic:null,eq};
+  // HAB=2 ou 3 põe a 3ª ou a 4ª habilidade da classe no X, se já estiver liberada; o padrão é a 2ª
+  const habs=X.habsEquipadas({classId:cls,profileLevel:Math.max(1,L),habsClasse:{[cls]:[null,X.HABS_CLASSE[cls][+(process.env.HAB||1)].id]}});
+  return {classId:cls,habs,dons:X.donsDoEquipamento(corpo),...X.ef({classId:cls,effectiveAttributes:a,equipment:corpo,modifiers:m}),relicId:eq.relic&&/^relic-/.test(eq.relic)?eq.relic:null,eq};
 }
 const rng=(e)=>{let t=e>>>0;return()=>{t=(t+0x6d2b79f5)>>>0;let e=t;return((e=Math.imul(e^(e>>>15),e|1)),(((e^=e+Math.imul(e^(e>>>7),e|61))^(e>>>14))>>>0)/4294967296)}};
 // jogador mediano: reage com atraso, mantém distância da arma, sai das áreas marcadas
@@ -59,10 +63,10 @@ function play(cfg,{maxT=600,maxWave=99,skill=+(process.env.SK||.6),trace}={}){
         if(h.shape==='line'){const ux=Math.cos(h.ang),uy=Math.sin(h.ang),dx=p.x-h.x,dy=p.y-h.y,l=dx*ux+dy*uy,s=dx*-uy+dy*ux;if(l>-20&&l<h.len+30&&Math.abs(s)<h.w+24){vx+=-uy*Math.sign(s||1)*4;vy+=ux*Math.sign(s||1)*4;if(h.t<.25&&R()<.7*skill)inp.dash=true}}
         else if(sim.hazardHits(h,p.x,p.y,18)){const dx=p.x-h.x,dy=p.y-h.y,d=Math.hypot(dx,dy)||1,s=h.shape==='ring'&&d<(h.r+h.r0)/2?-1:1;vx+=dx/d*s*4;vy+=dy/d*s*4;const need=(h.shape==='ring'&&s<0?d-h.r0:h.r-d)+18;if(need>h.t*185&&R()<.85*skill)inp.dash=true}}
       const v=Math.hypot(vx,vy)||1;inp.moveX=vx/v;inp.moveY=vy/v;
-      inp.ability=nd<(want>100?300:110)&&R()<.5;inp.relic=nd<260&&R()<.3;inp.pick=cfg.classId==='reaper'||R()<.3;inp.consume=!!process.env.EAT&&(inp.consume?sim.allies.length>5:sim.allies.length>25);
+      inp.ability=nd<(want>100?300:110)&&R()<.5;inp.habX=nd<(want>100?300:150)&&R()<.5;inp.relic=nd<260&&R()<.3;inp.pick=cfg.classId==='reaper'||R()<.3;inp.consume=!!process.env.EAT&&(inp.consume?sim.allies.length>5:sim.allies.length>25);
       }
     if(bossT===null&&sim.boss){bossT=t;golpes.push(Math.round(100*sim.boss.damage*sim.mods.incomingDamageMult/sim.maxHp))} if(bossT!==null&&!sim.boss){log.push(+(t-bossT).toFixed(1));bossT=null}
-    const hp=p.hp;const evs=sim.step(dt,inp);inp.dash=inp.ability=inp.relic=inp.pick=false;
+    const hp=p.hp;const evs=sim.step(dt,inp);inp.dash=inp.ability=inp.habX=inp.relic=inp.pick=false;
   }
   return{t,wave:sim.wave,lvl:sim.runLevel,kills:sim.runKills,coins:sim.runCoins,xp:sim.totalXp,reason:sim.endReason||'limite',boss:log,hp:sim.player.hp/sim.maxHp,ghosts:sim.allies.length,menus,itens,force:sim.ghostForce,golpes,sim};
 }

@@ -5,7 +5,7 @@ const junta=(f)=>fs.readFileSync(path.join(R,f),'utf8').replace(/^import \{([^}]
 let s=fs.readFileSync(path.join(__dirname,'balanceamento.js'),'utf8').split('// almas que um jogador')[0];
 s=s.replace("let s=fs.readFileSync(path.join(__dirname,'../src/game/game.js'),'utf8');","let s=junta('game.js');")
  .replace("s=s.slice(0,s.indexOf('var dh = class extends'))","s=s.slice(0,s.indexOf('function i_(e)'))")
- .replace("ii,HORDE","ii,vale,castelo,HORDE").replace("innerHeight:720","innerHeight:720,HTMLElement:class{},requestAnimationFrame:()=>0");
+ .replace("ii,HORDE","ii,tr,vale,castelo,HORDE").replace("innerHeight:720","innerHeight:720,HTMLElement:class{},requestAnimationFrame:()=>0");
 const historia=new Function(fs.readFileSync(path.join(R,'vale-historia.js'),'utf8').replace(/^export /mg,'')+';return{HISTORIA,MISSOES,NPCS,CONTA,MARCOS,caminho}')();
 const corpo=`
 let erros=0;const conf=(ok,m)=>{ok||(erros++,console.log('ERRO: '+m))};
@@ -79,6 +79,40 @@ for(const m of MISSOES){
  const m=sim.placeEnemy('brute',p.x+315,p.y,{hpMultiplier:900,damageMultiplier:0,speedMultiplier:.01}),h=m.hp;sim.abilityCd=0;sim.useAbility();
  conf(m.hp<h,'a explosão não feriu o monstro');conf(!sim.corpses.length,'sobraram almas no chão');conf(sim.allies.length===0,'o Q ainda cria fantasmas');conf(sim.ghostForce===3,'as almas não viraram dano: '+sim.ghostForce);
  sim.corpses=[{x:p.x+5,y:p.y,arch:'skeleton'}];sim.loot=[];sim.soulDrops=[];sim.pickup();conf(sim.allies.length===1&&sim.ghostForce===3,'o E não chamou o fantasma');}
-console.log(erros?erros+' erro(s)':'OK: habilidades do Castelo e do Vale, missões, jogo salvo antigo e o Q do Ceifador funcionam.');process.exitCode=erros?1:0;
+// ----- Expedição: níveis de classe, encaixes e cada habilidade
+{const fam=new Set();
+for(const cls of X.tr){
+ const l=X.HABS_CLASSE[cls],eq=(n,q)=>X.habsEquipadas({classId:cls,profileLevel:n,habsClasse:{[cls]:q}});
+ conf(l.length===4&&l.filter(h=>h.nv===1).length===2&&l[2].nv===2&&l[3].nv===3,cls+': níveis errados');
+ for(const h of l){const k=h.ico.join();conf(!fam.has(k),'ícone repetido: '+h.id+' '+k);fam.add(k);conf(!/\d%.*(dano|ataque|crítico|velocidade)/.test(h.txt),h.id+' fala de porcentagem de atributo')}
+ conf(eq(1).join()===l[0].id+','+l[1].id,cls+': padrão errado');conf(!eq(4,[l[3].id,l[2].id]).some(x=>x===l[2].id||x===l[3].id),cls+': trancada equipada');
+ conf(eq(5,[l[2].id,null])[0]===l[2].id&&!eq(5).includes(l[3].id)&&eq(12,[l[3].id,l[3].id]).join()===l[3].id+','+l[0].id,cls+': encaixes errados');
+ l.forEach((h,i)=>{for(const enc of [0,1]){
+  const cd=enc?'segCd':'abilityCd',tecla=enc?'habX':'ability',habs=enc?[null,h.id]:[h.id,null];
+  const sim=new X.dm({...build(cls,20,5),habs,seed:3+i,startWave:3,souls:[]}),p=sim.player;sim.weaponCd=1e9;sim.fireWeapon=()=>{};
+  const f=(t,inp={})=>{for(let T=0;T<t;T+=1/60){sim.levelChoice=null;sim.pendingLevelUps=0;sim.step(1/60,{moveX:0,moveY:0,...inp});inp={moveX:inp.anda?1:0,anda:inp.anda}}};
+  for(const m of sim.enemies)m.active=false;
+  const alvos=[60,-75,95,130].map((dx,j)=>sim.placeEnemy('brute',p.x+dx,p.y+j*12-18,{hpMultiplier:60,damageMultiplier:0,speedMultiplier:.01}));
+  if(h.id==='almas'||h.id==='chamado'||i===0&&cls==='reaper')sim.corpses=[{x:p.x+60,y:p.y,arch:'skeleton'},{x:p.x-60,y:p.y,arch:'skeleton'}];
+  if(h.id==='ceifa')alvos[0].hp=alvos[0].maxHp*.2;
+  p.hp=sim.maxHp*.5;const hp0=p.hp,g0=sim.allies.length;
+  f(1/60,{[tecla]:true,moveX:1});conf(sim[cd]>0,cls+' '+h.id+' não entrou em recarga');conf(!(sim[enc?'abilityCd':'segCd']>0),h.id+' gastou a outra recarga');
+  if(h.id==='muralha'||h.id==='casca'){p.invuln=0;const v=p.hp;sim.damagePlayer(30);conf(p.hp>=v,h.id+' deixou passar o golpe')}
+  if(h.id==='morte'){p.invuln=0;sim.damagePlayer(1e6);conf(p.hp>=1&&!sim.ended,'a Forma da Morte morreu');p.hp=hp0}
+  if(h.id==='voto'){conf(sim.escudos===3,'sem três selos');p.invuln=0;const v=p.hp;sim.damagePlayer(30);conf(p.hp>v&&sim.escudos===2,'o selo não curou')}
+  if(h.id==='presa'){const a=sim.hc.presa.m,v=alvos.map(m=>m.hp);sim.damageEnemy(a,1000,p.x,p.y);conf(alvos.some((m,j)=>m!==a&&m.hp<v[j]),'a marca não espalhou');sim.damageEnemy(a,1e9,p.x,p.y);f(.1);conf(sim.hc.presa&&sim.hc.presa.m!==a,'a marca não pulou')}
+  if(h.id==='esporos'){const n=sim.zonas.length,z=sim.zonas[0];const m=sim.placeEnemy('brute',z.x,z.y,{hpMultiplier:1,damageMultiplier:0,speedMultiplier:.01});sim.damageEnemy(m,1e9,p.x,p.y);conf(sim.zonas.length===n+1,'o canteiro não se espalhou')}
+  const x0=p.x,t0=sim[cd];if(h.id==='armadilhas'){alvos[0].x=sim.armas[0].x;alvos[0].y=sim.armas[0].y}
+  f(1,{});f(2.4,{moveX:1,anda:1});
+  if(h.id==='ceifa')conf(sim.runKills>0&&sim.corpses.length>0,'a Hora Marcada não ceifou, ou a alma sumiu');
+  conf(h.id==='morte'||alvos.some(m=>!m.active||m.hp<m.maxHp),cls+' '+h.id+' não feriu ninguém');
+  conf(sim.allies.length===g0,h.id+' criou fantasma');
+  f(Math.max(0,t0)+.5);conf(!(sim[cd]>0),h.id+' não recarregou');conf(!Object.keys(sim.hc).some(k=>sim.hc[k]&&!['voto','presa'].includes(k)),h.id+' não terminou');
+  conf(Number.isFinite(p.x+p.y+p.hp),h.id+' estragou a posição');
+ }});
+ // recarga guardada na pausa
+ const a=new X.dm({...build(cls,20,5),seed:1,startWave:2,souls:[]});a.segCd=7;conf(new X.dm({...build(cls,20,5),seed:1,startWave:2,souls:[],salvo:a.retrato()}).segCd===7,cls+': recarga do X não foi guardada');
+}}
+console.log(erros?erros+' erro(s)':'OK: habilidades do Castelo e do Vale, missões, jogo salvo antigo e as 28 habilidades de classe da expedição funcionam.');process.exitCode=erros?1:0;
 `;
 new Function('require','process','__filename','__dirname','console','junta','H',s+corpo)(require,process,__filename,__dirname,console,junta,historia);

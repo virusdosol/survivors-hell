@@ -2,6 +2,18 @@
 
 ## [Não lançado]
 
+### Habilidades de classe
+- Cada classe tem agora três níveis (personagem nos níveis 1, 5 e 12) e quatro habilidades próprias, que mudam o jeito de jogar em vez de somar porcentagem de atributo. São 20 novas:
+  - **Vanguarda:** Muralha de Escudos, Grilhões, Queda do Titã. **Ceifador:** Hora Marcada, Chamado dos Mortos, Forma da Morte. **Arcanista:** Passo Arcano, Orbe do Vazio, Céu em Chamas.
+  - **Paladino:** Empinar (que já tinha), Rastro Consagrado, Carga da Ordem. **Templário:** Martelos da Fé, Voto de Proteção, Juízo Final.
+  - **Druida:** Vagens Vivas, Jardim de Esporos, Casca Ancestral. **Caçador:** Dentes de Ferro, Salto das Sombras, Presa Marcada.
+- Duas ficam equipadas, no Q e no X. Troca-se na cidade, na aba Habilidades do Treinador ou do Inventário, que mostra também as das outras classes. No celular há um segundo botão.
+- A árvore de porcentagens saiu. O bônus dela agora vem sozinho com o nível, para ninguém ficar mais fraco; não há mais pontos de habilidade para gastar.
+- Valem na expedição e nos portões. O Vale e o Castelo não mudaram.
+
+### Vale das Runas: herói preso na porta
+- O herói não fica mais preso ao entrar numa sala com chefe ou trancada: a posição passou a ser escolhida depois de as portas fecharem, sempre num ponto com saída.
+
 ### Castelo Carmesim de cara nova
 - Cenário próprio em cada ala: salões com colunas, gárgulas e candelabros, vitrais na capela, na biblioteca e no trono, cavernas no subterrâneo, montanhas de ouro no tesouro e a cidade ao fundo no portão, no mirante e na ponte.
 - Quatro chefes com corpo próprio: Ceifador das Horas, Morcego Ancião, Conde Carmesim e Fera Carmesim. A força e os golpes são os mesmos.

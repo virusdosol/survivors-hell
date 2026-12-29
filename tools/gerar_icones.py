@@ -340,12 +340,30 @@ def habilidades():
     return saida
 
 
+# Habilidades de classe da expedição que o pacote acima não cobre: feitiços do Dungeon Crawl já usados como fonte (CC0).
+# Os que vêm num quadro escuro perdem a moldura e o fundo.
+CLASSE = ("gui/spells/transmutation/blade_hands", "effect/searing_ray4", "effect/cloud_spectral2", "gui/spells/necromancy/deaths_door",
+          "effect/cloud_magic_trail3", "gui/spells/translocation/gravitas", "gui/spells/fire/fire_storm", "gui/spells/necromancy/regeneration")
+
+
+def classe():
+    saida = []
+    for nome in CLASSE:
+        a = np.array(Image.open(RAIZ / "assets/fontes/dcss/e" / f"{nome}.png").convert("RGBA"))
+        if nome.startswith("gui"):
+            a[[0, 1, 2, 3, -4, -3, -2, -1]] = 0
+            a[:, [0, 1, 2, 3, -4, -3, -2, -1]] = 0
+            a[a[..., :3].max(-1) < 26] = 0
+        saida.append(Image.fromarray(a))
+    return saida
+
+
 FAMILIAS = [
     ("sword", dcss.ESPADAS), ("scythe", dcss.FOICES), ("staff", dcss.CAJADOS),
     ("relicario", dcss.RELICARIOS), ("orbe", orbe, LOJA), ("amuleto", dcss.AMULETOS_SAGRADOS), ("bossrelic", reliquia_chefe, CHEFE),
     ("book", dcss.LIVROS), ("ring", anel, ACESSORIOS), ("amulet", dcss.COLARES), ("talisman", dcss.TALISMAS), ("bracelet", bracelete, ACESSORIOS),
     ("helmet", dcss.ELMOS), ("armor", dcss.ARMADURAS), ("misc", diversos, [None] * 6), ("glyph", glifo, [None] * 16),
-    ("poder", gerar_poderes.icones_poder()), ("hud", hud, [None] * 6), ("habil", habilidades()),
+    ("poder", gerar_poderes.icones_poder()), ("hud", hud, [None] * 6), ("habil", habilidades()), ("classe", classe()),
 ]
 
 

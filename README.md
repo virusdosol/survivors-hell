@@ -25,7 +25,7 @@ Equipamento, moedas e nível de classe acompanham você em todos os mundos. Pode
 
 ## A cidade
 
-A praça central tem uma avenida para cada mundo e um pátio para cada morador: Treinador (classe, atributos e habilidades), Mercador, Banco e Tecelã de Almas, que funde almas em outras mais fortes.
+A praça central tem uma avenida para cada mundo e um pátio para cada morador: Treinador (classe, atributos e habilidades de classe), Mercador, Banco e Tecelã de Almas, que funde almas em outras mais fortes.
 
 ![A cidade vista de cima](docs/capturas/cidade.webp)
 
@@ -54,7 +54,7 @@ No computador:
 | Andar | WASD ou setas |
 | Falar, entrar, pegar | E |
 | Esquivar | Espaço |
-| Habilidade da classe | Q (e R, no Paladino) |
+| Habilidades da classe | Q e X |
 | Relíquia de chefe | F |
 | Absorver fantasmas (Ceifador) | segurar R |
 | Mochila | H |

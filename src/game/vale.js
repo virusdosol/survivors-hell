@@ -87,13 +87,57 @@ export function criaVale(G, base) {
         let d = { n: [0, -1], s: [0, 1], o: [-1, 0], l: [1, 0] }[de];
         ((p.x = d[0] ? d[0] * (MX - 30) : Math.max(-MX + 40, Math.min(MX - 40, p.x))), (p.y = d[1] ? d[1] * (MY - 34) : Math.max(-MY + 40, Math.min(MY - 40, p.y))));
       } else ((p.x = ponto.x), (p.y = ponto.y));
-      let q = livrePerto(this.livre, p.x, p.y);
-      ((p.x = p.okX = q.x), (p.y = p.okY = q.y), (p.kbX = p.kbY = 0), (p.dashTimer = 0), (p.invuln = Math.max(p.invuln, 0.7)));
-      for (let g of [...this.allies, ...this.soulAllies, ...this.soulMinions]) ((g.x = p.x), (g.y = p.y), (g.okX = void 0));
       this.povoa(de);
       this.confere(!0);
+      // só agora: `povoa` fecha as passagens quando há luta, e o herói não pode nascer dentro de uma delas
+      this.poeSolto(p);
+      ((p.kbX = p.kbY = 0), (p.dashTimer = 0), (p.invuln = Math.max(p.invuln, 0.7)));
+      for (let g of [...this.allies, ...this.soulAllies, ...this.soulMinions]) ((g.x = p.x), (g.y = p.y), (g.okX = void 0));
       ((this.para = de ? 0.32 : 0.12), this.push({ type: `av-sala`, de, corte }));
       this.guarda();
+    }
+    // Põe o herói no ponto livre mais próximo de onde ele está, dentro da sala e num pedaço de chão de onde se sai:
+    // um que leve a uma passagem aberta ou que tenha pelo menos um quarto do chão da sala.
+    poeSolto(p) {
+      let N = 8,
+        I = MX / N,
+        J = MY / N,
+        W = 2 * I + 1,
+        n = W * (2 * J + 1),
+        area = new Int32Array(n).fill(-1),
+        ok = new Uint8Array(n),
+        total = 0,
+        bons = [];
+      for (let k = 0; k < n; k++) this.livre(((k % W) - I) * N, (Math.floor(k / W) - J) * N) && ((ok[k] = 1), total++);
+      for (let k = 0; k < n; k++) {
+        if (!ok[k] || area[k] >= 0) continue;
+        let fila = [k],
+          sai = !1,
+          a = bons.length;
+        area[k] = a;
+        for (let i = 0; i < fila.length; i++) {
+          let c = fila[i] % W,
+            l = Math.floor(fila[i] / W);
+          if (!c || !l || c === W - 1 || l === 2 * J) sai = !0;
+          for (let [dc, dl] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            let v = (l + dl) * W + c + dc;
+            c + dc >= 0 && c + dc < W && l + dl >= 0 && l + dl <= 2 * J && ok[v] && area[v] < 0 && ((area[v] = a), fila.push(v));
+          }
+        }
+        bons.push(sai || fila.length >= total / 4);
+      }
+      let q = null,
+        perto = 1 / 0;
+      for (let k = 0; k < n; k++) {
+        if (!ok[k] || !bons[area[k]]) continue;
+        let x = ((k % W) - I) * N,
+          y = (Math.floor(k / W) - J) * N,
+          d = Math.hypot(x - p.x, y - p.y);
+        d < perto && ((perto = d), (q = { x, y }));
+      }
+      // já está bem: não mexe
+      if (!q || (perto < N && Math.abs(p.x) < MX && Math.abs(p.y) < MY && this.livre(p.x, p.y))) q = p;
+      ((p.x = p.okX = q.x), (p.y = p.okY = q.y));
     }
     telas = TELAS;
     livre = (x, y) => maskOk(this.mascara, x, y);
@@ -503,9 +547,7 @@ export function criaVale(G, base) {
         this.refazMascara();
         this.push({ type: `notice`, text: o.geral === `mare` ? (o.lig ? `A maré baixou` : `A maré subiu`) : `As barreiras trocaram de cor` });
         this.push({ type: `av-sala`, refaz: !0 });
-        let p = this.player,
-          q = livrePerto(this.livre, p.x, p.y);
-        ((p.x = p.okX = q.x), (p.y = p.okY = q.y));
+        this.poeSolto(this.player);
       } else (this.marca(`lig:${o.id}`, o.lig ? 1 : 0), this.confere());
       this.guarda();
     }
@@ -525,9 +567,7 @@ export function criaVale(G, base) {
         if (o.k === `bloco`) o.preso = !0;
       }
       this.refazMascara();
-      let p = this.player,
-        q = livrePerto(this.livre, p.x, p.y);
-      ((p.x = p.okX = q.x), (p.y = p.okY = q.y));
+      this.poeSolto(this.player);
       this.push({ type: `notice`, text: `Algo se abriu` });
       this.guarda();
     }

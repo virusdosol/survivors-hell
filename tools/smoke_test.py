@@ -27,9 +27,20 @@ with sync_playwright() as p:
     pg.click("text=Jogar"); pg.click("text=Masculino"); pg.click("text=Ceifador")
     cena("CityScene"); pg.wait_for_timeout(800)
 
+    # a habilidade de classe escolhida no menu vai para a expedição e sai na tecla
+    pg.evaluate(f"()=>{{const s={SESSAO};s.progression.addProfileXp(2600);s.ui.showTrainer()}}")
+    pg.locator(".tabs .btn", has_text="Habilidades").click()
+    pg.locator(".hc-carta", has_text="Chamado dos Mortos").locator("button").nth(1).click()
+    assert perfil()["habsClasse"]["reaper"][1] == "chamado", "a habilidade escolhida não foi salva"
+    pg.click(".panel-close")
+
     # a horda termina, a próxima começa sem perguntar nada e o progresso fica salvo
     assert pg.evaluate(f"()=>{SESSAO}.startExpedition(10).ok"), "expedição não iniciou"
     cena("expedition"); pg.wait_for_timeout(800)
+    assert pg.evaluate(f"()=>{SIM}.encaixes[1]?.id") == "chamado", "a expedição não recebeu a habilidade escolhida"
+    pg.evaluate(f"()=>{{const s={SIM};s.corpses.push({{x:s.player.x+40,y:s.player.y,arch:'skeleton'}})}}")
+    pg.keyboard.press("x")
+    pg.wait_for_function(f"()=>{SIM}.segCd>0", timeout=5000)
     pg.evaluate(f"()=>{{const s={SIM};s.mods.incomingDamageMult=0;s.poderes.laminas=3;s.runCoins=50;s.totalXp=100;s.waveElapsed=39.9}}")
     pg.wait_for_function(f"()=>{SIM}.wave===11", timeout=15000)
     assert perfil().get("pendingRun"), "a horda vencida não salvou a expedição"
