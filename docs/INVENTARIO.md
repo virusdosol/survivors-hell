@@ -43,8 +43,9 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 ## Controles
 - `UP,DOWN,LEFT,RIGHT,SPACE`
 
-## Nomes de itens, melhorias e entidades (153)
+## Nomes de itens, melhorias e entidades (157)
 - ${def.name} de Campanha ${[
+- ${t.name} Ascendente
 - ${wn} de Campanha ${tn}
 - Abraço da Mata
 - Alcance
@@ -151,16 +152,19 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Mímico Faminto
 - Necromante
 - Nova Glacial
+- Noviço
 - Nuvem Tóxica
 - Olhar Maldito
 - Olho Certeiro
 - Olho Voador
 - Onda de Limo
+- Orbe de Renascimento
 - Ossos
 - Pacto de Sangue
 - Paladino
 - Passo Leve
 - Pisada Marcial
+- Porrete
 - Poça Ácida
 - Pressa
 - Projétil Extra
@@ -200,11 +204,12 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 
 ## Raridades
 - `common`
+- `divine`
 - `epic`
 - `mythic`
 - `uncommon`
 
-## Textos da interface (600)
+## Textos da interface (620)
 -  a linha dos pés, 
 -  até 
 -  são as posições delas em 
@@ -224,6 +229,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - A cada 5 ataques, uma fileira de ossos sai do chão
 - A cada 6 ataques, raízes prendem e ferem 5 inimigos
 - A cada 9 ataques, um buraco dourado suga e explode
+- A classe: você volta a ser Noviço
 - A mata inteira num corpo só. Quatro sementes por disparo, pele de árvore e espinheiros que caçam.
 - A Mestra das Classes chama você
 - Abraço da Mata
@@ -233,9 +239,9 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Acessório vazio
 - Acessórios
 - Afinidade Elemental
-- Agora você evolui: a 1ª classe abre dois caminhos, e cada um tem a sua 3ª classe. Seu nível foi mantido.
 - Alma não encontrada.
 - Almas míticas não sobem mais.
+- Almas, histórias, portões e melhor horda
 - Ampulheta Partida
 - Amuleto Sagrado
 - Ao cair, renasce uma vez por expedição com metade da vida.
@@ -250,6 +256,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - arremessa uma bomba que explode em área
 - As 3 almas precisam ser do mesmo nível.
 - As classes mudaram
+- As habilidades, com os pontos dos níveis que ganhar
 - ataca muito rápido
 - Aura de Chamas
 - Avança sem poder ser ferido, atordoa quem estiver no caminho e recebe 32% menos dano por 3 s.
@@ -368,6 +375,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - de vida máxima
 - deixa o chão em brasa por três segundos
 - deixa ácido no chão
+- Depois de evoluir, você poderá mudar de uma linhagem para outra sempre que quiser, com a Mestra das Classes.
+- Depois de evoluir, você poderá trocar entre as duas classes da sua linhagem sempre que quiser, com a Mestra das Classes.
 - Descartar 1
 - Descer ao labirinto
 - Deserto de Sal
@@ -401,9 +410,11 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Entre parênteses: diferença para o equipado
 - Enxame Arcano
 - Enxame de Morcegos
+- Equipamento, mochila, banco e moedas
 - Escolha 3 almas guardadas.
 - Escolhe um nome e apaga. Corrente mais longa, críticos brutais e sentenças que não erram.
 - Escolher 3 iguais
+- Escolheu errado? A Mestra das Classes, no centro da praça, deixa você trocar de classe três vezes, de graça.
 - Espada de Cristal Fraturado
 - Espada de Ferro
 - Espada de Outono
@@ -444,6 +455,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Fenda do Vazio
 - Fendas cruzadas
 - Ferrugem viva
+- Fica com você
 - Fica intocável por 3 s e causa 60% mais dano.
 - Fileira de Ossos
 - Fim das Estrelas
@@ -476,7 +488,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Fúria do Trovão
 - Galopa por 1,6 s sem poder ser ferido. Você guia o cavalo: ele atropela, joga longe e atordoa quem estiver na frente.
 - Gancho de Corrente Úmida
-- Gaste os pontos de habilidade com o Treinador e fale com a Mestra das Classes, no centro da praça.
 - Geleira Partida
 - Goblin Saqueador
 - Goblin, cogumelo, esqueleto e olho voador
@@ -512,6 +523,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - lança uma onda que atravessa a fila e deixa lento
 - Lendária
 - Lendário
+- Leve à Mestra das Classes para renascer como Noviço, sem perder os atributos.
 - Liberated Pixel Cup, licença OGA-BY 3.0, recoloridos para este jogo
 - Limo Vivo
 - Linha de frente. Golpes fortes em arco, muita vida e defesa.
@@ -579,6 +591,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Nome guardado.
 - Nova Glacial
 - Nova passiva
+- Noviço
 - Novo jogo
 - Novo poder
 - Nuvem Tóxica
@@ -598,9 +611,10 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - O chefe venceu desta vez. Seu progresso permanente foi preservado.
 - O fim que pulsa
 - O golpe deixa o chão em chamas sob o alvo
+- O nível, do 1
 - O Paladino ganha um cavalo de guerra. Sem parar de andar, ele embala: corre mais, bate mais forte e atropela.
 - O portão continua aberto para uma segunda luta, que dá as armas.
-- O portão se fechou para sempre.
+- O portão se fechou. Quando os dez chefes caírem duas vezes, todos se abrem de novo.
 - O que repete tua voz
 - o site ainda não entregou a versão nova
 - Olhar Maldito
@@ -611,9 +625,12 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Onda rasteira
 - Operação recusada.
 - Orbe das Profundezas
+- Orbe de Renascimento
 - Orbes perseguidores
 - Os 5 slots de alma estão cheios.
 - Os dez chefes
+- Os dez chefes caíram três vezes. O labirinto é seu.
+- Os dez portões se abriram de novo! Os chefes voltaram mais fortes, com golpes novos e peças divinas.
 - Os mortos obedecem. Ergue legiões de fantasmas e faz os ossos lutarem.
 - Osso Duro
 - Ossos que se erguem
@@ -676,6 +693,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Raízes prendem todos em volta por 2,2 s e ferem. Cura 12% da sua vida.
 - Raízes Vivas
 - Rebites Vivos
+- Recomeça
 - Recompensa não concedida
 - Recupera 25% da vida
 - Redemoinho Espectral
@@ -688,6 +706,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Relíquia
 - Relíquias
 - Relógio de Areia
+- Renascer pede um Orbe de Renascimento.
 - Ressonância
 - Restaurar cópia
 - Retalho de Couro
@@ -752,6 +771,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Termine antes a Prova de Ascensão.
 - The Cinzel Project Authors, Rodrigo Fuenzalida, Nicolas Massi
 - Titã de Vidro Quebrado
+- Todos começam aqui. Usa espada, foice ou cajado, aprende o básico e, no nível 25, escolhe o próprio caminho.
 - Todos os inimigos param
 - Totens de proteção
 - Tremor da tela
@@ -784,14 +804,19 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Você agora é da 2ª classe
 - Você ainda não tem 3 almas do mesmo nível guardadas.
 - Você alcançou a 3ª classe
+- Você continua com a sua classe e o seu nível, e ainda pode evoluir nos níveis antigos que já tinha passado.
+- Você escolheu o seu caminho
 - Você foi marcado: corra!
+- Você já é um Noviço.
 - Você liberou novas classes
 - Você liberou uma nova classe
+- Você renasceu
 - Você voltou à cidade.
 - Volta mais rápido e explode mais forte
 - Voltar à cidade
 - Voltar à cidade: a expedição fica pausada aqui
 - Volume dos sons
+- Vontade de Aprender
 - Voto de Aço
 - Voz de Comando
 - Voz do Além

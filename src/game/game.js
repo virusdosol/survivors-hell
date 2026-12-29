@@ -890,6 +890,8 @@ var rn = class {
         dx = p.x - (this.lastIx ?? p.x),
         dy = p.y - (this.lastIy ?? p.y);
       ((this.lastIx = p.x), (this.lastIy = p.y));
+      // encostado num obstáculo ele não sai do lugar, mas olha para onde a tecla manda
+      Math.abs(dx) + Math.abs(dy) < 0.05 && ((dx = e.facingX ?? 0), (dy = e.facingY ?? 0));
       (this.applyPosition(e.pos),
         heroUpdate(this.sprite, dx, dy, !!e.moving, undefined, e.timeMs),
         this.sprite.setAlpha(e.dashing ? 0.6 : 1));
@@ -5723,6 +5725,7 @@ var uf = class extends l.default.Scene {
       (this.avatar?.update({
         pos: this.pos,
         facingX: this.facing.x,
+        facingY: this.facing.y,
         moving: s,
         dashing: this.dash.isDashing(),
         timeMs: e,
@@ -6664,7 +6667,7 @@ var dm = class {
     // `skin` só vem no chefe de horda, que é um monstro comum maior; sem ela, é o chefe do portão.
     setupBoss(b, design, name, skin, alvo = 0) {
       this.pesaGolpe(b, alvo);
-      b.isBoss = !0;
+      ((b.isBoss = !0), (b.face = this.player.x < b.x ? -1 : 1)); // já entra olhando para o herói
       b.design = design;
       b.skin = skin ?? `chefe${design}`;
       b.bossName = name;
