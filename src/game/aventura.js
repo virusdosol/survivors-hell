@@ -5,7 +5,7 @@
 // `cria(G)` recebe do game.js as peças de que precisa e devolve as classes que vale.js e castelo.js estendem.
 
 // Quadros de assets/aventura/pecas.png — gerado por tools/recortar_aventuras.py
-const AV_FR = { letreiro: 0, jarra: 1, anfora: 2, barril: 3, bloco: 4, pedraviva: 5, monolito: 6, rochedo: 7, pedra: 8, lanterna: 9, arbusto: 10, moita: 11, alavanca0: 12, alavanca1: 13, placa0: 14, placa1: 15, chave: 16, chavechefe: 17, runa0: 18, runa1: 19, runa2: 20, fragmento: 21, marco0: 22, marco1: 23, quadro: 24, lapide: 25, caixao: 26, porta1: 27, porta2: 28, porta3: 29, toco: 30, espinho: 31, arbusto1: 32, arbusto2: 33, moita1: 34, moita2: 35, reliquia0: 36, reliquia1: 37, reliquia2: 38, cubo: 39 };
+export const AV_FR = { letreiro: 0, jarra: 1, anfora: 2, barril: 3, bloco: 4, pedrarruna: 5, monolito: 6, rochedo: 7, pedra: 8, lanterna: 9, arbusto: 10, moita: 11, alavanca0: 12, alavanca1: 13, placa0: 14, placa1: 15, chave: 16, chavechefe: 17, runa0: 18, runa1: 19, runa2: 20, fragmento: 21, marco0: 22, marco1: 23, quadro: 24, lapide: 25, caixao: 26, porta1: 27, porta2: 28, porta3: 29, toco: 30, espinho: 31, arbusto1: 32, arbusto2: 33, moita1: 34, moita2: 35, reliquia0: 36, reliquia1: 37, reliquia2: 38, cubo: 39, canto0: 40, canto1: 41, canto2: 42, canto3: 43, canto4: 44, canto5: 45, prisma: 46, orbe: 47, cristal: 48, altar: 49, mesa: 50, arbusto4: 51, moita4: 52, arbusto5: 53, moita5: 54, arbusto6: 55, moita6: 56, caco: 57 };
 
 // Força do herói que chega: o mapa acompanha parte dela, para a aventura servir do nível 1 ao fim do jogo.
 const EXPO = 0.72,
@@ -24,7 +24,7 @@ const ATRIBUTOS = [
 export const TECLAS_HAB = [`Q`, `R`, `X`];
 
 export function criaAventura(G) {
-  const { tocou, dm, dh, RunHud, Phaser, Z, ia, icoEl, ligaDica, GLYPH, GOLPE_ALVO, PODERES, PODER_IDX, tm, ch, ip, TOQUE, poeTxt, poeEst, poeCls, ta, folhaEl, BONUS_IMG } = G;
+  const { tocou, dm, dh, RunHud, Phaser, Z, ia, icoEl, ligaDica, GLYPH, GOLPE_ALVO, PODERES, PODER_IDX, tm, ch, ip, TOQUE, poeTxt, poeEst, poeCls, ta, folhaEl, BONUS_IMG, ea, ORBE, ORBE_CHANCE } = G;
   const num = (v) => Math.round(v).toLocaleString(`pt-BR`);
 
   // ===== Simulação =====
@@ -160,7 +160,7 @@ export function criaAventura(G) {
         this.diz(nome, `Um dos três selos da sua Prova de Ascensão. A Mestra das Classes vai reconhecê-lo.`, { achado: this.def.selo.nome, ico: this.def.selo.ico });
         this.guarda();
       }
-      this.dons.armadura === 9 && Object.keys(this.cds).forEach((k) => (this.cds[k] = Math.max(0, this.cds[k] - 0.15)));
+      this.dons.armadura === 9 && Object.keys(this.cds).forEach((k) => (this.cds[k] = Math.max(0, this.cds[k] - (this.dons.armaduraAsc ? 0.25 : 0.15))));
     }
     // Quanto a sala fica mais forte: área do mapa, ciclo e parte da força do herói.
     get escala() {
@@ -389,7 +389,7 @@ export function criaAventura(G) {
         k === `drop` ? this.grantDrop(Math.min(5, +v), p.x, p.y) : this.addLoot(v, p.x, p.y);
         let l = this.loot.pop();
         (this.drops.push(l.id), this.onPickup?.(l.id));
-        acha(ta(l.id), `Guardado na mochila. Dá para equipar agora com H.`, [`item`, l.id]);
+        acha(ta(l.id), l.id === ORBE ? ea[ORBE].txt : `Guardado na mochila. Dá para equipar agora com H.`, [`item`, l.id]);
       } else this.daProprio(k, v, acha);
     }
     daProprio() {}
@@ -451,7 +451,10 @@ export function criaAventura(G) {
       this.hazards = this.hazards.filter((h) => h.friendly);
       this.feixes = [];
       this.push({ type: `boss-down`, name: b.bossName });
+      let treino = this.treino;
       this.chefeCaiu(b);
+      // só quando a luta acabou de verdade: nem revanche no espelho, nem a primeira forma do Conde
+      !treino && !this.lutando && this.rng.next() < ORBE_CHANCE.aventura && this.da(`item:${ORBE}`, b.bossName);
     }
     chefeCaiu() {}
   }
@@ -551,7 +554,7 @@ export function criaAventura(G) {
     retrato(nome, cor) {
       let cv = document.createElement(`canvas`),
         n = G.NPCS[nome],
-        q = this.c.textures.getFrame(n?.tex ?? `av-pecas`, n ? (n.fr ?? 0) : AV_FR.pedraviva),
+        q = this.c.textures.getFrame(n?.tex ?? `av-pecas`, n ? (n.fr ?? 0) : AV_FR.pedrarruna),
         g = cv.getContext(`2d`);
       ((cv.width = cv.height = 64), (cv.className = `retrato`));
       if (!q) return cv;

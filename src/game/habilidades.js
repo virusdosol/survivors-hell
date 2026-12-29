@@ -4,6 +4,73 @@
 // a recarga não é gasta; se devolver um número, a recarga é multiplicada por ele.
 
 export const HABS_NOVAS = [
+  // --- noviço
+    {
+      id: `arremesso`, nome: `Arremesso`, cd: 5, ico: [`extra`, 6], txt: `Três machadinhas giram para a frente, atravessam quem estiver no caminho e voltam para você.`,
+      usa(s, k) {
+        let p = s.player,
+          a = s.mira(360) ?? Math.atan2(p.facingY, p.facingX);
+        for (let i = -1; i < 2; i++) s.tiroAliado(p, a + i * 0.24, 430, k * 1.3, 18, 1.8, `lamina`, { fura: new Set(), volta: 1.35 });
+      },
+    },
+    {
+      id: `clarao`, nome: `Clarão`, cd: 10, ico: [`extra`, 7], txt: `Uma luz estoura ao seu redor, fere e atordoa por 1,2 s quem estiver perto.`,
+      usa(s, k) {
+        let p = s.player,
+          r = 175 * s.mods.area;
+        s.addEffect({ kind: `quake`, x: p.x, y: p.y, radius: r, r0: 0, shape: `circle`, life: 0.45, color: 0xffe08a });
+        s.push({ type: `shake`, power: 0.005 });
+        for (let m of s.near(p.x, p.y, r)) (s.stun(m, 1.2), s.acerta(m, k * 2.4));
+      },
+    },
+    {
+      id: `folego`, nome: `Fôlego`, cd: 15, ico: [`extra`, 10], txt: `Você respira fundo: recupera 18% da vida e recebe 32% menos dano por 3 s.`,
+      usa(s) {
+        s.healPlayer(s.maxHp * 0.18);
+        s.buffs.guard = Math.max(s.buffs.guard, 3);
+        s.addEffect({ kind: `burst`, x: s.player.x, y: s.player.y, radius: 60, life: 0.4, color: 0x8fd8ff });
+      },
+    },
+  // --- ensinadas pelos mestres do Vale das Runas: só abrem na árvore depois do pedido de cada um, e também são poderes no Vale
+    {
+      id: `aurora`, nome: `Corte da Aurora`, cd: 12, ico: [`extra`, 0], txt: `Três lâminas de luz varrem tudo à frente, uma depois da outra, cada vez mais largas.`,
+      usa(s, k) {
+        let p = s.player,
+          a = s.mira(520) ?? Math.atan2(p.facingY, p.facingX);
+        for (let i = 0; i < 3; i++) for (let j = -i; j <= i; j++) s.tiroAliado({ x: p.x - Math.cos(a) * i * 46 - Math.sin(a) * j * 40, y: p.y - Math.sin(a) * i * 46 + Math.cos(a) * j * 40 }, a + j * 0.05, 560, k * 1.5, 26, 1.1, `martelo`, { fura: new Set() });
+        s.push({ type: `shake`, power: 0.005 });
+      },
+    },
+    {
+      id: `safra`, nome: `Colheita Final`, cd: 13, ico: [`extra`, 1], txt: `Foices brotam sob até doze inimigos por perto. Cada um que elas acertam devolve 1,5% da sua vida.`,
+      usa(s, k) {
+        let p = s.player,
+          l = s.near(p.x, p.y, 420).slice(0, 12);
+        if (!l.length) return !1;
+        for (let m of l) {
+          s.addEffect({ kind: `burst`, x: m.x, y: m.y, radius: 46 + m.radius, life: 0.35, color: 0x5fe8dc });
+          (s.acerta(m, k * 3), s.stun(m, 0.6), s.healPlayer(s.maxHp * 0.015));
+        }
+        s.push({ type: `shake`, power: 0.004 });
+      },
+    },
+    {
+      id: `prisma`, nome: `Prisma`, cd: 11, ico: [`extra`, 2], txt: `Um raio de luz salta entre até oito inimigos e fica 20% mais forte a cada salto.`,
+      usa(s, k) {
+        let de = s.player,
+          ja = new Set(),
+          dano = k * 2.2;
+        for (let i = 0; i < 8; i++) {
+          let m = s.near(de.x, de.y, i ? 300 : 460).filter((q) => !ja.has(q)).sort((a, b) => Math.hypot(a.x - de.x, a.y - de.y) - Math.hypot(b.x - de.x, b.y - de.y))[0];
+          if (!m) {
+            if (!i) return !1;
+            break;
+          }
+          s.addEffect({ kind: `corrente`, x: de.x, y: de.y, angle: Math.atan2(m.y - de.y, m.x - de.x), radius: Math.hypot(m.x - de.x, m.y - de.y), life: 0.35, color: [0xff8a8a, 0xffd76a, 0x8fe08a, 0x8fd8ff, 0xc79aff][i % 5] });
+          (ja.add(m), (de = { x: m.x, y: m.y }), s.acerta(m, dano), (dano *= 1.2));
+        }
+      },
+    },
   // --- vanguard
     { id: `muralha`, nome: `Muralha de Escudos`, cd: 11, ico: [`habil`, 0], txt: `Por 2,5 s você apara tudo. Ao baixar o escudo, devolve numa onda a força de cada golpe aparado.`, usa: (s) => void (s.hc.muralha = { t: 2.5, n: 0 }) },
     {
@@ -15,7 +82,7 @@ export const HABS_NOVAS = [
         l.forEach((m, i) => {
           let dx = m.x - p.x, dy = m.y - p.y, d = Math.hypot(dx, dy) || 1;
           i < 16 && s.addEffect({ kind: `corrente`, x: p.x, y: p.y, angle: Math.atan2(dy, dx), radius: d, life: 0.3, color: 0xd8dce6 });
-          if (!m.isBoss && !m.totem && d > 62) ((m.x = p.x + (dx / d) * 62), (m.y = p.y + (dy / d) * 62), (m.kbX = m.kbY = 0), s.fit(m));
+          if (!m.isBoss && !m.totem && !m.fixo && d > 62) ((m.x = p.x + (dx / d) * 62), (m.y = p.y + (dy / d) * 62), (m.kbX = m.kbY = 0), s.fit(m));
           (s.stun(m, 1.3), s.acerta(m, k * 1.6));
         });
         s.buffs.guard = Math.max(s.buffs.guard, 2.5);
@@ -257,7 +324,7 @@ export function tickHabs(s, e) {
     if ((h.ceifa.tique -= e) <= 0) {
       h.ceifa.tique = 0.15;
       for (let m of s.near(p.x, p.y, 280 * s.mods.area)) {
-        if (m.isBoss || m.totem || m.hp > m.maxHp * 0.3) continue;
+        if (m.isBoss || m.totem || m.fixo || m.hp > m.maxHp * 0.3) continue;
         s.addEffect({ kind: `sweep`, x: m.x, y: m.y, angle: s.elapsed * 9, halfArc: 0, radius: 34, life: 0.25, color: 0x5fe8dc });
         s.damageEnemy(m, m.hp + 1, p.x, p.y);
       }

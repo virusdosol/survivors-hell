@@ -16,7 +16,7 @@ import sys
 from collections import deque
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 import cenario_lpc as lpc
 
@@ -30,7 +30,7 @@ RECORTES = {"letreiro": ((638, 456, 670, 490), "grama")}
 # nome: folha do LPC (tools/cenario_lpc.py) e recorte. São peças inteiras: nada de recortar objeto pintado sobre o chão.
 INTEIRAS = {
     "jarra": ("jarros", 0, 256, 32, 64), "anfora": ("jarros", 0, 128, 32, 60), "barril": ("barril", 0, 0, 32, 64), "bloco": ("caixa", 0, 32, 32, 32),
-    "pedraviva": ("lobo", 64, 0, 64, 64), "monolito": ("rochas", 64, 0, 64, 64), "rochedo": ("rochas", 128, 96, 40, 32), "pedra": ("rochas", 64, 96, 64, 32), "lanterna": ("luzes", 0, 32, 32, 32),
+    "pedrarruna": ("rochas", 64, 0, 64, 64), "monolito": ("rochas", 64, 0, 64, 64), "rochedo": ("rochas", 128, 96, 40, 32), "pedra": ("rochas", 64, 96, 64, 32), "lanterna": ("luzes", 0, 32, 32, 32),
 }
 
 
@@ -104,12 +104,48 @@ def acervo(rel):
     return im.crop(im.getbbox())
 
 
+# Runas do futhark antigo: riscos numa grade de 4 x 6.
+RISCOS = {
+    "algiz": [(2, 0, 2, 6), (0, 0, 2, 3), (4, 0, 2, 3)],
+    "raido": [(0, 0, 0, 6), (0, 0, 4, 1), (4, 1, 0, 3), (0, 3, 4, 6)],
+    "othala": [(2, 0, 4, 2), (4, 2, 0, 6), (2, 0, 0, 2), (0, 2, 4, 6)],
+    "ansuz": [(1, 0, 1, 6), (1, 0, 4, 2), (1, 2, 4, 4)],
+    "tiwaz": [(2, 0, 2, 6), (2, 0, 0, 2), (2, 0, 4, 2)],
+    "dagaz": [(0, 0, 0, 6), (4, 0, 4, 6), (0, 0, 4, 6), (4, 0, 0, 6)],
+    "sowilo": [(4, 0, 0, 2), (0, 2, 4, 4), (4, 4, 0, 6)],
+}
+
+
+# As seis pedras que cantam: runa e cor do traço.
+CANTOS = [("raido", (255, 176, 92)), ("othala", (150, 236, 110)), ("ansuz", (120, 200, 255)), ("tiwaz", (255, 120, 120)), ("dagaz", (255, 232, 120)), ("sowilo", (214, 150, 255))]
+
+
+def grava(rocha, runa, cor=(120, 232, 255), dx=0, dy=0):
+    """Grava uma runa na rocha do LPC: sulco escuro, traço aceso e um pouco de brilho na pedra em volta."""
+    r = np.array(rocha.convert("RGBA")).astype(float)
+    h, w = r.shape[:2]
+    m = Image.new("L", (w, h))
+    p = ImageDraw.Draw(m)
+    x0, y0 = w // 2 - 6 + dx, h // 2 - 11 + dy
+    for a, b, c, d in RISCOS[runa]:
+        p.line([x0 + a * 3, y0 + b * 4, x0 + c * 3, y0 + d * 4], fill=255, width=2)
+    traco = np.array(m) > 0
+    viz = lambda k: np.logical_or.reduce([np.roll(k, d, (0, 1)) for d in ((0, 0), (0, 1), (1, 0), (0, -1), (-1, 0))])
+    borda, dentro = viz(traco) & ~traco, r[..., 3] > 0
+    aura = viz(viz(viz(borda))) & ~borda & ~traco
+    for k, forca, tom in ((aura, 0.26, cor), (borda, 0.75, (12, 34, 58)), (traco, 1, cor)):
+        k = k & dentro
+        r[k, :3] = r[k, :3] * (1 - forca) + np.array(tom) * forca
+    return Image.fromarray(np.clip(r, 0, 255).astype(np.uint8))
+
+
 def pecas():
     p = {k: recorta(*v) for k, v in RECORTES.items()} | {k: lpc.objeto(*v) for k, v in INTEIRAS.items()}
     gemas = {n: acervo(f"n/wand/{n}") for n in ("gem_gold", "gem_copper")}
     moita, seca = lpc.objeto("plantas", 0, 0, 32, 32), lpc.objeto("plantas_outono", 0, 32, 32, 32)
     capim, folha = lpc.objeto("plantas", 32, 0, 32, 32), lpc.objeto("plantas_outono", 32, 32, 32, 32)
     p["arbusto"], p["moita"] = moita, capim
+    p["pedrarruna"] = grava(p["pedrarruna"], "algiz", dx=1, dy=3)
     laje, quadro, runa = lpc.objeto("quadros", 0, 0, 32, 32), lpc.objeto("quadros", 32, 0, 32, 32), acervo("n/misc/runes/generic")
     espada = lpc.objeto("emblemas", 0, 0, 32, 32)
     quadro.alpha_composite(espada, ((quadro.width - espada.width) // 2, (quadro.height - espada.height) // 2))
@@ -142,6 +178,19 @@ def pecas():
         "reliquia1": acervo("n/misc/runes/rune_gloorx_vloq"),
         "reliquia2": acervo("n/misc/runes/rune_tomb"),
         "cubo": acervo("d/altars/generic"),
+        **{f"canto{i}": grava(lpc.objeto("rochas", 64, 0, 64, 64).resize((36, 48), 0), r, c, dx=1, dy=2) for i, (r, c) in enumerate(CANTOS)},
+        "prisma": acervo("d/statues/statue_triangle"),
+        "orbe": acervo("d/statues/statue_orb"),
+        "cristal": acervo("e/mon/statues/orange_crystal_statue"),
+        "altar": acervo("d/altars/sif_muna"),
+        "mesa": acervo("d/altars/nemelex3"),
+        "arbusto4": tinge(p["arbusto"], 0xC8DCEC, 0.85, 1.25),
+        "moita4": tinge(p["moita"], 0xC8DCEC, 0.8, 1.2),
+        "arbusto5": tinge(p["arbusto"], 0xB0A050, 0.6),
+        "moita5": tinge(p["moita"], 0xC0A048, 0.65),
+        "arbusto6": tinge(p["arbusto"], 0x8A6AD0, 0.75),
+        "moita6": tinge(p["moita"], 0x8A6AD0, 0.75),
+        "caco": tinge(acervo("n/misc/runes/rune_elven"), 0x7AE0F0, 0.7, 1.2),
     }
     n = len(p)
     f = Image.new("RGBA", (64 * 10, 64 * -(-n // 10)))
@@ -176,6 +225,9 @@ CLIMAS = [
     (("relva", (54, 92, 78)), (104, 120, 112), (0x5A7A70, 0.6, 0.85)),             # 1 brejo
     (("terra", (96, 66, 52)), (124, 98, 84), (0x8A5848, 0.7, 0.75)),               # 2 terra queimada
     (("areia", (198, 170, 118)), (160, 140, 112), (0xB09068, 0.6, 1)),             # 3 praia
+    (("areia", (206, 220, 234)), (150, 168, 188), (0x8AA4C4, 0.7, 1.05)),          # 4 neve
+    (("areia", (206, 146, 84)), (170, 126, 86), (0xB07040, 0.7, 0.95)),            # 5 deserto
+    (("relva", (66, 58, 104)), (110, 100, 146), (0x6A5A9A, 0.7, 0.85)),            # 6 noite
 ]
 COLUNAS = "0-3 chão · 4-5 caminho · 6 topo do muro · 7 frente do muro · 8 borda de cima · 9 borda da esquerda"
 

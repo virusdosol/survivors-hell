@@ -1,4 +1,7 @@
-// Mapa do Vale das Runas: telas de 18x11 ladrilhos ligadas umas às outras. Só dados; as regras estão em vale.js.
+import { TERRAS, LIGA_TERRAS } from "./vale-terras.js";
+
+// Mapa do Vale das Runas: telas ligadas umas às outras. Só dados; as regras estão em vale.js. A primeira metade está aqui (telas de 18x11);
+// a segunda, com telas de vários tamanhos, em vale-terras.js. `contorno()` tira o ar de caixa: come os cantos e as beiradas sem fechar caminho.
 // Cada tela guarda o miolo (16x9). A borda e as passagens saem de LIGA. `tools/testar_aventuras.js` confere se dá para terminar.
 //
 // # parede   . chão   , caminho   ~ água ou lava   " mato (corta)   o arbusto (corta)   T árvore   R pedra (bomba)
@@ -855,20 +858,90 @@ export const vizinha = (id, lado) => {
     [x, y] = xy.split(`,`).map(Number);
   return `${mapa}:${x + PASSO[lado][0]},${y + PASSO[lado][1]}`;
 };
-// Células da abertura: larga na superfície, estreita nos templos.
-export const abertura = (lado, larga) => {
-  let v = larga ? [4, 5, 6] : [5],
-    h = larga ? [7, 8, 9, 10] : [8, 9];
-  return lado === `n` ? h.map((c) => [c, 0]) : lado === `s` ? h.map((c) => [c, LINS - 1]) : lado === `o` ? v.map((l) => [0, l]) : v.map((l) => [COLS - 1, l]);
+// Células da abertura, no meio do lado: larga na superfície, estreita nos templos.
+export const abertura = (lado, larga, t = { cols: COLS, lins: LINS }) => {
+  let m = t.cols / 2,
+    r = Math.floor(t.lins / 2),
+    v = larga ? [r - 1, r, r + 1] : [r],
+    h = larga ? [m - 2, m - 1, m, m + 1] : [m - 1, m];
+  return lado === `n` ? h.map((c) => [c, 0]) : lado === `s` ? h.map((c) => [c, t.lins - 1]) : lado === `o` ? v.map((l) => [0, l]) : v.map((l) => [t.cols - 1, l]);
 };
-// Monta as telas completas (borda e passagens incluídas) uma vez só.
+const ruido = (n) => {
+  let q = Math.sin(n * 127.1) * 43758.5453;
+  return q - Math.floor(q);
+};
+// Beirada irregular: transforma chão vazio perto da borda em parede. Nunca encosta em objeto, caminho ou passagem, e só aceita
+// uma célula se o chão em volta dela continuar inteiro; por isso nenhum lugar fica isolado.
+function contorno(t, semente) {
+  let g = t.g,
+    { cols, lins } = t,
+    fora = t.clima !== undefined,
+    forca = t.chefe ? 1.2 : fora ? 2.7 : [2, 5, 6, 10].includes(t.tema) ? 2.2 : 1.4,
+    canto = t.chefe ? 3 : fora ? 5 : 4,
+    fixo = (c, l) => !`#."`.includes(g[l]?.[c] ?? `#`),
+    chao = (c, l) => !`#~O`.includes(g[l]?.[c] ?? `#`),
+    onda = (s, k) => {
+      let i = Math.floor(s / 2.6),
+        f = s / 2.6 - i,
+        a = ruido(semente + k * 57 + i),
+        b = ruido(semente + k * 57 + i + 1);
+      return a + (b - a) * f * f * (3 - 2 * f);
+    },
+    livre = new Set();
+  for (let lado in t.saidas) for (let [c, l] of abertura(lado, fora, t)) for (let d = 0; d < 4; d++) for (let j = -1; j < 2; j++) livre.add(lado === `n` ? `${c + j},${d}` : lado === `s` ? `${c + j},${lins - 1 - d}` : lado === `o` ? `${d},${l + j}` : `${cols - 1 - d},${l + j}`);
+  for (let volta = 1; volta < 4; volta++)
+    for (let l = 1; l < lins - 1; l++)
+      for (let c = 1; c < cols - 1; c++) {
+        if (!`."`.includes(g[l][c]) || livre.has(`${c},${l}`)) continue;
+        let dc = Math.min(c, cols - 1 - c),
+          dl = Math.min(l, lins - 1 - l);
+        if (Math.min(dc, dl) !== volta) continue;
+        let fundo = dc < dl ? onda(l, c < cols / 2 ? 1 : 2) : onda(c, l < lins / 2 ? 3 : 4),
+          quina = dc + dl <= 1 + canto * (0.45 + 0.55 * ruido(semente + (c < cols / 2 ? 7 : 9) + (l < lins / 2 ? 20 : 40)));
+        if (!quina && volta > fundo * forca) continue;
+        let perto = !1,
+          anel = [];
+        for (let [x, y] of [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]]) {
+          fixo(c + x, l + y) && `T~O`.includes(g[l + y][c + x]) === !1 && (perto = !0);
+          anel.push(chao(c + x, l + y));
+        }
+        if (perto) continue;
+        // ponto simples: em volta dele o chão forma um pedaço só, ligado pelos lados
+        let trechos = 0;
+        for (let i = 0; i < 8; i += 2) anel[i + 1] && !(anel[(i + 2) % 8] && anel[(i + 3) % 8]) && trechos++;
+        if (trechos === 1 && ![1, 3, 5, 7].every((i) => anel[i])) g[l][c] = `#`;
+      }
+}
+// Quanto do ponto (x, y), em ladrilhos, é coberto pelas células que `eh` aceita: de 0 a 1, liso entre os centros. Metade é a beirada.
+export function cobertura(t, eh) {
+  let { cols, lins } = t,
+    a = new Uint8Array((cols + 2) * (lins + 2)),
+    W = cols + 2;
+  for (let l = -1; l <= lins; l++) for (let c = -1; c <= cols; c++) a[(l + 1) * W + c + 1] = eh(Math.max(0, Math.min(cols - 1, c)), Math.max(0, Math.min(lins - 1, l))) ? 1 : 0;
+  return (x, y) => {
+    let u = Math.max(0, Math.min(cols + 0.999, x + 0.5)),
+      v = Math.max(0, Math.min(lins + 0.999, y + 0.5)),
+      c = u | 0,
+      l = v | 0,
+      f = u - c,
+      h = v - l,
+      i = l * W + c;
+    return (a[i] * (1 - f) + a[i + 1] * f) * (1 - h) + (a[i + W] * (1 - f) + a[i + W + 1] * f) * h;
+  };
+}
+// Monta as telas completas (borda, contorno e passagens) uma vez só.
 export function montaMapa() {
-  let telas = {};
-  for (let [id, t] of Object.entries(TELAS)) {
-    let g = [`#`.repeat(COLS), ...t.m.map((l) => `#${l}#`), `#`.repeat(COLS)].map((l) => [...l]);
-    telas[id] = { id, ...t, g, saidas: {}, mapa: id.split(`:`)[0] };
+  let telas = {},
+    todas = { ...TELAS, ...TERRAS },
+    n = 0;
+  for (let [id, t] of Object.entries(todas)) {
+    let cols = t.m[0].length + 2,
+      lins = t.m.length + 2,
+      g = [`#`.repeat(cols), ...t.m.map((l) => `#${l}#`), `#`.repeat(cols)].map((l) => [...l]);
+    if (g.some((l) => l.length !== cols) || cols % 2 || !(lins % 2)) throw new Error(`${id}: tela torta`);
+    telas[id] = { id, ...t, g, cols, lins, saidas: {}, mapa: id.split(`:`)[0] };
   }
-  for (let [id, lado, tipo = ``] of LIGA) {
+  for (let [id, lado, tipo = ``] of [...LIGA, ...LIGA_TERRAS]) {
     let v = vizinha(id, lado),
       flag = tipo === `D` ? `abre:${id}` : `porta:${id}:${lado}`;
     if (!telas[v]) throw new Error(`${id} ${lado}: não há tela ${v}`);
@@ -877,7 +950,8 @@ export function montaMapa() {
   }
   for (let t of Object.values(telas)) {
     if (t.sobe) t.saidas.s = { para: `sobe`, tipo: ``, flag: `` };
-    for (let lado in t.saidas) for (let [c, l] of abertura(lado, t.mapa === `vale`)) t.g[l][c] = `.`;
+    contorno(t, ++n * 13.7);
+    for (let lado in t.saidas) for (let [c, l] of abertura(lado, t.mapa === `vale`, t)) t.g[l][c] = `.`;
   }
   return telas;
 }

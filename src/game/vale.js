@@ -1,19 +1,29 @@
 // Vale das Runas: aventura vista de cima, tela por tela, no estilo dos Zeldas antigos.
 // Mapa em vale-mapa.js; moradores, missões e poderes em vale-historia.js; o que é comum às duas aventuras está em aventura.js.
-import { montaMapa, abertura, vizinha, MONSTRO, COLS, LINS } from "./vale-mapa.js";
-import { RUNAS, NPCS, HISTORIA, CONTA, MISSOES, PROSA, PODERES_VALE, DOMS, passoAtual, caminho, entradaDe } from "./vale-historia.js";
+import { montaMapa, abertura, vizinha, cobertura, MONSTRO } from "./vale-mapa.js";
+import { RUNAS, RUNA_PECA, VOZES, NPCS, HISTORIA, CONTA, MISSOES, CARTAS, PROSA, PODERES_VALE, DOMS, passoAtual, caminho, entradaDe } from "./vale-historia.js";
+import { HABS_NOVAS } from "./habilidades.js";
+import { raizDe } from "./classes.js";
+import { AV_FR } from "./aventura.js";
 
 const L = 64, // largura do ladrilho no mundo
   A = 80, // altura do ladrilho no mundo (64 na tela, pela inclinação do chão)
-  MX = (COLS * L) / 2,
-  MY = (LINS * A) / 2,
   CEL = 16; // célula da máscara de passagem
+// Medidas da tela atual: cada uma tem o seu tamanho (`mede` é chamada ao entrar).
+let COLS = 18,
+  LINS = 11,
+  MX = (COLS * L) / 2,
+  MY = (LINS * A) / 2;
+const mede = (t) => ((COLS = t.cols), (LINS = t.lins), (MX = (COLS * L) / 2), (MY = (LINS * A) / 2));
 const cx = (c) => (c + 0.5) * L - MX,
   cy = (l) => (l + 0.5) * A - MY;
 // Casas do Vale (quadros de vila-arte.js): boca da chaminé, medida do meio da base, e largura da sombra.
 const FUMO = [[-16, 83], [16, 83], [11, 54]],
   CASA_L = [246, 246, 140, 92];
-const FERRAMENTAS = [`bomba`, `chama`];
+const FERRAMENTAS = [`bomba`, `chama`, `gelo`, `olho`];
+// O que abre cada passagem fechada, e a tela que marca o fim da história inteira.
+const CHAVE_DE = { X: `tem:bomba`, R: `tem:bomba`, "^": `tem:chama`, M: `tem:manopla` },
+  ACABOU = `premio:avesso`;
 // Objetos por letra do mapa. solido = barra o herói; tiro = barra projétil; corta = some com um golpe.
 const OBJ = {
   '"': { k: `mato`, corta: 1 },
@@ -32,6 +42,7 @@ const OBJ = {
   u: { k: `lapide`, solido: 1, tiro: 1 },
   h: { k: `coluna`, solido: 1, tiro: 1 },
   H: { k: `casa`, solido: 1, tiro: 1 },
+  M: { k: `fardo`, solido: 1, tiro: 1 },
   "[": { k: `cor`, cor: 1 },
   "]": { k: `cor`, cor: 0 },
 };
@@ -40,7 +51,17 @@ const CHEFES = {
   mare: { id: `mare`, n: 12, nome: `Gosmarém, o Rei da Maré`, skin: `slime`, tinta: 0x7ac8ff, hp: 1500, dano: 14, vel: 1.7, servo: `slime`, servoTipo: `slime`, runa: 1, da: `passiva:coracao`, moedas: 380 },
   brasa: { id: `brasa`, n: 13, nome: `Ignar, o Senhor da Forja`, skin: `demon`, tinta: 0xffb070, hp: 1500, dano: 11.5, vel: 1.75, duro: 1, servo: `blood`, servoTipo: `swarmer`, runa: 2, da: `drop:5`, moedas: 560 },
   sant: { id: `sant`, n: 14, nome: `O Guardião Oco`, skin: `chefe4`, tinta: 0xc79aff, hp: 1300, dano: 9.4, vel: 1.9, duro: 1, servo: `skeleton`, servoTipo: `skeleton`, da: `drop:5`, moedas: 1500 },
+  // segunda metade: além dos golpes de sempre, cada um tem uma regra própria (`tickChefe`)
+  duna: { id: `duna`, n: 34, nome: `Devorador das Dunas`, skin: `mimic`, tinta: 0xffd08a, hp: 1900, dano: 12, vel: 1.7, servo: `rat`, servoTipo: `rat`, da: `drop:5`, moedas: 700, fala: `A coisa se desfaz em areia. No fundo da boca dela há espadas de cem guerreiros, e nenhuma enferrujou.` },
+  ceifeiro: { id: `ceifeiro`, n: 35, nome: `Ceifeiro do Trigo Negro`, skin: `chefe6`, tinta: 0xc8b8ff, hp: 1900, dano: 12, vel: 1.6, servo: `skeleton`, servoTipo: `skeleton`, da: `drop:5`, moedas: 700, fala: `A foice cai em pé. O trigo se deita, e pela primeira vez em anos o campo faz silêncio.` },
+  gelo: { id: `gelo`, n: 31, nome: `Hiema, a Rainha sem Verão`, skin: `chefe2`, tinta: 0xc8f0ff, hp: 1950, dano: 12, vel: 1.6, servo: `soldier`, servoTipo: `soldier`, runa: 3, da: `drop:5`, moedas: 800 },
+  areia: { id: `areia`, n: 32, nome: `Ossur, o Colosso da Areia`, skin: `chefe8`, tinta: 0xffd49a, hp: 2100, dano: 12, vel: 1.5, servo: `swarmer`, servoTipo: `swarmer`, runa: 4, da: `drop:5`, moedas: 900 },
+  lua: { id: `lua`, n: 33, nome: `Strix, o Rei das Penas`, skin: `chefe5`, tinta: 0xc0b0ff, hp: 2000, dano: 11.5, vel: 1.7, servo: `bat`, servoTipo: `bat`, runa: 5, da: `drop:5`, moedas: 1000 },
+  avesso: { id: `avesso`, n: 36, nome: `O Sem-Rosto`, skin: `chefe3`, tinta: 0xf0a8ff, hp: 1500, dano: 9.4, vel: 1.8, duro: 1, servo: `flyingeye`, servoTipo: `flyingeye`, da: `drop:5`, moedas: 3000 },
 };
+
+// Cor de cada pedra que canta, na ordem de `canto0` a `canto5`.
+const COR_CANTO = [0xffb06a, 0x8fe07a, 0x8fc8ff, 0xff7a8a, 0xffe08a, 0xc79aff];
 
 export function criaVale(G, base) {
   const { AvSim, AvCena } = base,
@@ -53,7 +74,7 @@ export function criaVale(G, base) {
       this.mortos ??= {};
       if (this.tela) return void this.entra(this.tela.id, { x: this.player.x, y: this.player.y });
       this.voltaAoPonto();
-      !this.flag(`intro`) && (this.marca(`intro`), this.diz(`Vale das Runas`, [`Um vale que a cidade esqueceu. Três templos dormem aqui, e algo sem rosto guarda o quarto.`, TOQUE ? `O botão grande ataca. Corte o mato, quebre vasos e converse com quem encontrar.` : `Clique ou J ataca na direção em que você olha. E conversa e abre. C bebe um frasco. K usa a ferramenta. M mostra o mapa.`]));
+      !this.flag(`intro`) && (this.marca(`intro`), this.diz(`Vale das Runas`, [`Um vale que a cidade esqueceu. Seis runas o mantêm de pé, e algo sem rosto quer todas.`, TOQUE ? `O botão grande ataca. Corte o mato, quebre vasos e converse com quem encontrar.` : `Clique ou J ataca na direção em que você olha. E conversa e abre. C bebe um frasco. K usa a ferramenta. M mostra o mapa.`]));
     }
     get area() {
       return this.tela?.area ?? 1;
@@ -65,7 +86,7 @@ export function criaVale(G, base) {
       return this.tela?.nome ?? this.def.nome;
     }
     get nomeLugar() {
-      return { vale: `Vale das Runas`, gruta: `Gruta`, raiz: `Templo da Raiz`, mare: `Templo da Maré`, brasa: `Forja da Brasa`, sant: `Santuário` }[this.lugar];
+      return { vale: [`Vale das Runas`, `Vale das Runas`, `Vale das Runas`, `Costa do Vale`, `Picos de Neve`, `Deserto`, `Bosque da Noite`][this.tela?.clima ?? 0], gruta: `Gruta`, raiz: `Templo da Raiz`, mare: `Templo da Maré`, brasa: `Forja da Brasa`, sant: `Santuário`, gelo: `Templo do Inverno`, areia: `Tumba das Areias`, lua: `Templo da Lua`, avesso: `O Avesso` }[this.lugar];
     }
     voltaAoPonto() {
       this.mortos = {};
@@ -80,6 +101,8 @@ export function criaVale(G, base) {
         s = this.s;
       this.limpaCampo();
       ((this.tela = t), (this.tempoSala = 0), (this.lutando = !1), (this.bombasArmadas = []), (this.fogos = []));
+      (mede(t), (this.raioMundo = Math.hypot(MX, MY)));
+      ((this.gelados = new Map()), (this.pocos = []), (this.patina = null), (this.areia = 0), (this.firme = null), (this.canto = []), (this.toca = null), (this.vento = null), (this.escuro = 0), (this.virado = 0), (this.selo = null));
       s.visto[id] = 1;
       this.montaCoisas();
       this.refazMascara();
@@ -164,9 +187,10 @@ export function criaVale(G, base) {
       );
       // portas das passagens
       for (let [lado, s] of Object.entries(t.saidas))
-        if (s.tipo && !f[s.flag]) for (let [c, l] of abertura(lado, t.mapa === `vale`)) out.push({ k: { X: `racha`, R: `pedra`, "^": `espinho` }[s.tipo] ?? `porta`, tipo: s.tipo, flag: s.flag, porta: 1, lado, solido: 1, tiro: s.tipo !== `^`, id: `${s.flag}@${c},${l}`, c, l, x: cx(c), y: cy(l) });
+        if (s.tipo && !f[s.flag]) for (let [c, l] of abertura(lado, t.mapa === `vale`, t)) out.push({ k: { X: `racha`, R: `pedra`, "^": `espinho`, M: `fardo` }[s.tipo] ?? `porta`, tipo: s.tipo, flag: s.flag, porta: 1, lado, solido: 1, tiro: s.tipo !== `^`, id: `${s.flag}@${c},${l}`, c, l, x: cx(c), y: cy(l) });
       this.coisas = out;
       ((this.grade = {}), out.forEach((o) => (this.grade[`${o.c},${o.l}`] = o)));
+      this.cobreParede = cobertura(t, (c, l) => t.g[l][c] === `#`);
     }
     montaItem(d, b, out) {
       let f = this.s.flags,
@@ -185,6 +209,13 @@ export function criaVale(G, base) {
       }
       else if (d.letreiro) Object.assign(o, { k: `letreiro`, solido: 1, txt: d.letreiro });
       else if (d.fonte) Object.assign(o, { k: `fonte`, solido: 1, tiro: 1 });
+      else if (d.canto !== undefined) Object.assign(o, { k: `canto`, solido: 1, n: d.canto });
+      else if (d.regente) Object.assign(o, { k: `regente`, solido: 1 });
+      else if (d.voz !== undefined) Object.assign(o, { k: `voz`, solido: 1, n: d.voz, lig: !!f[`voz:${d.voz}`] });
+      else if (d.coro) Object.assign(o, f.coro ? { k: `templo` } : { k: `coro` });
+      else if (d.cristal) Object.assign(o, { k: `cristal`, solido: 1, lado: d.cristal });
+      else if (d.prisma !== undefined) Object.assign(o, { k: `prisma`, solido: 1, vira: d.prisma });
+      else if (d.orbe) Object.assign(o, { k: `orbe`, solido: 1 });
       else if (d.marco) Object.assign(o, { k: `marco`, lig: !!f[`marco:${this.tela.id}`] });
       else if (d.templo) Object.assign(o, { k: `templo` });
       else if (d.saida) Object.assign(o, { k: `saida` });
@@ -217,10 +248,7 @@ export function criaVale(G, base) {
       let k = this.chaoEm(c, l);
       if (k === `#`) return !0;
       if (!voando) {
-        if (k === `~`) return !0;
-        if (k === `O` && !this.voa) return !0;
-        if (k === `=` && !this.flag(`geral:mare`)) return !0;
-        if (k === `%` && this.flag(`geral:mare`)) return !0;
+        if (this.liquido(k) && !this.gelados?.has(`${c},${l}`)) return !0;
       }
       let o = this.grade[`${c},${l}`];
       if (!o || o.some) {
@@ -230,17 +258,27 @@ export function criaVale(G, base) {
       if (o.k === `cor`) return o.cor ? this.flag(`geral:cor`) : !this.flag(`geral:cor`);
       return voando ? !!o.tiro : !!o.solido;
     }
+    // Chão que não segura ninguém agora: água, buraco e as pontes que ainda não estão lá.
+    liquido(k) {
+      let f = this.s.flags;
+      return k === `~` || (k === `O` && !this.voa) || (k === `=` && !f[`geral:mare`]) || (k === `%` && !!f[`geral:mare`]) || (k === `{` && !f[`geral:lua`]) || (k === `}` && !!f[`geral:lua`]) || (k === `:` && !f[`tem:olho`] && !this.voa);
+    }
+    // A máscara segue o mesmo contorno arredondado que `montaSala` desenha; os objetos continuam quadrados.
     refazMascara() {
-      let w = (COLS + 2) * 4,
+      let t = this.tela,
+        w = (COLS + 2) * 4,
         h = (LINS + 2) * 5,
-        a = new Uint8Array(w * h);
+        a = new Uint8Array(w * h),
+        cobre = cobertura(t, (c, l) => t.g[l][c] === `#` || (this.liquido(t.g[l][c]) && !this.gelados.has(`${c},${l}`)));
       for (let l = -1; l <= LINS; l++)
         for (let c = -1; c <= COLS; c++) {
-          if (this.bloqueia(c, l)) continue;
-          for (let j = 0; j < 5; j++) for (let i = 0; i < 4; i++) a[((l + 1) * 5 + j) * w + (c + 1) * 4 + i] = 255;
+          let o = this.grade[`${c},${l}`],
+            fora = c < 0 || l < 0 || c >= COLS || l >= LINS;
+          if (fora ? this.bloqueia(c, l) : o && !o.some && (o.k === `cor` ? this.bloqueia(c, l) : o.solido)) continue;
+          for (let j = 0; j < 5; j++) for (let i = 0; i < 4; i++) cobre(c + (i + 0.5) / 4, l + (j + 0.5) / 5) < 0.5 && (a[((l + 1) * 5 + j) * w + (c + 1) * 4 + i] = 255);
         }
       // com o chefe na sala, as passagens se fecham
-      if (this.lutando) for (let lado in this.tela.saidas) for (let [c, l] of abertura(lado, this.tela.mapa === `vale`)) for (let j = 0; j < 5; j++) for (let i = 0; i < 4; i++) a[((l + 1) * 5 + j) * w + (c + 1) * 4 + i] = 0;
+      if (this.lutando) for (let lado in t.saidas) for (let [c, l] of abertura(lado, t.mapa === `vale`, t)) for (let j = 0; j < 5; j++) for (let i = 0; i < 4; i++) a[((l + 1) * 5 + j) * w + (c + 1) * 4 + i] = 0;
       this.mascara = { a, w, h, cel: CEL, cx: 0, cy: 0, ox: MX + L, oy: MY + A, sy: 1 };
       setMask(this.mascara);
     }
@@ -254,7 +292,9 @@ export function criaVale(G, base) {
           if (!n.fura && !n.passa && o.solido) return !0;
         }
       }
-      return n.passa ? !1 : this.bloqueia(c, l, !0);
+      if (n.passa) return !1;
+      let o = this.grade[`${c},${l}`];
+      return this.cobreParede((n.x + MX) / L, (n.y + MY) / A) >= 0.5 || (!!o && !o.some && this.bloqueia(c, l, !0));
     }
     assenta(i) {
       if (this.livre(i.x, i.y)) ((i.okX = i.x), (i.okY = i.y));
@@ -325,7 +365,9 @@ export function criaVale(G, base) {
         ay = p.y,
         antes = p.dashTimer;
       this.voa = this.flag(`tem:botas`) && p.dashTimer > 0;
+      t = this.pisaChao(e, t);
       super.updatePlayer(e, t);
+      this.saiChao(e, ax, ay);
       if (this.flag(`tem:botas`)) {
         if (p.dashTimer > 0 && antes <= 0) ((p.dashTimer *= 1.4), (this.beira = { x: ax, y: ay }), (this.voa = !0), this.refazMascara());
         if (antes > 0 && p.dashTimer <= 0) {
@@ -344,6 +386,56 @@ export function criaVale(G, base) {
         parou = Math.hypot(p.x - ax, p.y - ay) < 1.2;
       anda && parou ? this.empurra(e, t) : (this.forca = 0);
       this.saiu();
+    }
+    chaoDe(o) {
+      return this.chaoEm(Math.floor((o.x + MX) / L), Math.floor((o.y + MY) / A));
+    }
+    // O chão que o herói pisa muda o que ele consegue fazer: gelo escorrega, areia prende, vento empurra.
+    pisaChao(e, t) {
+      let p = this.player,
+        k = this.chaoDe(p),
+        forte = Math.hypot(t.moveX, t.moveY) > 0.3;
+      if (this.virado > 0) t = { ...t, moveX: -t.moveX, moveY: -t.moveY };
+      if (k === `i` && p.dashTimer <= 0) {
+        // no gelo só dá para escolher a direção parado
+        if (!this.patina && forte) this.patina = Math.abs(t.moveX) >= Math.abs(t.moveY) ? { x: Math.sign(t.moveX), y: 0 } : { x: 0, y: Math.sign(t.moveY) };
+        return { ...t, moveX: this.patina?.x ?? 0, moveY: this.patina?.y ?? 0 };
+      }
+      this.patina = null;
+      let poco = this.pocos.some((q) => q.espera <= 0 && Math.hypot(q.x - p.x, (q.y - p.y) * 0.85) < q.r);
+      if ((k === `a` || poco) && p.dashTimer <= 0) {
+        this.areia += e * (forte ? 0.15 : 0.55);
+        if (this.areia >= 1) this.engole();
+        return { ...t, moveX: t.moveX * 0.55, moveY: t.moveY * 0.55 };
+      }
+      this.areia = Math.max(0, this.areia - e * 2);
+      k !== `a` && this.livre(p.x, p.y) && (this.firme = { x: p.x, y: p.y });
+      return t;
+    }
+    saiChao(e, ax, ay) {
+      let p = this.player,
+        v = this.vento;
+      if (this.patina) {
+        let q = this.patina;
+        // encostou: para. Andando: a trilha puxa para o meio da fileira
+        if (Math.hypot(p.x - ax, p.y - ay) < 0.6) this.patina = null;
+        else {
+          let nx = q.x ? p.x : p.x + (cx(Math.floor((p.x + MX) / L)) - p.x) * Math.min(1, 9 * e),
+            ny = q.y ? p.y : p.y + (cy(Math.floor((p.y + MY) / A)) - p.y) * Math.min(1, 9 * e);
+          this.livre(nx, ny) && ((p.x = nx), (p.y = ny));
+        }
+      }
+      if (v && (v.t -= e) > 0) ((p.x += v.x * 105 * e), (p.y += v.y * 105 * e), this.fit(p));
+      else this.vento = null;
+    }
+    // A areia fechou: volta ao último chão firme, com menos vida.
+    engole() {
+      let p = this.player,
+        q = this.firme ?? { x: 0, y: MY - 130 };
+      ((this.areia = 0), (p.x = p.okX = q.x), (p.y = p.okY = q.y));
+      this.poeSolto(p);
+      ((p.hp = Math.max(1, p.hp - this.maxHp * 0.09)), (p.invuln = 1));
+      (this.push({ type: `ferido`, k: 0.09 }), this.push({ type: `notice`, text: `A areia engoliu você` }));
     }
     saiu() {
       let p = this.player,
@@ -364,19 +456,33 @@ export function criaVale(G, base) {
         c = Math.floor((p.x + dx * 34 + MX) / L),
         l = Math.floor((p.y + dy * 40 + MY) / A),
         o = this.grade[`${c},${l}`];
+      if (o?.k === `fardo` && !o.some) {
+        if ((this.forca = (this.forca ?? 0) + e) < 0.3) return;
+        this.forca = 0;
+        if (this.flag(`tem:manopla`)) {
+          (this.push({ type: `shake`, power: 0.006 }), this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 70, life: 0.35, color: 0xe0c89a }));
+          for (let m of this.near(o.x, o.y, 110)) this.damageEnemy(m, this.hitPower * 3, o.x, o.y);
+          return void this.tira(o, o.porta || this.coisas.some((q) => q.k === `escada` && q.c === o.c && q.l === o.l));
+        }
+        return void (this.elapsed > (this.pesou ?? 0) && ((this.pesou = this.elapsed + 4), this.push({ type: `notice`, text: `Pesado demais para mãos nuas` })));
+      }
       if (!o || o.some || o.preso || o.desliza || !(o.k === `bloco` || (o.move && !o.movida))) return void (this.forca = 0);
       if ((this.forca = (this.forca ?? 0) + e) < 0.28) return;
       let nc = c + dx,
         nl = l + dy,
         v = this.grade[`${nc},${nl}`];
       this.forca = 0;
-      if (nc < 1 || nl < 1 || nc >= COLS - 1 || nl >= LINS - 1 || !/[.,"_\d]/.test(this.chaoEm(nc, nl)) || (v && !v.some && v.k !== `placa` && v.k !== `mato`)) return;
+      let cabe = (c, l, v) => c > 0 && l > 0 && c < COLS - 1 && l < LINS - 1 && /[.,"_ia\d]/.test(this.chaoEm(c, l)) && !(v && !v.some && v.k !== `placa` && v.k !== `mato`);
+      if (!cabe(nc, nl, v)) return;
+      // no gelo a pedra só para quando bate ou quando o gelo acaba
+      while (this.chaoEm(nc, nl) === `i` && cabe(nc + dx, nl + dy, this.grade[`${nc + dx},${nl + dy}`])) ((nc += dx), (nl += dy), (v = this.grade[`${nc},${nl}`]));
+      let longe = Math.abs(nc - c) + Math.abs(nl - l);
       if (this.grade[`${c},${l}`] === o) {
         let baixo = this.coisas.find((q) => q !== o && q.c === c && q.l === l);
         baixo ? (this.grade[`${c},${l}`] = baixo) : delete this.grade[`${c},${l}`];
         baixo?.k === `escada` && (baixo.some = !1);
       }
-      ((o.c = nc), (o.l = nl), (o.desliza = 0.22), (o.dx = o.x), (o.dy = o.y), (this.grade[`${nc},${nl}`] = o));
+      ((o.c = nc), (o.l = nl), (o.desliza = o.dura = 0.22 + 0.07 * (longe - 1)), (o.dx = o.x), (o.dy = o.y), (this.grade[`${nc},${nl}`] = o));
       o.move && ((o.movida = !0), this.marca(`fim:${o.id}`), this.push({ type: `notice`, text: `Uma escada desce no escuro` }));
       v?.k === `mato` && (v.some = !0);
       this.refazMascara();
@@ -385,9 +491,10 @@ export function criaVale(G, base) {
       let p = this.player,
         t = this.tela;
       this.tickPoderesVale(e);
+      this.tickVale(e);
       for (let o of this.coisas) {
         if (o.desliza > 0) {
-          let k = 1 - Math.max(0, (o.desliza -= e)) / 0.22;
+          let k = 1 - Math.max(0, (o.desliza -= e)) / (o.dura ?? 0.22);
           ((o.x = o.dx + (cx(o.c) - o.dx) * k), (o.y = o.dy + (cy(o.l) - o.dy) * k));
           o.desliza <= 0 && ((o.desliza = 0), (o.x = cx(o.c)), (o.y = cy(o.l)), this.confere());
         }
@@ -399,7 +506,7 @@ export function criaVale(G, base) {
         if (o.k === `lamina`) this.tickLamina(o, e);
         if (o.k === `escada` && !o.some && Math.hypot(o.x - p.x, (o.y - p.y) * 0.8) < 22 && this.tempoSala > 0.6) return this.desce(o);
         if (o.k === `templo` && Math.hypot(o.x - p.x, (o.y - p.y) * 0.8) < 34 && this.tempoSala > 0.5) {
-          if (o.runas && RUNAS.some((_, i) => !this.flag(`runa:${i}`))) {
+          if (o.runas && [0, 1, 2].some((i) => !this.flag(`runa:${i}`))) {
             if (this.tempoSala > (this.avisou ?? 0)) ((this.avisou = this.tempoSala + 4), this.push({ type: `notice`, text: `Faltam runas para abrir o Santuário` }));
           } else return this.desce({ ...o, desce: o.templo, y: o.y + 90 });
         }
@@ -426,10 +533,222 @@ export function criaVale(G, base) {
       this.aliveEnemies && (this.limpou = !1);
     }
     desce(o) {
-      let mapa = o.desce.split(`:`)[0];
+      let mapa = o.desce.split(`:`)[0],
+        fundo = (TELAS[o.desce].lins * A) / 2;
       (this.s.volta ??= {})[mapa] = { id: this.tela.id, x: o.x, y: Math.min(MY - 60, o.y + (o.templo ? 0 : 70)) };
-      this.entra(o.desce, { x: 0, y: MY - 120 }, { corte: !0 });
-      mapa !== `gruta` && this.fixaPonto({ x: 0, y: MY - 130 });
+      this.entra(o.desce, { x: 0, y: fundo - 120 }, { corte: !0 });
+      mapa !== `gruta` && this.fixaPonto({ x: 0, y: fundo - 130 });
+    }
+    // ===== Mecânicas da segunda metade =====
+    tickVale(e) {
+      let p = this.player;
+      this.olhoT = Math.max(0, (this.olhoT ?? 0) - e);
+      this.virado = Math.max(0, this.virado - e);
+      // gelo na água derrete; quem estiver em cima volta para a margem
+      if (this.gelados.size) {
+        let foi = !1;
+        for (let [k, t] of this.gelados) t - e <= 0 ? (this.gelados.delete(k), (foi = !0)) : this.gelados.set(k, t - e);
+        if (foi) {
+          this.refazMascara();
+          if (!this.livre(p.x, p.y)) {
+            let q = livrePerto(this.livre, p.x, p.y);
+            Math.hypot(q.x - p.x, q.y - p.y) > 60 && this.margem && (q = this.margem);
+            ((p.x = p.okX = q.x), (p.y = p.okY = q.y), (p.hp = Math.max(1, p.hp - this.maxHp * 0.06)), (p.invuln = 0.8));
+            this.push({ type: `av-agua` });
+          }
+        }
+      }
+      for (let q of this.pocos) q.espera > 0 ? (q.espera -= e) : (q.t -= e);
+      this.pocos = this.pocos.filter((q) => q.t > 0);
+      for (let o of this.coisas) o.brilho > 0 && (o.brilho = Math.max(0, o.brilho - e));
+      // a pedra-regente repete a melodia, uma nota por vez
+      let m = this.toca;
+      if (m && (m.t -= e) <= 0) {
+        let n = this.tela.ordem[m.i++];
+        n === undefined ? (this.toca = null) : (this.soa(n), (m.t = 0.62));
+      }
+      this.lutando && this.tickChefe(e);
+    }
+    soa(n) {
+      let o = this.coisas.find((q) => q.k === `canto` && q.n === n);
+      o && ((o.brilho = 0.5), this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 58, life: 0.4, color: COR_CANTO[n] }));
+      this.push({ type: `av-nota${n}` });
+    }
+    // O herói tocou numa pedra que canta: confere com a melodia da tela.
+    canta(o) {
+      let ordem = this.tela.ordem;
+      if (this.elapsed < (o.trava ?? 0)) return;
+      o.trava = this.elapsed + 0.4;
+      if (this.selo) return this.tocaSelo(o);
+      (this.soa(o.n), (this.toca = null));
+      if (!ordem || this.flag(`abre:${this.tela.id}`)) return;
+      this.canto.push(o.n);
+      if (this.canto[this.canto.length - 1] !== ordem[this.canto.length - 1]) {
+        ((this.canto = []), this.push({ type: `av-negou`, text: `Nota errada. Ouça de novo a pedra do meio` }));
+      } else if (this.canto.length === ordem.length) this.confere();
+    }
+    // Caminho da luz: sai do cristal, vira em cada espelho e para no que for sólido.
+    raio() {
+      let c = this.coisas.find((o) => o.k === `cristal`);
+      if (!c) return null;
+      let [dx, dy] = { n: [0, -1], s: [0, 1], o: [-1, 0], l: [1, 0] }[c.lado],
+        pts = [{ x: c.x, y: c.y }],
+        x = c.c,
+        y = c.l,
+        certo = !1;
+      for (let i = 0; i < 90; i++) {
+        ((x += dx), (y += dy));
+        let o = this.grade[`${x},${y}`];
+        if (this.chaoEm(x, y) === `#`) {
+          pts.push({ x: cx(x) - dx * 28, y: cy(y) - dy * 34 });
+          break;
+        }
+        if (o && !o.some && (o.k === `prisma` || (o.solido && o.k !== `cristal`))) {
+          pts.push({ x: o.x, y: o.y });
+          if (o.k !== `prisma`) {
+            certo = o.k === `orbe`;
+            break;
+          }
+          [dx, dy] = o.vira ? [dy, dx] : [-dy, -dx];
+        }
+      }
+      return { pts, certo };
+    }
+    // Congela a água na direção do olhar, até `n` quadrados.
+    congela(n) {
+      let p = this.player,
+        dx = Math.abs(p.facingX) >= Math.abs(p.facingY) ? Math.sign(p.facingX) : 0,
+        dy = dx ? 0 : Math.sign(p.facingY) || 1,
+        c = Math.floor((p.x + MX) / L),
+        l = Math.floor((p.y + MY) / A),
+        q = 0,
+        lava = this.tela.clima === 2 || this.lugar === `brasa`;
+      if (this.livre(p.x, p.y) && !this.gelados.has(`${c},${l}`)) this.margem = { x: p.x, y: p.y };
+      for (let i = 1; i <= n + 1 && q < n; i++) {
+        let k = `${c + dx * i},${l + dy * i}`,
+          g = this.chaoEm(c + dx * i, l + dy * i);
+        if (g === `#`) break;
+        if (!(g === `~` || (g === `=` && this.liquido(g)) || (g === `%` && this.liquido(g)))) continue;
+        if (lava) return void this.push({ type: `notice`, text: `O gelo some antes de tocar a lava` });
+        (this.gelados.set(k, 9), q++);
+        this.addEffect({ kind: `burst`, x: cx(c + dx * i), y: cy(l + dy * i), radius: 40, life: 0.3, color: 0xbfefff });
+      }
+      // o quadrado em que já se está também dura mais
+      this.gelados.has(`${c},${l}`) && this.gelados.set(`${c},${l}`, 9);
+      if (!q) return;
+      this.s.congelou = (this.s.congelou ?? 0) + q;
+      this.flag(`aceita:geladeira`) && !this.flag(`feita:geladeira`) && this.s.congelou >= 30 && this.s.congelou - q < 30 && this.push({ type: `notice`, text: `30 quadrados congelados\nVolte ao Pescador` });
+      this.refazMascara();
+    }
+    // O que cada chefe da segunda metade tem de seu.
+    tickChefe(e) {
+      let b = this.enemies.find((m) => m.active && m.isBoss),
+        p = this.player;
+      if (!b) return void ((this.vento = null), (this.escuro = 0), (this.selo = null));
+      let g = (b.regra ??= { t: 7, n: 0 }),
+        diz = (text) => this.push({ type: `notice`, text }),
+        poe = (x, y) => {
+          let q = this.fit({ x, y, okX: p.x, okY: p.y });
+          return this.livre(x, y) ? { x, y } : { x: q.x, y: q.y };
+        };
+      if (b.idChefe !== `avesso`) g.t -= e;
+      switch (b.idChefe) {
+        case `gelo`:
+          // vendaval: empurra para um lado e traz lascas de gelo com ele
+          if (g.t <= 0) {
+            let a = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(this.rng.next() * 4)];
+            ((this.vento = { x: a[0], y: a[1], t: 4 }), (g.t = 12), (g.lasca = 0), diz(`Vendaval! Ande contra o vento`));
+          }
+          if (this.vento && (g.lasca = (g.lasca ?? 0) - e) <= 0) {
+            let v = this.vento,
+              u = (this.rng.next() - 0.5) * 2,
+              q = { x: v.x ? -v.x * (MX - 90) : u * (MX - 120), y: v.y ? -v.y * (MY - 110) : u * (MY - 140) };
+            ((g.lasca = 0.42), this.tiroHostil(q.x, q.y, v.x * 260, v.y * 260, b.damage * 0.45, `frio`));
+          }
+          break;
+        case `areia`:
+          // o chão cede: poços de areia movediça perto do herói
+          if (g.t <= 0) {
+            g.t = 10;
+            diz(`O chão está cedendo`);
+            for (let i = 0; i < 3 + b.ai.phase; i++) {
+              let a = this.rng.next() * 6.28,
+                r = i ? 130 + this.rng.next() * 190 : 0,
+                q = poe(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r);
+              this.pocos.push({ ...q, r: 88, espera: 1.1, t: 7 });
+            }
+          }
+          break;
+        case `lua`:
+          // eclipse: escurece, e ele só aparece de perto
+          if (g.t <= 0) ((this.escuro = 6), (g.t = 15), diz(`A lua se apagou. Ouça as asas`));
+          this.escuro = Math.max(0, this.escuro - e);
+          b.alfa = this.escuro > 0 ? (Math.hypot(b.x - p.x, b.y - p.y) < 210 || b.ai.state === `tele` ? 0.9 : 0.12) : 1;
+          break;
+        case `duna`:
+          // mergulha na areia e sai embaixo de quem ficou parado
+          if (g.some > 0) {
+            g.some -= e;
+            ((b.x += (p.x - b.x) * Math.min(1, 2.2 * e)), (b.y += (p.y - b.y) * Math.min(1, 2.2 * e)), (b.alfa = 0.18), (b.blindado = !0));
+            if (g.some <= 0) ((b.alfa = 1), (b.blindado = !1), (g.t = 9), this.addHazard(b, { shape: `circle`, x: b.x, y: b.y, r: 130, t: 0.75, dmg: b.damage * 1.3, color: 0xffc05a }));
+          } else if (g.t <= 0 && b.ai.state === `chase`) ((g.some = 2.4), diz(`Ele mergulhou. Não pare!`));
+          break;
+        case `ceifeiro`:
+          // o trigo que ele planta cura: corte antes que ele colha
+          if (g.t <= 0) {
+            g.t = 13;
+            diz(`O trigo negro cresce. Corte!`);
+            for (let i = this.coisas.filter((o) => o.trigo && !o.some).length; i < 5; i++) {
+              let q = { x: (this.rng.next() - 0.5) * (MX * 1.5), y: (this.rng.next() - 0.5) * (MY * 1.4) },
+                c = Math.floor((q.x + MX) / L),
+                l = Math.floor((q.y + MY) / A);
+              if (this.grade[`${c},${l}`] && !this.grade[`${c},${l}`].some) continue;
+              let o = { k: `mato`, corta: 1, trigo: 1, id: `trigo${g.n++}`, c, l, x: cx(c), y: cy(l) };
+              (this.coisas.push(o), (this.grade[`${c},${l}`] = o));
+              this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 44, life: 0.4, color: 0x9a7ad0 });
+            }
+          }
+          {
+            let n = this.coisas.filter((o) => o.trigo && !o.some).length;
+            n && b.hp < b.maxHp && (b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.0014 * n * e));
+          }
+          break;
+        case `avesso`: {
+          // a cada fase ele se fecha; só as pedras que cantam o abrem de novo. Entre uma e outra, vira o mundo do avesso
+          if (b.ai.phase > (g.fase ?? 0) && !this.selo) {
+            g.fase = b.ai.phase;
+            ((this.selo = { falta: 3 }), (b.blindado = !0), this.sorteiaSelo(), diz(`Ele se fechou. Toque a pedra que brilha!`));
+          }
+          if (!this.selo && (g.t -= e) <= 0) ((this.virado = 4), (g.t = 14), diz(`Tudo ao avesso!`));
+          if (this.selo) {
+            let o = this.selo.o;
+            ((o.brilho = 0.5), Math.hypot(o.x - p.x, (o.y - p.y) * 0.85) < 62 && this.canta(o));
+          }
+        }
+      }
+    }
+    tiroHostil(x, y, vx, vy, dano, spr) {
+      let c = this.spawnProjectile(x, y, vx, vy, dano, 13, 7, !0);
+      c && ((c.spr = spr), (c.fura = null));
+      return c;
+    }
+    sorteiaSelo() {
+      let l = this.coisas.filter((o) => o.k === `canto` && o !== this.selo.o);
+      this.selo.o = l[Math.floor(this.rng.next() * l.length)];
+    }
+    tocaSelo(o) {
+      if (o !== this.selo.o) return;
+      this.soa(o.n);
+      if (--this.selo.falta > 0) return this.sorteiaSelo();
+      this.selo = null;
+      let b = this.enemies.find((m) => m.active && m.isBoss);
+      if (!b) return;
+      ((b.blindado = !1), (b.ai.state = `rec`), (b.ai.t = b.ai.tMax = 3.5), (b.ai.move = null));
+      (this.push({ type: `shake`, power: 0.01 }), this.push({ type: `notice`, text: `O canto o abriu. Agora!` }));
+      this.addEffect({ kind: `burst`, x: b.x, y: b.y, radius: 170, life: 0.6, color: 0xffe08a });
+    }
+    damageEnemy(m, dano, x, y, o) {
+      return super.damageEnemy(m, m.blindado ? dano * 0.08 : dano, x, y, o);
     }
     fixaPonto(o) {
       this.s.ponto = { id: this.tela.id, x: o.x, y: o.y + 40 };
@@ -472,6 +791,16 @@ export function criaVale(G, base) {
         this.fogoCd = 0.9;
         this.fogos.push({ x: p.x + p.facingX * 26, y: p.y + p.facingY * 26, vx: p.facingX * 230, vy: p.facingY * 230, t: 0.5 });
         this.addZona({ tipo: `fogo`, amigo: !0, x: p.x + p.facingX * 80, y: p.y + p.facingY * 80, r: 52, t: 1.6, dano: this.hitPower * 0.5 });
+      } else if (s.ferramenta === `gelo` && !(this.fogoCd > 0)) {
+        this.fogoCd = 0.7;
+        this.congela(4);
+        for (let i = -1; i <= 1; i++) {
+          this.tiroAliado(p, Math.atan2(p.facingY, p.facingX) + i * 0.22, 430, this.hitPower * 0.5, 12, 0.6, `frio`, { fura: new Set(), lento: 2 });
+        }
+      } else if (s.ferramenta === `olho` && !(this.fogoCd > 0)) {
+        ((this.fogoCd = 1.2), (this.olhoT = 9));
+        this.addEffect({ kind: `burst`, x: p.x, y: p.y, radius: 260, life: 0.6, color: 0xc8b0ff });
+        for (let m of this.near(p.x, p.y, 260)) m.chill = Math.max(m.chill, 1.5);
       }
     }
     explode(b) {
@@ -479,7 +808,7 @@ export function criaVale(G, base) {
       this.push({ type: `shake`, power: 0.008 });
       for (let m of this.near(b.x, b.y, 125)) this.damageEnemy(m, this.hitPower * 5, b.x, b.y);
       Math.hypot(this.player.x - b.x, this.player.y - b.y) < 80 && this.damagePlayer(this.maxHp * 0.12, b.x, b.y);
-      for (let o of [...this.coisas]) if (Math.hypot(o.x - b.x, (o.y - b.y) * 0.85) < 108 && !o.some) (o.k === `pedra` || o.k === `racha`) ? this.tira(o, !0) : o.corta && this.golpeia(o);
+      for (let o of [...this.coisas]) if (Math.hypot(o.x - b.x, (o.y - b.y) * 0.85) < 108 && !o.some) (o.k === `pedra` || o.k === `racha`) ? this.tira(o, !0) : (o.corta || o.k === `canto`) && this.golpeia(o);
     }
     queima(x, y, r) {
       for (let o of [...this.coisas]) {
@@ -501,7 +830,7 @@ export function criaVale(G, base) {
         r = w.kind === `bolt` ? 62 : Math.min(150, w.range * this.mods.rangeMult),
         g = Math.atan2(p.facingY, p.facingX);
       for (let o of [...this.coisas]) {
-        if (o.some || !(o.corta || o.k === `alavanca`)) continue;
+        if (o.some || !(o.corta || o.k === `alavanca` || (o.k === `canto` && this.selo))) continue;
         let dx = o.x - p.x,
           dy = (o.y - p.y) * 0.85,
           d = Math.hypot(dx, dy);
@@ -511,6 +840,7 @@ export function criaVale(G, base) {
       }
     }
     golpeia(o) {
+      if (o.k === `canto`) return this.selo && this.canta(o);
       if (o.k === `alavanca`) return this.elapsed > (o.trava ?? 0) && this.puxa(o);
       if (!o.corta || o.some) return;
       this.tira(o);
@@ -550,7 +880,8 @@ export function criaVale(G, base) {
       if (o.geral) {
         this.marca(`geral:${o.geral}`, o.lig ? 1 : 0);
         this.refazMascara();
-        this.push({ type: `notice`, text: o.geral === `mare` ? (o.lig ? `A maré baixou` : `A maré subiu`) : `As barreiras trocaram de cor` });
+        this.push({ type: `notice`, text: o.geral === `mare` ? (o.lig ? `A maré baixou` : `A maré subiu`) : o.geral === `lua` ? (o.lig ? `A lua nasceu` : `A lua se escondeu`) : `As barreiras trocaram de cor` });
+        for (let q of this.coisas) q.geral === o.geral && (q.lig = o.lig);
         this.push({ type: `av-sala`, refaz: !0 });
         this.poeSolto(this.player);
       } else (this.marca(`lig:${o.id}`, o.lig ? 1 : 0), this.confere());
@@ -562,7 +893,7 @@ export function criaVale(G, base) {
         k = `abre:${t.id}`;
       if (!t.abre || this.flag(k)) return;
       let de = (tipo) => this.coisas.filter((o) => o.k === tipo),
-        ok = { limpa: () => !calado && !this.aliveEnemies && this.tempoSala > 0.4, placas: () => de(`placa`).every((o) => o.funda), tochas: () => de(`tocha`).every((o) => o.acesa), alavancas: () => de(`alavanca`).filter((o) => !o.geral).every((o) => o.lig) }[t.abre]();
+        ok = { limpa: () => !calado && !this.aliveEnemies && this.tempoSala > 0.4, placas: () => de(`placa`).every((o) => o.funda), tochas: () => de(`tocha`).every((o) => o.acesa), alavancas: () => de(`alavanca`).filter((o) => !o.geral).every((o) => o.lig), canto: () => this.canto.length === t.ordem.length, luz: () => !!this.raio()?.certo }[t.abre]();
       if (!ok) return;
       this.marca(k);
       for (let o of this.coisas) {
@@ -570,6 +901,7 @@ export function criaVale(G, base) {
         if (o.porta && o.flag === k) o.some = !0;
         if (o.k === `tocha`) o.fixa = 1;
         if (o.k === `bloco`) o.preso = !0;
+        if (o.k === `prisma`) o.preso = !0;
       }
       this.refazMascara();
       this.poeSolto(this.player);
@@ -594,6 +926,18 @@ export function criaVale(G, base) {
           return `Viajar pelos marcos`;
         case `alavanca`:
           return `Puxar`;
+        case `canto`:
+          return `Tocar a pedra`;
+        case `regente`:
+          return `Ouvir a melodia`;
+        case `voz`:
+          return o.lig ? `Ouvir de novo` : `Ouvir a voz`;
+        case `coro`:
+          return `Cantar`;
+        case `prisma`:
+          return o.preso ? null : `Girar o espelho`;
+        case `fardo`:
+          return this.flag(`tem:manopla`) ? null : `Examinar`;
         case `saida`:
           return `Voltar à cidade`;
         case `porta`:
@@ -613,6 +957,12 @@ export function criaVale(G, base) {
       else if (o.k === `fonte`) (this.descansa(), this.fixaPonto(o), this.push({ type: `notice`, text: `Vida e frascos cheios` }), this.addEffect({ kind: `burst`, x: this.player.x, y: this.player.y, radius: 70, life: 0.5, color: 0x8fe0ff }));
       else if (o.k === `marco`) (this.descansa(), this.fixaPonto(o), this.push({ type: `av-lista`, qual: `marcos` }));
       else if (o.k === `alavanca`) this.elapsed > (o.trava ?? 0) && this.puxa(o);
+      else if (o.k === `canto`) this.canta(o);
+      else if (o.k === `regente`) (this.flag(`abre:${this.tela.id}`) ? this.push({ type: `notice`, text: `A melodia já abriu o que tinha para abrir` }) : ((this.canto = []), (this.toca = { i: 0, t: 0.1 })));
+      else if (o.k === `prisma`) ((o.vira = o.vira ? 0 : 1), this.push({ type: `av-nota${o.vira}` }), this.confere());
+      else if (o.k === `fardo`) this.diz(`Fardo pesado`, `Carvalho maciço cintado de ferro, com alças feitas para mãos muito maiores que as suas. Dizem que numa tumba do deserto há uma manopla para isso.`);
+      else if (o.k === `voz`) this.ouveVoz(o);
+      else if (o.k === `coro`) this.coro(o);
       else if (o.k === `saida`) this.push({ type: `av-lista`, qual: `saida` });
       else if (o.k === `porta`) {
         let abre = o.tipo === `G` ? this.flag(`chefe:${this.lugar}`) : (this.s.chaves[this.lugar] ?? 0) > 0;
@@ -621,11 +971,37 @@ export function criaVale(G, base) {
         this.tira(o, !0);
       }
     }
+    ouveVoz(o) {
+      let novo = !o.lig,
+        n = () => [0, 1, 2, 3, 4, 5].filter((i) => this.flag(`voz:${i}`)).length;
+      (this.push({ type: `av-nota${o.n}` }), (o.brilho = 0.6), (o.lig = !0));
+      if (!novo) return;
+      this.marca(`voz:${o.n}`);
+      this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 120, life: 0.6, color: COR_CANTO[o.n] });
+      this.diz(VOZES[o.n], n() < 6 ? `A pedra canta uma nota só, e ela fica com você. ${n()} de 6.` : `A sexta nota. As seis querem cantar juntas, e só há um lugar para isso: a ilha além do Estreito.`, { achado: VOZES[o.n], ico: [`av`, `canto${o.n}`] });
+      this.guarda();
+    }
+    // Ilha das Seis Vozes: com as três últimas runas e as seis vozes, a passagem para o Avesso se abre.
+    coro(o) {
+      let v = [0, 1, 2, 3, 4, 5].filter((i) => !this.flag(`voz:${i}`)),
+        q = [3, 4, 5].filter((i) => !this.flag(`runa:${i}`));
+      if (v.length || q.length) return void this.diz(`Coro de pedra`, `Seis nichos para vozes, três para runas. ${v.length ? `Faltam vozes: ${v.map((i) => VOZES[i].replace(`Voz `, ``)).join(`, `)}. ` : ``}${q.length ? `Faltam: ${q.map((i) => RUNAS[i]).join(`, `)}.` : ``}`);
+      for (let i = 0; i < 6; i++) this.agenda(i * 0.28, () => (this.push({ type: `av-nota${i}` }), this.addEffect({ kind: `burst`, x: o.x, y: o.y, radius: 60 + i * 34, life: 0.6, color: COR_CANTO[i] })));
+      this.agenda(1.9, () => {
+        (this.marca(`coro`), (o.k = `templo`), (o.solido = 0), this.refazMascara(), this.push({ type: `shake`, power: 0.012 }), this.push({ type: `notice`, text: `O Avesso se abriu` }), this.guarda());
+        this.tempoSala = 0;
+      });
+    }
     daProprio(k, v, acha) {
       if (k === `ferramenta`) {
         this.marca(`tem:${v}`);
         if (v === `botas`) return acha(`Botas do Vento`, `A esquiva vai mais longe e passa por cima de buracos.`, [`cel`, 170]);
+        if (v === `manopla`) return acha(`Manopla do Titã`, `Encoste num fardo pesado e insista: ele se parte e atinge quem estiver por perto.`, [`extra`, 9]);
         this.s.ferramenta = v;
+        let usa = TOQUE ? `O botão de ferramenta` : `K`,
+          troca = `${TOQUE ? `Trocar` : `T`} alterna entre as ferramentas.`;
+        if (v === `gelo`) return acha(`Cajado de Geada`, `${usa} congela até quatro quadrados de água à frente, por 9 segundos, e deixa inimigos lentos. ${troca}`, [`extra`, 8]);
+        if (v === `olho`) return acha(`Olho da Lua`, `Com ele você pisa nas pontes invisíveis. ${usa} faz todas aparecerem por 9 segundos. ${troca}`, [`av`, `orbe`]);
         if (v === `bomba`) return ((this.s.bombas = 8), acha(`Bolsa de bombas`, `${TOQUE ? `O botão de ferramenta` : `K ou botão direito`} deixa uma bomba. Ela abre paredes rachadas e pedras.`, [`bomba`, 0]));
         acha(`Lanterna de Chama`, `${TOQUE ? `O botão de ferramenta` : `K`} lança fogo: queima espinhos e acende tochas. ${TOQUE ? `Trocar` : `T`} alterna com as bombas.`, [`av`, `lanterna`]);
       } else if (k === `dom`) {
@@ -638,23 +1014,26 @@ export function criaVale(G, base) {
       else if (k === `quest`) (this.marca(`quest:${v}`), acha(`Lanterna do Zelador`, `Ainda morna. Alguém na praia procurava uma luz.`, [`av`, `lanterna`]));
     }
     pegaPremio(o) {
-      let d = o.d,
-        fim = d.id === `sant`;
+      let d = o.d;
       this.marca(`premio:${d.id}`);
       if (d.runa !== undefined) {
         this.marca(`runa:${d.runa}`);
         this.diz(d.nome, `A pedra antiga se aquece na sua mão.`, {
           achado: RUNAS[d.runa],
-          ico: [`av`, `runa${d.runa}`],
+          ico: [`av`, RUNA_PECA[d.runa]],
           fim: () => {
             this.da(d.da, d.nome);
-            let novo = { 1: `onda`, 2: `meteoro` }[d.runa];
+            let novo = { 1: `onda`, 2: `meteoro`, 3: `geada`, 4: `redemoinho`, 5: `eclipse` }[d.runa];
             novo && (this.fala.fim = () => this.da(`dom:${novo}`, d.nome));
           },
         });
+      } else if (d.id === `sant`) {
+        this.diz(`O Guardião Oco`, [`A armadura cai vazia. Dentro dela só havia uma promessa: guardar o vale até alguém melhor aparecer.`, `Antes de se calar, ela sussurra: "Vieram do outro lado... e levaram o meu rosto."`, `O chão treme. Ao norte, ao sul e a leste, alguma coisa percebeu que a porta ficou sem dono.`], { fim: () => (this.da(d.da, d.nome), (this.fala.fim = () => this.mostraPasso())) });
+      } else if (d.fala) {
+        this.diz(d.nome, d.fala, { fim: () => this.da(d.da, d.nome) });
       } else {
         this.marca(`fim`);
-        this.diz(`O Guardião Oco`, [`A armadura cai vazia. Dentro dela só havia uma promessa: guardar o vale até alguém melhor aparecer.`, `Você guardou o vale. Ele agora guarda você.`], {
+        this.diz(`O Sem-Rosto`, [`O capuz se abre. Lá dentro há centenas de rostos, e nenhum é dele.`, `Um por um, eles voltam para casa. O último para na sua frente, sorri como quem pede desculpas, e segue para o Santuário.`, `Você guardou o vale. Ele agora guarda você.`], {
           fim: () => {
             this.da(d.da, d.nome);
             this.fala.fim = () => this.push({ type: `av-historia` });
@@ -666,9 +1045,9 @@ export function criaVale(G, base) {
     // ===== Gente do vale =====
     // Fala da missão principal que o morador tem para agora; dizer uma também cumpre as anteriores.
     contaDe(npc) {
-      let l = (CONTA[npc] ?? []).filter((c) => !c.se || this.flag(c.se)),
+      let l = (CONTA[npc] ?? []).filter((c) => !c.se || (typeof c.se === `function` ? c.se(this) : this.flag(c.se))),
         c = l[l.length - 1];
-      return c && !this.flag(c.marca) && !this.flag(`fim`) ? { ...c, marcas: l.map((x) => x.marca) } : null;
+      return c && !this.flag(c.marca) && !this.flag(ACABOU) ? { ...c, marcas: l.map((x) => x.marca) } : null;
     }
     pedidoDe(npc) {
       let m = MISSOES.find((q) => q.npc === npc);
@@ -678,8 +1057,13 @@ export function criaVale(G, base) {
     sinal(o) {
       if (this.contaDe(o.npc)) return `!`;
       let m = this.pedidoDe(o.npc);
-      if (!m || this.flag(`feita:${m.id}`)) return null;
+      if (o.npc in CARTAS && this.flag(`aceita:cartas`) && !this.flag(`q:carta:${o.npc}`)) return `?`;
+      if (!m || this.flag(`feita:${m.id}`) || !this.daLinhagem(m)) return null;
       return m.n(this) >= m.de ? `?` : this.flag(`aceita:${m.id}`) ? null : `!`;
+    }
+    // Mestre de classe só ensina a própria linhagem.
+    daLinhagem(m) {
+      return !m.classe || raizDe(this.classId) === m.classe;
     }
     conversa(o) {
       let diz = (txt, fim) => this.diz(o.nome, txt, { fim, retrato: o.sprite, cor: o.cor }),
@@ -695,10 +1079,12 @@ export function criaVale(G, base) {
         return diz(c.falas, () => (novo ? this.da(`dom:centelha`, o.nome) : this.mostraPasso(), this.guarda()));
       }
       if (o.npc === `eremita`) {
-        if (this.flag(`fim`)) return diz([`O vale respira de novo.`, `Se quiser, posso contar a história outra vez. Ela fica mais dura a cada volta.`], () => this.push({ type: `av-lista`, qual: `ciclo` }));
+        if (this.flag(ACABOU)) return diz([`O vale respira de novo.`, `Se quiser, posso contar a história outra vez. Ela fica mais dura a cada volta.`], () => this.push({ type: `av-lista`, qual: `ciclo` }));
         return diz(`${this.objetivo()}. A seta dourada mostra o caminho.`);
       }
       if (o.npc === `mercador`) return diz(PROSA.mercador, () => this.push({ type: `av-lista`, qual: `loja` }));
+      if (o.npc in CARTAS && this.flag(`aceita:cartas`) && !this.flag(`q:carta:${o.npc}`)) return (this.marca(`q:carta:${o.npc}`), diz(CARTAS[o.npc], () => (this.push({ type: `notice`, text: `Carta entregue` }), this.guarda())));
+      if (m && !this.daLinhagem(m) && !this.flag(`feita:${m.id}`)) return diz(`O que eu ensino só serve à linhagem ${{ vanguard: `da Vanguarda`, reaper: `do Ceifador`, arcanist: `do Arcanista` }[m.classe]}. Se um dia você renascer nela, volte.`);
       if (!m) return diz(PROSA[o.npc] ?? this.objetivo());
       if (this.flag(`feita:${m.id}`)) return diz(m.volta);
       if (m.n(this) >= m.de) {
@@ -728,11 +1114,11 @@ export function criaVale(G, base) {
       let i = this.passo?.i ?? HISTORIA.length,
         f = (k) => this.flag(k),
         lado = MISSOES.filter((m) => f(`aceita:${m.id}`) || f(`feita:${m.id}`)).map((m) => ({ nome: m.nome, txt: m.txt, premio: m.premio, feita: f(`feita:${m.id}`), n: m.n(this), de: m.de, fim: `Concluída · ${NPCS[m.npc].nome}` }));
-      return [{ principal: 1, nome: `A Luz do Vale`, txt: this.objetivo(), n: i, de: HISTORIA.length, feita: f(`fim`), fim: `O Guardião descansa e o vale está salvo` }, ...lado.sort((a, b) => a.feita - b.feita)];
+      return [{ principal: 1, nome: `A Luz do Vale`, txt: this.objetivo(), n: i, de: HISTORIA.length, feita: f(ACABOU), fim: `Os rostos voltaram para casa e o vale está salvo` }, ...lado.sort((a, b) => a.feita - b.feita)];
     }
     // Passagem que dá para abrir com o que o herói já tem.
     abre(s) {
-      return !s.tipo || this.flag(s.flag) || { X: `tem:bomba`, R: `tem:bomba`, "^": `tem:chama` }[s.tipo] === undefined || this.flag({ X: `tem:bomba`, R: `tem:bomba`, "^": `tem:chama` }[s.tipo]);
+      return !s.tipo || this.flag(s.flag) || !CHAVE_DE[s.tipo] || this.flag(CHAVE_DE[s.tipo]);
     }
     // Rota da missão principal a partir da tela atual (guardada até algo mudar).
     get rota() {
@@ -755,7 +1141,7 @@ export function criaVale(G, base) {
         return o ? { x: o.x, y: o.y, cima: 1 } : null;
       }
       let l = r[0].lado;
-      return { x: l === `l` ? MX - 62 : l === `o` ? -MX + 62 : 0, y: l === `s` ? MY - 66 : l === `n` ? -MY + 74 : cy(5), ang: { l: 0, s: 90, o: 180, n: 270 }[l] };
+      return { x: l === `l` ? MX - 62 : l === `o` ? -MX + 62 : 0, y: l === `s` ? MY - 66 : l === `n` ? -MY + 74 : cy(Math.floor(LINS / 2)), ang: { l: 0, s: 90, o: 180, n: 270 }[l] };
     }
     // Telas marcadas no mapa: a da missão principal e as dos pedidos aceitos.
     marcasMapa() {
@@ -770,7 +1156,7 @@ export function criaVale(G, base) {
     }
     // ===== Poderes do vale =====
     get habsUso() {
-      return this.s.eq.map((id) => (id && PODERES_VALE.find((h) => h.id === id)) || null);
+      return this.s.eq.map((id) => (id && this.habs.find((h) => h.id === id)) || null);
     }
     equipa(id, j) {
       let e = this.s.eq,
@@ -782,7 +1168,7 @@ export function criaVale(G, base) {
     }
     achaDom(id) {
       let i = this.s.eq.indexOf(null);
-      PODERES_VALE.some((h) => h.id === id) && !this.s.eq.includes(id) && i >= 0 && (this.s.eq[i] = id);
+      this.habs.some((h) => h.id === id) && !this.s.eq.includes(id) && i >= 0 && (this.s.eq[i] = id);
     }
     recalc() {
       super.recalc();
@@ -822,6 +1208,13 @@ export function criaVale(G, base) {
     premio(e) {
       super.premio(e);
       this.ganhaEnergia(e.isBoss ? 100 : 7);
+      let c = this.tela?.clima;
+      if (c !== undefined && !e.isBoss) {
+        let conta = (id, n, de, quem) => this.flag(`aceita:${id}`) && !this.flag(`feita:${id}`) && n === de && this.push({ type: `notice`, text: `${de} derrubados\nVolte ${quem}` });
+        (this.s.caca ??= {})[c] = (this.s.caca[c] ?? 0) + 1;
+        (c === 4 && conta(`picos`, this.s.caca[4], 20, `ao Alpinista`), c === 5 && conta(`caravana`, this.s.caca[5], 25, `à Caravaneira`));
+        c === 6 && this.flag(`geral:lua`) && this.flag(`aceita:lunar`) && ((this.s.cacaLua = (this.s.cacaLua ?? 0) + 1), conta(`lunar`, this.s.cacaLua, 15, `ao Vigia da Lua`));
+      }
       e.archetype === `mushroom` && !e.isBoss && this.flag(`aceita:esporos`) && (this.s.esporos = (this.s.esporos ?? 0) + 1) <= 6 && this.push({ type: `notice`, text: `Esporos ${this.s.esporos}/6` });
     }
     habilidade(id, k) {
@@ -860,6 +1253,26 @@ export function criaVale(G, base) {
             this.addHazard(null, { shape: `circle`, friendly: !0, meteoro: 1, fogo: !0, x: q.x, y: q.y, r: 82, t, dmg: k * 2.6, color: 0xff9a4a });
             this.agenda(t, () => (this.queima(q.x, q.y, 70), this.push({ type: `shake`, power: 0.004 })));
           });
+          break;
+        case `geada`:
+          for (let i = -3; i <= 3; i++) {
+            this.tiroAliado(p, g + i * 0.16, 520 - 20 * Math.abs(i), k * 0.95, 14, 0.8, `gelo`, { fura: new Set(), lento: 3 });
+          }
+          this.congela(5);
+          break;
+        case `redemoinho`:
+          this.addZona({ tipo: `tornado`, amigo: !0, x: p.x + Math.cos(g) * 90, y: p.y + Math.sin(g) * 90, r: 78, t: 5, dano: k * 0.55, g });
+          break;
+        case `eclipse`:
+          (this.clearHostileShots(p.x, p.y, 900), (this.sombraT = 0.9), this.healPlayer(this.maxHp * 0.08), (p.invuln = Math.max(p.invuln, 0.9)));
+          this.addEffect({ kind: `burst`, x: p.x, y: p.y, radius: 420, life: 0.7, color: 0x9a7aff });
+          for (let m of this.near(p.x, p.y, 640)) ((m.chill = Math.max(m.chill, 2)), this.damageEnemy(m, k * 2.6, p.x, p.y));
+          break;
+        // ensinadas pelos mestres: as mesmas da expedição
+        case `aurora`:
+        case `safra`:
+        case `prisma`:
+          return HABS_NOVAS.find((h) => h.id === id).usa(this, k * 0.9);
       }
     }
     resumo() {
@@ -867,7 +1280,8 @@ export function criaVale(G, base) {
         n = (p) => b.filter((k) => k.startsWith(p) && this.s.flags[k]).length,
         total = Object.values(TELAS).reduce((q, t) => q + Object.values(t.itens).filter((i) => i.bau).length, 0);
       return [
-        [`Runas`, `${n(`runa:`)}/3`],
+        [`Runas`, `${n(`runa:`)}/6`],
+        [`Vozes`, `${n(`voz:`)}/6`],
         [`Baús`, `${n(`bau:`)}/${total}`],
         [`Telas`, `${Object.keys(this.s.visto).length}/${Object.keys(TELAS).length}`],
         [`Fragmentos`, String(this.s.frag)],
@@ -880,7 +1294,7 @@ export function criaVale(G, base) {
     recomeca() {
       let s = this.s;
       s.ciclo++;
-      let guarda = [`tem:bomba`, `tem:chama`, `tem:botas`, `eremita`, `intro`, `quest:lanterna`];
+      let guarda = [`tem:bomba`, `tem:chama`, `tem:botas`, `tem:gelo`, `tem:manopla`, `tem:olho`, `eremita`, `intro`, `quest:lanterna`];
       s.flags = Object.fromEntries(Object.keys(s.flags).filter((k) => s.flags[k] && (guarda.includes(k) || /^(q|aceita|feita):/.test(k))).map((k) => [k, 1]));
       // o que aumenta vida e frascos fica; o resto dos baús volta
       for (let t of Object.values(TELAS)) t.g.forEach((lin, l) => lin.forEach((k, c) => /^(frag|frasco|bolsa|ferramenta)/.test(t.itens[k]?.bau ?? ``) && (s.flags[`bau:${t.id}@${c},${l}`] = 1)));
@@ -889,7 +1303,7 @@ export function criaVale(G, base) {
     }
   }
 
-  const COR_MAPA = { vale: [0x7f8a2a, 0x3e7a66, 0x7a5648, 0xc8a868], gruta: [0x6a5a7a], raiz: [0x4e8a4a], mare: [0x3a8a90], brasa: [0xa04a2a], sant: [0x8a7ab0] };
+  const COR_MAPA = { gelo: [0x5a90c0], areia: [0xb08a50], lua: [0x4a4a90], avesso: [0x8a2a5a], vale: [0x7f8a2a, 0x3e7a66, 0x7a5648, 0xc8a868, 0xbcd0e4, 0xc88a4a, 0x4e4488], gruta: [0x6a5a7a], raiz: [0x4e8a4a], mare: [0x3a8a90], brasa: [0xa04a2a], sant: [0x8a7ab0] };
   const VALE = {
     id: `vale`,
     nome: `Vale das Runas`,
@@ -906,13 +1320,14 @@ export function criaVale(G, base) {
       for (let k of [`cacada`, `viking`]) f[k] && ((f[`aceita:${k}`] = f[`feita:${k}`] = 1), delete f[k]);
       s.eq = [...PODERES_VALE.filter((h) => s.dom[h.dom]).map((h) => h.id), null, null, null].slice(0, 3);
     },
-    habs: () => PODERES_VALE,
+    // os poderes de mestre só aparecem para a linhagem que os aprende
+    habs: (s) => PODERES_VALE.filter((h) => !h.classe || !s || raizDe(s.classId) === h.classe),
     doms: DOMS,
     nomeHabs: `Poderes`,
     semHab: `Encaixe vazio: escolha um poder na tela Poderes`,
     energia: !0,
-    icoFerramenta: (k) => (k === `chama` ? [`av`, `lanterna`] : [`bomba`, 0]),
-    dicaFerramenta: (s) => (s.s.ferramenta === `chama` ? `Lanterna de Chama: queima espinhos e acende tochas. T troca.` : s.s.ferramenta ? `Bomba: abre pedras e paredes rachadas. T troca.` : `Ferramenta: ainda não achada`),
+    icoFerramenta: (k) => ({ chama: [`av`, `lanterna`], gelo: [`extra`, 8], olho: [`av`, `orbe`] })[k] ?? [`bomba`, 0],
+    dicaFerramenta: (s) => ({ chama: `Lanterna de Chama: queima espinhos e acende tochas. T troca.`, gelo: `Cajado de Geada: congela a água à frente por 9 s. T troca.`, olho: `Olho da Lua: mostra as pontes invisíveis por 9 s. T troca.`, bomba: `Bomba: abre pedras e paredes rachadas. T troca.` })[s.s.ferramenta] ?? `Ferramenta: ainda não achada`,
     qtdFerramenta: (s) => (s.s.ferramenta === `bomba` ? s.s.bombas : null),
     legenda: [[`#ffb52e`, `Missão principal`], [`#9fd8ff`, `Pedido`], [`#e07aff`, `Prova`], [`#7fe8ff`, `Marco`], [`#ff5a5a`, `Chefe`], [`#ffd86a`, `Baú`]],
     ajuda: `WASD anda · J ou clique ataca · K ou botão direito usa a ferramenta · T troca · C frasco · E conversa e abre · M mapa · Espaço esquiva · Q, R e X poderes · L missões · P escolhe poderes`,
@@ -920,16 +1335,30 @@ export function criaVale(G, base) {
     bolsa: (s) => [
       [`bomba`, [`bomba`, 0], `Bombas: abrem pedras e paredes rachadas`, () => (s.flag(`tem:bomba`) ? `${s.s.bombas}/${s.s.bombasMax}` : null)],
       [`chama`, [`av`, `lanterna`], `Lanterna de Chama: queima espinhos e acende tochas`, () => (s.flag(`tem:chama`) ? `` : null)],
+      [`gelo`, [`extra`, 8], `Cajado de Geada: congela a água à frente`, () => (s.flag(`tem:gelo`) ? `` : null)],
+      [`olho`, [`av`, `orbe`], `Olho da Lua: revela e firma as pontes invisíveis`, () => (s.flag(`tem:olho`) ? `` : null)],
+      [`manopla`, [`extra`, 9], `Manopla do Titã: insista contra um fardo pesado para parti-lo`, () => (s.flag(`tem:manopla`) ? `` : null)],
       [`chave`, [`av`, `chave`], `Chaves pequenas deste templo`, () => s.s.chaves[s.lugar] || null],
       [`chavechefe`, [`av`, `chavechefe`], `Chave do guardião deste templo`, () => (s.flag(`chefe:${s.lugar}`) ? `` : null)],
-      ...RUNAS.map((n, i) => [`runa${i}`, [`av`, `runa${i}`], n, () => (s.flag(`runa:${i}`) ? `` : null)]),
+      ...RUNAS.map((n, i) => [`runa${i}`, [`av`, RUNA_PECA[i]], n, () => (s.flag(`runa:${i}`) ? `` : null)]),
+      ...VOZES.map((n, i) => [`voz${i}`, [`av`, `canto${i}`], n, () => (s.flag(`voz:${i}`) ? `` : null)]),
     ],
-    pintaMapa(cv, sim, px) {
+    // `grande` = o mapa inteiro (menu); no HUD aparece só um pedaço em volta da tela atual.
+    pintaMapa(cv, sim, px, grande) {
       let mapa = sim.lugar,
         ids = Object.keys(TELAS).filter((k) => k.startsWith(`${mapa}:`) && (mapa !== `gruta` || k === sim.tela.id)),
         pos = (k) => (mapa === `gruta` ? [0, 0] : k.split(`:`)[1].split(`,`).map(Number)),
-        cols = Math.max(...ids.map((k) => pos(k)[0])) + 1,
-        lins = Math.max(...ids.map((k) => pos(k)[1])) + 1,
+        faixa = (i, max) => {
+          let v = ids.map((k) => pos(k)[i]),
+            a = Math.min(...v),
+            b = Math.max(...v);
+          if (!grande && b - a >= max) ((a = Math.max(a, Math.min(b - max + 1, pos(sim.tela.id)[i] - (max >> 1)))), (b = a + max - 1));
+          return [a, b];
+        },
+        [c0, c1] = faixa(0, 5),
+        [l0, l1] = faixa(1, 4),
+        cols = c1 - c0 + 1,
+        lins = l1 - l0 + 1,
         w = 8 * px,
         h = 5 * px,
         g = cv.getContext(`2d`),
@@ -939,10 +1368,11 @@ export function criaVale(G, base) {
       for (let k of ids) {
         let [c, l] = pos(k),
           t = TELAS[k],
-          x = c * w + px,
-          y = l * h + px,
+          x = (c - c0) * w + px,
+          y = (l - l0) * h + px,
           visto = sim.s.visto[k],
           cor = COR_MAPA[mapa];
+        if (c < c0 || c > c1 || l < l0 || l > l1) continue;
         g.fillStyle = visto ? hex(cor[t.clima ?? 0] ?? cor[0]) : `rgba(255,255,255,.07)`;
         g.fillRect(x, y, w - px, h - px);
         let losango = (cor, r) => {
@@ -978,9 +1408,22 @@ export function criaVale(G, base) {
       super(`vale`);
     }
     init(e) {
-      (super.init(e), (this.sinais = []), (this.nsinal = 0), (this.desliza = null), (this.chaoVale = null), (this.gente = []));
+      (super.init(e), (this.sinais = []), (this.trevas = null), (this.nsinal = 0), (this.desliza = null), (this.chaoVale = null), (this.gente = []));
     }
-    // Desenha o chão da tela numa textura só.
+    // Cor de cada ponto das folhas de ladrilho, lida uma vez só.
+    lePontos(folha) {
+      let k = (this.pontos ??= {});
+      if (!k[folha]) {
+        let img = this.textures.get(folha).getSourceImage(),
+          c = document.createElement(`canvas`);
+        ((c.width = img.width), (c.height = img.height));
+        let g = c.getContext(`2d`, { willReadFrequently: !0 });
+        (g.drawImage(img, 0, 0), (k[folha] = { d: new Uint32Array(g.getImageData(0, 0, c.width, c.height).data.buffer), w: c.width }));
+      }
+      return k[folha];
+    }
+    // Desenha o chão da tela numa textura só. Parede, água, buraco, areia e trilha têm beirada curva (`cobertura`),
+    // a mesma que a máscara de passagem usa; só os objetos seguem a grade.
     montaSala({ de, corte, refaz }) {
       let sim = this.sim,
         t = sim.tela,
@@ -990,52 +1433,110 @@ export function criaVale(G, base) {
         tex = this.textures.createCanvas(key, W, H),
         g = tex.getContext(),
         fora = t.clima !== undefined,
-        terreno = this.textures.get(`av-terreno`).getSourceImage(),
-        arenas = this.textures.get(`arenas`).getSourceImage(),
+        q = t.clima ?? t.tema,
+        T = this.lePontos(`av-terreno`),
+        R = this.lePontos(`arenas`),
+        dados = g.createImageData(W, H),
+        px = new Uint32Array(dados.data.buffer),
         rnd = (c, l, n) => Math.abs(Math.sin((c * 12.9898 + l * 78.233 + t.id.length) * 43758.5453) * n) | 0,
-        poe = (img, i, lin, c, l) => g.drawImage(img, i * 32, lin * 32, 32, 32, c * 32, l * 32, 32, 32),
-        parede = (c, l) => l >= LINS || c < 0 || c >= COLS || (l >= 0 && t.g[l][c] === `#`) || l < 0;
+        cel = (c, l) => t.g[Math.max(0, Math.min(LINS - 1, l))][Math.max(0, Math.min(COLS - 1, c))],
+        // ponto (x, y) do ladrilho `i` da linha `lin` de uma folha
+        pt = (F, i, lin, x, y) => F.d[(lin * 32 + (y & 31)) * F.w + i * 32 + (x & 31)],
+        // mistura uma cor (r, g, b) com força `k`
+        mix = (p, rr, gg, bb, k) => {
+          let r = p & 255, g = (p >> 8) & 255, b = (p >> 16) & 255;
+          return (0xff000000 | ((b + (bb - b) * k) << 16) | ((g + (gg - g) * k) << 8) | (r + (rr - r) * k)) >>> 0;
+        },
+        // chão comum; dentro dos templos o meio da sala tem um piso nobre, redondo
+        nobre = (c, l) => !fora && ((c + 0.5 - COLS / 2) / (COLS / 2 - 3.6)) ** 2 + ((l + 0.5 - LINS / 2) / (LINS / 2 - 2.4)) ** 2 < 1,
+        chao = (c, l, x, y) => {
+          let r = rnd(c, l, 100);
+          return fora ? pt(T, r < 70 ? 0 : r < 82 ? 1 : r < 92 ? 2 : 3, q, x, y) : pt(R, r % 6, q, x, y);
+        },
+        agua = fora ? (q === 2 ? 7 : 2) : q === 9 ? 3 : q,
+        // pontes e lajes ficam sobre o que houver em volta: buraco ou água
+        fundo = t.g.some((lin) => lin.includes(`O`)) ? `O` : `~`,
+        molhado = (k) => k === `~` || ((k === `=` || k === `%`) && sim.liquido(k)) || (`{}`.includes(k) && fundo === `~`),
+        vazio = (k) => k === `O` || k === `:` || (`{}`.includes(k) && fundo === `O`),
+        // Pinta uma camada: `cor(x, y, c, l, v)`, com `v` = quanto o ponto está dentro (0,5 = beirada). Só calcula a curva onde há beirada.
+        camada = (eh, cor, borda = 0.5) => {
+          let cobre = cobertura(t, (c, l) => eh(cel(c, l), c, l));
+          for (let l = 0; l < LINS; l++)
+            for (let c = 0; c < COLS; c++) {
+              let n = 0;
+              for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) eh(cel(c + i, l + j), c + i, l + j) && n++;
+              if (!n) continue;
+              for (let y = l * 32; y < l * 32 + 32; y++)
+                for (let x = c * 32; x < c * 32 + 32; x++) {
+                  let v = n === 9 ? 1 : cobre((x + 0.5) / 32, (y + 0.5) / 32) + 0.05 * Math.sin(x * 0.41 + y * 0.23) * Math.sin(y * 0.37 - x * 0.19);
+                  v >= borda && (px[y * W + x] = cor(x, y, c, l, v));
+                }
+            }
+        };
+      for (let l = 0; l < LINS; l++) for (let c = 0; c < COLS; c++) for (let y = l * 32; y < l * 32 + 32; y++) for (let x = c * 32; x < c * 32 + 32; x++) px[y * W + x] = chao(c, l, x, y);
+      fora || camada((k, c, l) => nobre(c, l), (x, y, c, l, v) => (v < 0.56 ? mix(pt(R, 9, q, x, y), 0, 0, 0, 0.35) : pt(R, 9 + (rnd(c, l, 100) % 3), q, x, y)));
+      camada((k) => k === `,`, (x, y, c, l, v) => (v < 0.55 ? mix(pt(T, 4, fora ? q : 0, x, y), 0, 0, 0, 0.3) : pt(T, 4 + (rnd(c, l, 100) & 1), fora ? q : 0, x, y)));
+      // gelo liso, com riscos de luz, e areia movediça, em anéis
+      camada((k) => k === `i`, (x, y, c, l, v) => {
+        let p = mix(pt(R, rnd(c, l, 100) % 6, 4, x, y), 176, 226, 250, 0.5);
+        return v < 0.56 ? mix(p, 255, 255, 255, 0.55) : (x + y * 2) % 71 < 3 && (x * 3 + y) % 97 < 46 ? mix(p, 255, 255, 255, 0.5) : p;
+      });
+      camada((k) => k === `a`, (x, y, c, l, v) => {
+        let p = mix(fora ? pt(T, 0, q, x, y) : pt(R, 0, 8, x, y), 96, 62, 30, 0.34);
+        return v < 0.56 ? mix(p, 60, 36, 16, 0.35) : Math.floor(v * 9 + Math.sin(x * 0.12) * 0.7 + Math.cos(y * 0.15) * 0.7 + (x + y) / 26) % 3 === 0 ? mix(p, 255, 226, 160, 0.12) : p;
+      });
+      camada(molhado, (x, y, c, l, v) => {
+        let p = pt(R, 12 + (rnd(c, l, 100) & 1), agua, x, 16 + (y & 15));
+        return v < 0.54 ? mix(p, 255, 255, 255, fora ? 0.5 : 0.3) : v < 0.62 ? mix(p, 255, 255, 255, 0.14) : p;
+      });
+      camada(vazio, (x, y, c, l, v) => (v < 0.54 ? mix(pt(R, 0, fora ? 1 : q, x, y), 0, 0, 0, 0.25) : 0xff0e0608));
+      // parede: topo escuro e, onde ela dá para o chão de baixo, a face de pedra
+      let topo = new Uint8Array(W * H);
+      {
+        let cobre = cobertura(t, (c, l) => t.g[l][c] === `#`);
+        for (let l = 0; l < LINS; l++)
+          for (let c = 0; c < COLS; c++) {
+            let n = 0;
+            for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) cel(c + i, l + j) === `#` && n++;
+            if (!n) continue;
+            for (let y = l * 32; y < l * 32 + 32; y++) for (let x = c * 32; x < c * 32 + 32; x++) (n === 9 || cobre((x + 0.5) / 32, (y + 0.5) / 32) + 0.045 * Math.sin(x * 0.5 + y * 0.31) >= 0.5) && (topo[y * W + x] = 1);
+          }
+        const FACE = 27;
+        for (let x = 0; x < W; x++) {
+          let run = 99;
+          for (let y = H - 1; y >= 0; y--) {
+            let i = y * W + x;
+            if (!topo[i]) {
+              run = 0;
+              continue;
+            }
+            run++;
+            let lin = 32 - Math.min(32, run),
+              lado = (x > 0 && !topo[i - 1]) || (x < W - 1 && !topo[i + 1]),
+              cima = y > 0 && !topo[i - W];
+            if (run <= FACE) px[i] = fora ? pt(T, 7, q, x, lin) : pt(R, 14, q, x, lin);
+            else px[i] = fora ? pt(T, 6, q, x, y) : mix(pt(R, 15, q, x, y), 12, 8, 20, 0.62);
+            run > FACE && run < FACE + 4 ? (px[i] = mix(px[i], 255, 245, 225, fora ? 0.28 : 0.2)) : (cima || lado) && run > FACE && (px[i] = mix(px[i], 255, 245, 225, 0.16));
+            run === 1 && (px[i] = mix(px[i], 0, 0, 0, 0.5));
+          }
+        }
+        // sombra da parede no chão logo abaixo dela
+        for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) if (!topo[y * W + x]) for (let d = 1; d < 9 && d <= y; d++) if (topo[(y - d) * W + x]) {
+          px[y * W + x] = mix(px[y * W + x], 0, 0, 0, 0.36 - d * 0.03);
+          break;
+        }
+      }
+      g.putImageData(dados, 0, 0);
+      // lajes da maré e pontes de lua: a passagem que depende de alavanca fica marcada mesmo quando não dá para pisar
       for (let l = 0; l < LINS; l++)
         for (let c = 0; c < COLS; c++) {
-          let k = t.g[l][c],
-            r = rnd(c, l, 100);
-          if (fora) {
-            let q = t.clima;
-            if (k === `#`) {
-              poe(terreno, 6, q, c, l);
-              if (!parede(c, l + 1)) poe(terreno, 7, q, c, l);
-              else {
-                parede(c - 1, l) || (g.save(), g.translate((c + 0.22) * 32, 0), g.scale(-1, 1), g.drawImage(terreno, 9 * 32, q * 32, 7, 32, 0, l * 32, 7, 32), g.restore());
-                parede(c + 1, l) || g.drawImage(terreno, 9 * 32, q * 32, 7, 32, c * 32 + 25, l * 32, 7, 32);
-              }
-              continue;
-            }
-            poe(terreno, r < 70 ? 0 : r < 82 ? 1 : r < 92 ? 2 : 3, q, c, l);
-            k === `,` && poe(terreno, 4 + (r & 1), q, c, l);
-          } else {
-            let q = t.tema;
-            if (k === `#`) {
-              poe(arenas, parede(c, l + 1) ? 15 : 14, q, c, l);
-              if (parede(c, l + 1)) ((g.fillStyle = `rgba(6,4,12,.55)`), g.fillRect(c * 32, l * 32, 32, 32));
-              continue;
-            }
-            poe(arenas, l > 2 && l < LINS - 3 && c > 5 && c < COLS - 6 ? 9 + (r % 3) : r % 6, q, c, l);
-          }
-          if (k === `~` || k === `=` || k === `%`) {
-            let seco = (k === `=` && sim.flag(`geral:mare`)) || (k === `%` && !sim.flag(`geral:mare`));
-            if (k === `~` || !seco) poe(arenas, 12 + (r & 1), fora ? (t.clima === 2 ? 7 : 2) : t.tema === 9 ? 3 : t.tema, c, l);
-            else ((g.fillStyle = `rgba(190,235,240,.28)`), g.fillRect(c * 32 + 1, l * 32 + 1, 30, 30));
-            if (k !== `~` && !seco) ((g.fillStyle = `rgba(255,255,255,.12)`), g.fillRect(c * 32 + 3, l * 32 + 3, 26, 26));
-            // margem escura onde a água encosta no chão
-            let acima = l > 0 && !`~=%`.includes(t.g[l - 1][c]);
-            acima && ((g.fillStyle = `rgba(0,0,0,.35)`), g.fillRect(c * 32, l * 32, 32, 5));
-          }
-          if (k === `O`) {
-            ((g.fillStyle = `#08060e`), g.fillRect(c * 32, l * 32, 32, 32));
-            t.g[l - 1]?.[c] !== `O` && ((g.fillStyle = `rgba(150,130,120,.5)`), g.fillRect(c * 32, l * 32, 32, 5));
-          }
-          // sombra da parede de cima
-          l > 0 && t.g[l - 1][c] === `#` && ((g.fillStyle = `rgba(0,0,0,.28)`), g.fillRect(c * 32, l * 32, 32, 7));
+          let k = t.g[l][c];
+          if (!`=%{}`.includes(k)) continue;
+          let firme = !sim.liquido(k),
+            lua = `{}`.includes(k);
+          g.fillStyle = lua ? (firme ? (k === `{` ? `rgba(196,214,255,.92)` : `rgba(122,104,190,.95)`) : k === `{` ? `rgba(196,214,255,.13)` : `rgba(150,130,230,.16)`) : firme ? `rgba(190,235,240,.34)` : `rgba(255,255,255,.12)`;
+          g.fillRect(c * 32 + 1, l * 32 + 1, 30, 30);
+          if (lua && firme) for (let i = 0; i < 4; i++) ((g.fillStyle = `rgba(255,255,255,${i & 1 ? 0.1 : 0.22})`), g.fillRect(c * 32 + 3, l * 32 + 3 + i * 7, 26, 4));
         }
       tex.refresh();
       let velho = this.chaoVale,
@@ -1049,16 +1550,18 @@ export function criaVale(G, base) {
       if (de && velho) {
         // a tela nova entra pelo lado e a câmera corre até ela
         let d = { n: [0, -1], s: [0, 1], o: [-1, 0], l: [1, 0] }[de];
-        ((this.desliza = { x: d[0] * COLS * L, y: d[1] * LINS * L, t: 0.32 }), velho.setPosition(this.desliza.x, this.desliza.y));
+        ((this.desliza = { x: (d[0] * (COLS * L + velho.displayWidth)) / 2, y: (d[1] * (LINS * L + velho.displayHeight)) / 2, t: 0.32 }), velho.setPosition(this.desliza.x, this.desliza.y));
         this.time.delayedCall(340, tira);
       } else {
         tira();
         refaz || this.clareia(corte ? 260 : 120);
       }
+      this.applyZoom();
       for (let b of this.gente) b.destroy();
       this.gente = [];
+      fora && this.enfeita(t);
       for (let o of sim.coisas)
-        if (o.k === `npc` && o.sprite !== `pedraviva`) {
+        if (o.k === `npc` && o.sprite !== `pedrarruna`) {
           let q = ch(o.x, o.y),
             n = G.NPCS[o.sprite],
             s = this.add.sprite(q.sx, q.sy + 6, n.tex, n.fr ?? 0).setOrigin(0.5, n.oy).setScale(n.esc * (o.esc ?? 1)).setDepth(q.sy).setTint(o.cor ?? 0xffffff);
@@ -1066,6 +1569,35 @@ export function criaVale(G, base) {
           o.topo = (n.oy * s.frame.realHeight - s.frame.y) * s.scaleY + 6;
           (n.anim && s.play(n.anim, !0), this.worldLayer.add(s), this.gente.push(s));
         }
+    }
+    // Mata, rochas e pinheiros em cima da borda: tira o ar de caixa. Embaixo da tela só vai coisa baixa, para não tapar o herói.
+    enfeita(t) {
+      let n = 0,
+        z = (c, l, k) => {
+          let q = Math.sin(c * 91.7 + l * 47.3 + k * 13.1 + t.id.length * 7.7 + t.id.charCodeAt(5) * 3.1) * 9973.13;
+          return q - Math.floor(q);
+        },
+        muro = (c, l) => l < 0 || c < 0 || l >= LINS || c >= COLS || t.g[l][c] === `#`;
+      for (let l = 0; l < LINS; l++)
+        for (let c = 0; c < COLS; c++) {
+          if (!muro(c, l) || n > 34 || !muro(c, l + 1)) continue;
+          // só onde a copa não cobre chão: mais acima e dos lados também é borda
+          let alto = muro(c, l - 1) && muro(c, l - 2) && (muro(c - 1, l - 1) || muro(c + 1, l - 1)),
+            s = z(c, l, 1);
+          if (s > (alto ? 0.5 : 0.34)) continue;
+          let v = z(c, l, 2),
+            x = cx(c) + (z(c, l, 3) - 0.5) * 30,
+            q = ch(x, cy(l) + (z(c, l, 4) - 0.5) * 24),
+            [fr, cor] = alto ? this.arvoreDe(t.clima, v) : [AV_FR[t.clima === 5 || v < 0.4 ? (v < 0.2 ? `rochedo` : `pedra`) : `arbusto${[``, `1`, `2`, ``, `4`, `5`, `6`][t.clima]}`], 0xffffff],
+            im = this.add.image(q.sx, q.sy + 26, alto ? `av-grandes` : `av-pecas`, fr).setOrigin(0.5, 1).setScale((alto ? 1.05 + 0.3 * z(c, l, 5) : 1.7 + 0.5 * z(c, l, 5)) * (v > 0.5 ? -1 : 1), alto ? 1.05 + 0.3 * z(c, l, 5) : 1.7 + 0.5 * z(c, l, 5)).setTint(cor).setDepth(q.sy + 6);
+          (this.worldLayer.add(im), this.gente.push(im), n++);
+        }
+    }
+    // Que árvore cresce em cada clima: quadro de `av-grandes` e cor.
+    arvoreDe(clima, v) {
+      let l = [[[0], [6], [0], [1]], [[1], [6], [1]], [[2], [5], [4], [5]], [[0], [6]], [[1, 0xd4ecff], [5, 0xdcecff], [1, 0xe8f6ff]], [[5, 0xe8c090], [5, 0xffd8a8]], [[6, 0x9a88e0], [5, 0xa898d8], [1, 0x8a80d0]]][clima],
+        [fr, cor = 0xffffff] = l[Math.floor(v * l.length) % l.length];
+      return [fr, cor];
     }
     // Chão do passo: grama, terra ou areia lá fora (a trilha é de pedra); nos templos, o piso do tema.
     piso(p) {
@@ -1075,7 +1607,9 @@ export function criaVale(G, base) {
         k = t?.g[l]?.[c];
       if (!t) return null;
       if (k === `=` || k === `%`) return `agua`;
-      if (t.clima !== undefined) return k === `,` ? `pedra` : [`grama`, `grama`, `terra`, `areia`][t.clima];
+      if (k === `i`) return `neve`;
+      if (k === `a`) return `areia`;
+      if (t.clima !== undefined) return k === `,` ? `pedra` : [`grama`, `grama`, `terra`, `areia`, `neve`, `areia`, `grama`][t.clima];
       return l > 2 && l < LINS - 3 && c > 5 && c < COLS - 6 ? `pedra` : (G.PISO_TEMA[t.tema]?.[0] ?? `pedra`);
     }
     updateCamera() {
@@ -1102,15 +1636,18 @@ export function criaVale(G, base) {
       // a tela inteira cabe no computador; no celular a câmera chega perto e segue o herói
       let W = this.scale.width,
         H = this.scale.height,
-        cabe = Math.min(W / (COLS * L), H / (LINS * L)),
-        cobre = Math.max(W / (COLS * L), H / (LINS * L));
+        // tela maior que a comum não afasta a câmera: ela segue o herói
+        c = Math.min(COLS, 18),
+        l = Math.min(LINS, 11),
+        cabe = Math.min(W / (c * L), H / (l * L)),
+        cobre = Math.max(W / (c * L), H / (l * L));
       this.cameras.main.setZoom(TOQUE ? Math.max(W, H) / 860 : Math.min(cobre, cabe * 1.2));
     }
     desenhaSala(g) {
       let sim = this.sim,
         now = this.time.now,
         clima = sim.tela.clima ?? (sim.lugar === `mare` ? 1 : sim.lugar === `brasa` ? 2 : 0),
-        suf = clima === 1 ? `1` : clima === 2 ? `2` : ``,
+        suf = [``, `1`, `2`, ``, `4`, `5`, `6`][clima],
         fora = sim.tela.clima !== undefined;
       this.nsinal = 0;
       for (let [fr, c, l] of sim.tela.casas ?? []) {
@@ -1139,7 +1676,50 @@ export function criaVale(G, base) {
             break;
           case `arvore`:
             this.disco(x, b - 6, 60, 22, 0x0a0612, 0.3);
-            this.ob(clima === 3 ? 0 : clima, x, b, y + 10, { folha: `av-grandes`, esc: 1.25, vira: (o.c + o.l) & 1 });
+            {
+              let [fr, cor] = this.arvoreDe(clima, ((o.c * 7 + o.l * 13) % 10) / 10);
+              this.ob(fr, x, b, y + 10, { folha: `av-grandes`, esc: 1.25, vira: (o.c + o.l) & 1, cor });
+            }
+            break;
+          case `fardo`:
+            this.disco(x, b - 4, 62, 20, 0x0a0612, 0.4);
+            this.ob(`bloco`, x, b + 3, y + 5, { esc: 2.15, cor: 0xb8a88a });
+            this.barra(x - 24, y - 16, 48, 5, 0x3a3440, 0.9);
+            this.barra(x - 24, y + 6, 48, 5, 0x3a3440, 0.9);
+            break;
+          case `canto`:
+          case `voz`: {
+            let forte = (o.brilho ?? 0) * 2,
+              cor = COR_CANTO[o.n];
+            this.disco(x, y + 12, 84 + 60 * forte + 5 * Math.sin(now / 300 + o.n), 46 + 30 * forte, cor, o.lig || forte ? 0.4 : 0.16);
+            this.ob(`canto${o.n}`, x, b + 2, y + 6, { esc: (o.k === `voz` ? 1.7 : 1.4) + 0.12 * forte });
+            break;
+          }
+          case `regente`:
+            this.disco(x, y + 12, 90, 44, 0xffffff, 0.12 + (sim.toca ? 0.2 : 0));
+            this.ob(`altar`, x, b, y + 6, { esc: 1.7 });
+            break;
+          case `coro`:
+            this.disco(x, y + 10, 200, 120, 0xc79aff, 0.14);
+            this.ob(`monolito`, x, b + 6, y + 6, { esc: 2 });
+            for (let i = 0; i < 6; i++) {
+              let a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+              this.ob(`canto${i}`, x + Math.cos(a) * 108, y + Math.sin(a) * 70 + 20, y + Math.sin(a) * 70, { esc: 0.8, alpha: sim.flag(`voz:${i}`) ? 1 : 0.35 });
+            }
+            break;
+          case `cristal`:
+            this.disco(x, y + 10, 80 + 6 * Math.sin(now / 200), 44, 0xfff0a8, 0.35);
+            this.ob(`cristal`, x, b, y + 6, { esc: 1.8, cor: 0xfff4c8 });
+            break;
+          case `prisma`:
+            this.disco(x, b - 6, 50, 18, 0x0a0612, 0.4);
+            this.ob(`mesa`, x, b, y + 5, { esc: 1.3, cor: 0xa8a8b8 });
+            this.risca(o.vira ? [{ x: x - 20, y: y - 36 }, { x: x + 20, y: y + 2 }] : [{ x: x - 20, y: y + 2 }, { x: x + 20, y: y - 36 }], 9, 0x3a4a60, 1, y + 6);
+            this.risca(o.vira ? [{ x: x - 18, y: y - 34 }, { x: x + 18, y: y }] : [{ x: x - 18, y: y }, { x: x + 18, y: y - 34 }], 4, 0xc8f0ff, 1, y + 6.1);
+            break;
+          case `orbe`:
+            this.disco(x, y + 10, 80, 44, 0xffe08a, sim.flag(`abre:${sim.tela.id}`) ? 0.5 : 0.1);
+            this.ob(`orbe`, x, b, y + 6, { esc: 1.8, cor: sim.flag(`abre:${sim.tela.id}`) ? 0xffe8a0 : 0xffffff });
             break;
           case `vaso`:
             this.ob((o.c * 3 + o.l) % 3 === 0 ? `barril` : (o.c + o.l) % 2 ? `jarra` : `anfora`, x, b - 4, y + 6, { esc: 2 });
@@ -1206,7 +1786,7 @@ export function criaVale(G, base) {
             break;
           case `templo`: {
             let aberto = !o.runas || [0, 1, 2].every((i) => sim.flag(`runa:${i}`));
-            this.ob({ raiz: 5, mare: 3, brasa: 6, sant: 8 }[o.templo.split(`:`)[0]] ?? 7, x + 32, y + 34, y - 30, { folha: `portais`, esc: 3, cor: aberto ? 0xffffff : 0x8a8498 });
+            this.ob({ raiz: 5, mare: 3, brasa: 6, sant: 8, gelo: 1, areia: 7, lua: 2, avesso: 9 }[o.templo.split(`:`)[0]] ?? 7, x + 32, y + 34, y - 30, { folha: `portais`, esc: 3, cor: aberto ? 0xffffff : 0x8a8498 });
             o.runas && [0, 1, 2].forEach((i) => this.ob(`runa${i}`, x - 8 + i * 40, y - 96, y - 29, { esc: 1.2, alpha: sim.flag(`runa:${i}`) ? 1 : 0.25 }));
             break;
           }
@@ -1218,7 +1798,7 @@ export function criaVale(G, base) {
             break;
           case `npc`:
             this.disco(x, y + 8, 44, 16, 0x0a0612, 0.4);
-            o.sprite === `pedraviva` && this.ob(`pedraviva`, x, b, y + 6, { esc: 1.25 });
+            o.sprite === `pedrarruna` && this.ob(`pedrarruna`, x, b, y + 6, { esc: 1.25 });
             this.poeSinal(sim.sinal(o), x, y - (o.topo ?? 70) + Math.sin(now / 260) * 3);
             break;
           case `achado`:
@@ -1229,13 +1809,14 @@ export function criaVale(G, base) {
             let r = o.d.runa,
               s = Math.sin(now / 240) * 5;
             this.disco(x, y + 10, 110 + s * 3, 60, 0xffe08a, 0.25);
-            r === undefined ? this.ob(5 * 4, x, y + 14, y, { folha: `saque`, esc: 2 }) : this.ob(`runa${r}`, x, y + s, y, { esc: 2 });
+            r === undefined ? this.ob(5 * 4, x, y + 14, y, { folha: `saque`, esc: 2 }) : this.ob(RUNA_PECA[r], x, y + s, y, { esc: 2 });
           }
         }
       }
+      this.desenhaVale(g, now);
       if (sim.lutando)
         for (let lado in sim.tela.saidas)
-          for (let [c, l] of abertura(lado, sim.tela.mapa === `vale`)) {
+          for (let [c, l] of abertura(lado, sim.tela.mapa === `vale`, sim.tela)) {
             let q = ch(cx(c), cy(l));
             this.ob(`porta3`, q.sx, q.sy + 32, q.sy + 8, { esc: 2 });
           }
@@ -1259,6 +1840,73 @@ export function criaVale(G, base) {
         let q = ch(f.x, f.y);
         this.px(`brasa`, Math.floor(now / 60), q.sx, q.sy - 16, q.sy + 4, 2.4);
       }
+    }
+    // O que não é objeto: luz, gelo na água, pontes invisíveis, poços, vento, neve e a noite.
+    desenhaVale(g, now) {
+      let sim = this.sim,
+        t = sim.tela,
+        p = sim.player,
+        P = ch(p.x, p.y);
+      for (let [k, r] of sim.gelados) {
+        let [c, l] = k.split(`,`).map(Number),
+          q = ch(cx(c), cy(l)),
+          a = r < 2 ? 0.45 + 0.4 * Math.abs(Math.sin(now / 110)) : 0.9;
+        (this.disco(q.sx, q.sy, 74, 70, 0xbfeaff, a), this.disco(q.sx - 8, q.sy - 10, 34, 18, 0xffffff, a * 0.6));
+      }
+      if (sim.flag(`tem:olho`)) {
+        let forte = Math.min(1, sim.olhoT);
+        t.g.forEach((lin, l) => lin.forEach((k, c) => {
+          if (k !== `:`) return;
+          let q = ch(cx(c), cy(l)),
+            a = 0.1 + 0.06 * Math.sin(now / 400 + c + l) + forte * 0.6;
+          (this.disco(q.sx, q.sy, 58, 56, 0xb8a0ff, a), this.disco(q.sx, q.sy, 58, 56, 0xf0e8ff, a + 0.12, 3));
+        }));
+      }
+      let luz = t.abre === `luz` && sim.raio();
+      if (luz) {
+        let pts = luz.pts.map((q) => ch(q.x, q.y)).map((q) => ({ x: q.sx, y: q.sy - 16 })),
+          cor = luz.certo ? 0xffe08a : 0xfff4c8;
+        (this.risca(pts, 14, cor, 0.22 + 0.06 * Math.sin(now / 90), 2e4), this.risca(pts, 4, 0xffffff, 0.85, 2e4 + 1));
+      }
+      for (let q of sim.pocos) {
+        let c = ch(q.x, q.y),
+          k = q.espera > 0 ? 1 - q.espera / 1.1 : 1;
+        this.disco(c.sx, c.sy, q.r * 2 * k, q.r * 1.6 * k, 0x5a3a1c, q.espera > 0 ? 0.35 : 0.75);
+        for (let i = 0; i < 3; i++) this.disco(c.sx, c.sy, q.r * 2 * k * (((now / 1400 + i / 3) % 1) * -1 + 1), q.r * 1.6 * k * (((now / 1400 + i / 3) % 1) * -1 + 1), 0xe8c07a, 0.4, 3);
+      }
+      // quanto falta para a areia engolir
+      if (sim.areia > 0.05) (this.barra(P.sx - 24, P.sy - 92, 48, 7, 0x14101a, 0.85), this.barra(P.sx - 22, P.sy - 90, 44 * sim.areia, 3, 0xe8a84a, 1));
+      // selo do Sem-Rosto: aro de luz e linha até a pedra que brilha
+      if (sim.selo?.o) {
+        let b = sim.enemies.find((m) => m.active && m.isBoss),
+          q = ch(sim.selo.o.x, sim.selo.o.y);
+        this.disco(q.sx, q.sy + 6, 120 + 20 * Math.sin(now / 120), 74, 0xffffff, 0.35);
+        if (b) for (let i = 0, c = ch(b.x, b.y); i < 2; i++) this.disco(c.sx, c.sy, 190 + 24 * i + 8 * Math.sin(now / 160), 130 + 16 * i, 0xe07aff, 0.8, 4);
+      }
+      // neve, areia ao vento e vaga-lumes: poucos pontos, presos à câmera
+      let cam = this.cameras.main,
+        w = cam.width / cam.zoom,
+        h = cam.height / cam.zoom,
+        x0 = this.camX - w / 2,
+        y0 = this.camY - h / 2,
+        v = sim.vento,
+        neve = t.clima === 4 || t.mapa === `gelo`,
+        n = v ? 46 : neve ? 34 : t.clima === 5 ? 18 : t.clima === 6 ? 14 : 0;
+      for (let i = 0; i < n; i++) {
+        let a = i * 137.51,
+          s = 0.6 + ((i * 7) % 5) / 6,
+          dx = v ? v.x * 760 : neve ? 26 * Math.sin(i) - 22 : t.clima === 5 ? 210 : 12 * Math.sin(now / 900 + i),
+          dy = v ? v.y * 760 : neve ? 74 : t.clima === 5 ? 14 : 10 * Math.cos(now / 800 + i),
+          x = (((a * 7.3 + (now / 1e3) * dx * s - x0) % w) + w) % w,
+          y = (((a * 3.9 + (now / 1e3) * dy * s - y0) % h) + h) % h;
+        if (t.clima === 6 && !v) this.disco(x0 + x, y0 + y, 9, 9, 0xd8ff9a, 0.35 + 0.35 * Math.sin(now / 300 + i * 2));
+        else this.barra(x0 + x, y0 + y, v ? 22 * Math.abs(v.x) + 4 : t.clima === 5 ? 14 : 4, v ? 22 * Math.abs(v.y) + 3 : t.clima === 5 ? 2 : 4, t.clima === 5 ? 0xffe0a8 : 0xffffff, 0.55);
+      }
+      // noite: mais funda sem a lua, no templo dela e quando Strix a apaga
+      let noite = sim.escuro > 0 ? 1 : t.clima === 6 ? (sim.flag(`geral:lua`) ? 0.42 : 0.8) : t.mapa === `lua` ? 0.5 : 0;
+      this.trevas ??= this.add.image(0, 0, G.trevasTextura(this)).setScale(4).setDepth(28e3).setVisible(!1);
+      this.trevas.parentContainer || this.worldLayer.add(this.trevas);
+      this.trevas.setVisible(noite > 0).setAlpha(noite).setPosition(P.sx, P.sy - 30);
     }
     // `!` ou `?` sobre a cabeça de um morador.
     poeSinal(txt, x, y) {
@@ -1286,7 +1934,7 @@ export function criaVale(G, base) {
             let [k, i] = Object.entries(t.itens).find(([, q]) => q.marco),
               l0 = t.g.findIndex((r) => r.includes(k)),
               c0 = t.g[l0].indexOf(k);
-            return { nome: i.marco, txt: t.nome, ico: [`av`, `marco1`], faz: () => (this.fechaLista(), sim.entra(t.id, { x: cx(c0), y: cy(l0) + 50 }, { corte: !0 })) };
+            return { nome: i.marco, txt: t.nome, ico: [`av`, `marco1`], faz: () => (this.fechaLista(), sim.entra(t.id, { x: (c0 + 0.5) * L - (t.cols * L) / 2, y: (l0 + 0.5) * A - (t.lins * A) / 2 + 50 }, { corte: !0 })) };
           }),
         );
       }

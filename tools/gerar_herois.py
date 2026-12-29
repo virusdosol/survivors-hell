@@ -1,4 +1,4 @@
-"""Heróis (15 classes, 2 gêneros) e moradores do Vale, com as unidades do Battle for Wesnoth (https://www.wesnoth.org, GPL v2 ou posterior).
+"""Heróis (16 classes, 2 gêneros) e moradores do Vale, com as unidades do Battle for Wesnoth (https://www.wesnoth.org, GPL v2 ou posterior).
 
 Nada é desenhado aqui: cada quadro é um arquivo pronto do Wesnoth. O gerador só tira a sombra que vem no desenho (o jogo já faz a
 dele), troca o magenta, que no Wesnoth é a "cor do time", pela cor da classe, e alinha todos pelos pés. O Wesnoth não tem caminhada
@@ -36,6 +36,9 @@ VERMELHO, ROXO, AZUL, OURO, VERDE, VINHO, CEU, CINZA, LARANJA = (
 # herói: (arquivo base, cor da classe, quadros do golpe). Cada classe usa um nível diferente da mesma linha de unidades do Wesnoth:
 # as iniciais vestem as unidades mais simples; as terceiras classes, as mais fortes.
 HEROIS = {
+    # o Noviço, de onde todos partem
+    "novice-m": (U + "human-outlaws/footpad", CEU, [f"-melee-{i}" for i in range(1, 5)]),
+    "novice-f": (U + "human-outlaws/footpad+female", CEU, [f"-melee-{i}" for i in range(1, 5)]),
     # iniciais
     "vanguard-m": (U + "human-loyalists/sergeant", VERMELHO, [f"-attack-sword-{i}" for i in range(1, 5)]),
     "vanguard-f": (HTTT + "lisar/human-princess", VERMELHO, [f"-attack-{i}" for i in range(1, 7)]),
@@ -76,6 +79,7 @@ CAVALO, SALTO = U + "human-loyalists/horseman/horseman-se-run", (0, 1, 3, 3, 2, 
 # Caminhada, em pontos do quadro final: linha do quadril, começo e fim da área das pernas, meio do pé esquerdo e do direito.
 # O que está fora da área (arma, cajado, escudo) fica preso ao corpo; a espada do Vanguarda, que cruza as pernas, está em ESPADA.
 PERNAS = {
+    "novice-m": (57, 39, 62, 42, 57), "novice-f": (57, 39, 62, 42, 57),
     "vanguard-m": (60, 39, 64, 41, 60), "vanguard-f": (60, 38, 64, 41, 60), "reaper-m": (54, 43, 63, 47, 59), "reaper-f": (54, 43, 63, 47, 59),
     "arcanist-m": (57, 37, 60, 41, 56), "arcanist-f": (57, 37, 60, 41, 56), "paladin-m": (59, 39, 67, 41, 62), "paladin-f": (58, 35, 63, 38, 60),
     "templar-m": (60, 36, 64, 39, 60), "templar-f": (60, 36, 57, 40, 53), "hunter-m": (58, 37, 59, 43, 57), "hunter-f": (60, 37, 63, 41, 59),
@@ -110,6 +114,7 @@ FOICE = {
 # (retângulo da nuca, cor dela, capa: x e y de cima, meia largura, x e y de baixo, meia largura, cor da capa). Cor = rampa ou retângulo de onde tirar os tons.
 MUSGO, OLIVA, COURO, PARDO = ((74, 92, 80), (150, 166, 146), (12, 16, 16)), ((112, 108, 62), (178, 170, 112), (26, 24, 14)), ((122, 82, 48), (200, 152, 104), (34, 18, 12)), ((104, 94, 74), (172, 160, 130), (24, 20, 16))
 COSTAS = {
+    "novice-m": ((41, 31, 58, 46), (44, 32, 54, 38), (49, 45, 8, 49, 58, 9), COURO), "novice-f": ((41, 32, 58, 46), CEU, (49, 45, 8, 49, 58, 9), COURO),
     "vanguard-m": ((43, 32, 57, 42), (42, 34, 46, 40), (49, 40, 9, 49, 63, 12), VERMELHO), "vanguard-f": ((43, 28, 59, 44), (44, 30, 49, 42), (49, 41, 9, 48, 63, 13), VERMELHO),
     "reaper-m": ((45, 28, 61, 44), (46, 30, 56, 36), (53, 42, 10, 52, 66, 12), MUSGO), "reaper-f": ((45, 28, 61, 44), (46, 30, 56, 36), (53, 42, 10, 52, 66, 12), MUSGO),
     "arcanist-m": ((42, 32, 57, 47), (42, 34, 48, 42), (49, 46, 9, 49, 67, 10), COURO), "arcanist-f": ((42, 31, 57, 46), (44, 33, 52, 38), (49, 46, 9, 49, 67, 10), COURO),
@@ -433,6 +438,10 @@ def heroi(nome):
     corte = FOICE.get(nome) or FOICE.get(nome[:-2])
 
     def vira(im, suf=""):
+        if nome.startswith("novice"):
+            # dois tons do lenço que diferem por um ponto dos da rampa
+            for de, para in (((246, 173, 205), (244, 173, 205)), ((250, 213, 229), (248, 212, 228))):
+                im[(im[..., :3] == de).all(-1), :3] = para
         if suf == "-pierce-se-2":
             im[im[..., :3].min(-1) > 235] = 0  # brilho da ponta, que passava da borda do quadro
             im = np.roll(im, -4, 1)

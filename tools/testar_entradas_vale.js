@@ -1,8 +1,8 @@
 // Entra em cada sala do Vale por cada passagem, no navegador, e confere se o herói nasce solto:
 // o chão que ele alcança tem de ser pelo menos metade do chão livre da sala (ou um enigma, com a volta aberta). Depois anda de verdade, pelo teclado.
-// Uso: node tools/testar_entradas_vale.js   (CHROMIUM=/caminho usa outro navegador; V=1 lista as falhas todas)
+// Uso: node tools/testar_entradas_vale.js   (CHROMIUM=/caminho usa outro navegador; V=1 lista as falhas todas; PARTE=2/4 testa só um quarto das passagens)
 const { chromium } = require('playwright'), { spawn } = require('child_process'), path = require('path');
-const PORTA = 8127, RAIZ = path.join(__dirname, '..');
+const [PARTE, PARTES] = (process.env.PARTE ?? '1/1').split('/').map(Number), PORTA = 8126 + PARTE, RAIZ = path.join(__dirname, '..');
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
@@ -16,7 +16,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
     pg.on('pageerror', (e) => conf(false, 'página: ' + e.message));
     await pg.goto(`http://localhost:${PORTA}/dev.html?debug=1`);
     pg.setDefaultTimeout(15000);
-    for (const t of ['Jogar', 'Masculino', 'Ceifador']) await pg.click('text=' + t);
+    for (const t of ['Jogar', 'Masculino']) await pg.click('text=' + t);
     await pg.waitForFunction(() => window.__game?.scene?.isActive('CityScene'));
     await espera(600);
     await pg.evaluate(() => window.__survivors.session.startAventura('vale'));
@@ -24,8 +24,9 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
     await espera(600);
 
     for (const modo of ['abertas', 'trancadas', 'limpas']) {
-      const r = await pg.evaluate((modo) => {
-        const s = window.__game.scene.getScene('vale').sim, MX = 576, MY = 440, out = [];
+      const r = await pg.evaluate(([modo, PARTE, PARTES]) => {
+        const s = window.__game.scene.getScene('vale').sim, out = [];
+        let nP = 0;
         window.__flags0 ??= JSON.parse(JSON.stringify(s.s.flags));
         const poe = () => {
           for (const k in s.s.flags) delete s.s.flags[k];
@@ -37,20 +38,24 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
         let sai = false;
         const anda = () => {
           sai = false;
-          const N = 8, chave = (i, j) => i + ',' + j, p = s.player, livres = new Set();
-          for (let i = -72; i <= 72; i++) for (let j = -55; j <= 55; j++) s.livre(i * N, j * N) && livres.add(chave(i, j));
-          let ini = null;
-          for (let i = Math.floor(p.x / N); i <= Math.ceil(p.x / N); i++) for (let j = Math.floor(p.y / N); j <= Math.ceil(p.y / N); j++) !ini && livres.has(chave(i, j)) && (ini = [i, j]);
-          if (!ini) return 0;
-          const viu = new Set([chave(...ini)]), fila = [ini];
+          const N = 8, I = s.tela.cols * 4, J = s.tela.lins * 5, w = 2 * I + 1, h = 2 * J + 1, p = s.player, chao = new Uint8Array(w * h);
+          let n = 0;
+          for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) s.livre((i - I) * N, (j - J) * N) && ((chao[j * w + i] = 1), n++);
+          let ini = -1;
+          for (let i = Math.floor(p.x / N); i <= Math.ceil(p.x / N); i++) for (let j = Math.floor(p.y / N); j <= Math.ceil(p.y / N); j++) ini < 0 && chao[(j + J) * w + i + I] && (ini = (j + J) * w + i + I);
+          if (ini < 0) return 0;
+          const fila = [ini];
+          let viu = 1;
+          chao[ini] = 2;
           while (fila.length) {
-            const [i, j] = fila.pop();
-            if (Math.abs(i) === 72 || Math.abs(j) === 55) sai = true;
-            for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = chave(i + a, j + b); livres.has(k) && !viu.has(k) && (viu.add(k), fila.push([i + a, j + b])); }
+            const q = fila.pop(), i = q % w, j = (q - i) / w;
+            if (!i || !j || i === w - 1 || j === h - 1) sai = true;
+            for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (i + a >= 0 && i + a < w && j + b >= 0 && j + b < h && chao[q + a + b * w] === 1) ((chao[q + a + b * w] = 2), viu++, fila.push(q + a + b * w));
           }
-          return viu.size / livres.size;
+          return viu / n;
         };
         for (const id in s.telas) for (const lado in s.telas[id].saidas) {
+          if (nP++ % PARTES !== PARTE - 1) continue;
           const sd = s.telas[id].saidas[lado], larga = s.telas[id].mapa === 'vale';
           // cada célula da abertura, porque o herói pode sair por qualquer ponto dela
           const pts = lado === 'o' || lado === 'l' ? (larga ? [-80, 0, 80] : [0]) : larga ? [-96, -32, 32, 96] : [-32, 32];
@@ -58,7 +63,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
             poe();
             s.entra(id, { x: 0, y: 0 }, { corte: true });
             s.lutando = false;
-            const p = s.player;
+            const p = s.player, MX = s.tela.cols * 32, MY = s.tela.lins * 40;
             p.x = lado === 'o' ? -MX + 4 : lado === 'l' ? MX - 4 : q;
             p.y = lado === 'n' ? -MY + 4 : lado === 's' ? MY - 4 : q;
             s.saiu();
@@ -67,15 +72,16 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
             // Enigma (vão, maré, grade de cor, pedra, espinho) divide a sala de propósito: vale se a volta estiver
             // aberta e se, sem ele, o herói alcançar a sala.
             if (k < 0.5 && saida && solto) {
-              s.bloqueia = (c, l) => '#~'.includes(s.chaoEm(c, l));
-              s.refazMascara(); k = anda(); delete s.bloqueia; s.refazMascara();
+              const g = s.grade;
+              ((s.grade = {}), (s.liquido = () => false));
+              s.refazMascara(); k = anda(); s.grade = g; delete s.liquido; s.refazMascara();
             }
-            out.push({ de: id, lado, q, para: s.tela.id, sobe: sd.para === 'sobe', x: Math.round(p.x), y: Math.round(p.y), dentro: Math.abs(p.x) < MX && Math.abs(p.y) < MY, livre: solto, k: +k.toFixed(2), luta });
+            out.push({ de: id, lado, q, para: s.tela.id, sobe: sd.para === 'sobe', x: Math.round(p.x), y: Math.round(p.y), dentro: Math.abs(p.x) < s.tela.cols * 32 && Math.abs(p.y) < s.tela.lins * 40, livre: solto, k: +k.toFixed(2), luta });
           }
         }
         poe();
         return out;
-      }, modo);
+      }, [modo, PARTE, PARTES]);
       const ruins = r.filter((x) => !(x.livre && x.dentro && x.k >= 0.5));
       console.log(`passagens ${modo}: ${r.length - ruins.length} de ${r.length} entradas soltas`);
       for (const x of process.env.V ? ruins : ruins.slice(0, 12)) console.log('  ', JSON.stringify(x));
@@ -96,7 +102,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
       return Object.values(tipos);
     });
     let soltos = 0;
-    for (const c of casos) {
+    for (const c of casos.filter((_, i) => i % PARTES === PARTE - 1)) {
       await pg.evaluate(({ id, lado }) => {
         const s = window.__game.scene.getScene('vale').sim, p = s.player;
         for (const t of Object.values(s.telas)) for (const q of Object.values(t.saidas)) q.flag && (s.s.flags[q.flag] = 1);
@@ -104,8 +110,9 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
         s.entra(id, { x: 0, y: 0 }, { corte: true });
         s.lutando = false;
         s.limpaCampo();
-        p.x = lado === 'o' ? -572 : lado === 'l' ? 572 : 32;
-        p.y = lado === 'n' ? -436 : lado === 's' ? 436 : 0;
+        const MX = s.tela.cols * 32 - 4, MY = s.tela.lins * 40 - 4;
+        p.x = lado === 'o' ? -MX : lado === 'l' ? MX : 32;
+        p.y = lado === 'n' ? -MY : lado === 's' ? MY : 0;
         s.saiu();
         p.hp = s.maxHp;
       }, c);
@@ -124,7 +131,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
       }
       passo > 20 ? soltos++ : conf(false, `ao vivo, ${c.tipo} (${c.id} por ${c.lado}): andou só ${passo.toFixed(1)}`);
     }
-    console.log(`ao vivo: o herói andou em ${soltos} de ${casos.length} tipos de entrada`);
+    console.log(`ao vivo: o herói andou em ${soltos} de ${casos.filter((_, i) => i % PARTES === PARTE - 1).length} tipos de entrada`);
   } catch (e) {
     conf(false, e.stack);
   } finally {

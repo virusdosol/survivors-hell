@@ -24,8 +24,8 @@ FX = ("fx", "Explosions and Magic/EnemyDeath/Sprites")
 # bicho: (lado, escala [comum, chefe], voo, {animação: (pasta, quadros ou None, por segundo)}). A morte é o clarão do pacote.
 P = "Gothicvania/Characters/"
 BICHOS = {
-    "olhorubro": (ESQ, (2, 3.5), 10, {"idle": (P + "flying-eye-demon/Sprites", None, 10)}),
-    "espectro": (ESQ, (2, 3.5), 8, {"idle": (P + "enemy-ghost/Sprites/Particles", None, 9)}),
+    "olhorubro": (DIR, (2, 3.5), 10, {"idle": (P + "flying-eye-demon/Sprites", None, 10)}),
+    "espectro": (DIR, (2, 3.5), 8, {"idle": (P + "enemy-ghost/Sprites/Particles", None, 9)}),
     "corvo": (ESQ, (2, 3), 10, {"idle": (P + "crow/Sprites/fly", None, 9)}),
     "lobisomem": (DIR, (2, 3.5), 0, {"idle": (P + "WereWolf/Sprites/Idle", None, 7), "walk": (P + "WereWolf/Sprites/run", None, 11), "attack": (P + "WereWolf/Sprites/jump", None, 8), "hurt": (P + "WereWolf/Sprites/fall", [0], 8)}),
     "ogro": (ESQ, (2, 3), 0, {"idle": (P + "Ogre/Sprites/Idle", None, 6), "walk": (P + "Ogre/Sprites/walk", None, 8), "attack": (P + "Ogre/Sprites/Attack", None, 13), "hurt": (P + "Ogre/Sprites/Attack", [1], 8)}),

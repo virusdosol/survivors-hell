@@ -1,29 +1,39 @@
-// Árvore de classes, no molde do Ragnarok: a classe inicial abre dois caminhos, e cada caminho tem a sua terceira classe.
+// Árvore de classes, no molde do Ragnarok: todos nascem Noviços, viram uma das três primeiras classes, e cada uma abre dois caminhos,
+// com uma terceira classe no fim de cada um.
 // Aqui ficam só os dados e as contas; o efeito das habilidades está em habilidades.js e a definição de cada classe, em `nr` (game.js).
 
-// Classe -> classe de onde ela vem. As iniciais não vêm de ninguém.
-export const MAE = {
+// Classe -> classe de onde ela vem. O Noviço é a base de todas, mas não entra no caminho de ninguém: quem evolui deixa as habilidades
+// dele para trás e recebe os pontos de volta.
+export const BASE = `novice`,
+  MAE = {
+  novice: null,
   vanguard: null, reaper: null, arcanist: null,
   paladin: `vanguard`, templar: `vanguard`, hunter: `reaper`, necromancer: `reaper`, druid: `arcanist`, elementalist: `arcanist`,
   royal: `paladin`, marshal: `templar`, executioner: `hunter`, deathlord: `necromancer`, archdruid: `druid`, archmage: `elementalist`,
 };
 export const CLASSES = Object.keys(MAE),
-  INICIAIS = CLASSES.filter((c) => !MAE[c]);
+  INICIAIS = CLASSES.filter((c) => !MAE[c] && c !== BASE);
 // Do começo até a classe: [`vanguard`, `paladin`, `royal`].
 export const caminhoDe = (c) => (c in MAE ? [...(MAE[c] ? caminhoDe(MAE[c]) : []), c] : []),
   raizDe = (c) => caminhoDe(c)[0] ?? c,
-  grauDe = (c) => caminhoDe(c).length,
-  filhasDe = (c) => CLASSES.filter((x) => MAE[x] === c),
+  grauDe = (c) => (c === BASE ? 0 : caminhoDe(c).length),
+  filhasDe = (c) => (c === BASE ? INICIAIS : CLASSES.filter((x) => MAE[x] === c)),
   // a classe do mesmo grau no outro caminho da mesma linhagem
   irmaDe = (c) => (MAE[c] ? (grauDe(c) === 2 ? filhasDe(MAE[c]) : filhasDe(irmaDe(MAE[c]))).find((x) => x !== c) : null);
-// Nível de personagem que cada grau pede.
-export const NIVEL_GRAU = [1, 10, 30],
-  GRAUS = [``, `1ª classe`, `2ª classe`, `3ª classe`];
+// Nível de personagem que cada grau pede: Noviço, 1ª, 2ª e 3ª classe. Do último em diante não há limite, e cada nível soma `ALEM`.
+export const NIVEL_GRAU = [1, 25, 50, 75],
+  // o que pediam antes do Noviço: quem já tinha passado deles continua com o direito (`p.veterano` = nível que tinha)
+  NIVEL_ANTIGO = [1, 1, 10, 30],
+  ALEM = { damagePct: 1, maxHpPct: 1, defensePct: 0.5 },
+  niveisAlem = (p) => Math.max(0, p.profileLevel - NIVEL_GRAU[3]),
+  GRAUS = [`Classe base`, `1ª classe`, `2ª classe`, `3ª classe`];
 
 // ===== Passivas =====
 // `mods` = quanto cada nível soma (os nomes são os de `rr`, no game.js).
 const d = (nome, ico, max, mods) => ({ nome, ico, max, mods });
 export const PASSIVAS = {
+  // Noviço
+  pratica: d(`Prática`, [`glyph`, 0], 10, { damagePct: 3 }),
   // comuns às três classes iniciais
   vigor: d(`Vigor`, [`glyph`, 6], 5, { maxHpPct: 4 }),
   agil: d(`Pés Ligeiros`, [`glyph`, 3], 5, { dashCooldownReductionPct: 5, speedPct: 1 }),
@@ -69,13 +79,14 @@ export const PASSIVAS = {
 };
 
 // ===== Árvore =====
-// Cada habilidade: [id, coluna, linha, requisito, nível do requisito]. Ativa ou passiva se descobre pelo id.
+// Cada habilidade: [id, coluna, linha, requisito, nível do requisito, mestre do Vale que a ensina]. Ativa ou passiva se descobre pelo id.
 // A primeira de cada classe vem de graça no nível 1 ao entrar nela. `herda` = habilidades da 2ª classe que a 3ª leva até o nível 10.
 const COMUNS = [[`vigor`, 2, 0], [`agil`, 3, 0], [`mente`, 3, 1, `agil`, 2]];
 export const ARVORE = {
-  vanguard: { habs: [[`vanguard_charge`, 0, 0], [`lamina`, 1, 0], ...COMUNS, [`muralha`, 0, 1, `vanguard_charge`, 2], [`ritmo`, 1, 1, `lamina`, 3], [`couro`, 2, 1, `vigor`, 2], [`grilhoes`, 0, 2, `muralha`, 2]] },
-  reaper: { habs: [[`reaper_spectral_whirl`, 0, 0], [`foice`, 1, 0], ...COMUNS, [`ceifa`, 0, 1, `reaper_spectral_whirl`, 2], [`gume`, 1, 1, `foice`, 3], [`sede`, 2, 1, `vigor`, 2]] },
-  arcanist: { habs: [[`arcanist_arcane_blast`, 0, 0], [`magia`, 1, 0], ...COMUNS, [`passo`, 0, 1, `arcanist_arcane_blast`, 2], [`elementos`, 1, 1, `magia`, 3], [`alcance`, 2, 1, `vigor`, 2], [`orbe`, 0, 2, `passo`, 2]] },
+  novice: { habs: [[`arremesso`, 0, 0], [`pratica`, 1, 0], ...COMUNS, [`clarao`, 0, 1, `arremesso`, 2], [`folego`, 2, 1, `vigor`, 2]] },
+  vanguard: { habs: [[`vanguard_charge`, 0, 0], [`lamina`, 1, 0], ...COMUNS, [`muralha`, 0, 1, `vanguard_charge`, 2], [`ritmo`, 1, 1, `lamina`, 3], [`couro`, 2, 1, `vigor`, 2], [`grilhoes`, 0, 2, `muralha`, 2], [`aurora`, 1, 2, null, 0, `mestrelaminas`]] },
+  reaper: { habs: [[`reaper_spectral_whirl`, 0, 0], [`foice`, 1, 0], ...COMUNS, [`ceifa`, 0, 1, `reaper_spectral_whirl`, 2], [`gume`, 1, 1, `foice`, 3], [`sede`, 2, 1, `vigor`, 2], [`safra`, 1, 2, null, 0, `mestrealmas`]] },
+  arcanist: { habs: [[`arcanist_arcane_blast`, 0, 0], [`magia`, 1, 0], ...COMUNS, [`passo`, 0, 1, `arcanist_arcane_blast`, 2], [`elementos`, 1, 1, `magia`, 3], [`alcance`, 2, 1, `vigor`, 2], [`orbe`, 0, 2, `passo`, 2], [`prisma`, 1, 2, null, 0, `mestrearcano`]] },
   paladin: { habs: [[`lancas`, 0, 0], [`bencao`, 1, 0], [`haste`, 2, 0], [`juramento`, 3, 0], [`tita`, 0, 1, `lancas`, 3], [`longa`, 2, 1, `haste`, 2]] },
   templar: { habs: [[`templar_ground`, 0, 0], [`martelos`, 1, 0], [`zelo`, 2, 0], [`fe`, 3, 0], [`voto`, 0, 1, `templar_ground`, 3]] },
   hunter: { habs: [[`hunter_barrage`, 0, 0], [`armadilhas`, 1, 0], [`olho`, 2, 0], [`frio`, 3, 0], [`sombra`, 0, 1, `hunter_barrage`, 3], [`fatal`, 2, 1, `olho`, 2]] },
@@ -89,7 +100,7 @@ export const ARVORE = {
   archdruid: { herda: [`vagens`, `esporos`], habs: [[`casca`, 0, 0], [`selva`, 1, 0], [`florir`, 2, 0], [`mata`, 3, 0]] },
   archmage: { herda: [`nevasca`, `tempestade`], habs: [[`cometas`, 0, 0], [`colapso`, 1, 0], [`saber`, 2, 0], [`ruptura`, 3, 0]] },
 };
-for (let a of Object.values(ARVORE)) a.habs = a.habs.map(([id, col, lin, req, reqNv]) => ({ id, col, lin, req: req ?? null, reqNv: reqNv ?? 0 }));
+for (let a of Object.values(ARVORE)) a.habs = a.habs.map(([id, col, lin, req, reqNv, mestre]) => ({ id, col, lin, req: req ?? null, reqNv: reqNv ?? 0, ...(mestre && { mestre }) }));
 
 const MAX_ATIVA = 5,
   MAX_HERDADA = 10,
@@ -113,8 +124,10 @@ export function nivelHab(p, id) {
   return Math.min(maxHab(p.classId, id), Math.max(gratis(p.classId, id), p.habil?.[id] ?? 0));
 }
 // ===== Pontos =====
-// Um por nível, 2 no começo, 3 ao virar 2ª classe, 5 ao virar 3ª e 3 por história terminada.
-export const pontosTotais = (p) => p.profileLevel + 1 + [0, 0, 3, 8][grauDe(p.classId)] + 3 * [`vale`, `castelo`].filter((k) => historiaFeita(p, k)).length;
+// Um por nível, 2 no começo (o Noviço também), 3 ao virar 2ª classe, 5 ao virar 3ª, 3 por história terminada e 1 por mestre do Vale atendido.
+const MESTRES = { mestrelaminas: `Mestre das Lâminas`, mestrealmas: `Mestre das Almas`, mestrearcano: `Mestre Arcano` };
+const aprendeu = (p, m) => !!p.aventuras?.vale?.flags?.[`feita:${m}`];
+export const pontosTotais = (p) => p.profileLevel + 1 + Object.keys(MESTRES).filter((m) => aprendeu(p, m)).length + [0, 0, 3, 8][grauDe(p.classId)] + 3 * [`vale`, `castelo`].filter((k) => historiaFeita(p, k)).length;
 export const pontosGastos = (p) => habsDoCaminho(p.classId).reduce((n, h) => n + nivelHab(p, h.id) - gratis(p.classId, h.id), 0);
 export const pontosLivres = (p) => pontosTotais(p) - pontosGastos(p);
 export function historiaFeita(p, k) {
@@ -126,21 +139,24 @@ export function travaHab(p, id) {
   let h = habsDoCaminho(p.classId).find((x) => x.id === id);
   if (!h) return `Esta habilidade é de outra classe.`;
   if (nivelHab(p, id) >= maxHab(p.classId, id)) return `Nível máximo.`;
+  if (h.mestre && !aprendeu(p, h.mestre)) return `O ${MESTRES[h.mestre]}, no Vale das Runas, ensina esta.`;
   if (h.req && nivelHab(p, h.req) < h.reqNv) return { req: h.req, nv: h.reqNv };
   return pontosLivres(p) < 1 ? `Sem pontos de habilidade.` : null;
 }
-// Bônus de todas as passivas aprendidas, somados em `m`.
+// Bônus de todas as passivas aprendidas e dos níveis além do 75, somados em `m`.
 export function somaPassivas(p, m) {
   for (let h of habsDoCaminho(p.classId)) {
     let n = PASSIVAS[h.id] ? nivelHab(p, h.id) : 0;
     if (n) for (let [k, v] of Object.entries(PASSIVAS[h.id].mods)) m[k] = (m[k] ?? 0) + v * n;
   }
+  // depois do nível da 3ª classe, cada nível soma mais um pouco, sem limite
+  for (let [k, v] of Object.entries(ALEM)) m[k] = (m[k] ?? 0) + v * niveisAlem(p);
   return m;
 }
 // Distribuição sugerida: gasta os pontos livres mantendo as ativas e o dano na frente. Devolve o novo `habil`.
 export function distribui(p) {
   let q = { ...p, habil: { ...p.habil } },
-    grau = grauDe(p.classId),
+    grau = caminhoDe(p.classId).length,
     peso = (h) => {
       let m = PASSIVAS[h.id]?.mods,
         n = nivelHab(q, h.id),
@@ -192,7 +208,7 @@ export function opcoes(p) {
   let g = grauDe(p.classId);
   return filhasDe(p.classId).map((id) => ({
     id,
-    nivel: NIVEL_GRAU[g],
-    falta: p.profileLevel < NIVEL_GRAU[g] ? `nivel` : g === 2 && !(p.prova?.classe === id && selosDaProva(p.prova) === 3) ? `prova` : null,
+    nivel: NIVEL_GRAU[g + 1],
+    falta: p.profileLevel < NIVEL_GRAU[g + 1] && !((p.veterano ?? 0) >= NIVEL_ANTIGO[g + 1]) ? `nivel` : g === 2 && !(p.prova?.classe === id && selosDaProva(p.prova) === 3) ? `prova` : null,
   }));
 }

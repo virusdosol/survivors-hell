@@ -2,8 +2,36 @@
 
 ## [Não lançado]
 
+### Noviço, níveis novos e renascimento
+- Todo personagem começa como **Noviço**, com visual próprio, três habilidades (Arremesso, Clarão e Fôlego) e o direito de usar qualquer arma. A 1ª classe vem no nível 25, a 2ª no 50 e a 3ª no 75, com a prova.
+- Depois do 75 não há limite: cada nível soma dano, vida e defesa. A curva de XP foi refeita para esses níveis.
+- **Para quem já jogava:** a classe e o nível ficam, a subida continua valendo nos níveis antigos até o nível em que você estava, e há três trocas livres para qualquer classe do mesmo grau, na Mestra das Classes.
+- **Renascer:** o Orbe de Renascimento cai muito raramente de qualquer chefe. Com ele, a Mestra devolve você ao Noviço no nível 1, com atributos, itens, almas, histórias e portões guardados.
+
+### Labirinto: a terceira luta
+- Quando os dez chefes caem duas vezes, todos os portões se abrem de novo. Os chefes voltam com mais vida, quatro trocas de fase e uma mecânica cada: escudo que se contorna, maré que alaga meia arena, eco que refaz os seus passos, cristais que atiram, olho da tempestade, quatro estações, chão em fatias que queimam, ossos que se juntam, poços que puxam e batimentos com uma passagem.
+- A vitória dá elmo, armadura e as três armas do chefe em versão **Divina**: atributos maiores, dom mais forte e um conjunto novo.
+
+### Vale das Runas: um mundo maior
+- De 53 para 110 telas, com tamanhos e contornos diferentes: Picos de Neve, Deserto, Bosque da Noite, costa, templos novos e o Avesso.
+- A missão principal vai de 20 para 44 passos, em cinco atos, com 10 chefes até o fim.
+- Mecânicas novas: gelo que escorrega e água que congela, areia movediça, pontes que só existem com a lua no céu, espelhos que levam a luz e pedras que cantam uma sequência.
+- 16 pedidos, com itens de prêmio. Três mestres ensinam uma habilidade nova para a linhagem deles, que vale no Vale e na expedição.
+- O lobo saiu: no lugar há uma pedra rúnica, e a voz do mirante fala por ela.
+
+### Castelo Carmesim: 50 salas
+- De 26 para 50 salas e de 5 para 13 chefes, só com os desenhos góticos do Castelo. O Conde está em cinco partes espalhadas, e juntá-las abre o trono.
+- **Água:** dá para boiar, nadar e, com a Escama da Rainha, mergulhar; há nível de água que muda, correnteza e monstros que vivem nela.
+- Cada monstro tem um poder só dele, com aviso antes do golpe.
+- Enigmas novos, coisas perdidas para devolver aos moradores e armas secundárias novas.
+
+### Movimentação conferida
+- Olho Rubro e Espectro, com os chefes que usam o corpo deles, voavam de costas para onde iam. Agora olham para a frente.
+- Todo chefe já entra na luta virado para o herói.
+- Na cidade e no labirinto, encostado num obstáculo, o herói vira para onde a tecla manda.
+
 ### Classes em árvore, no estilo Ragnarok
-- São 15 classes em três graus. A inicial abre dois caminhos no nível 10, e cada caminho tem a sua 3ª classe no nível 30. As novas são Necromante, Elementalista, Cavaleiro Real, Marechal, Algoz, Arauto da Morte, Arquidruida e Arquimago.
+- São 15 classes em três graus. A inicial abre dois caminhos, e cada caminho tem a sua 3ª classe. As novas são Necromante, Elementalista, Cavaleiro Real, Marechal, Algoz, Arauto da Morte, Arquidruida e Arquimago.
 - **Pontos de habilidade:** um por nível, mais bônus ao subir de classe e ao terminar histórias. A árvore no Treinador mostra requisitos, o que muda no próximo nível e onde usar cada ativa. Dá para refazer de graça.
 - As iniciais dividem três passivas e têm as próprias; a 3ª classe herda duas ativas da 2ª e as leva até o nível 10. Há três encaixes: Q, X e C.
 - **Mestra das Classes**, na praça: mostra a linhagem inteira e faz a subida. Para a 3ª classe ela dá uma prova com três selos, um na expedição, um no Vale e um no Castelo.

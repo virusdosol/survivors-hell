@@ -16,16 +16,25 @@ html = (ROOT / "dev.html").read_text(encoding="utf-8")
 css = (ROOT / "src/styles/style.css").read_text(encoding="utf-8")
 
 
+MODULOS = {}  # nome → código, na ordem em que têm de ser definidos
+
+
 def junta(caminho):
-    """Código do módulo com cada `import { a } from "./b.js"` trocado pelo próprio b.js, fechado numa função."""
+    """Código do arquivo sem os `import`. Cada módulo importado entra em `MODULOS` uma vez só, fechado numa função."""
     def troca(m):
-        filho = junta(caminho.parent / m[2])
-        filho = re.sub(r"^export ", "", filho, flags=re.M)
-        return f"const {{{m[1]}}} = (() => {{\n{filho}\nreturn {{ {m[1].strip()} }};\n}})();\n"
+        filho = caminho.parent / m[2]
+        nome = "modulo_" + re.sub(r"\W", "_", filho.stem)
+        if nome not in MODULOS:
+            codigo = junta(filho)
+            # tudo o que algum arquivo do jogo importa dele
+            nomes = sorted({n.strip() for a in ROOT.glob("src/game/*.js") for l in re.findall(r'^import \{([^}]*)\} from "\./' + re.escape(filho.name) + '";', a.read_text(encoding="utf-8"), re.M) for n in l.split(",")})
+            MODULOS[nome] = f"const {nome} = (() => {{\n{re.sub('^export ', '', codigo, flags=re.M)}\nreturn {{ {', '.join(nomes)} }};\n}})();\n"
+        return f"const {{{m[1]}}} = {nome};\n"
     return re.sub(r'^import \{([^}]*)\} from "(\./[\w-]+\.js)";\n', troca, caminho.read_text(encoding="utf-8"), flags=re.M)
 
 
 js = junta(ROOT / "src/game/game.js")
+js = "".join(MODULOS.values()) + js
 assert not re.search(r"^(import|export) ", js, re.M)
 
 

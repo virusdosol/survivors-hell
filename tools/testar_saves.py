@@ -51,9 +51,11 @@ def main():
             pg.get_by_role("button", name="Jogos salvos").click()
 
         def cria(genero, classe):
+            # todos nascem Noviço; a classe vem depois, como na Mestra
             pg.get_by_text(genero, exact=True).click()
-            pg.locator(".option", has_text=classe).click()
             cidade()
+            assert perfil()["classId"] == "novice"
+            pg.evaluate("c => window.__survivors.session.classes.mudaPara(c)", classe)
 
         def confirma(texto):
             pg.locator(".pergunta").get_by_role("button", name=texto).click()
@@ -61,7 +63,7 @@ def main():
         # quem já jogava (save da chave antiga) continua no slot 1
         pg.goto(url)
         pg.locator(".start").click()
-        cria("Masculino", "Vanguarda")
+        cria("Masculino", "vanguard")
         pg.evaluate("window.__survivors.store.update(p => ({ ...p, bankGold: 777, profileLevel: 9 }))")
         pg.evaluate("localStorage.removeItem('survivors:slot')")
         pg.reload()
@@ -71,7 +73,7 @@ def main():
         pg.get_by_role("button", name="Jogos salvos").click()
         assert pg.locator(".slot-jogo").count() == 10
         linha(4).get_by_role("button", name="Novo jogo").click()
-        cria("Feminino", "Arcanista")
+        cria("Feminino", "arcanist")
         assert (perfil()["classId"], perfil()["bankGold"]) == ("arcanist", 0)
         assert slot(1)["bankGold"] == 777, "o jogo novo mexeu no slot 1"
 
@@ -164,7 +166,7 @@ def main():
         pg.evaluate("k => { for (const x of Object.keys(localStorage)) x.startsWith(k) && localStorage.removeItem(x); localStorage.setItem('survivors:slot', '1') }", CHAVE)
         pg.reload()
         pg.locator(".start").click()
-        cria("Masculino", "Arcanista")
+        cria("Masculino", "arcanist")
         pg.evaluate("window.__survivors.store.update(p => ({ ...p, bankGold: 321, lifetimeKills: 5 }))")
         pg.reload()
         pg.locator(".start").click()
@@ -206,7 +208,6 @@ def main():
         cel.goto(url + "&celular=1")
         cel.locator(".start").tap()
         cel.get_by_text("Masculino", exact=True).tap()
-        cel.locator(".option", has_text="Arcanista").tap()
         cel.wait_for_function("window.__game?.scene?.isActive('CityScene')", timeout=60000)
         cel.locator(".so-icone[title='Configurações']").tap()
         cel.get_by_role("button", name="Grande").tap()
