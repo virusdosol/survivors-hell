@@ -29,7 +29,7 @@ def main():
     url = f"http://127.0.0.1:{srv.server_port}/dev.html?debug=1"
     with sync_playwright() as pw:
         nav = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
-        pg = nav.new_page(viewport={"width": 1100, "height": 700})
+        pg = nav.new_context(viewport={"width": 1100, "height": 700}).new_page()
         erros = []
         pg.on("pageerror", lambda e: erros.append(str(e)))
 
@@ -159,6 +159,45 @@ def main():
         pg.locator("#title-screen .start").wait_for(timeout=60000)
         assert pg.locator("#title-screen .start").inner_text() == "Jogar"
         assert slot(4) is None or not slot(4).get("gender"), "o slot excluído voltou"
+
+        # save estragado: a tela de entrada avisa, o jogo volta para a cópia da última abertura e o original pode ser baixado
+        pg.evaluate("k => { for (const x of Object.keys(localStorage)) x.startsWith(k) && localStorage.removeItem(x); localStorage.setItem('survivors:slot', '1') }", CHAVE)
+        pg.reload()
+        pg.locator(".start").click()
+        cria("Masculino", "Arcanista")
+        pg.evaluate("window.__survivors.store.update(p => ({ ...p, bankGold: 321, lifetimeKills: 5 }))")
+        pg.reload()
+        pg.locator(".start").click()
+        cidade()
+        pg.evaluate("k => { window.__survivors.store.update = () => 0; localStorage.setItem(k, '{\"classId\":') }", CHAVE)
+        pg.reload()
+        assert "cópia da última vez" in pg.locator(".aviso-save").inner_text()
+        pg.locator(".start").click()
+        cidade()
+        assert (perfil()["bankGold"], perfil()["classId"]) == (321, "arcanist"), "o save estragado apagou o progresso"
+        jogos()
+        assert linha(1).get_by_role("button", name="Baixar resgate").count() == 1
+        pg.keyboard.press("Escape", delay=150)
+
+        # sair da aba no meio da horda guarda o ponto exato
+        pg.evaluate("window.__survivors.session.startExpedition(4)")
+        pg.wait_for_function("window.__game.scene.getScene('expedition')?.sim?.elapsed > 0.4")
+        pg.evaluate("""() => { let s = window.__game.scene.getScene('expedition').sim; s.runCoins = 44;
+            Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden }""")
+        assert slot(1)["pendingRun"]["runCoins"] == 44, "sair da aba não guardou a expedição"
+
+        # o mesmo jogo em outra aba: a que ficou para trás para de gravar e avisa
+        outra = pg.context.new_page()
+        outra.goto(url)
+        outra.locator(".start").click()
+        outra.wait_for_function("window.__game?.scene?.isActive('CityScene')", timeout=60000)
+        outra.evaluate("window.__survivors.store.update(p => ({ ...p, bankGold: 9999 }))")
+        pg.get_by_text("Jogo aberto em outra aba").wait_for(timeout=5000)
+        pg.evaluate("window.__survivors.store.update(p => ({ ...p, bankGold: 1 }))")
+        assert slot(1)["bankGold"] == 9999, "a aba velha gravou por cima da nova"
+        outra.close()
+        pg.get_by_role("button", name="Continuar por aqui").click()
+        pg.wait_for_function("window.__survivors?.store.getProfile().bankGold === 9999", timeout=60000)
 
         # celular: menus que cabem, X à mão, configurações dos botões e nada saindo da tela
         ctx = nav.new_context(viewport={"width": 844, "height": 390}, has_touch=True, is_mobile=True)

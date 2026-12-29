@@ -39,7 +39,7 @@ with sync_playwright() as p:
     cena("expedition"); pg.wait_for_timeout(800)
     assert pg.evaluate(f"()=>{SIM}.encaixes[1]?.id") == "chamado", "a expedição não recebeu a habilidade escolhida"
     pg.evaluate(f"()=>{{const s={SIM};s.corpses.push({{x:s.player.x+40,y:s.player.y,arch:'skeleton'}})}}")
-    pg.keyboard.press("x")
+    pg.keyboard.press("x", delay=150)
     pg.wait_for_function(f"()=>{SIM}.segCd>0", timeout=5000)
     pg.evaluate(f"()=>{{const s={SIM};s.mods.incomingDamageMult=0;s.poderes.laminas=3;s.runCoins=50;s.totalXp=100;s.waveElapsed=39.9}}")
     pg.wait_for_function(f"()=>{SIM}.wave===11", timeout=15000)

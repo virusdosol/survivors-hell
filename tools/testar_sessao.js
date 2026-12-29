@@ -1,0 +1,138 @@
+// Prova, sem navegador, que o progresso não se perde: saves estragados, aparelho sem espaço, troca de classe com a mochila cheia e
+// milhares de ações sorteadas (comprar, vender, equipar, guardar, lutar, pausar, recarregar, vencer portões), conferindo as contas a cada passo.
+// Uso: node tools/testar_sessao.js   (RODADAS=40 e SEMENTE=1 mudam o sorteio)
+const abre = require('./carrega_jogo'), ls = abre.guarda(), CH = 'cidade-2-5d:profile';
+const X = abre(['sf', 'dm', 'ea', 'tr', 'nr', '_', 'd', 'u', 'g', 'leSlot', 'slotEstragado', 'sr', 'ii', 'HABS_CLASSE', 'novaAlma', 'itemPrice', 'perfilNovo', 'lePerfil', 'retratoValido', 'sellValue', 'portaoEstado', 'serveNaClasse', 'nivelClasse'], { localStorage: ls });
+let erros = 0;
+const conf = (ok, m) => (ok || (erros++, erros < 25 && console.log('ERRO: ' + m)), ok);
+const semente = +(process.env.SEMENTE || 1);
+const sorte = (s) => () => { s = (s + 0x6d2b79f5) >>> 0; let e = Math.imul(s ^ (s >>> 15), s | 1); e ^= e + Math.imul(e ^ (e >>> 7), e | 61); return ((e ^ (e >>> 14)) >>> 0) / 4294967296; };
+const copia = (o) => JSON.parse(JSON.stringify(o));
+// uma sessão ligada ao save, como no jogo
+function abreSessao(perfil) {
+  const save = new X._(X.g()), bus = new X.u(), store = new X.d(perfil ?? save.load()), s = new X.sf({ store, bus });
+  s.avisos = []; bus.on('ui:notification', (e) => s.avisos.push(e.message));
+  s.attachNavigator({ toCity: () => (s.cena = null, s.enterCity()), toExpedition: (e) => (s.cena = e), toAventura: (id, e) => (s.cena = e) });
+  store.subscribe((p) => save.save(p));
+  s.save = save; s.recoverInterruptedRun(); s.ui$ = s.uiServices(); s.P = () => store.getProfile();
+  return s;
+}
+// ao abrir, a mochila junta os itens nos primeiros lugares: a ordem muda, o conteúdo não
+const semOrdem = (p) => ({ ...p, inventory: p.inventory.filter(Boolean).map((i) => i.itemId + ':' + i.quantity).sort() });
+const base = (o = {}) => ({ ...X.perfilNovo(), gender: 'masculino', ...o });
+
+// ----- 1. Saves estragados: nada explode, e o que está bom fica
+{
+  const bom = base({ classId: 'reaper', profileLevel: 40, bankGold: 9000, bestWave: 120, attributes: { strength: 9, agility: 8, intellect: 0, vitality: 3 }, unlockedBossPortals: [1], bankItems: [{ itemId: 'relic-1', quantity: 1 }], classProgress: { vanguard: { profileLevel: 22, profileXp: 5, unspentAttributePoints: 1, unspentSkillPoints: 0, attributes: { strength: 20, agility: 0, intellect: 0, vitality: 0 }, unlockedSkills: {} } } });
+  const lixo = [null, undefined, 'x', -5, 1.5, NaN, 1e400, [], {}, [null], [{}], [[]], { a: 1 }, true, [{ itemId: 5 }], [{ itemId: 'nada', quantity: 2 }]];
+  for (const k of Object.keys(bom)) {
+    if (k === 'saveVersion') continue;
+    for (const v of lixo) {
+      const q = copia(bom); q[k] = v; ls.m.clear(); ls.m.set(CH, JSON.stringify(q));
+      try {
+        const s = abreSessao(); s.currentStats(); s.runLoadout(); s.ui$.getProfile();
+        const p = s.P();
+        for (const m of ['profileLevel', 'bankGold', 'bestWave', 'classId']) m !== k && conf(p[m] === bom[m], `campo ${k}=${JSON.stringify(v)} estragou ${m}`);
+        k !== 'classProgress' && conf(p.classProgress.vanguard?.profileLevel === 22, `campo ${k} apagou a outra classe`);
+        k !== 'bankItems' && k !== 'inventory' && k !== 'equipment' && conf(s.inventory.getTotal('relic-1') === 1, `campo ${k} sumiu com a relíquia`);
+        k === 'gender' || conf(p.gender === 'masculino', `campo ${k} apagou o gênero`);
+      } catch (e) { conf(false, `campo ${k}=${JSON.stringify(v)} derruba o jogo: ${e.message}`); }
+    }
+  }
+  // texto quebrado: volta para a cópia da última abertura e guarda o original
+  ls.m.clear(); ls.m.set(CH, JSON.stringify(bom)); abreSessao();
+  ls.m.set(CH, '{"profileLevel":40,'); conf(X.slotEstragado(1), 'o slot quebrado não foi percebido');
+  let s = abreSessao(); conf(s.P().profileLevel === 40 && s.save.lastWarning, 'não voltou para a cópia'); conf(ls.m.get(CH + '#resgate') === '{"profileLevel":40,', 'o save quebrado não foi guardado');
+  // versão futura: nunca é apagada em silêncio
+  ls.m.clear(); const fut = JSON.stringify({ ...bom, saveVersion: 9 }); ls.m.set(CH, fut); s = abreSessao(); s.store.update((p) => ({ ...p, bankGold: 1 })); conf(ls.m.get(CH + '#resgate') === fut, 'o save de versão futura se perdeu');
+  // aparelho cheio: o jogo ainda abre, e a gravação volta sozinha quando houver espaço
+  ls.m.clear(); ls.m.set(CH, JSON.stringify(bom)); ls.cheio = true; s = abreSessao(); conf(s.P().profileLevel === 40, 'aparelho cheio escondeu o jogo salvo'); conf(!s.save.save(s.P()).ok, 'disse que salvou sem espaço');
+  ls.cheio = false; conf(s.save.save(s.P()).ok, 'não voltou a salvar');
+  conf(!X.lePerfil('{"a":1}', X.tr).ok && !X.lePerfil('[]', X.tr).ok && !X.lePerfil('null', X.tr).ok, 'aceitou um arquivo que não é save');
+}
+// ----- 2. Troca de classe com a mochila cheia
+for (const de of X.tr) for (const para of X.tr) {
+  if (de === para) continue;
+  ls.m.clear(); const s = abreSessao(base({ classId: de, classesLivres: [...X.tr] }));
+  s.inv(() => s.inventory.addItem('material_class_ticket', 1));
+  for (const d of Object.values(X.ea).filter((d) => d.slot && !d.unique && d.slot !== 'weapon').slice(0, 29)) s.inv(() => s.inventory.addItem(d.id, 1));
+  const r = s.ui$.changeClass(para), p = s.P();
+  conf(r.ok && p.classId === para && p.equipment.weapon && X.serveNaClasse(X.ea[p.equipment.weapon.itemId], para), `${de} → ${para} com a mochila cheia: ${r.message ?? JSON.stringify(p.equipment.weapon)}`);
+}
+// ----- 3. Ações sorteadas
+const NOMES = Object.keys(X.ea);
+function confere(s, onde, ant) {
+  const p = s.P(), todos = [...p.inventory, ...p.bankItems, ...Object.values(p.equipment)].filter(Boolean), conta = {};
+  for (const i of todos) { conta[i.itemId] = (conta[i.itemId] ?? 0) + i.quantity; conf(X.ea[i.itemId] && Number.isInteger(i.quantity) && i.quantity > 0, `${onde}: item inválido ${JSON.stringify(i)}`); }
+  for (const k in conta) X.ea[k].unique && conf(conta[k] === 1, `${onde}: ${k} repetido`);
+  for (const [k, i] of Object.entries(p.equipment)) i && conf(X.serveNaClasse(X.ea[i.itemId], p.classId), `${onde}: ${p.classId} usando ${i.itemId}`);
+  for (const k of ['bankGold', 'walletGold', 'profileXp', 'unspentAttributePoints', 'bestWave', 'lifetimeKills']) conf(Number.isSafeInteger(p[k]) && p[k] >= 0, `${onde}: ${k}=${p[k]}`);
+  conf(p.profileLevel - 1 === p.unspentAttributePoints + Object.values(p.attributes).reduce((a, b) => a + b, 0), `${onde}: pontos de atributo não batem com o nível`);
+  const st = s.currentStats(); conf(Number.isFinite(st.maxHp) && Object.values(st.bonuses).every(Number.isFinite), `${onde}: atributos inválidos`);
+  conf(p.inventory.length === 30 && p.soulBag.length === 30 && p.soulEquipped.length === 5, `${onde}: tamanho das bolsas`);
+  const salvo = X.lePerfil(ls.m.get(CH) ?? 'null', X.tr); salvo.ok && conf(JSON.stringify({ ...semOrdem(salvo.value), salvoEm: 0 }) === JSON.stringify({ ...semOrdem(X.lePerfil(JSON.stringify(p), X.tr).value), salvoEm: 0 }), `${onde}: o save não é igual ao jogo`);
+  return conta;
+}
+const passos = {};
+for (let rod = 0; rod < +(process.env.RODADAS || 30); rod++) {
+  const R = sorte(semente * 1000 + rod), n = (k) => Math.floor(R() * k), um = (l) => l[n(l.length)];
+  ls.m.clear(); let s = abreSessao(base({ classId: um(X.tr.slice(0, 4)), classesLivres: ['templar', 'druid', 'hunter'], bankGold: 50000, lifetimeKills: 1 })), sim = null;
+  s.progression.addProfileXp(0);
+  const acoes = {
+    compra: () => s.ui$.buy(um(X.sr).itemId),
+    vende: () => { const v = [...s.P().inventory, ...s.P().bankItems].filter(Boolean); if (!v.length) return; const i = um(v), banco = s.P().bankItems.includes(i), g = s.P().bankGold, r = s.ui$.sell(i.itemId, 1, banco ? 'bank' : 'pocket'); r.ok && conf(s.P().bankGold - g === X.sellValue(i.itemId), 'venda pagou errado'); r.ok || conf(s.P().bankGold === g, 'venda recusada mexeu no ouro'); },
+    acha: () => s.inv(() => s.inventory.addItem(um(NOMES), 1, 'loot')),
+    equipa: () => { const l = [...s.P().inventory, ...s.P().bankItems].filter(Boolean); l.length && s.ui$.equip(um(l).itemId, um(['acc1', 'acc2', 'acc3', undefined])); },
+    tira: () => s.ui$.unequip(um(['helmet', 'armor', 'weapon', 'relic', 'acc1', 'acc2', 'acc3'])),
+    guarda: () => { const l = s.P().inventory.filter(Boolean); l.length && s.ui$.moveToBank(um(l).itemId, 1); },
+    pega: () => { const l = s.P().bankItems; l.length && s.ui$.moveFromBank(um(l).itemId, 1); },
+    xp: () => s.prog(() => s.progression.addProfileXp(n(4000))),
+    atributo: () => s.ui$.allocateAttribute(um(['strength', 'agility', 'intellect', 'vitality']), 1 + n(10)),
+    redistribui: () => s.ui$.resetAttributes(),
+    classe: () => { s.inv(() => s.inventory.addItem('material_class_ticket', 1, 'loot')); const pausada = !!s.P().pendingRun, r = s.ui$.changeClass(um(X.tr)); pausada && conf(!r.ok, 'trocou de classe com a expedição pausada'); },
+    habilidade: () => { const l = X.HABS_CLASSE[s.P().classId], h = um(l), r = s.ui$.equipaHab(h.id, n(2)); conf(r.ok === h.nv <= X.nivelClasse(s.P().profileLevel), 'encaixe de habilidade errado'); },
+    alma: () => s.bankSouls([X.novaAlma(1 + n(5), 1 + n(9), n(1e9))]),
+    almaPoe: () => s.ui$.equipSoul(n(30)),
+    almaTira: () => s.ui$.unequipSoul(n(5)),
+    almaVende: () => s.ui$.sellSoul(n(30)),
+    funde: () => { const i = s.P().soulBag.map((a, i) => a && i).filter((i) => i !== null && i !== false), nv = {}; for (const k of i) (nv[s.P().soulBag[k].rarity] ??= []).push(k); const t = Object.values(nv).find((l) => l.length > 2); if (t) { const a = s.P().soulBag.filter(Boolean).length, r = s.ui$.fuseSouls(t.slice(0, 3)); r.ok && conf(s.P().soulBag.filter(Boolean).length === a - 2, 'fusão perdeu almas'); } },
+    // expedição de verdade: joga um pouco, soma ganhos, pausa, recarrega ou termina
+    expedicao: () => {
+      if (s.mode !== 'city') return;
+      const r = s.P().pendingRun ? s.retomaExpedicao() : s.startExpedition(1 + n(30));
+      if (!conf(r.ok, 'expedição não abriu: ' + r.message)) return;
+      const e = s.cena; sim = e.sim ?? new X.dm({ ...e, seed: n(1e9) }); if (e.sim) { sim.paused = false; sim.setBase(e); sim.setSouls(e.souls); }
+      const antes = { g: s.P().bankGold, x: s.P().pendingRun?.bancado ?? { xp: 0, coins: 0, kills: 0 }, k: s.P().lifetimeKills };
+      sim.mods.incomingDamageMult = 0;
+      for (let i = 0; i < 90; i++) { sim.levelChoice && sim.chooseUpgrade(sim.levelChoice[0]); sim.step(1 / 20, { moveX: R() - 0.5, moveY: R() - 0.5, ability: R() < 0.1, habX: R() < 0.1 }); }
+      sim.runCoins += n(500); sim.runKills += n(50); sim.totalXp += n(900);
+      const fim = um(['pausa', 'morre', 'recarrega']), snap = { wave: sim.wave, totalXp: sim.totalXp, runCoins: sim.runCoins, runKills: sim.runKills };
+      if (fim === 'pausa') s.suspendExpedition(sim);
+      else if (fim === 'morre') s.finishExpedition({ ...snap, reason: 'death' });
+      else { s.bus.emit('run:checkpoint', { wave: sim.wave, snapshot: snap, retrato: sim.retrato() }); conf(X.retratoValido(copia(sim.retrato())), 'o jogo recusaria o próprio retrato'); s = abreSessao(); conf(!!s.P().pendingRun, 'a expedição se perdeu ao recarregar'); }
+      conf(s.P().bankGold - antes.g === sim.runCoins - antes.x.coins, `${fim}: moedas pagas ${s.P().bankGold - antes.g}, devidas ${sim.runCoins - antes.x.coins}`);
+      conf(s.P().lifetimeKills - antes.k === sim.runKills - antes.x.kills, `${fim}: abates errados`);
+    },
+    encerra: () => s.mode === 'city' && s.encerraExpedicao(),
+    portao: () => {
+      if (s.mode !== 'city') return;
+      const b = um(X.ii); s.store.update((p) => ({ ...p, bestWave: Math.max(p.bestWave, b.requiredWave) })); s.syncPortals();
+      const e0 = X.portaoEstado(s.P(), b.portal), r = s.startBoss(b.portal);
+      if (e0 === 'fechado') return void conf(!r.ok, 'portão fechado abriu');
+      if (!conf(r.ok, 'portão não abriu: ' + r.message)) return;
+      const g = s.P().bankGold, venceu = R() < 0.8, pend = JSON.stringify(s.P().pendingRun); s.cena.onEnd({ reason: venceu ? 'boss-victory' : 'death' });
+      conf(venceu === s.P().bankGold > g, 'ouro do portão errado'); venceu && conf(X.portaoEstado(s.P(), b.portal) !== e0, `portão ${b.portal} não avançou de ${e0}: ${JSON.stringify(s.pending)}`); conf(JSON.stringify(s.P().pendingRun) === pend, 'o portão mexeu na expedição pausada');
+      s.takePendingResult();
+    },
+    recarrega: () => { if (s.mode !== 'city') return; const a = semOrdem(copia(s.P())); s = abreSessao(); const d = semOrdem(copia(s.P())); for (const k of ['inventory', 'bankItems', 'equipment', 'bankGold', 'profileLevel', 'profileXp', 'attributes', 'soulBag', 'soulEquipped', 'claimedBossRewards', 'classProgress', 'habsClasse', 'bestWave']) conf(JSON.stringify(a[k]) === JSON.stringify(d[k]), `recarregar mudou ${k}`); },
+  };
+  const nomes = Object.keys(acoes);
+  let ult = '';
+  for (let i = 0; i < 260 && erros < 25; i++) {
+    const a = um(nomes); passos[a] = (passos[a] ?? 0) + 1;
+    try { acoes[a](); } catch (e) { conf(false, `rodada ${rod}, ${a}: ${e.stack.split('\n').slice(0, 3).join(' ')}`); break; }
+    ult = `rodada ${rod} passo ${i} ${a}`; confere(s, ult);
+  }
+}
+console.log(erros ? `${erros} erro(s)` : `OK: saves estragados não derrubam o jogo nem apagam progresso, e ${Object.values(passos).reduce((a, b) => a + b, 0)} ações sorteadas fecham as contas.`);
+process.exitCode = erros ? 1 : 0;

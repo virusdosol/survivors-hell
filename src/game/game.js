@@ -2,6 +2,7 @@ import { criaAventura } from "./aventura.js";
 import { criaVale } from "./vale.js";
 import { criaCastelo } from "./castelo.js";
 import { ICO_ACAO } from "./icones-acao.js";
+import { perfilNovo, lePerfil, retratoValido } from "./perfil.js";
 import { NIVEL_CLASSE, nivelClasse, cresce, HABS_NOVAS, tickHabs, seguraGolpe, caiu } from "./habilidades.js";
 import { VILA_ARTE } from "./vila-arte.js";
 import { BICHOS, GENTE } from "./castelo-bichos.js";
@@ -236,155 +237,91 @@ function itemPrice(slot, nivel) {
 function slotFits(itemSlot, key) {
   return itemSlot === key || (itemSlot === `accessory` && ACC_SLOTS.includes(key));
 }
-function p() {
-  return {
-    saveVersion: 1,
-    nome: ``, // nome que o jogador deu a este jogo salvo
-    salvoEm: 0,
-    profileLevel: 1,
-    profileXp: 0,
-    unspentAttributePoints: 0,
-    unspentSkillPoints: 0,
-    attributes: { strength: 0, agility: 0, intellect: 0, vitality: 0 },
-    classId: `vanguard`,
-    inventory: Array.from({ length: 30 }, () => null),
-    bankGold: 0,
-    walletGold: 0,
-    bankItems: [],
-    soulBag: Array.from({ length: 30 }, () => null),
-    soulEquipped: [null, null, null, null, null],
-    equipment: { helmet: null, armor: null, weapon: null, relic: null, acc1: null, acc2: null, acc3: null },
-    unlockedSkills: {}, // da antiga árvore; não vale mais nada
-    habsClasse: {}, // classe -> [habilidade do Q, habilidade do X]
-    unlockedBossPortals: [],
-    claimedBossRewards: [],
-    bestWave: 0,
-    lifetimeKills: 0,
-    bankedRunIds: [],
-    classProgress: {},
-    pendingRun: null,
-    classesLivres: [], // classes de aventura já liberadas
-    descobertas: [], // poderes e passivas da expedição achados nas aventuras
-    aventuras: {}, // progresso do Vale e do Castelo
-  };
-}
-var m = {},
-  h = `cidade-2-5d:profile`;
+// O save. A forma do perfil e o conserto de saves estragados ficam em perfil.js.
+const h = `cidade-2-5d:profile`;
 // Dez jogos salvos por aparelho. O 1 usa a chave antiga, então quem já jogava continua nele.
 const SLOTS = 10,
-  chaveSlot = (n) => (n > 1 ? `${h}:${n}` : h);
+  chaveSlot = (n) => (n > 1 ? `${h}:${n}` : h),
+  // cópia do jogo como estava na última vez que abriu, e o texto original de um save que não deu para ler
+  chaveCopia = (chave) => `${chave}#copia`,
+  chaveResgate = (chave) => `${chave}#resgate`;
 function slotAtual() {
   let n = Math.floor(+(g()?.getItem(`survivors:slot`) ?? 1));
   return n >= 1 && n <= SLOTS ? n : 1;
 }
 // Perfil guardado num slot, ou nulo se estiver vazio (ou se o jogador saiu antes de escolher o herói).
 function leSlot(n) {
-  let t = v(g()?.getItem(chaveSlot(n)) ?? ``),
-    q = t.ok ? y(t.value) : t;
+  let q = lePerfil(g()?.getItem(chaveSlot(n)) ?? ``, tr);
   return q.ok && q.value.gender ? q.value : null;
 }
+// Há algo no slot, mas não dá para ler.
+const slotEstragado = (n) => {
+  let t = g()?.getItem(chaveSlot(n));
+  return !!t && !lePerfil(t, tr).ok;
+};
 function g() {
+  let e;
   try {
-    let e = globalThis.localStorage;
+    e = globalThis.localStorage;
     if (!e) return null;
-    let t = `__probe__`;
-    return (e.setItem(t, t), e.getItem(t), e);
+    e.getItem(h);
   } catch {
     return null;
   }
+  // aparelho sem espaço ainda lê: o jogo salvo tem que aparecer, mesmo que não dê para gravar
+  return e;
 }
 var _ = class {
   storage;
   key;
-  storageAvailable;
   lastWarning = null;
-  trava = !1; // ligada quando o slot foi trocado ou apagado: nada mais pode escrever nele
+  trava = !1; // ligada quando o slot foi trocado, apagado ou aberto em outra aba: nada mais pode escrever nele
   constructor(e, t = chaveSlot(slotAtual())) {
-    ((this.storage = e), (this.key = t), (this.storageAvailable = e !== null));
+    ((this.storage = e), (this.key = t));
   }
-  load() {
-    if (((this.lastWarning = null), !this.storage)) return p();
-    let e;
+  le(chave) {
     try {
-      e = this.storage.getItem(this.key);
+      return this.storage?.getItem(chave) ?? null;
     } catch {
-      return (
-        (this.storageAvailable = !1),
-        (this.lastWarning = `Armazenamento indisponível: progresso será mantido só nesta sessão.`),
-        p()
-      );
+      return null;
     }
-    if (e === null) return p();
-    let t = v(e);
-    if (!t.ok) return ((this.lastWarning = `Save corrompido foi ignorado; um perfil novo foi criado.`), p());
-    let n = y(t.value);
-    return n.ok
-      ? n.value
-      : ((this.lastWarning = `Save incompatível (${n.message}); um perfil novo foi criado.`), p());
+  }
+  poe(chave, texto) {
+    try {
+      return (this.storage.setItem(chave, texto), !0);
+    } catch {
+      return !1;
+    }
+  }
+  // Abre o jogo salvo. Se não der para ler, guarda o texto original e volta para a cópia da última abertura.
+  load() {
+    this.lastWarning = null;
+    if (!this.storage) return ((this.lastWarning = `Este navegador não deixa guardar o progresso: ele vale só até fechar o jogo.`), perfilNovo());
+    let texto = this.le(this.key);
+    if (texto === null) return perfilNovo();
+    let q = lePerfil(texto, tr);
+    if (q.ok) return (q.value.gender && this.poe(chaveCopia(this.key), texto), q.value);
+    this.poe(chaveResgate(this.key), texto);
+    let c = lePerfil(this.le(chaveCopia(this.key)) ?? ``, tr);
+    this.lastWarning = c.ok
+      ? `O jogo salvo não abriu (${q.message}). Voltamos para a cópia da última vez que você jogou.`
+      : `O jogo salvo não abriu (${q.message}). Ele foi guardado: veja em Jogos salvos.`;
+    return c.ok ? c.value : perfilNovo();
   }
   save(e) {
     if (this.trava) return { ok: !0, value: void 0 };
-    if (!this.storage) return { ok: !1, code: `storage-unavailable`, message: `Armazenamento indisponível.` };
+    if (!this.storage) return { ok: !1, code: `storage-unavailable`, message: `Este navegador não deixa guardar o progresso.` };
+    let texto = JSON.stringify({ ...e, salvoEm: Date.now() });
+    // sem espaço: a cópia de segurança dá lugar ao progresso de agora
+    if (this.poe(this.key, texto)) return { ok: !0, value: void 0 };
     try {
-      return (
-        this.storage.setItem(this.key, JSON.stringify({ ...e, salvoEm: Date.now() })),
-        (this.storageAvailable = !0),
-        { ok: !0, value: void 0 }
-      );
-    } catch {
-      return (
-        (this.storageAvailable = !1),
-        { ok: !1, code: `storage-failed`, message: `Não foi possível salvar o progresso.` }
-      );
-    }
+      this.storage.removeItem(chaveCopia(this.key));
+    } catch {}
+    return this.poe(this.key, texto)
+      ? { ok: !0, value: void 0 }
+      : { ok: !1, code: `storage-failed`, message: `Não deu para salvar: falta espaço no aparelho. Baixe uma cópia em Configurações.` };
   }
 };
-function v(e) {
-  try {
-    let t = JSON.parse(e);
-    return x(t) ? { ok: !0, value: t } : { ok: !1, code: `not-object`, message: `save não é objeto` };
-  } catch {
-    return { ok: !1, code: `parse`, message: `JSON inválido` };
-  }
-}
-function y(e) {
-  let t = e,
-    n = typeof e.saveVersion == `number` ? e.saveVersion : 0;
-  if (n > 1) return { ok: !1, code: `future-version`, message: `versão ${n} é mais nova que a suportada` };
-  for (; n < 1;) {
-    let e = m[n];
-    if (!e) return { ok: !1, code: `no-migration`, message: `sem migração a partir da versão ${n}` };
-    ((t = e(t)), (n += 1));
-  }
-  return b({ ...p(), ...t, saveVersion: 1 });
-}
-function b(e) {
-  var t;
-  let n = e,
-    r = (e) => ({ ok: !1, code: `invalid`, message: e });
-  if (!Array.isArray(n.inventory) || (n.inventory.length !== 5 && n.inventory.length !== 30)) return r(`inventário com tamanho inválido`);
-  if (!(typeof (t = n.profileLevel) == `number` && Number.isInteger(t) && t >= 1))
-    return r(`profileLevel inválido`);
-  if (!S(n.profileXp) || !S(n.bankGold)) return r(`valores negativos`);
-  if (!Array.isArray(n.unlockedBossPortals)) return r(`unlockedBossPortals inválido`);
-  if (!n.unlockedBossPortals.every((e) => Number.isInteger(e) && e >= 1 && e <= 10))
-    return r(`índice de portal fora de 1..10`);
-  if (!Array.isArray(n.bankItems)) return r(`bankItems inválido`);
-  let i = n.equipment;
-  if (typeof i != `object` || !i) return r(`equipamento inválido`);
-  for (let e of [`helmet`, `armor`, `weapon`, `relic`]) {
-    let t = i[e];
-    if (t !== null && (typeof t != `object` || !t || typeof t.itemId != `string`))
-      return r(`equipamento em formato antigo`);
-  }
-  return { ok: !0, value: n };
-}
-function x(e) {
-  return typeof e == `object` && !!e && !Array.isArray(e);
-}
-function S(e) {
-  return typeof e == `number` && Number.isFinite(e) && e >= 0;
-}
 // Cidade: tudo é medido em blocos de 64 a partir do centro da praça, em espelho. O chão, com os mesmos números, sai de
 // tools/gerar_cenario.py. Cada mundo tem a sua avenida (oeste, norte, leste e sul) e cada morador, o seu pátio.
 const bl = (u, v) => [17 * 64 + u * 64, 16 * 64 + v * 64],
@@ -2503,7 +2440,8 @@ function aa(e, t, n = {}) {
       ),
     ),
     s = (e) => {
-      e.key === `Escape` && r && c.close();
+      // com janelas empilhadas, o Esc fecha só a de cima
+      e.key === `Escape` && r && !document.querySelector(`.pergunta`) && [...document.querySelectorAll(`.panel-backdrop`)].at(-1) === o && c.close();
     },
     c = {
       root: o,
@@ -2594,10 +2532,14 @@ function openItemMenu(ev, title, opts, enche) {
 }
 function ocMini(host, text, okLabel = `Descartar`) {
   return new Promise((resolve) => {
-    let fim = (ok) => (bd.remove(), resolve(ok)),
-      bd = Z(`div`, { class: `pergunta` }, Z(`div`, {}, text, Z(`div`, { class: `row row-centro` }, ia(`Cancelar`, () => fim(!1), `ghost`), ia(okLabel, () => fim(!0), `danger`))));
+    let fim = (ok) => (document.removeEventListener(`keydown`, tecla, !0), bd.remove(), resolve(ok)),
+      // Esc cancela, e nenhuma tecla chega ao jogo que está por baixo
+      tecla = (ev) => (ev.stopPropagation(), ev.key === `Escape` && (ev.preventDefault(), fim(!1))),
+      bd = Z(`div`, { class: `pergunta`, role: `alertdialog`, "aria-modal": `true`, "aria-label": text }, Z(`div`, {}, text, Z(`div`, { class: `row row-centro` }, ia(`Cancelar`, () => fim(!1), `ghost`), ia(okLabel, () => fim(!0), `danger`))));
     bd.addEventListener(`click`, (ev) => ev.target === bd && fim(!1));
+    document.addEventListener(`keydown`, tecla, !0);
     document.body.append(bd);
+    bd.querySelector(`button`).focus();
   });
 }
 function oa(e, t) {
@@ -2626,12 +2568,14 @@ function oa(e, t) {
     );
   });
 }
+let NA_ENTRADA = !0; // a tela de entrada cobre tudo: os avisos dados enquanto isso esperam ela sair
 function sa(e) {
   let t = Z(`div`, { class: `toast-stack`, "aria-live": `polite` });
   return (
     e.append(t),
     {
       show(e, n = `info`) {
+        if (NA_ENTRADA) return void window.addEventListener(`entrou`, () => this.show(e, n), { once: !0 });
         let r = Z(`div`, { class: `toast toast-${n}` }, e);
         t.append(r);
         // no máximo 4 avisos na tela, para não cobrir o HUD
@@ -4279,8 +4223,9 @@ var iu = (e) => ({ ok: !0, value: e }),
       let t = [];
       for (let n of e.grants) {
         let e = this.deps.inventory.addItem(n.itemId, n.quantity);
-        if (!e.ok) return (this.removeAll(t), au(e.code, e.message));
-        t.push(n);
+        // peça que o jogador já tem não pode travar o portão: a luta conta e o resto do prêmio sai
+        if (!e.ok && e.code !== `UNIQUE_VIOLATION`) return (this.removeAll(t), au(e.code, e.message));
+        e.ok && t.push(n);
       }
       if (e.gold > 0) {
         let n = this.deps.economy.depositGold(e.gold);
@@ -4801,7 +4746,7 @@ var sf = class {
     recoverInterruptedRun() {
       let r = this.store.getProfile().pendingRun;
       if (!r || typeof r.runId != `string`) return void (r && this.store.update((t) => ({ ...t, pendingRun: null })));
-      let vale = r.retrato?.v === 1 && r.retrato.classId === this.store.getProfile().classId;
+      let vale = retratoValido(r.retrato) && r.retrato.classId === this.store.getProfile().classId;
       this.runId = r.runId;
       this.bancado = { xp: 0, coins: 0, kills: 0, n: 0, ...r.bancado };
       let g = this.bancaParcial(r, r.bestWave ?? r.wave ?? 0);
@@ -5081,7 +5026,7 @@ var sf = class {
       let t = ea[e];
       if (!t) return nf(`INVALID_ITEM`, `Item desconhecido: ${e}`);
       if (this.inventory.getTotal(e) === 0) {
-        let t = rf(this.inv(() => this.inventory.addItem(e, 1, `manual`)));
+        let t = rf(this.inv(() => this.inventory.addItem(e, 1, `loot`))); // mochila cheia: vai para o banco, e `equip` a tira de lá
         if (!t.ok) return t;
       }
       t.classRestriction && armaDe(this.inventory.getClassId()) !== t.classRestriction && this.inv(() => this.inventory.onClassChanged(t.classRestriction));
@@ -9108,9 +9053,12 @@ class RunHud {
         botaoConfig(c),
         !this.chefe && item(`Salvar e ir para a cidade`, () => c.irCidade()),
         podeInstalar() && ia(TOQUE ? `Instalar no celular` : `Instalar o jogo`, (e) => ((e?.currentTarget ?? e?.target)?.remove(), pedeInstalacao()), `ghost`),
-        item(this.chefe ? `Desistir da luta` : `Encerrar expedição`, () => ((s.paused = !1), s.end(`returned`), c.finish()), `danger`),
+        item(this.chefe ? `Desistir da luta` : `Encerrar expedição`, async () => {
+          let ok = await ocMini(document.body, this.chefe ? `Desistir desta luta? O chefe volta com a vida cheia.` : `Encerrar a expedição na horda ${s.wave}? XP, moedas e itens ficam com você, mas a próxima começa do início.`, this.chefe ? `Desistir` : `Encerrar`);
+          ok && !c.finished && ((s.paused = !1), s.end(`returned`), c.finish());
+        }, `danger`),
         !this.chefe && Z(`p`, {}, `A expedição fica guardada neste ponto.`),
-        Z(`p`, {}, TOQUE ? `Arraste o direcional para andar. O herói ataca sozinho.` : `WASD move · Espaço esquiva · Q habilidade${s.classId === `paladin` ? ` · R empina` : ``} · F relíquia · E pega${s.classId === `reaper` ? ` · R absorve fantasmas` : ``} · H inventário`),
+        Z(`p`, {}, TOQUE ? `Arraste o direcional para andar. O herói ataca sozinho.` : `WASD move · Espaço esquiva · Q e X habilidades · F relíquia · E pega${s.classId === `reaper` ? ` · R absorve fantasmas` : ``} · H inventário`),
       ),
     );
   }
@@ -9275,7 +9223,12 @@ var dh = class extends l.default.Scene {
       this.worldLayer.add(this.dashGfx);
       this.hud = this.criaHud();
       // sair da aba ou bloquear o celular pausa a luta
-      let some = () => document.hidden && !this.sim.ended && !this.sim.levelChoice && (this.sim.paused = !0);
+      // e guarda o ponto exato: no celular, o sistema pode fechar o jogo sem avisar
+      let some = () => {
+        if (!document.hidden || this.finished || this.sim.ended) return;
+        this.sim.levelChoice || (this.sim.paused = !0);
+        this.salvaJa();
+      };
       document.addEventListener(`visibilitychange`, some);
       this.events.once(`shutdown`, () => (document.removeEventListener(`visibilitychange`, some), this.hud.destroy()));
       let n = ch(this.sim.player.x, this.sim.player.y);
@@ -10419,12 +10372,8 @@ new (class {
     if (this.game) return;
     (this.modules.register(this.world),
       this.modules.initAll({ bus: this.bus, store: this.store, save: this.save }),
-      (this.unsubscribePersist = this.store.subscribe((e) => {
-        let t = this.save.save(e);
-        t.ok || this.bus.emit(`ui:notification`, { message: t.message, kind: `warning` });
-      })),
-      this.save.lastWarning &&
-        this.bus.emit(`ui:notification`, { message: this.save.lastWarning, kind: `warning` }));
+      (this.unsubscribePersist = this.store.subscribe(() => this.marcaParaSalvar())),
+      this.vigiaOutraAba());
     let e = document.getElementById(C.parentId) ?? document.body;
     ((this.ui = new da(this.session.uiServices(), e)),
       this.session.attachUI(this.ui),
@@ -10440,6 +10389,32 @@ new (class {
     };
     let inicia = () => (this.store.getProfile().gender ? this.bootGame(t) : this.showIntro(t));
     Promise.race([Promise.all([`400 16px Cinzel`, `700 16px Cinzel`, `400 16px Pirata`].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]).then(inicia, inicia);
+  }
+  // Uma ação pode mudar o perfil várias vezes seguidas (XP, moedas, horda): grava só no fim dela, e tudo junto.
+  // Assim o save nunca fica com metade de uma recompensa.
+  marcaParaSalvar() {
+    if (this.vaiSalvar) return;
+    this.vaiSalvar = !0;
+    queueMicrotask(() => {
+      this.vaiSalvar = !1;
+      let t = this.save.save(this.store.getProfile()),
+        agora = Date.now();
+      if (t.ok || agora - (this.avisouSave ?? 0) < 6e4) return;
+      this.avisouSave = agora;
+      this.bus.emit(`ui:notification`, { message: t.message, kind: `warning` });
+    });
+  }
+  // Duas abas no mesmo jogo salvo apagariam o progresso uma da outra: a que ficou para trás para de gravar e avisa.
+  vigiaOutraAba() {
+    window.addEventListener(`storage`, (ev) => {
+      if (this.save.trava || (ev.key !== null && ev.key !== this.save.key)) return;
+      this.save.trava = !0;
+      let c = this.game?.scene.getScenes(!0).find((c) => c.sim);
+      c && ((c.invOpen = !0), (c.sim.paused = !0));
+      let p = aa(document.body, `Jogo aberto em outra aba`, { closable: !1 });
+      p.root.classList.add(`na-entrada`);
+      p.body.append(Z(`p`, {}, `Este mesmo jogo salvo está em uso em outra aba ou janela. Para não perder progresso, só uma grava por vez.`), Z(`div`, { class: `row row-centro` }, ia(`Continuar por aqui`, () => location.reload())));
+    });
   }
   bootGame(t) {
     ((this.game = new l.default.Game(i_(t))), (window.__game = this.game), vigiaRitmo(this.game), contadorMs(this.game), this.exposeDebugHook());
@@ -10655,6 +10630,8 @@ function abreJogos({ cena, onClose } = {}) {
           let n = i + 1,
             q = leSlot(n),
             uso = n === atual,
+            ruim = slotEstragado(n),
+            resgate = g()?.getItem(chaveResgate(chaveSlot(n))),
             joga = () => {
               if (uso) return void p.close();
               (salvaAgora(cena), vaiParaSlot(n));
@@ -10662,13 +10639,14 @@ function abreJogos({ cena, onClose } = {}) {
             copia = async () => {
               if (q && !(await pergunta(`Trocar "${nomeSlot(n, q)}" (${resumoSlot(q)}) pelo progresso de agora? O que está nesse slot se perde.`, `Substituir`))) return;
               salvaAgora(cena);
+              if (ruim && !(await pergunta(`O slot ${n} tem um jogo que não abriu. Trocar pelo progresso de agora?`, `Substituir`))) return;
               let ok = gravaSlot(n, JOGO.store.getProfile());
               (pinta(), diz(ok.ok ? `Progresso copiado para o slot ${n}. Você continua no slot ${atual}.` : ok.message));
             },
             apaga = async () => {
               if (!(await pergunta(`Excluir "${nomeSlot(n, q)}" (${resumoSlot(q)})? Não dá para desfazer.`, `Excluir`))) return;
               uso && (JOGO.save.trava = !0);
-              g()?.removeItem(chaveSlot(n));
+              for (let k of [chaveSlot(n), chaveCopia(chaveSlot(n)), chaveResgate(chaveSlot(n))]) g()?.removeItem(k);
               if (uso) return location.reload();
               (pinta(), diz(`Slot ${n} excluído.`));
             };
@@ -10677,7 +10655,7 @@ function abreJogos({ cena, onClose } = {}) {
             { class: `slot-jogo${uso ? ` em-uso` : ``}${q ? `` : ` vago`}` },
             Z(`b`, { class: `num` }, String(n)),
             q ? heroEl(q.classId, q.gender[0], 0.75) : ``,
-            Z(`span`, { class: `quem` }, Z(`strong`, {}, q ? nomeSlot(n, q) : `Vazio`), q ? Z(`small`, {}, resumoSlot(q)) : ``),
+            Z(`span`, { class: `quem` }, Z(`strong`, {}, q ? nomeSlot(n, q) : ruim ? `Não abriu` : `Vazio`), q ? Z(`small`, {}, resumoSlot(q)) : ruim ? Z(`small`, {}, `Tente abrir: o jogo volta para a última cópia boa.`) : ``),
             Z(
               `span`,
               { class: `acoes` },
@@ -10686,8 +10664,9 @@ function abreJogos({ cena, onClose } = {}) {
                 (pinta(), diz(ok.ok ? `Progresso salvo no slot ${n}.` : ok.message));
               }, `ghost`) : ``,
               !uso && eu ? ia(`Salvar aqui`, copia, `ghost`) : ``,
+              resgate ? ia(`Baixar resgate`, () => (baixaTexto(resgate, `survivors-hell-resgate-${n}.json`), diz(`Baixamos o arquivo do jogo que não abriu.`)), `ghost`) : ``,
               q ? ia(`Excluir`, apaga, `ghost btn-danger`) : ``,
-              ia(uso ? (q ? `Em uso` : `Novo jogo`) : q ? `Jogar` : `Novo jogo`, joga, uso && q ? `ghost` : `primary`, uso && !!q),
+              ia(uso ? (q ? `Em uso` : `Novo jogo`) : q ? `Jogar` : ruim ? `Tentar abrir` : `Novo jogo`, joga, uso && q ? `ghost` : `primary`, uso && !!q),
             ),
           );
         }),
@@ -10695,18 +10674,18 @@ function abreJogos({ cena, onClose } = {}) {
     };
   (pinta(), p.body.append(aviso, lista));
 }
-// Cópia do progresso em arquivo, para levar a outro aparelho.
-function baixaCopia() {
-  let url = URL.createObjectURL(new Blob([JSON.stringify({ ...JOGO.store.getProfile(), salvoEm: Date.now() })], { type: `application/json` })),
-    a = Z(`a`, { href: url, download: `survivors-hell-slot-${slotAtual()}.json` });
+function baixaTexto(texto, nome) {
+  let url = URL.createObjectURL(new Blob([texto], { type: `application/json` })),
+    a = Z(`a`, { href: url, download: nome });
   (document.body.append(a), a.click(), a.remove(), setTimeout(() => URL.revokeObjectURL(url), 5000));
 }
+// Cópia do progresso em arquivo, para levar a outro aparelho.
+const baixaCopia = () => baixaTexto(JSON.stringify({ ...JOGO.store.getProfile(), salvoEm: Date.now() }), `survivors-hell-slot-${slotAtual()}.json`);
 function restauraCopia(diz) {
   let i = Z(`input`, { type: `file`, accept: `.json,application/json` });
   i.addEventListener(`change`, async () => {
-    let t = v((await i.files[0]?.text()) ?? ``),
-      q = t.ok ? y(t.value) : t;
-    if (!q.ok || !q.value.gender || !nr[q.value.classId]) return diz(`Este arquivo não é uma cópia do Survivors Hell.`);
+    let q = lePerfil((await i.files[0]?.text()) ?? ``, tr);
+    if (!q.ok || !q.value.gender) return diz(`Este arquivo não é uma cópia do Survivors Hell.`);
     let n = slotAtual(),
       tem = leSlot(n);
     if (tem && !(await ocMini(document.body, `Trocar "${nomeSlot(n, tem)}" (${resumoSlot(tem)}) pela cópia (${resumoSlot(q.value)})? O progresso de agora se perde.`, `Restaurar`))) return;
@@ -10822,6 +10801,7 @@ function abreConfig({ cena, onClose } = {}) {
       Z(`button`, { class: `btn btn-primary start`, type: `button` }, salvo ? `Continuar` : `Jogar`),
       Z(`small`, {}, salvo ? `${nomeSlot(slot, salvo)} · ${nr[salvo.classId]?.name ?? ``} · nível ${salvo.profileLevel}${salvo.bestWave ? ` · horda ${salvo.bestWave}` : ``}` : TOQUE ? `Deite o celular para ver mais da arena` : `ou aperte Enter`),
       Z(`div`, { class: `atalhos` }, Z(`button`, { type: `button`, onclick: () => abreJogos() }, `Jogos salvos`), Z(`button`, { type: `button`, onclick: () => abreConfig() }, `Configurações`)),
+      JOGO.save.lastWarning ? Z(`p`, { class: `aviso-save`, role: `alert` }, JOGO.save.lastWarning) : ``,
       Z(`div`, { class: `versao` }),
       linhaInstalar(),
       linhaCreditos(),
@@ -10832,7 +10812,7 @@ function abreConfig({ cena, onClose } = {}) {
   let nova = null,
     trocando = !1;
   const botao = screen.querySelector(`.start`),
-    aviso = screen.querySelector(`small`),
+    aviso = screen.querySelector(`.entrada > small`),
     emDia = screen.querySelector(`.versao`),
     textos = [botao.textContent, aviso.textContent],
     escreve = (b, t) => ((botao.textContent = b), (aviso.textContent = t));
@@ -10863,6 +10843,8 @@ function abreConfig({ cena, onClose } = {}) {
     if (trocando || screen.classList.contains(`out`)) return;
     if (nova) return void troca();
     screen.classList.add(`out`);
+    NA_ENTRADA = !1;
+    window.dispatchEvent(new Event(`entrou`));
     telaCheia();
     navigator.storage?.persist?.().catch(() => {}); // pede para o navegador não apagar o progresso
     setTimeout(() => screen.remove(), 500);
