@@ -1058,7 +1058,7 @@ export function criaVale(G, base) {
       for (let b of this.gente) b.destroy();
       this.gente = [];
       for (let o of sim.coisas)
-        if (o.k === `npc` && o.sprite !== `pedraviva`) {
+        if (o.k === `npc` && o.sprite !== `pedrarruna`) {
           let q = ch(o.x, o.y),
             n = G.NPCS[o.sprite],
             s = this.add.sprite(q.sx, q.sy + 6, n.tex, n.fr ?? 0).setOrigin(0.5, n.oy).setScale(n.esc * (o.esc ?? 1)).setDepth(q.sy).setTint(o.cor ?? 0xffffff);
@@ -1218,7 +1218,7 @@ export function criaVale(G, base) {
             break;
           case `npc`:
             this.disco(x, y + 8, 44, 16, 0x0a0612, 0.4);
-            o.sprite === `pedraviva` && this.ob(`pedraviva`, x, b, y + 6, { esc: 1.25 });
+            o.sprite === `pedrarruna` && this.ob(`pedrarruna`, x, b, y + 6, { esc: 1.25 });
             this.poeSinal(sim.sinal(o), x, y - (o.topo ?? 70) + Math.sin(now / 260) * 3);
             break;
           case `achado`:

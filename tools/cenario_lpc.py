@@ -18,7 +18,7 @@ FOLHAS = {"terreno": "Terrain/terrain_summer.png", "laje": "Structure/Floor/Tile
           "arv_verao": "Terrain/trees_summer.png", "arv_outono": "Terrain/trees_autumn.png", "plantas": "Terrain/plants_summer.png", "plantas_outono": "Terrain/plants_autumn.png",
           "tapete": "Structure/Floor/Floral Carpet A.png", "pilar": "Structure/Pillars/Stone Pillar A.png", "bau": "Objects/Furniture/Chest.png", "caixa": "Objects/Furniture/Crate.png",
           "barril": "Objects/Furniture/Barrel.png", "bigorna": "Objects/Furniture/Smithing/Anvils.png", "caldeirao": "Objects/Furniture/Cauldron.png", "vaso": "Objects/Furniture/Planter.png",
-          "jarros": "Objects/Furniture/Vase-Studies.png", "lobo": "Objects/Furniture/Wolf Stone.png", "rochas": "Terrain/Rocks, Grasslands.png", "luzes": "Objects/Small Items/Lighting, Table.png",
+          "jarros": "Objects/Furniture/Vase-Studies.png", "rochas": "Terrain/Rocks, Grasslands.png", "luzes": "Objects/Small Items/Lighting, Table.png",
           "chafariz": "Structure/Misc/Fountain A.png", "quadros": "Structure/Signs/Sign Backgrounds A.png", "emblemas": "Structure/Signs/Sign Icons A.png"}
 # ladrilho: folha e as células de 32x32 que servem de variação
 CELULAS = {

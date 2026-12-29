@@ -1,26 +1,54 @@
 // Castelo Carmesim: aventura de lado, com gravidade, no estilo dos Castlevanias antigos.
 // Salas e física em castelo-mapa.js; o que é comum às duas aventuras está em aventura.js.
-import { SALAS, TILE, CW, CH, FIS, montaGrade, movelEm, empurra, celula, passoHeroi, passagem } from "./castelo-mapa.js";
+import { SALAS, TILE, CW, CH, FIS, montaGrade, movelEm, empurra, celula, molhado, tona, passoHeroi, passagem } from "./castelo-mapa.js";
+import { BICHOS_CASTELO, MOV_NOVOS } from "./castelo-poderes.js";
 
-const VOA = new Set([`bat`, `flyingeye`]);
+// Quadros de assets/aventura/gotico/moveis.png — a ordem é a de PECAS em tools/recortar_moveis_goticos.py
+const MOVEL = { anjo: 0, lampiao: 1, vela: 2, portao: 3, arco: 4, caveiras: 5, ossos: 6, janela: 7, lustre: 8, poste: 9, caixote: 10, carroca: 11, barril: 12 };
 const DONS = {
   asas: { nome: `Botas do Vento`, txt: `Um segundo pulo, no meio do ar. As alas de cima do átrio ficaram ao alcance.`, ico: [`av`, `reliquia1`] },
   nevoa: { nome: `Manto de Névoa`, txt: `Deslizar agora atravessa grades de névoa, as que brilham em azul.`, ico: [`av`, `reliquia2`] },
+  escama: { nome: `Escama da Rainha`, txt: `Dentro d'água, S mergulha e cada pulo é uma braçada. As passagens do fundo da Cisterna estão abertas para você.`, ico: [`av`, `caco`] },
 };
-// Armas secundárias: gastam cargas, que caem dos braseiros.
+// O corpo do Conde, espalhado pelo castelo. Cada parte dá um bônus; as cinco abrem o trono.
+const PARTES = {
+  presa: { nome: `Presa do Conde`, txt: `+5% de dano.`, ico: [`amulet`, 4], sala: `canil`, de: `Cérbero Carmim` },
+  garra: { nome: `Garra do Conde`, txt: `+5% de velocidade de ataque.`, ico: [`talisman`, 5], sala: `coliseu`, de: `Alfa da Lua` },
+  olho: { nome: `Olho do Conde`, txt: `+5% de crítico.`, ico: [`orbe`, 6], sala: `cupula`, de: `Olho do Abismo` },
+  anel: { nome: `Anel do Conde`, txt: `As habilidades voltam 8% mais rápido.`, ico: [`ring`, 6], sala: `athanor`, de: `Grão-Mestre Verde` },
+  coracao: { nome: `Coração do Conde`, txt: `+8% de vida máxima.`, ico: [`av`, `fragmento`], sala: `fonte`, de: `Náiade Afogada` },
+};
+const NPARTE = Object.keys(PARTES);
+// Coisas perdidas que os moradores pedem de volta.
+const COISAS = {
+  lencol: { nome: `Lençol de linho`, txt: `Alguém o usou de cortina. A Lavadeira do portão vai gostar de vê-lo.` },
+  insignia: { nome: `Insígnia de caçador`, txt: `Tem um nome riscado atrás. O Caçador Cansado conhece esse nome.` },
+  martelo: { nome: `Martelo do ferreiro`, txt: `Ainda morno. O Ferreiro Perdido procura por ele no fundo do poço.` },
+};
+// Armas secundárias: gastam cargas, que caem dos lampiões.
 const ARMAS = {
   faca: { nome: `Adaga`, custo: 1, txt: `Voa reto e rápido.`, ico: [`icones`, 0] },
   machado: { nome: `Machado`, custo: 2, txt: `Sobe em arco e corta tudo no caminho.`, ico: [`poder`, 0] },
   bento: { nome: `Água benta`, custo: 3, txt: `Quebra no chão e deixa uma poça que queima.`, ico: [`frasco`, 0] },
   cruz: { nome: `Cruz`, custo: 4, txt: `Vai e volta, acertando duas vezes.`, ico: [`glyph`, 9] },
+  biblia: { nome: `Livro Santo`, custo: 5, txt: `Três páginas giram em volta de você e cortam quem encosta.`, ico: [`book`, 3] },
+  relogio: { nome: `Relógio de Bolso`, custo: 8, txt: `Para todos os inimigos da sala por 3 s. Chefes só ficam lentos.`, ico: [`bossrelic`, 0] },
 };
 const NARM = Object.keys(ARMAS);
 const CHEFES = {
-  armadura: { id: `armadura`, n: 15, nome: `Armadura Viva`, skin: `chefe1`, tinta: 0xe08a7a, hp: 900, dano: 13, vel: 1.3, golpes: { investida: 3, salto: 3, colunas: [2, 1], leque: [2, 1] }, da: `drop:4`, moedas: 220, fala: `O elmo está vazio. A maça, não.` },
+  armadura: { id: `armadura`, n: 15, nome: `Carcereiro de Ferro`, skin: `ogro`, raio: 42, tinta: 0xa8b4d0, servo: `sentinela`, hp: 900, dano: 13, vel: 1.3, golpes: { investida: 3, salto: 3, colunas: [2, 1], leque: [2, 1] }, da: `drop:4`, moedas: 220, fala: `As chaves batem na cintura dele. Nenhuma abre a sua cela.` },
   relogio: { id: `relogio`, n: 16, nome: `Ceifador das Horas`, skin: `ceifador`, raio: 42, hp: 1500, dano: 14, vel: 1.2, golpes: { foices: 3, some: 3, pilares: 2, colunas: [2, 1], chuva: [2, 1] }, da: `passiva:ampulheta`, moedas: 380, fala: `"Chegou atrasado. Todos chegam."` },
-  morcego: { id: `morcego`, n: 17, nome: `Morcego Ancião`, skin: `anciao`, voa: 1, hp: 1050, dano: 9.5, vel: 1.6, duro: 1, golpes: { mergulho: 4, leque: 2, invoca: [1, 1], nova: [2, 1], chuva: [2, 1] }, da: `poder:morcegos`, moedas: 520, fala: `O teto da cripta respira.` },
+  morcego: { id: `morcego`, n: 17, nome: `Morcego Ancião`, skin: `anciao`, voa: 1, servo: `filhote`, hp: 1050, dano: 9.5, vel: 1.6, duro: 1, golpes: { mergulho: 4, leque: 2, invoca: [1, 1], nova: [2, 1], chuva: [2, 1] }, da: `poder:morcegos`, moedas: 520, fala: `O teto da cripta respira.` },
   conde: { id: `conde`, n: 18, nome: `Conde Carmesim`, skin: `conde`, raio: 42, hp: 800, dano: 9.2, vel: 1.35, duro: 1, golpes: { some: 4, foices: 2, colunas: 2, pilares: 2, leque: [2, 1], invoca: [1, 1] }, fala: [`"Mais um herói. O último ainda está na sua sola."`, `"Venha. Eu já escolhi onde pendurar o seu retrato."`] },
   fera: { id: `fera`, n: 19, nome: `Fera Carmesim`, skin: `ferarubra`, raio: 42, hp: 1100, dano: 9.6, vel: 1.8, duro: 1, golpes: { salto: 4, investida: 3, nova: 2, chuva: [2, 1], pilares: [2, 1] }, da: `drop:5`, moedas: 1600 },
+  // alas novas
+  cerbero: { id: `cerbero`, n: 21, nome: `Cérbero Carmim`, skin: `cao`, raio: 40, servo: `cao`, hp: 1150, dano: 11.5, vel: 1.9, golpes: { rastro: 4, salto: 2, sopro: 3, uivo: [1, 1], pilares: [2, 1] }, da: `parte:presa`, moedas: 420, fala: `Três correntes no chão. Todas arrebentadas do mesmo lado: o de dentro.` },
+  lobo: { id: `lobo`, n: 22, nome: `Alfa da Lua`, skin: `lobisomem`, raio: 40, servo: `lobisomem`, hp: 1250, dano: 13, vel: 2, golpes: { garras: 4, parede: 3, investida: 2, uivo: [1, 1], colunas: [1, 2] }, da: `parte:garra`, moedas: 420, fala: `A arquibancada está vazia. Ele luta do mesmo jeito.` },
+  olho: { id: `olho`, n: 23, nome: `Olho do Abismo`, skin: `olhorubro`, raio: 38, voa: 1, servo: `olho`, hp: 1150, dano: 12.5, vel: 1.5, golpes: { laser: 4, lagrimas: 3, mergulho: 2, invoca: [1, 1], nova: [2, 1] }, da: `parte:olho`, moedas: 480, fala: `A lente do telescópio pisca. Não há lente.` },
+  alquimista: { id: `alquimista`, n: 24, nome: `Grão-Mestre Verde`, skin: `encapuzado`, raio: 38, tinta: 0xa8f08a, servo: `encapuzado`, hp: 1300, dano: 13, vel: 1.2, golpes: { frascos: 4, receita: 3, some: 3, pilares: [2, 1], leque: [2, 1] }, da: `parte:anel`, moedas: 480, fala: `"Você tem noventa e seis elementos. Eu só preciso de três."` },
+  sapa: { id: `sapa`, n: 25, nome: `Rainha do Charco`, skin: `sapo`, raio: 44, servo: `sapo`, hp: 1350, dano: 13, vel: 1.1, golpes: { lingua: 3, salto: 4, enchente: 2, invoca: [1, 1], leque: 2, chuva: [2, 1] }, da: `dom:escama`, moedas: 460, fala: `A água da sala respira. Depois, engole.` },
+  naiade: { id: `naiade`, n: 26, nome: `Náiade Afogada`, skin: `espectro`, raio: 38, tinta: 0x8af0e8, voa: 1, servo: `girino`, hp: 1250, dano: 12.5, vel: 1.4, golpes: { bolhas: 3, correnteza: 3, mergulho: 3, nova: [2, 1], invoca: [1, 1] }, da: `parte:coracao`, moedas: 560, fala: `"Fique. Aqui embaixo ninguém envelhece."` },
+  duplo: { id: `duplo`, n: 27, nome: `O Seu Reflexo`, skin: `conde`, raio: 40, tinta: 0x7a68c8, servo: `sentinela`, hp: 1550, dano: 14, vel: 1.7, golpes: { estocadas: 4, espelhado: 3, leque: 2, salto: [2, 1], foices: [2, 1] }, da: `passiva:trevo`, moedas: 700, fala: [`O espelho está vazio.`, `Quem estava nele está atrás de você.`] },
 };
 const MOV = {
   investida: { rot: `Investida`, tele: 0.6, act: 0.75, rec: 0.9 },
@@ -34,6 +62,7 @@ const MOV = {
   mergulho: { rot: `Mergulho`, tele: 0.55, act: 0.95, rec: 0.75 },
   invoca: { rot: `Chama a revoada`, tele: 0.6, act: 0.3, rec: 0.8 },
   nova: { rot: `Explosão`, tele: 0.65, act: 0.3, rec: 0.8 },
+  ...MOV_NOVOS,
 };
 // Habilidades do castelo: três por classe, só de recarga. A segunda vem no nível 3 e a terceira no 6. Efeito em `habilidade()`.
 const HABS = {
@@ -90,23 +119,40 @@ const SELOS = {
   aguabenta: { nome: `Água Benta`, txt: `Deslizar e beber um frasco deixam fogo azul no chão.`, ico: [`poder`, 16] },
   morcegos: { nome: `Enxame de Morcegos`, txt: `Quem cai pode soltar um morcego que caça outro inimigo e cura você.`, ico: [`poder`, 17] },
   pacto: { nome: `Pacto de Sangue`, txt: `+15% de dano, e cada habilidade usada cura 3% da vida.`, ico: [`glyph`, 8] },
+  fada: { nome: `Fada da Capela`, txt: `Uma luz cura 0,6% da vida por segundo enquanto você não é ferido.`, ico: [`poder`, 14] },
+  trevo: { nome: `Trevo do Espelho`, txt: `+20% de sorte: os lampiões e os monstros soltam mais.`, ico: [`glyph`, 12] },
   ampulheta: { nome: `Relógio de Areia`, txt: `As habilidades recarregam 20% mais rápido.`, ico: [`bossrelic`, 0] },
 };
-// Corpo que cada tipo de inimigo veste aqui dentro. A luta é a do tipo; muda só o desenho.
-const CORPO = { soldier: `ogro`, goblin: `lobisomem`, rat: `cao`, slime: `sapo`, shooter: `encapuzado`, flyingeye: `olhorubro` };
-const corpoDe = (tipo, s) => (tipo === `flyingeye` && (s.area === 3 || s.area === 6) ? `espectro` : tipo === `bat` && s.id === `ameia` ? `corvo` : CORPO[tipo]);
 // Cenário: cada ala tem um fundo, e algumas salas têm o seu. `ALA` troca a cor dos ladrilhos (linhas de ladrilhos.png; 5 = caverna).
 const FUNDO = { 1: `nobre`, 2: `nobre`, 3: `vitral`, 4: `nobre`, 5: `gruta`, 6: `nobre` },
   FUNDO_SALA = { portao: `tarde`, relicario: `vitral`, ameia: `nuvens`, poco: `gruta`, rio: `sangue`, tesouro: `ouro`, mirante: `noite`, ponte: `noite`, antecamara: `vitral`, trono: `vitral` },
-  ALA = { poco: 5, mirante: 4, portao: 2 };
+  ALA = { poco: 5, mirante: 4, portao: 2 },
+  // tijolo das alas novas: 7 cisternas, 8 jardins, 9 laboratório, 10 observatório
+  TIJOLO = { 7: 5, 8: 2, 9: 3, 10: 4 },
+  alaCor = (s) => s.ala ?? s.area;
+// Pedidos dos moradores: `quer` diz se já pode entregar; `da` é o prêmio.
+const RECADOS = {
+  moca: { nome: `O lençol da Lavadeira`, txt: `Ache o lençol que sumiu do varal`, quer: (f) => f(`coisa:lencol`), da: `frag`, premio: `fragmento vital`, obrigado: `Está furado de balestra. Serve. Tome, guardei isto da última noite.` },
+  chapeu: { nome: `A insígnia do caçador`, txt: `Descubra o que houve com os quatro caçadores`, quer: (f) => f(`coisa:insignia`), da: `cargas:20`, premio: `relicário maior`, obrigado: `Era a do meu irmão. Fique com o relicário dele: atirava melhor do que eu.` },
+  ferreiro: { nome: `O martelo do ferreiro`, txt: `Ache o martelo, em algum lugar além da água`, quer: (f) => f(`coisa:martelo`), da: `drop:5`, premio: `equipamento lendário`, obrigado: `Morno ainda! Segure a bigorna. Pronto: esta peça é sua.` },
+  jardineira: { nome: `Os anjos da estufa`, txt: `Vire os três anjos da estufa para onde devem olhar`, quer: (f) => f(`alav:estufa`), da: `frasco`, premio: `frasco de cura`, obrigado: `Eles nunca olham para mim quando eu peço. Leve este frasco, era para as rosas.` },
+  boticario: { nome: `Dez sapos para o Boticário`, txt: `Derrube dez sapos de qualquer água`, quer: (f, n) => n >= 10, n: (s) => (s.bichos?.sapo ?? 0) + (s.bichos?.girino ?? 0), de: 10, da: `pontos:2`, premio: `2 pontos de habilidade`, obrigado: `Dez! Com isto faço um tônico que ensina o corpo a lembrar. Beba de uma vez.` },
+  barqueiro: { nome: `Uma alma para a travessia`, txt: `Vença a Náiade no fundo do Templo Afogado`, quer: (f) => f(`chefe-caiu:naiade`), da: `moedas:900`, premio: `moedas do barqueiro`, obrigado: `Ela me devia trinta anos de travessia. A bolsa é sua.` },
+};
 // Moradores: quem é e o que diz. `f` é o que o herói já fez.
 const FALAS = {
-  moca: { nome: `Lavadeira`, txt: (f) => (f(`fim`) ? `Hoje o sol nasceu do lado certo. Foi você?` : f(`chefe-caiu:armadura`) ? `O barulho de ferro parou. Agora escuto asas, à noite.` : [`Meu lençol sumiu do varal. Está servindo de cortina lá em cima.`, `Quebre os braseiros quando passar: as armas secundárias vivem deles.`]) },
+  moca: { nome: `Lavadeira`, txt: (f) => (f(`fim`) ? `Hoje o sol nasceu do lado certo. Foi você?` : f(`dado:moca`) ? `Lavei duas vezes. O vermelho não sai.` : f(`chefe-caiu:armadura`) ? `O barulho de ferro parou. Agora escuto asas, à noite.` : [`Meu lençol sumiu do varal. Está servindo de cortina lá em cima.`, `Quebre os lampiões quando passar: as armas secundárias vivem deles.`]) },
   chapeu: { nome: `Caçador Cansado`, txt: (f) => (f(`fim`) ? `Uma noite inteira de silêncio. Obrigado.` : f(`tem:nevoa`) ? `O Ancião dorme na cripta, a oeste do poço. Ele voa: espere o mergulho e bata quando ele cansar.` : [`Cacei aqui por vinte anos. O Conde some e aparece nas suas costas.`, `Parede com cor diferente? Bata nela.`]) },
-  ferreiro: { nome: `Ferreiro Perdido`, txt: (f) => (f(`chefe:castelo`) ? `Essa chave está pingando. A porta dela fica no Mirante da Lua.` : [`Desci atrás do meu cachorro. Voltei correndo dele.`, `Para o oeste ficam os mortos. Leve frascos cheios.`]) },
+  ferreiro: { nome: `Ferreiro Perdido`, txt: (f) => (f(`chefe:castelo`) ? `Essa chave está pingando. A porta dela fica no Mirante da Lua.` : [`Desci atrás do meu martelo. A água o levou antes de mim.`, `Para o oeste ficam os mortos, e embaixo deles há água funda. Leve frascos cheios.`]) },
+  jardineira: { sprite: `moca`, nome: `Jardineira`, txt: (f) => (f(`parte:presa`) ? `Os latidos pararam. Vou plantar alguma coisa que não morda.` : [`Cuidado com a pedra que respira: aquelas gárgulas só acordam quando você passa.`, `Embaixo daqui fica a estufa. Três anjos guardam a grade do canil.`]) },
+  boticario: { sprite: `velho`, nome: `Boticário`, txt: (f) => (f(`parte:anel`) ? `Meu mestre morreu? Então o laboratório é meu. Que horror. Que maravilha.` : [`Não encoste no verde. Ele encosta de volta.`, `Os três lampiões de vidro destrancam a destilaria. A ordem está escrita na caveira.`]) },
+  barqueiro: { sprite: `chapeu`, nome: `Barqueiro`, txt: (f) => (f(`tem:escama`) ? `Já respira lá embaixo? Então não precisa de mim. Siga a correnteza até a Náiade.` : `Quem boia vai para onde a água quer. Quem mergulha escolhe.`) },
 };
 // Cor de cada ala: tijolo, fundo e nome no mapa.
-const COR = { 1: 0x9a8f9c, 2: 0x8f86a8, 3: 0xa88a6c, 4: 0x7f93b8, 5: 0x86936c, 6: 0xb0606a };
+const COR = { 1: 0x9a8f9c, 2: 0x8f86a8, 3: 0xa88a6c, 4: 0x7f93b8, 5: 0x86936c, 6: 0xb0606a, 7: 0x4a9aa8, 8: 0x7a9a78, 9: 0x8ab05a, 10: 0x7a78c0 };
+// Líquido do fundo dos fossos: sangue, ou ácido no laboratório.
+const LIQUIDO = { 9: [`#8af05a`, `#2f7a1c`, `#123a0c`, 0x8af05a] },
+  SANGUE = [`#e8404a`, `#8a1420`, `#3a0610`, 0xff3a3a];
 
 export function criaCastelo(G, base) {
   const { AvSim, AvCena } = base,
@@ -118,11 +164,25 @@ export function criaCastelo(G, base) {
     comeca() {
       ((this.mortos ??= {}), (this.raioMundo = 4000), setMask(null));
       if (this.sala) return this.entra(this.sala.id, this.corpo);
+      // quem já tinha chegado ao Conde antes das cinco partes existirem encontra a porta aberta
+      this.flag(`viu:conde`) && !this.flag(`coisa:partes`) && !NPARTE.some((k) => this.flag(`parte:${k}`)) && this.marca(`porta:partes`);
       this.voltaAoPonto();
       if (!this.flag(`intro`)) (this.marca(`intro`), this.diz(`Castelo Carmesim`, [`O castelo sobe da terra uma vez por século. Quando o relógio dele parar de bater, a cidade é a próxima sala.`, TOQUE ? `Pular, Deslizar e Atacar ficam à direita. Segure Pular para ir mais alto.` : `Espaço pula, Shift desliza, J ou clique ataca. Segurar W mira para cima; S no ar golpeia para baixo e quica.`]));
     }
     get area() {
       return this.sala?.area ?? 1;
+    }
+    recalc() {
+      super.recalc();
+      let f = this.s?.flags,
+        m = this.mods;
+      if (!f) return;
+      f[`parte:presa`] && (m.damageMult *= 1.05);
+      f[`parte:garra`] && (m.cooldownMult /= 1.05);
+      f[`parte:olho`] && (m.critChance = (m.critChance ?? 0) + 0.05);
+      f[`parte:anel`] && (m.habCd *= 0.92);
+      f[`parte:coracao`] && (m.maxHpBonus += Math.round(this.baseMaxHp * 0.08));
+      this.s.dom.trevo && (m.luck *= 1.2);
     }
     get lugar() {
       return `castelo`;
@@ -144,7 +204,7 @@ export function criaCastelo(G, base) {
         p = this.player,
         c = this.corpo;
       this.limpaCampo();
-      ((this.carga = null), (this.esmaga = 0));
+      ((this.carga = null), (this.esmaga = 0), (this.cheia = 0), (this.corrente = null), (this.treino = null), (this.seq = {}));
       ((this.sala = t), (this.tempoSala = 0), (this.lutando = !1), (this.s.visto[id] = 1));
       this.montaCoisas();
       this.refazGrade();
@@ -165,6 +225,11 @@ export function criaCastelo(G, base) {
         if (d.k === `bau`) ((o.flag = `bau:${d.id}`), (o.aberto = !!f[o.flag]));
         if (d.k === `falsa`) ((o.flag = `fim:${d.id}`), (o.h ??= 4));
         if (d.k === `dom` && f[`tem:${d.dom}`]) continue;
+        if (d.k === `coisa` && f[`coisa:${d.coisa}`]) continue;
+        d.k === `lustre` && (o.y -= d.alto * TILE);
+        d.k === `anjo` && (o.olhando = f[`vira:${d.id}`] ? -d.ini : d.ini);
+        d.k === `lume` && (o.aceso = !!f[`alav:${d.grupo}`]);
+        d.k === `ossos` && (o.vazio = this.s.ossos?.[d.id] > this.s.tempo);
         if (o.flag && d.k !== `bau` && d.k !== `alavanca` && f[this.flagDe(o)]) continue;
         d.k === `alavanca` && (o.lig = !!f[this.flagDe(o)]);
         this.coisas.push(o);
@@ -177,7 +242,9 @@ export function criaCastelo(G, base) {
     refazGrade() {
       let vivos = new Set(this.coisas.map((o) => o.id)),
         some = new Set(this.coisas.filter((o) => o.some).map((o) => o.id));
-      this.grade = montaGrade(this.sala, (o) => vivos.has(o.id) && !some.has(o.id));
+      let ligada = (a) => !a.flag || !!(a.flag === `cheia` ? this.cheia > 0 : this.flag(a.flag)) !== !!a.seca;
+      this.grade = montaGrade(this.sala, (o) => vivos.has(o.id) && !some.has(o.id), ligada);
+      this.kAgua = `${this.sala.id}|${this.sala.aguas.map((a) => +ligada(a)).join(``)}`;
       // durante a luta de chefe as passagens ficam fechadas
       if (this.lutando)
         for (let e of this.sala.saidas) {
@@ -193,26 +260,63 @@ export function criaCastelo(G, base) {
       if (c) return void (this.flag(`premio:${c.chefe}`) || this.poePremio(CHEFES[c.chefe === `conde` ? `fera` : c.chefe], t.W / 2));
       if (this.prova?.[0] === t.id) {
         // no lugar do monstro que anda mais perto do meio da sala: chão que se alcança
-        let d = t.mons.filter((d) => !VOA.has(d.tipo)).sort((a, b) => Math.abs((a.c + 0.5) * TILE - t.W / 2) - Math.abs((b.c + 0.5) * TILE - t.W / 2))[0],
-          q = this.poeGuardiao(this.prova[1], `soldier`, d ? (d.c + 0.5) * TILE : t.W / 2, d ? (d.l + 1) * TILE - 0.01 : this.chaoEm(t.W / 2, TILE * 2) - 0.01, { skin: this.prova[3] ?? corpoDe(`soldier`, t) });
-        q && this.preparaCorpo(q);
+        let d = t.mons.filter((d) => !BICHOS_CASTELO[d.tipo].voa).sort((a, b) => Math.abs((a.c + 0.5) * TILE - t.W / 2) - Math.abs((b.c + 0.5) * TILE - t.W / 2))[0],
+          q = this.poeGuardiao(this.prova[1], `soldier`, d ? (d.c + 0.5) * TILE : t.W / 2, d ? (d.l + 1) * TILE - 0.01 : this.chaoEm(t.W / 2, TILE * 2) - 0.01, { skin: this.prova[3] ?? `ogro` });
+        q && this.preparaCorpo(q, this.prova[3] ? null : `ogro`);
       }
       let m = this.mortos[t.id];
       if (m !== undefined && this.s.tempo - m < 60) return;
-      for (let d of t.mons) {
-        let q = this.poe(d.tipo, (d.c + 0.5) * TILE, (d.l + 1) * TILE - (VOA.has(d.tipo) ? 14 : 0.01), { ...(d.forte ? { hp: 6, dano: 1.35, vel: 1.15 } : {}), skin: corpoDe(d.tipo, t) });
-        if (!q) continue;
-        this.preparaCorpo(q);
-        d.forte && ((q.forte = !0), (q.elite = `blindado`));
-      }
+      for (let d of t.mons) this.poeBicho(d.tipo, (d.c + 0.5) * TILE, (d.l + 1) * TILE - (BICHOS_CASTELO[d.tipo].voa ? 14 : 0.01), d.forte);
     }
-    preparaCorpo(m) {
-      ((m.voa = VOA.has(m.archetype)), (m.meia = Math.min(14, m.radius)), (m.alto = m.voa ? 24 : 40), (m.vy = 0), (m.okX = m.x), (m.okY = m.y), (m.dorme = !0), (m.rumo = this.rng.next() < 0.5 ? -1 : 1), (m.chao = !1));
+    poeBicho(nome, x, y, forte = !1, extra = {}) {
+      let b = BICHOS_CASTELO[nome],
+        q = this.poe(b.base, x, y, { skin: b.skin, tinta: b.tinta, hp: (b.hp ?? 1) * (forte ? 6 : 1) * (extra.hp ?? 1), dano: (forte ? 1.35 : 1) * (extra.dano ?? 1), vel: (b.vel ?? 1) * (forte ? 1.15 : 1) });
+      if (!q) return null;
+      this.preparaCorpo(q, nome);
+      forte && ((q.forte = !0), (q.elite = `blindado`));
+      return q;
+    }
+    preparaCorpo(m, nome = null) {
+      let b = BICHOS_CASTELO[nome];
+      ((m.bicho = nome), (m.voa = b ? !!b.voa : m.archetype === `bat` || m.archetype === `flyingeye`), (m.meia = Math.min(14, m.radius)), (m.alto = m.voa ? 24 : 40), (m.vy = 0), (m.okX = m.x), (m.okY = m.y), (m.dorme = !0), (m.rumo = this.rng.next() < 0.5 ? -1 : 1), (m.chao = !1));
+      ((m.prep = m.agindo = m.vx = 0), (m.furia = !1), (m.pod = b ? b.cd * (0.35 + 0.5 * this.rng.next()) : 0), (m.escala = b?.esc ?? null), (m.pedra = !!b?.estatua));
+      m.pedra && (m.face = m.rumo);
+    }
+    // Poder de cada monstro: espera a recarga, avisa e age. Ver castelo-poderes.js.
+    tickPoder(m, e) {
+      let b = BICHOS_CASTELO[m.bicho],
+        p = this.player,
+        dx = p.x - m.x;
+      if (m.pedra) {
+        if (Math.abs(dx) < 150 && Math.abs(p.y - m.y) < 90) ((m.pedra = !1), (m.dorme = !1), (m.pod = 0.5), this.addEffect({ kind: `burst`, x: m.x, y: m.y - 30, radius: 60, life: 0.4, color: 0xb8bccc }), this.push({ type: `shake`, power: 0.004 }));
+        return;
+      }
+      if (m.frozen > 0) return void ((m.prep = m.agindo = m.vx = 0), (m.pose = null));
+      b.sempre?.(this, m, e);
+      if (m.agindo > 0) {
+        ((m.agindo -= e), b.segue?.(this, m, e));
+        m.agindo <= 0 && ((m.vx = 0), (m.pose = null), (m.face = null));
+        return;
+      }
+      if (m.prep > 0) {
+        ((m.prep -= e), b.durante?.(this, m));
+        if (m.prep <= 0) ((m.agindo = b.acao), (m.pose = b.poseAcao ?? b.pose ?? null), b.faz(this, m));
+        return;
+      }
+      if (m.dorme || (m.pod -= e) > 0 || m.windup > 0 || this.buffs.timeStop > 0) return;
+      let d = Math.abs(dx);
+      if (d < b.alc[0] || d > b.alc[1] || Math.abs(p.y - m.y) > (b.voa ? 260 : 130)) return;
+      ((m.pod = b.cd * (0.8 + 0.4 * this.rng.next())), (m.prep = b.prep), (m.face = dx < 0 ? -1 : 1), (m.pose = b.pose ?? null));
+      b.avisa?.(this, m);
+    }
+    // Vale para tiro e passo: a célula barra?
+    duro(x, y) {
+      return celula(this.grade, x, y) === 1;
     }
     chamaChefe(k, x, y) {
       let d = CHEFES[k],
-        b = this.poeChefe({ ...d, servo: `bat` }, x, y);
-      ((b.minionTipo = `bat`), (b.d = d), (b.voa = !!d.voa), (b.meia = 24), (b.alto = 74), (b.vx = b.vy = 0), (b.okX = x), (b.okY = y));
+        b = this.poeChefe({ ...d, servo: `corvo` }, x, y);
+      ((b.d = d), (b.corte = b.fase = 0), (b.voa = !!d.voa), (b.meia = 24), (b.alto = 74), (b.vx = b.vy = 0), (b.okX = x), (b.okY = y));
       ((this.lutando = !0), this.refazGrade());
       return b;
     }
@@ -220,6 +324,12 @@ export function criaCastelo(G, base) {
       let d = b.d,
         k = 1 + 0.5 * (this.s.ciclo - 1);
       for (let m of this.enemies) m.active && !m.isBoss && m.horde && ((m.active = !1), this.aliveEnemies--);
+      ((this.cheia = 0), (this.corrente = null), (this.zonas = this.zonas.filter((z) => z.amigo)));
+      if (this.treino) {
+        // revanche do espelho: só moedas e o gosto
+        ((this.treino = null), (this.lutando = !1), this.refazGrade(), this.reward(b.x, b.y, `coin`, Math.round(d.moedas * 0.35 * k)), this.push({ type: `notice`, text: `O espelho racha\nA lembrança se desfaz` }), this.guarda());
+        return;
+      }
       if (d.id === `conde`)
         return this.diz(`Conde Carmesim`, [`"Bonito. Agora sem as boas maneiras."`], { fim: () => ((b = this.chamaChefe(`fera`, b.x, b.y)), (this.player.invuln = 1.5), this.solta(`vida`, b.x, b.y), this.solta(`vida`, b.x, b.y)) });
       this.marca(`chefe-caiu:${d.id === `fera` ? `conde` : d.id}`);
@@ -235,8 +345,11 @@ export function criaCastelo(G, base) {
     }
     spawnMinion(boss) {
       if (this.enemies.reduce((n, m) => n + (m.active && m.horde ? 1 : 0), 0) >= 3) return;
-      let m = this.poe(`bat`, Math.max(60, Math.min(this.sala.W - 60, boss.x + (this.rng.next() - 0.5) * 220)), 150 + this.rng.next() * 80, { hp: 0.6, dano: 0.7 });
-      m && (this.preparaCorpo(m), (m.horde = !0), (m.dorme = !1));
+      let tipo = boss.d?.servo ?? `corvo`,
+        voa = !!BICHOS_CASTELO[tipo].voa,
+        x = Math.max(60, Math.min(this.sala.W - 60, boss.x + (this.rng.next() - 0.5) * 320)),
+        m = this.poeBicho(tipo, x, voa ? 150 + this.rng.next() * 80 : 14 * TILE - 0.01, !1, { hp: 0.6, dano: 0.7 });
+      m && ((m.horde = !0), (m.dorme = !1));
     }
     // ===== Herói =====
     fit(o) {
@@ -278,12 +391,20 @@ export function criaCastelo(G, base) {
           em && c.chao && (empurra(c, q.x - m.x, 0, this.grade), (c.y = q.y));
           ((m.x = q.x), (m.y = q.y));
         }
-        let r = passoHeroi(c, { x, pula: !!t.pula || c.quique, pulou: !!t.pulou && i === 0, desce: baixo, dash: !1 }, dt, this.grade, { asas: this.flag(`tem:asas`), nevoa: this.flag(`tem:nevoa`) }, this.moveis, vel);
+        let r = passoHeroi(c, { x, pula: !!t.pula || c.quique, pulou: !!t.pulou && i === 0, desce: baixo, dash: !1 }, dt, this.grade, { asas: this.flag(`tem:asas`), nevoa: this.flag(`tem:nevoa`), escama: this.flag(`tem:escama`) }, this.moveis, vel);
+        r.pulou === 3 && this.addEffect({ kind: `burst`, x: c.x, y: c.y + 6, radius: 20, life: 0.3, color: 0x9fe8ff });
+        c.nada && this.corrente && empurra(c, this.corrente.v * dt, 0, this.grade);
         r.pulou === 2 && this.addEffect({ kind: `burst`, x: c.x, y: c.y + 8, radius: 26, life: 0.25, color: 0xcfe8ff });
         p.kbX && empurra(c, p.kbX * dt * 0.7, 0, this.grade);
       }
+      if (!!c.nada !== !!c.nadava) {
+        c.nadava = c.nada;
+        this.push({ type: `av-agua` });
+        this.addEffect({ kind: `burst`, x: c.x, y: tona(this.grade, c.x, c.nada ? c.y - 22 : c.y) + 6 || c.y, radius: 34, life: 0.35, color: 0xbfefff });
+      }
       p.kbX *= Math.exp(-9 * e);
       p.kbY = 0;
+      this.s.dom.fada && p.hp < this.maxHp && p.invuln <= 0 && this.healPlayer(this.maxHp * 0.006 * e);
       p.dashTimer = c.desliza > 0 ? c.desliza : 0;
       ((p.x = c.x), (p.y = c.y), (p.facingX = c.olha), (p.facingY = 0));
       if (t.moveY < -0.5) ((p.facingY = -1), (p.facingX = x));
@@ -354,6 +475,7 @@ export function criaCastelo(G, base) {
     killEnemy(m) {
       super.killEnemy(m);
       m.marca > this.elapsed && (this.cds.marca = 0);
+      if (m.bicho) ((this.s.bichos ??= {}), (this.s.bichos[m.bicho] = (this.s.bichos[m.bicho] ?? 0) + 1), BICHOS_CASTELO[m.bicho].cai?.(this, m), (m.alfa = null));
       this.s.dom.morcegos && this.rng.next() < 0.4 && this.nearestEnemy(m.x, m.y, 420) && this.tiroAliado(m, this.rng.next() * 6.28, 260, this.hitPower * 1.2, 11, 3, `morcego`, { homing: 5, alvo: null, cura: 0.02 });
     }
     // ===== Habilidades de classe =====
@@ -498,8 +620,13 @@ export function criaCastelo(G, base) {
     }
     damageEnemy(m, d, x, y, o) {
       this.golpeBaixo && m.y > this.player.y - 10 && this.quica();
+      if (m.pedra) return void (this.elapsed > (m.tinido ?? 0) && ((m.tinido = this.elapsed + 0.5), this.addEffect({ kind: `damage`, x: m.x, y: m.y - 60, life: 0.6, color: 0xc8ccd8, text: `Pedra` })));
       m.dorme = !1;
       m.marca > this.elapsed && (d *= 1.4);
+      // a sentinela apara o que vem de frente enquanto não ataca
+      if (m.bicho === `sentinela` && !(m.agindo > 0) && !(m.prep > 0) && !(m.frozen > 0) && this.rng.next() < 0.4 && !this.golpeBaixo) {
+        ((d *= 0.25), this.addEffect({ kind: `damage`, x: m.x, y: m.y - 70, life: 0.5, color: 0xaebcff, text: `Aparou` }));
+      }
       return super.damageEnemy(m, d, x, y, o);
     }
     corta() {
@@ -509,7 +636,8 @@ export function criaCastelo(G, base) {
         g = Math.atan2(p.facingY, p.facingX);
       for (let o of [...this.coisas]) {
         if (o.some || !this.quebravel(o)) continue;
-        let dx = o.x - p.x,
+        let larg = ((o.w ?? 1) - 1) * TILE,
+          dx = Math.max(o.x, Math.min(o.x + larg, p.x)) - p.x,
           dy = Math.max(o.y - (o.h ?? 1) * TILE + 16, Math.min(o.y - 16, p.y - 20)) - (p.y - 20),
           d = Math.hypot(dx, dy);
         if (d - 18 > r) continue;
@@ -518,10 +646,12 @@ export function criaCastelo(G, base) {
       }
     }
     quebravel(o) {
-      return o.k === `vela` || o.k === `falsa` || o.k === `alavanca`;
+      return (o.k === `lume` ? !o.aceso : o.k === `lustre` ? !o.queda : [`vela`, `falsa`, `alavanca`, `barril`, `caixote`].includes(o.k));
     }
     golpeia(o) {
       if (o.k === `alavanca`) return this.puxa(o);
+      if (o.k === `lume`) return this.acendeLume(o);
+      if (o.k === `lustre`) return void (o.queda = 1);
       this.golpeBaixo && this.quica();
       if (o.k === `falsa`) {
         o.dano = (o.dano ?? 0) + 1;
@@ -532,9 +662,10 @@ export function criaCastelo(G, base) {
         (this.refazGrade(), this.push({ type: `shake`, power: 0.008 }), this.push({ type: `notice`, text: `A parede era falsa` }), this.guarda());
         return;
       }
-      o.some = 25;
-      this.addEffect({ kind: `burst`, x: o.x, y: o.y - 20, radius: 28, life: 0.25, color: 0xffb060 });
-      let a = this.rng.next() / this.mods.luck;
+      let caixa = o.k !== `vela`;
+      o.some = caixa ? 1e9 : 25;
+      this.addEffect({ kind: `burst`, x: o.x, y: o.y - 20, radius: 28, life: 0.25, color: caixa ? 0xc89a6a : 0xffb060 });
+      let a = this.rng.next() / this.mods.luck / (caixa ? 1.6 : 1);
       if (a < 0.14) this.solta(`vida`, o.x, o.y - 16);
       else if (a < 0.62) this.solta(`carga`, o.x, o.y - 16);
       else if (a < 0.985) this.solta(`moeda`, o.x, o.y - 16, this.valorMoeda());
@@ -551,10 +682,15 @@ export function criaCastelo(G, base) {
       let y = n.y - 22;
       if (!n.hostile)
         for (let o of this.coisas)
-          if (!o.some && this.quebravel(o) && o.k !== `alavanca` && Math.abs(n.x - o.x) < 20 + n.radius && y < o.y + 6 && y > o.y - (o.h ?? 1) * TILE - 10) {
+          if (!o.some && this.quebravel(o) && o.k !== `alavanca` && n.x > o.x - 20 - n.radius && n.x < o.x + ((o.w ?? 1) - 1) * TILE + 20 + n.radius && y < o.y + 6 && y > o.y - (o.h ?? 1) * TILE - 10) {
             this.golpeia(o);
             return !n.fura;
           }
+      if (n.acido && [1, 2].includes(celula(this.grade, n.x, n.y))) {
+        this.addZona({ tipo: `profano`, x: n.x, y: Math.floor(n.y / TILE) * TILE, r: 46, t: 4.5, dano: n.damage * 0.6, cor: 0x8af05a });
+        return !0;
+      }
+      if (n.bolha && !molhado(this.grade, n.x, y)) return !0;
       if (n.passa) return n.y > this.sala.H + 40;
       let v = celula(this.grade, n.x, n.bento ? n.y : y);
       if (n.bento && (v === 1 || v === 2 || v === 3)) {
@@ -574,18 +710,25 @@ export function criaCastelo(G, base) {
         p = this.player,
         l = this.corpo.olha;
       if (!a || this.elapsed < (this.podeArma ?? 0)) return;
-      if (this.s.cargas < a.custo) return void this.push({ type: `notice`, text: `Faltam cargas: quebre os braseiros` });
+      if (this.s.cargas < a.custo) return void this.push({ type: `notice`, text: `Faltam cargas: quebre os lampiões` });
       ((this.s.cargas -= a.custo), (this.podeArma = this.elapsed + 0.32), (p.attackId = (p.attackId || 0) + 1));
       let d = this.hitPower,
         lado = l > 0 ? 0 : Math.PI;
       if (k === `faca`) this.tiroAliado(p, lado, 620, d * 1.4, 10, 0.9, `flecha`);
       else if (k === `machado`) this.tiroAliado(p, -Math.PI / 2 + l * 0.42, 620, d * 2.4, 20, 1.6, `lamina`, { fura: new Set(), peso: 1250, passa: !0 });
       else if (k === `bento`) this.tiroAliado({ x: p.x, y: p.y - 20 }, lado - l * 0.5, 330, d * 0.8, 8, 1.6, `frio`, { peso: 900, bento: !0 });
-      else this.tiroAliado(p, lado, 470, d * 1.7, 22, 1.5, `santo`, { fura: new Set(), volta: 0.95, passa: !0 });
+      else if (k === `biblia`) for (let i = 0; i < 3; i++) this.tiroAliado(p, 0, 1, d * 1.1, 18, 4, `santo`, { fura: new Set(), passa: !0, orbita: { g: (i * Math.PI * 2) / 3, t: 0, T: 4 } });
+      else if (k === `relogio`) {
+        this.buffs.timeStop = Math.max(this.buffs.timeStop, 3);
+        for (let m of this.enemies) m.active && !m.isBoss && this.stun(m, 3);
+        (this.addEffect({ kind: `quake`, x: p.x, y: p.y, radius: 420, r0: 0, shape: `circle`, life: 0.5, color: 0xffe08a }), this.push({ type: `notice`, text: `O tempo parou` }));
+      } else this.tiroAliado(p, lado, 470, d * 1.7, 22, 1.5, `santo`, { fura: new Set(), volta: 0.95, passa: !0 });
     }
     // ===== Inimigos =====
     moveEnemy(m, dx, dy, r) {
       let p = this.player;
+      if (m.pedra || m.prep > 0 || m.agindo > 0) return;
+      molhado(this.grade, m.x, m.y - 16) && !BICHOS_CASTELO[m.bicho]?.agua && (r *= 0.55);
       if (m.dorme) {
         if (Math.abs(m.x - p.x) < 330 && Math.abs(m.y - p.y) < 150) m.dorme = !1;
         else if (m.voa) return void (m.y += Math.sin(this.elapsed * 2 + m.x) * 0.4);
@@ -611,25 +754,35 @@ export function criaCastelo(G, base) {
       for (let m of this.enemies) {
         if (!m.active || m.isBoss) continue;
         m.okX === undefined && this.preparaCorpo(m);
-        let dx = m.x - m.okX,
+        m.bicho && this.tickPoder(m, e);
+        if (!m.active) continue;
+        m.vx && (m.x += m.vx * e * (m.chill > 0 ? 0.6 : 1));
+        let b = BICHOS_CASTELO[m.bicho],
+          dx = m.x - m.okX,
           dy = m.voa ? m.y - m.okY : 0;
         ((m.x = m.okX), (m.y = m.okY));
-        if (m.voa) empurra(m, Math.max(-30, Math.min(30, dx)), Math.max(-30, Math.min(30, dy)), this.grade, { desce: !0 });
+        if (b?.atravessa) ((m.x = Math.max(40, Math.min(this.sala.W - 40, m.x + dx))), (m.y = Math.max(90, Math.min(this.sala.H - 70, m.y + dy))));
+        else if (m.voa) {
+          empurra(m, Math.max(-30, Math.min(30, dx)), Math.max(-30, Math.min(30, dy)), this.grade, { desce: !0 });
+          // peixe fora d'água não: quem é da água fica nela
+          b?.agua && !molhado(this.grade, m.x, m.y - 26) && ((m.y = m.okY), molhado(this.grade, m.x, m.y - 26) ? 0 : (m.y += 90 * e));
+        }
         else {
-          m.vy = Math.min(560, m.vy + FIS.g * e);
+          m.vy = molhado(this.grade, m.x, m.y - 14) ? Math.min(110, m.vy + FIS.g * 0.4 * e) : Math.min(560, m.vy + FIS.g * e);
           let t = empurra(m, Math.max(-30, Math.min(30, dx)), m.vy * e, this.grade);
           ((m.bateu = !!t.lado), (m.chao = t.chao), (t.chao || t.teto) && (m.vy = 0));
           if (celula(this.grade, m.x, m.y + 2) === 3 || m.y > this.sala.H) ((m.semPremio = !0), this.killEnemy(m));
         }
         ((m.okX = m.x), (m.okY = m.y));
       }
-      for (let q of this.projectiles) q.active && q.peso && (q.vy += q.peso * e);
+      for (let q of this.projectiles) q.active && (q.peso && (q.vy += q.peso * e), q.freia && (q.vx += q.freia * e));
     }
     // ===== Chefes =====
     updateBoss(b, e) {
       let a = b.ai,
         p = this.player,
-        dt = e * (this.buffs.timeStop > 0 ? 0.25 : b.chill > 0 ? 0.7 : 1) * (a.enraged ? 1.25 : 1);
+        dt = e * (this.buffs.timeStop > 0 ? 0.25 : b.chill > 0 ? 0.7 : 1) * (a.enraged ? 1.25 : 1) * (a.pressa > 0 ? 1.2 : 1);
+      a.pressa > 0 && (a.pressa -= e);
       ((a.life += e), (a.touch = Math.max(0, a.touch - e)));
       a.life > 150 && !a.enraged && ((a.enraged = !0), this.push({ type: `boss-enrage`, name: b.bossName }));
       let ph = a.marcas.filter((k) => b.hp <= b.maxHp * k).length;
@@ -666,6 +819,8 @@ export function criaCastelo(G, base) {
       let r = empurra(b, b.vx * dt, b.vy * dt, this.grade, { desce: b.voa || b.vy < 0 || a.desce });
       ((b.bateu = r.lado), (b.x = Math.max(50, Math.min(this.sala.W - 50, b.x))));
       b.voa && (b.y = Math.max(140, Math.min(14 * TILE - 4, b.y)));
+      // arena com alçapão no chão: o chefe não cai por ele
+      !b.voa && b.y > 14 * TILE && ((b.y = 14 * TILE), (r.chao = !0));
       let caiu = r.chao && !b.chao;
       ((b.chao = r.chao), r.chao && !b.voa && (b.vy = 0));
       caiu && a.move === `salto` && a.state === `act` && this.pousa(b);
@@ -684,7 +839,7 @@ export function criaCastelo(G, base) {
           .filter(([k, v]) => v && k !== a.last),
         n = this.rng.next() * l.reduce((s, [, v]) => s + v, 0),
         k = l.find(([, v]) => (n -= v) <= 0)?.[0] ?? l[0][0];
-      ((a.last = a.move = k), (b.nomeGolpe = MOV[k].rot), (b.poseGolpe = [`investida`, `salto`, `mergulho`].includes(k) ? `attack` : `cast`));
+      ((a.last = a.move = k), (b.nomeGolpe = MOV[k].rot), (b.poseGolpe = MOV[k].pose ?? ([`investida`, `salto`, `mergulho`].includes(k) ? `attack` : `cast`)));
       this.estado(b, `tele`, MOV[k].tele * (1 - 0.1 * a.phase));
       ((a.move = k), this.avisa(b, k));
     }
@@ -692,6 +847,7 @@ export function criaCastelo(G, base) {
       let p = this.player,
         t = b.ai.t,
         chao = 14 * TILE;
+      if (MOV[k].avisa) return MOV[k].avisa(this, b, t);
       if (k === `investida`) this.addHazard(b, { shape: `line`, x: b.x, y: b.y - 14, ang: b.face > 0 ? 0 : Math.PI, len: 460, w: 26, t, dmg: 0 });
       else if (k === `mergulho`) {
         b.alvo = Math.atan2(p.y - 30 - b.y, p.x - b.x);
@@ -715,7 +871,8 @@ export function criaCastelo(G, base) {
         alvo = Math.atan2(p.y - b.y, p.x - b.x);
       this.estado(b, `act`, MOV[k].act);
       a.move = k;
-      k === `investida` || (b.face = p.x < b.x ? -1 : 1);
+      k === `investida` || MOV[k].avisa || (b.face = p.x < b.x ? -1 : 1);
+      if (MOV[k].golpe || MOV[k].atua) return void MOV[k].golpe?.(this, b);
       if (k === `investida`) b.vx = b.face * 610;
       else if (k === `mergulho`) ((b.vx = Math.cos(b.alvo) * 560), (b.vy = Math.sin(b.alvo) * 560));
       else if (k === `salto`) ((b.vy = -690), (b.vx = (b.cai - b.x) / 0.92), (b.chao = !1), (a.desce = !0));
@@ -740,7 +897,8 @@ export function criaCastelo(G, base) {
         p = this.player,
         passou = a.tMax - a.t,
         fim = a.t <= 0;
-      if (k === `investida`) (b.bateu && passou > 0.08 && ((fim = !0), this.push({ type: `shake`, power: 0.007 })), (b.vx = b.face * 610));
+      if (MOV[k].atua) fim = !!MOV[k].atua(this, b, dt, passou) || fim;
+      else if (k === `investida`) (b.bateu && passou > 0.08 && ((fim = !0), this.push({ type: `shake`, power: 0.007 })), (b.vx = b.face * 610));
       else if (k === `mergulho`) (b.y >= 14 * TILE - 8 && (b.vy = 0), b.bateu && (fim = !0));
       else if (k === `salto`) fim = fim || (b.chao && passou > 0.2);
       else if (k === `chuva` && passou >= a.shots * 0.13) (a.shots++, this.bola(b, Math.max(50, Math.min(this.sala.W - 50, p.x + (this.rng.next() - 0.5) * 460)), 96, Math.PI / 2, 250 + 40 * a.phase));
@@ -749,7 +907,7 @@ export function criaCastelo(G, base) {
         let alto = a.shots % 2 ? 52 : 0;
         (a.shots++, this.bola(b, b.x + b.face * 26, b.y - alto, b.face > 0 ? 0 : Math.PI, 290), this.bola(b, b.x + b.face * 26, b.y - alto - 22, b.face > 0 ? 0 : Math.PI, 290));
       }
-      [`investida`, `mergulho`, `salto`].includes(k) || b.voa || (b.vx *= 0.7);
+      [`investida`, `mergulho`, `salto`].includes(k) || MOV[k].corre || b.voa || (b.vx *= 0.7);
       fim && ((a.desce = !1), this.estado(b, `rec`, MOV[k].rec * (1 - 0.12 * a.phase)), b.voa || (b.vx *= 0.3));
     }
     pousa(b) {
@@ -763,8 +921,11 @@ export function criaCastelo(G, base) {
         c = this.corpo;
       this.tickCorpos(e);
       this.tickClasse(e);
+      if (this.cheia > 0 && (this.cheia -= e) <= 0) ((this.cheia = 0), this.refazGrade(), this.push({ type: `av-agua` }));
+      if (this.corrente && (this.corrente.t -= e) <= 0) this.corrente = null;
       for (let o of [...this.coisas]) {
-        if (o.k === `vela` && o.some && (o.some -= e) <= 0) o.some = 0;
+        if (o.k === `lustre` && o.queda) this.caiLustre(o, e);
+        else if (o.k === `vela` && o.some && (o.some -= e) <= 0) o.some = 0;
         else if (o.k === `fragil`) {
           let em = c.chao && Math.abs(c.y - (o.y - TILE)) < 6 && p.x > o.x - 24 && p.x < o.x + (o.w - 0.5) * TILE + 8;
           em && !o.treme && !o.some && (o.treme = 0.55);
@@ -797,11 +958,16 @@ export function criaCastelo(G, base) {
         case `santa`: return `Rezar`;
         case `letreiro`: return `Ler`;
         case `npc`: return `Conversar`;
-        case `alavanca`: return o.lig ? null : `Puxar`;
+        case `alavanca`: return o.lig ? null : `Acender`;
+        case `comporta`: return this.flag(o.flag) ? `Baixar a água` : `Subir a água`;
+        case `anjo`: return this.flag(`alav:${o.grupo}`) ? null : `Girar`;
+        case `ossos`: return o.vazio ? null : `Revirar`;
+        case `coisa`: return `Pegar`;
+        case `espelho`: return this.lutando || !this.flag(`premio:duplo`) ? null : `Encarar`;
         case `dom`: return `Pegar`;
         case `premio`: return `Pegar`;
         case `saida`: return `Voltar à cidade`;
-        case `porta`: return this.flag(`chefe:castelo`) ? `Destrancar` : `Trancada`;
+        case `porta`: return this.abrePorta(o) ? `Destrancar` : `Trancada`;
         case `grade`: return `Examinar`;
         case `trono`: return this.flag(`fim`) ? `Sentar` : null;
         default: return null;
@@ -821,6 +987,7 @@ export function criaCastelo(G, base) {
           this.diz(`Inscrição`, o.txt);
           break;
         case `npc`:
+          if (RECADOS[o.npc] && this.recado(o.npc)) return;
           if (FALAS[o.npc]) return this.diz(FALAS[o.npc].nome, FALAS[o.npc].txt((k) => this.flag(k)));
           this.flag(`bibliotecario`) ? this.push({ type: `av-lista`, qual: `loja` }) : (this.marca(`bibliotecario`), this.diz(`Bibliotecário`, [`Silêncio, por favor. Os livros mordem.`, `Vendo o que os leitores anteriores deixaram. Eles não vão voltar para buscar.`], { fim: () => this.push({ type: `av-lista`, qual: `loja` }) }));
           break;
@@ -839,7 +1006,7 @@ export function criaCastelo(G, base) {
           this.push({ type: `av-lista`, qual: `saida` });
           break;
         case `porta`:
-          if (!this.flag(`chefe:castelo`)) return this.diz(`Porta de sangue`, o.pede);
+          if (!this.abrePorta(o)) return this.diz(`Porta de sangue`, o.partes ? [o.pede, `Encaixadas: ${NPARTE.filter((k) => this.flag(`parte:${k}`)).length} de ${NPARTE.length}. ${NPARTE.filter((k) => !this.flag(`parte:${k}`)).map((k) => `${PARTES[k].nome}: ${SALAS[PARTES[k].sala].nome}`).join(`. `)}.`] : o.pede);
           (this.marca(this.flagDe(o)), this.coisas.splice(this.coisas.indexOf(o), 1), this.refazGrade(), this.push({ type: `shake`, power: 0.006 }), this.guarda());
           break;
         case `grade`:
@@ -847,13 +1014,105 @@ export function criaCastelo(G, base) {
           break;
         case `trono`:
           this.push({ type: `av-lista`, qual: `ciclo` });
+          break;
+        case `comporta`:
+          ((s.flags[o.flag] = this.flag(o.flag) ? 0 : 1), this.refazGrade(), this.push({ type: `shake`, power: 0.006 }), this.push({ type: `av-agua` }), this.push({ type: `notice`, text: this.flag(o.flag) ? `A água sobe na Cisterna` : `A água desce na Cisterna` }), this.guarda());
+          break;
+        case `anjo`:
+          this.giraAnjo(o);
+          break;
+        case `ossos`:
+          this.reviraOssos(o);
+          break;
+        case `coisa`: {
+          let d = COISAS[o.coisa];
+          (this.marca(`coisa:${o.coisa}`), this.coisas.splice(this.coisas.indexOf(o), 1), this.diz(`Achado`, d.txt, { achado: d.nome, ico: [`misc`, 2] }), this.guarda());
+          break;
+        }
+        case `espelho`:
+          this.push({ type: `av-lista`, qual: `espelho` });
       }
+    }
+    abrePorta(o) {
+      return o.partes ? NPARTE.every((k) => this.flag(`parte:${k}`)) : this.flag(`chefe:castelo`);
+    }
+    // Pedido do morador: entrega o prêmio quando dá. Devolve verdadeiro se falou por ele.
+    recado(k) {
+      let r = RECADOS[k],
+        f = (x) => this.flag(x);
+      if (f(`dado:${k}`) || !r.quer(f, r.n?.(this.s) ?? 0)) return !1;
+      this.marca(`dado:${k}`);
+      this.diz(FALAS[k].nome, r.obrigado, { fim: () => (this.da(r.da, FALAS[k].nome), this.guarda()) });
+      return !0;
+    }
+    missoes() {
+      let f = (x) => this.flag(x),
+        n = NPARTE.filter((k) => f(`parte:${k}`)).length;
+      return [
+        { nome: f(`fim`) ? `O Conde caiu` : `Parar o Conde`, txt: this.objetivo(), feita: f(`fim`), fim: `O relógio parou`, principal: !0, ico: [`glyph`, 8] },
+        { nome: `O corpo do Conde`, txt: NPARTE.filter((k) => !f(`parte:${k}`)).map((k) => `${PARTES[k].nome}: com ${PARTES[k].de}`).join(` · `), feita: n === NPARTE.length || f(`porta:partes`), fim: `As cinco partes abriram o trono`, n, de: NPARTE.length, principal: !0, ico: [`glyph`, 9] },
+        ...Object.entries(RECADOS)
+          .filter(([k]) => f(`dado:${k}`) || Object.values(SALAS).some((s) => this.s.visto[s.id] && s.objs.some((o) => o.npc === k)))
+          .map(([k, r]) => ({ nome: r.nome, txt: r.quer(f, r.n?.(this.s) ?? 0) ? `Volte e fale com ${FALAS[k].nome}` : r.txt, premio: r.premio, feita: f(`dado:${k}`), n: Math.min(r.de ?? 0, r.n?.(this.s) ?? 0), de: r.de })),
+      ];
+    }
+    abreGrade(flag, texto = `Uma grade subiu`) {
+      this.marca(`alav:${flag}`);
+      this.coisas = this.coisas.filter((q) => q.k !== `grade` || q.flag !== flag);
+      (this.refazGrade(), this.push({ type: `notice`, text: texto }), this.push({ type: `av-certo` }), this.push({ type: `shake`, power: 0.005 }), this.guarda());
+    }
+    // Lampiões que só abrem na ordem certa. Errou, apagam todos e o castelo responde.
+    acendeLume(o) {
+      let l = this.coisas.filter((q) => q.k === `lume` && q.grupo === o.grupo),
+        n = l.filter((q) => q.aceso).length;
+      this.addEffect({ kind: `burst`, x: o.x, y: o.y - 24, radius: 34, life: 0.3, color: o.n === n + 1 ? 0x9fe8ff : 0xff5a4a });
+      if (o.n !== n + 1) {
+        if (!n) return void this.push({ type: `av-negou`, i: `lume`, text: `Não é por este que começa` });
+        for (let q of l) q.aceso = !1;
+        this.push({ type: `av-negou`, i: `lume`, text: `Ordem errada: os lampiões se apagam` });
+        let b = { x: o.x, y: o.y - 40 },
+          g = Math.atan2(this.player.y - b.y, this.player.x - b.x);
+        for (let i = -1; i < 2; i++) {
+          let c = this.spawnProjectile(b.x, b.y, Math.cos(g + i * 0.4) * 170, Math.sin(g + i * 0.4) * 170, 9 * this.escala.dano, 8, 2.4, !0, 0xff6a4a);
+          c && (c.passa = !0);
+        }
+        return;
+      }
+      o.aceso = !0;
+      n + 1 === l.length ? this.abreGrade(o.grupo) : this.push({ type: `av-certo` });
+    }
+    giraAnjo(o) {
+      ((o.olhando *= -1), (this.s.flags[`vira:${o.id}`] = o.olhando === o.ini ? 0 : 1));
+      this.addEffect({ kind: `burst`, x: o.x, y: o.y - 40, radius: 40, life: 0.3, color: 0xbfe0ff });
+      this.coisas.filter((q) => q.k === `anjo` && q.grupo === o.grupo).every((q) => q.olhando === q.olha) ? this.abreGrade(o.grupo, `Os anjos se entendem\nUma grade subiu`) : this.push({ type: `shake`, power: 0.003 });
+    }
+    // Ossos: às vezes moedas, às vezes o dono deles.
+    reviraOssos(o) {
+      ((o.vazio = !0), ((this.s.ossos ??= {})[o.id] = this.s.tempo + 240));
+      let a = this.rng.next();
+      if (a < 0.34) (this.poeBicho(`espectro`, o.x, o.y - 40).dorme = !1), this.push({ type: `notice`, text: `O dono dos ossos acordou` });
+      else if (a < 0.7) for (let i = 0; i < 4; i++) this.solta(`moeda`, o.x, o.y - 20, this.valorMoeda());
+      else if (a < 0.9) for (let i = 0; i < 3; i++) this.solta(`carga`, o.x, o.y - 20);
+      else this.grantDrop(this.dropTier(1.4), o.x, o.y);
+      this.addEffect({ kind: `burst`, x: o.x, y: o.y - 10, radius: 40, life: 0.3, color: 0xd8d0b8 });
+    }
+    // O lustre golpeado despenca em cima de quem estiver embaixo.
+    caiLustre(o, e) {
+      ((o.v = (o.v ?? 0) + 1300 * e), (o.y += o.v * e));
+      if (![1, 2].includes(celula(this.grade, o.x, o.y + 4))) return;
+      this.push({ type: `shake`, power: 0.007 });
+      this.addEffect({ kind: `quake`, x: o.x, y: o.y, radius: 90, r0: 0, shape: `circle`, life: 0.35, color: 0xffd08a });
+      for (let m of this.near(o.x, o.y, 84)) (this.stun(m, 1.2), this.damageEnemy(m, this.hitPower * 6, o.x, o.y - 10));
+      for (let i = 0; i < 3; i++) this.solta(`carga`, o.x, o.y - 20);
+      this.coisas.splice(this.coisas.indexOf(o), 1);
+    }
+    enche(t) {
+      ((this.cheia = t), this.refazGrade(), this.push({ type: `av-agua` }));
     }
     puxa(o) {
       if (o.lig) return;
       ((o.lig = !0), this.marca(this.flagDe(o)));
-      this.coisas = this.coisas.filter((q) => q.k !== `grade` || q.flag !== o.flag);
-      (this.refazGrade(), this.push({ type: `notice`, text: `Uma grade subiu em algum lugar` }), this.push({ type: `shake`, power: 0.005 }), this.guarda());
+      this.abreGrade(o.flag, `Uma grade subiu em algum lugar`);
     }
     depoisDoChefe(d) {
       let f = this.fala,
@@ -868,6 +1127,15 @@ export function criaCastelo(G, base) {
           });
     }
     daProprio(k, v, acha) {
+      if (k === `parte`) {
+        let q = PARTES[v],
+          antes = this.maxHp,
+          n = (this.marca(`parte:${v}`), this.recalc(), NPARTE.filter((x) => this.flag(`parte:${x}`)).length);
+        this.player.hp += Math.max(0, this.maxHp - antes);
+        acha(q.nome, `${q.txt} ${n < NPARTE.length ? `Faltam ${NPARTE.length - n} partes para a porta do trono.` : `As cinco estão juntas: a porta da Antecâmara vai reconhecê-las.`}`, q.ico);
+      }
+      if (k === `dom`) (this.marca(`tem:${v}`), acha(DONS[v].nome, DONS[v].txt, DONS[v].ico));
+      if (k === `pontos`) ((this.s.pontos += +v), acha(`${v} pontos de habilidade`, `Gaste com P.`, [`glyph`, 5]));
       if (k === `arma`) {
         let a = ARMAS[v];
         (this.marca(`arma:${v}`), (this.s.ferramenta = v), (this.s.cargas = Math.min(this.s.cargasMax, this.s.cargas + 10)));
@@ -880,11 +1148,14 @@ export function criaCastelo(G, base) {
     objetivo() {
       let f = (k) => this.flag(k);
       if (f(`fim`)) return this.s.ciclo > 1 || !f(`viu:conde`) ? `Explore o que ficou para trás` : `O castelo é seu. O trono oferece outra noite`;
-      if (!f(`chefe-caiu:armadura`)) return f(`alav:galeria`) ? `Vença a Armadura Viva, na Sala de Armas` : `Atravesse a galeria e levante a grade`;
+      if (!f(`chefe-caiu:armadura`)) return f(`alav:galeria`) ? `Vença o Carcereiro de Ferro, na Sala de Armas` : `Atravesse a galeria e levante a grade`;
       if (!f(`tem:asas`)) return `Entre no Relicário do Vento`;
       if (!f(`chefe-caiu:relogio`)) return f(`visto:torre`) || this.s.visto.torre ? `Suba a Torre do Relógio` : `Use o segundo pulo para subir do átrio até a biblioteca`;
       if (!f(`tem:nevoa`)) return `Alcance o Carrilhão Mudo`;
       if (!f(`chefe:castelo`)) return `Atravesse as grades azuis no fundo do poço e ache a cripta`;
+      let falta = f(`porta:partes`) ? null : NPARTE.find((k) => !f(`parte:${k}`));
+      if (falta === `coracao` && !f(`tem:escama`)) return `Desça pelo Ossuário às cisternas e vença a Rainha do Charco`;
+      if (falta) return `Reúna o corpo do Conde: ${PARTES[falta].nome}, em ${SALAS[PARTES[falta].sala].nome}`;
       return f(`porta:trono`) ? `Suba até o trono e pare o Conde` : `Abra a porta de sangue no Mirante da Lua`;
     }
     // Sala para onde a missão aponta; o mapa a marca em dourado.
@@ -896,6 +1167,8 @@ export function criaCastelo(G, base) {
       if (!f(`chefe-caiu:relogio`)) return this.s.visto.torre ? `mostrador` : this.s.visto.biblioteca ? `torre` : `biblioteca`;
       if (!f(`tem:nevoa`)) return `carrilhao`;
       if (!f(`chefe:castelo`)) return `cripta`;
+      let falta = f(`porta:partes`) ? null : NPARTE.find((k) => !f(`parte:${k}`));
+      if (falta) return falta === `coracao` && !f(`tem:escama`) ? `charco` : PARTES[falta].sala;
       return f(`porta:trono`) ? `trono` : `mirante`;
     }
     resumo() {
@@ -905,7 +1178,8 @@ export function criaCastelo(G, base) {
       return [
         [`Castelo`, `${Math.round((v / Object.keys(SALAS).length) * 100)}%`],
         [`Baús`, `${f.filter((k) => k.startsWith(`bau:`)).length}/${baus}`],
-        [`Chefes`, `${f.filter((k) => k.startsWith(`chefe-caiu:`)).length}/4`],
+        [`Chefes`, `${f.filter((k) => k.startsWith(`chefe-caiu:`)).length}/${Object.values(SALAS).filter((t) => t.objs.some((o) => o.k === `chefe`)).length}`],
+        [`Partes do Conde`, `${f.filter((k) => k.startsWith(`parte:`)).length}/${NPARTE.length}`],
         [`Fragmentos`, String(this.s.frag)],
         [`Quedas`, String(this.s.mortes)],
       ];
@@ -915,7 +1189,7 @@ export function criaCastelo(G, base) {
     }
     recomeca() {
       let s = this.s,
-        fica = Object.keys(s.flags).filter((k) => /^(tem:|arma:|intro|bibliotecario|santa:|viu:)/.test(k));
+        fica = Object.keys(s.flags).filter((k) => /^(tem:|arma:|intro|bibliotecario|santa:|viu:|coisa:|dado:|mare)/.test(k));
       s.ciclo++;
       s.flags = Object.fromEntries(fica.map((k) => [k, 1]));
       for (let t of Object.values(SALAS)) for (let o of t.objs) o.k === `bau` && /^(frag|frasco|cargas|bolsa|arma)/.test(o.tem) && (s.flags[`bau:${o.id}`] = 1);
@@ -941,10 +1215,12 @@ export function criaCastelo(G, base) {
     ajuda: `A e D andam · Espaço pula · S + Espaço desce · Shift desliza · J ou clique ataca (W mira para cima, S no ar golpeia para baixo) · Q, R e X habilidades · K arma secundária · T troca · C frasco · M mapa · P habilidades`,
     ajudaToque: `Arraste o direcional para andar e mirar. Pular segurado vai mais alto; para baixo e Pular desce da plataforma.`,
     bolsa: (s) => [
-      [`cargas`, [`cel`, 98], `Cargas das armas secundárias: caem dos braseiros`, () => (NARM.some((a) => s.flag(`arma:${a}`)) ? `${s.s.cargas}/${s.s.cargasMax}` : null)],
+      [`cargas`, [`cel`, 98], `Cargas das armas secundárias: caem dos lampiões`, () => (NARM.some((a) => s.flag(`arma:${a}`)) ? `${s.s.cargas}/${s.s.cargasMax}` : null)],
       ...NARM.map((a) => [a, ARMAS[a].ico[0] === `icones` ? [`av`, `reliquia0`] : ARMAS[a].ico, `${ARMAS[a].nome}: ${ARMAS[a].txt} Custa ${ARMAS[a].custo}.`, () => (s.flag(`arma:${a}`) ? `` : null)]),
       [`asas`, DONS.asas.ico, `Botas do Vento: segundo pulo`, () => (s.flag(`tem:asas`) ? `` : null)],
       [`nevoa`, DONS.nevoa.ico, `Manto de Névoa: o deslize atravessa grades azuis`, () => (s.flag(`tem:nevoa`) ? `` : null)],
+      [`escama`, DONS.escama.ico, `Escama da Rainha: mergulha com S e nada com Pular`, () => (s.flag(`tem:escama`) ? `` : null)],
+      ...NPARTE.map((k) => [`parte-${k}`, PARTES[k].ico, `${PARTES[k].nome}: ${PARTES[k].txt}`, () => (s.flag(`parte:${k}`) ? `` : null)]),
       [`chavechefe`, [`av`, `chavechefe`], `Chave de Sangue`, () => (s.flag(`chefe:castelo`) ? `` : null)],
     ],
     // Mapa de células, como nos castelos antigos.
@@ -953,12 +1229,12 @@ export function criaCastelo(G, base) {
         h = 3 * px,
         g = cv.getContext(`2d`),
         l = Object.values(SALAS);
-      ((cv.width = 8 * w + px), (cv.height = 6 * h + px));
+      ((cv.width = Math.max(...l.map((s) => s.x + s.w)) * w + px), (cv.height = Math.max(...l.map((s) => s.y + s.h)) * h + px));
       for (let s of l) {
         if (!sim.s.visto[s.id]) continue;
         let x = s.x * w + px,
           y = s.y * h + px,
-          c = COR[s.area];
+          c = COR[alaCor(s)];
         ((g.fillStyle = hex(mixHex(c, 0x201830, 0.35))), g.fillRect(x, y, s.w * w - px, s.h * h - px));
         g.fillStyle = hex(mixHex(c, 0xffffff, 0.4));
         for (let e of s.saidas) {
@@ -1042,8 +1318,8 @@ export function criaCastelo(G, base) {
         g = tex.getContext(),
         img = (k) => this.textures.get(k).getSourceImage(),
         lad = img(`av-gotico`),
-        are = img(`arenas`),
         ala = this.alaDe(s) * 32,
+        liq = LIQUIDO[alaCor(s)] ?? SANGUE,
         v = (c, l) => (l < 0 || l >= s.lins || c < 0 || c >= s.cols ? 1 : s.g[l][c]),
         // quantos blocos sólidos há até o ar naquela direção (0 a 2)
         ate = (c, l, dc, dl) => (v(c + dc, l + dl) !== 1 ? 0 : v(c + 2 * dc, l + 2 * dl) !== 1 ? 1 : 2),
@@ -1071,9 +1347,8 @@ export function criaCastelo(G, base) {
               z = v(c + 1, l) !== 2 && v(c + 1, l) !== 1;
             a ? poe(5, 0, 1, c, l) : z ? poe(5, 1, 1, c, l) : poe(5, c & 1, 0, c, l);
           } else if (k === 3) {
-            // o fundo dos fossos é o ladrilho de lava da Fornalha
-            g.drawImage(are, 12 * 32 + (c % 2) * 16, 7 * 32 + 8, 16, 16, x, y, 16, 16);
-            ((g.fillStyle = `rgba(150,10,30,.35)`), g.fillRect(x, y, 16, 16));
+            for (let i = 0; i < 4; i++) ((g.fillStyle = i < 2 ? liq[1] : liq[2]), g.fillRect(x, y + i * 4, 16, 4));
+            ((g.fillStyle = liq[0]), g.fillRect(x, y, 16, 1), g.fillRect(x + ((c * 7) % 11), y + 2, 4, 1), g.fillRect(x + ((c * 5) % 9), y + 5, 3, 1));
           }
         }
       tex.refresh();
@@ -1091,7 +1366,7 @@ export function criaCastelo(G, base) {
       this.gente = sim.coisas
         .filter((o) => o.k === `npc`)
         .map((o) => {
-          let id = o.npc === `bibliotecario` ? `velho` : o.npc,
+          let id = o.npc === `bibliotecario` ? `velho` : (FALAS[o.npc]?.sprite ?? o.npc),
             n = G.GENTE[id],
             b = this.add.sprite(o.x, o.y, `av-g-${id}`, 0).setOrigin(0.5, n.pe / n.fh).setScale(PIXEL).setFlipX(!!o.vira).setDepth(o.y);
           (b.play(`gente-${id}`, !0), this.worldLayer.add(b));
@@ -1100,8 +1375,8 @@ export function criaCastelo(G, base) {
     }
     // Fundo da sala, só com as camadas de tools/gerar_gotico.py. As peças vêm sobre preto e entram por `lighten`.
     pintaFundo(g, s, W, H, img) {
-      let tema = FUNDO_SALA[s.id] ?? FUNDO[s.area],
-        tom = COR[s.area],
+      let tema = s.fundo ?? FUNDO_SALA[s.id] ?? FUNDO[s.area],
+        tom = COR[alaCor(s)],
         sorte = ((s.x * 7 + s.y * 13) % 5) / 5,
         faz = (modo, cor, alfa = 1) => ((g.globalCompositeOperation = modo), (g.globalAlpha = alfa), (g.fillStyle = cor), g.fillRect(0, 0, W, H), (g.globalCompositeOperation = `source-over`), (g.globalAlpha = 1)),
         lado = (k, y, x0 = 0, sy = 0) => {
@@ -1109,6 +1384,8 @@ export function criaCastelo(G, base) {
           for (let x = x0; x < W; x += m.width) g.drawImage(m, 0, sy, m.width, m.height - sy, x, y, m.width, m.height - sy);
         };
       faz(`source-over`, `#050407`);
+      // peça solta de moveis.png, com os pés em (x, y)
+      let mov = (k, x, y, luz = 0.55) => ((g.globalAlpha = luz), g.drawImage(img(`av-moveis`), MOVEL[k] * 136, 0, 136, 112, x - 68, y - 112, 136, 112), (g.globalAlpha = 1));
       if (tema === `nobre`) {
         let m = img(`av-f-nobre`),
           // colunatas de 80 ou 160 de largura: escadaria, janela, gárgula e parede quebrada
@@ -1138,6 +1415,16 @@ export function criaCastelo(G, base) {
             ((g.fillStyle = `rgba(20,8,30,.35)`), g.fillRect(x + 303, j * 256 + 112, 55, 81), (g.globalCompositeOperation = `source-over`));
           }
         (faz(`color`, hex(tom), 0.35), faz(`lighten`, hex(mixHex(tom, 0x0a0812, 0.84))));
+      } else if (tema === `agua`) {
+        // cisternas: a gruta tingida, com arcos e colunas afogadas
+        for (let y = 0; y < H; y += 256) (lado(`av-f-cristais`, y), lado(`av-f-gruta`, y, -Math.floor(sorte * 5) * 90));
+        faz(`color-dodge`, `#444444`);
+        for (let j = 1; j <= s.h; j++) for (let x = 60 + sorte * 90, i = Math.floor(sorte * 9) + j; x < W; x += 150, i++) mov([`arco`, `caveiras`, `portao`, `anjo`][i % 4], x, j * 256 - 32, 0.4);
+        (faz(`color`, `#2f7f96`, 0.62), faz(`multiply`, `#b8d0dc`));
+      } else if (tema === `jardim` || tema === `estufa`) {
+        (lado(`av-f-ceu`, -30), lado(`av-f-cidade`, -40, tema === `estufa` ? -170 : -60), tema === `jardim` && lado(`av-f-vila`, 48, -Math.floor(sorte * 90)));
+        faz(`multiply`, tema === `estufa` ? `#6a8a78` : `#7f8ab8`);
+        for (let x = 40 + sorte * 60, i = Math.floor(sorte * 7); x < W; x += 96, i++) mov(tema === `estufa` ? [`janela`, `arco`, `janela`, `caveiras`][i % 4] : [`poste`, `caixote`, `poste`, `anjo`, `poste`, `carroca`][i % 6], x, 224, tema === `estufa` ? 0.8 : 0.9);
       } else if (tema === `gruta` || tema === `ouro`) {
         (lado(`av-f-cristais`, 0), lado(`av-f-gruta`, 0, -Math.floor(sorte * 5) * 90));
         faz(`color-dodge`, `#3c3c3c`);
@@ -1148,6 +1435,7 @@ export function criaCastelo(G, base) {
       else {
         (lado(`av-f-ceu`, -30), lado(`av-f-cidade`, -40, tema === `noite` ? -150 : -20));
         faz(`multiply`, tema === `noite` ? `#5a64a8` : `#b8a0a8`);
+        if (tema === `noite`) for (let x = 50 + sorte * 80; x < W; x += 170) mov(`poste`, x, 224, 0.85);
         if (tema === `tarde`) {
           let o = img(`av-g-objetos`);
           for (let [sx, w, h, x] of [[190, 35, 108, 168], [190, 35, 108, 380], [0, 93, 75, 280], [93, 73, 68, 205]]) g.drawImage(o, sx, 108 - h, w, h, x, 224 - h, w, h);
@@ -1165,7 +1453,7 @@ export function criaCastelo(G, base) {
     // Só há passo com os pés no chão.
     piso() {
       let { sala, corpo } = this.sim;
-      return !sala || !corpo?.chao || corpo.desliza > 0 ? null : `pedra`;
+      return !sala || !corpo?.chao || corpo.desliza > 0 ? null : corpo.nada || molhado(this.sim.grade, corpo.x, corpo.y - 8) ? `agua` : `pedra`;
     }
     updateCamera() {
       let q = this.alvoCam();
@@ -1192,7 +1480,67 @@ export function criaCastelo(G, base) {
     }
     // Linha da ala em ladrilhos.png, contada de zero.
     alaDe(s) {
-      return (ALA[s.id] ?? s.area) - 1;
+      return (ALA[s.id] ?? TIJOLO[s.ala] ?? s.ala ?? s.area) - 1;
+    }
+    // Objeto de moveis.png com os pés em (x, y).
+    mov(k, x, y, depth, o = {}) {
+      return this.ob(MOVEL[k], x, y, depth, { folha: `av-moveis`, ...o });
+    }
+    // A água passa na frente de tudo, numa textura só, refeita quando a comporta mexe. As ondas e bolhas são riscos soltos por cima.
+    montaAgua() {
+      let sim = this.sim,
+        s = sim.sala,
+        a = sim.grade.agua,
+        velho = this.agua;
+      ((this.kAgua = sim.kAgua), (this.agua = null), (this.tonas = []));
+      if (velho) {
+        let k = velho.texture.key;
+        (velho.destroy(), this.textures.remove(k));
+      }
+      if (!a) return;
+      let key = `avs-agua-${(this.nAgua = (this.nAgua ?? 0) + 1)}`,
+        tex = this.textures.createCanvas(key, s.cols * 4, s.lins * 4),
+        g = tex.getContext();
+      for (let c = 0; c < s.cols; c++)
+        for (let l = 0, fundo = 0; l < s.lins; l++) {
+          let r = a[l][c];
+          if (!r) {
+            fundo = 0;
+            continue;
+          }
+          fundo || sim.grade[l - 1]?.[c] || this.tonas.push([c, l, r.cor ?? 0xc8f4ff]);
+          let k = Math.min(1, fundo++ / 12),
+            [R, G, B] = r.cor ? [r.cor >> 16, (r.cor >> 8) & 255, r.cor & 255].map((v) => v * 0.7) : [40 - 26 * k, 132 - 70 * k, 172 - 62 * k];
+          ((g.fillStyle = `rgba(${R | 0},${G | 0},${B | 0},${0.36 + 0.2 * k})`), g.fillRect(c * 4, l * 4, 4, 4));
+        }
+      tex.refresh();
+      ((this.agua = this.add.image(0, 0, key).setOrigin(0).setScale(TILE / 4).setDepth(2.4e4)), this.worldLayer.add(this.agua));
+    }
+    desenhaAgua(now) {
+      let sim = this.sim,
+        n = 0,
+        risco = (x, y, w, h, cor, alpha) => {
+          let q = (this.riscos ??= [])[n] ?? (this.riscos[n] = this.add.rectangle(0, 0, 1, 1, 0xffffff).setOrigin(0.5));
+          (q.parentContainer || q.displayList === this.worldLayer || this.worldLayer.add(q), n++);
+          q.setVisible(!0).setPosition(x, y).setSize(w, h).setFillStyle(cor, alpha).setDepth(2.45e4);
+        };
+      this.kAgua === sim.kAgua || this.montaAgua();
+      if (this.agua) {
+        for (let [c, l, cor] of this.tonas) risco((c + 0.5) * TILE, l * TILE + 2 + Math.sin(now / 420 + c * 0.9) * 2.4, TILE + 1, 4, cor, 0.62 + 0.14 * Math.sin(now / 260 + c * 1.7));
+        // bolhas e, onde há correnteza, riscos que correm com ela
+        for (let i = 0; i < 26 && this.tonas.length; i++) {
+          let [c, l] = this.tonas[(i * 7919) % this.tonas.length],
+            a = sim.grade.agua,
+            fim = l;
+          while (a[fim + 1]?.[c]) fim++;
+          let v = (a[l][c].vx || 0) + (sim.corrente?.v ?? 0),
+            alt = (fim - l + 1) * TILE,
+            t = (now / 1000 + i * 0.77) % 4;
+          if (v) risco((c + 0.5) * TILE + v * (t - 2) * 0.5, l * TILE + 14 + ((i * 37) % Math.max(20, alt - 20)), 26, 2, 0xe0faff, 0.3);
+          else if (alt > 40) risco((c + 0.5) * TILE + Math.sin(now / 300 + i) * 4, (fim + 1) * TILE - (t / 4) * alt, 4, 4, 0xd8f8ff, 0.4);
+        }
+      }
+      for (let i = n; i < (this.riscos?.length ?? 0); i++) this.riscos[i].visible && this.riscos[i].setVisible(!1);
     }
     // Pedaço `i` de um beiral de `n` blocos: pontas próprias e meio alternado.
     beiral(i, n, x, y, depth, cor) {
@@ -1211,7 +1559,7 @@ export function criaCastelo(G, base) {
       for (let l = 0; l < s.lins; l++)
         for (let c = 0; c < s.cols; c++) {
           let k = s.g[l][c];
-          if (k === 3 && c % 2 === 0) this.disco((c + 1) * TILE, l * TILE + 8, 90, 34, 0xff3a3a, 0.1 + 0.05 * Math.sin(now / 400 + c));
+          if (k === 3 && c % 2 === 0) this.disco((c + 1) * TILE, l * TILE + 8, 90, 34, (LIQUIDO[alaCor(s)] ?? SANGUE)[3], 0.1 + 0.05 * Math.sin(now / 400 + c));
           else if (k === 4) {
             let x = (c + 0.5) * TILE,
               y = l * TILE;
@@ -1223,9 +1571,45 @@ export function criaCastelo(G, base) {
         switch (o.k) {
           case `vela`:
             if (o.some) break;
-            this.ob(Math.floor(now / 130 + o.c) & 3, x, y + 2, F, { folha: `braseiro`, esc: 1.1 });
-            this.disco(x, y - 34, 120, 110, 0xff9a4a, 0.08 + 0.02 * Math.sin(now / 90 + o.c));
-            this.disco(x, y - 34, 60, 54, 0xffc070, 0.1);
+            this.mov(`lampiao`, x, y - 12, F, { esc: 1.35 });
+            this.disco(x, y - 34, 120, 110, 0xffb05a, 0.08 + 0.02 * Math.sin(now / 90 + o.c));
+            this.disco(x, y - 28, 50, 50, 0xffd080, 0.12);
+            break;
+          case `lume`:
+            this.disco(x, y - 34, 110, 110, 0x7fe8ff, o.aceso ? 0.2 + 0.05 * Math.sin(now / 150) : 0.03);
+            this.mov(`vela`, x, y - 6, F, { esc: 1.9, cor: o.aceso ? 0xa8f4ff : 0x6a6a86 });
+            break;
+          case `anjo`: {
+            let ok = sim.flag(`alav:${o.grupo}`);
+            (this.disco(x, y - 60, 130, 150, ok ? 0x9fffc0 : 0xbfe0ff, ok ? 0.12 : 0.05), this.mov(`anjo`, x, y + 2, F, { esc: 1.7 }));
+            // o olhar: um facho para o lado em que ele está virado
+            for (let i = 0; i < 4; i++) this.disco(x + o.olhando * (26 + i * 16), y - 84 + i * 3, 12 - i * 2, 12 - i * 2, 0xffe9a0, 0.75 - i * 0.15);
+            break;
+          }
+          case `comporta`: {
+            let on = sim.flag(o.flag);
+            (this.mov(`caveiras`, x, y + 2, F, { esc: 1.5, cor: on ? 0x9fe8ff : 0xd8c8b0 }), this.disco(x, y - 86, 60, 60, on ? 0x5ad8ff : 0xffb05a, 0.3 + 0.08 * Math.sin(now / 200)));
+            break;
+          }
+          case `ossos`:
+            this.mov(`ossos`, x, y + 2, F, { esc: 0.9, cor: o.vazio ? 0x6a6a7a : 0xe8e0d0 });
+            break;
+          case `barril`:
+          case `caixote`:
+            if (o.some) break;
+            this.mov(o.k, x, y + 2, F, { esc: o.k === `barril` ? 1.5 : 1.05 });
+            break;
+          case `lustre`:
+            o.queda || g.lineStyle(3, 0x3a3f4a, 1).lineBetween(x, 2 * TILE, x, y - 80);
+            (this.mov(`lustre`, x, y + 4, F, { esc: 1.6 }), this.disco(x, y - 24, 170, 90, 0xffd080, 0.1 + 0.02 * Math.sin(now / 110 + o.c)));
+            break;
+          case `coisa`: {
+            let v = Math.sin(now / 300) * 4;
+            (this.disco(x, y - 18 + v, 60, 60, 0xffe9a0, 0.25), this.ob(G.icone(`misc`, 2), x, y - 6 + v, F, { folha: `icones`, esc: 1 }));
+            break;
+          }
+          case `espelho`:
+            (this.disco(x, y - 60, 120, 150, 0xb48cff, 0.12 + 0.05 * Math.sin(now / 300)), this.mov(`janela`, x, y + 2, F, { esc: 2.2, cor: 0xc8b8ff }));
             break;
           case `bau`:
             o.raro && !o.aberto && this.disco(x, y - 14, 90, 60, 0xffd86a, 0.12 + 0.06 * Math.sin(now / 240));
@@ -1233,27 +1617,27 @@ export function criaCastelo(G, base) {
             break;
           case `santa`:
             this.disco(x, y - 34, 110, 110, 0x8fe0ff, 0.09 + 0.05 * Math.sin(now / 420));
-            this.ob(void 0, x, y, F, { folha: `statueImg`, esc: 1.1 });
+            this.mov(`anjo`, x, y + 2, F, { esc: 1.9, cor: 0xc8f0ff });
             break;
           case `letreiro`:
-            this.ob(`quadro`, x, y - 26, F, { esc: 1.5 });
+            (this.disco(x, y - 84, 44, 44, 0xffd080, 0.14 + 0.05 * Math.sin(now / 260)), this.mov(`caveiras`, x, y + 2, F, { esc: 1.4 }));
             break;
           case `caixao`:
-            this.ob(`caixao`, x, y + 2, F, { esc: 1.3, cor: 0xb8b0b8 });
+            this.mov(`caveiras`, x, y + 2, F, { esc: 1.2, cor: 0x9a94a4 });
             break;
           case `alavanca`:
-            this.ob(o.lig ? `alavanca1` : `alavanca0`, x, y + 2, F, { esc: 1.2 });
+            (this.disco(x, y - 40, 90, 90, o.lig ? 0x8fffb0 : 0xffc45a, o.lig ? 0.2 : 0.1 + 0.05 * Math.sin(now / 200)), this.mov(`lampiao`, x, y - 4, F, { esc: 1.7, cor: o.lig ? 0x8fffb0 : 0xffd8a0 }));
             break;
           case `saida`:
             this.disco(x, y - 40, 120, 120, 0xff3a4a, 0.12);
-            this.ob(1, x, y + 2, F, { folha: `av-arcos`, esc: 1.7 });
+            this.mov(`arco`, x, y + 2, F, { esc: 2.3, cor: 0xffb0a8 });
             break;
           case `trono`:
-            this.ob(3, x, y + 2, F, { folha: `adornos`, esc: 2.4, cor: 0xffb0b0 });
+            (this.disco(x, y - 70, 170, 190, 0xff3a4a, 0.1), this.mov(`anjo`, x, y + 2, F, { esc: 2.6, cor: 0xff9a9a }));
             break;
           case `dom`: {
             let v = Math.sin(now / 300) * 5;
-            (this.disco(x, y - 40 + v, 90, 90, 0x9fd8ff, 0.2), this.ob(DONS[o.dom].ico[1], x, y - 20 + v, F, { esc: 1 }), this.ob(`cubo`, x, y + 2, F - 1, { esc: 1.25 }));
+            (this.disco(x, y - 40 + v, 90, 90, 0x9fd8ff, 0.2), this.ob(DONS[o.dom].ico[1], x, y - 20 + v, F, { esc: 1 }), this.mov(`caveiras`, x, y + 60, F - 1, { esc: 1.2 }));
             break;
           }
           case `premio`: {
@@ -1265,7 +1649,7 @@ export function criaCastelo(G, base) {
             for (let i = 0; i < o.h; i++) this.ob(this.alaDe(s) * 24 + 4 + (o.c & 1) + ((o.l - i) & 1) * 12, x, o.y - i * TILE, F, { folha: `av-gotico`, cor: o.dano ? 0xffc0b0 : 0xe2dade });
             break;
           case `porta`:
-            for (let i = 0; i < 2; i++) this.ob(16 + i, x, o.y - i * 64, F, { folha: `cast-tijolos`, esc: 1, escY: 2 });
+            (this.disco(x, y - 60, 150, 170, 0xff3a4a, 0.12 + 0.04 * Math.sin(now / 240)), this.mov(`portao`, x, y + 2, F, { esc: 2.7, cor: 0xff9a9a }));
             break;
           case `grade`:
             for (let i = -1; i < 2; i++) g.fillStyle(0x8a8492, 1).fillRect(x + i * 11 - 2, y - o.h * TILE, 5, o.h * TILE).fillStyle(0x2a2630, 1).fillRect(x + i * 11 + 1, y - o.h * TILE, 2, o.h * TILE);
@@ -1280,10 +1664,11 @@ export function criaCastelo(G, base) {
           case `pendulo`:
             if (o.px === undefined) break;
             g.lineStyle(4, 0x6a6472, 1).lineBetween(x, o.l * TILE, o.px, o.py);
-            this.ob(0, o.px, o.py, F + 1, { folha: `poderes`, esc: 2.6, oy: 0.5, ang: now / 3, cor: 0xffc0c0 });
+            this.mov(`lustre`, o.px, o.py + 30, F + 1, { esc: 1.5, ang: Math.sin(sim.tempoSala * 1.7 + o.fase) * -28, cor: 0xffc0c0 });
             break;
         }
       }
+      this.desenhaAgua(now);
       if (sim.lutando)
         for (let e of s.saidas) {
           if (e.lado !== `o` && e.lado !== `l`) continue;
@@ -1313,6 +1698,14 @@ export function criaCastelo(G, base) {
       if (qual === `ciclo`)
         return this.abreLista(`Sentar no trono?`, `Uma nova noite começa: os monstros ficam mais fortes e os chefes voltam. Nível, habilidades, armas, relíquias e fragmentos ficam com você.`, [{ nome: `Começar a noite ${s.ciclo + 1}`, txt: `Os baús de itens e moedas voltam`, ico: [`av`, `altar1`], faz: () => (this.fechaLista(), sim.recomeca()) }]);
       if (qual === `loja`) this.loja();
+      if (qual === `espelho`) {
+        let l = Object.values(CHEFES).filter((d) => ![`conde`, `duplo`].includes(d.id) && sim.flag(`viu:${d.id === `fera` ? `conde` : d.id}`) && (d.id !== `fera` || s.flags.fim));
+        return this.abreLista(
+          `Espelho das lembranças`,
+          `Encare de novo quem já caiu. Vale moedas, e a sala só abre quando acabar.`,
+          l.map((d) => ({ nome: d.nome, txt: `${Math.round(d.moedas * 0.35 * (1 + 0.5 * (s.ciclo - 1)))} moedas`, ico: [`glyph`, 9], faz: () => (this.fechaLista(), (sim.treino = d.id), sim.chamaChefe(d.id, sim.sala.W * 0.7, 14 * TILE - 0.01)) })),
+        );
+      }
     }
     loja() {
       let sim = this.sim,

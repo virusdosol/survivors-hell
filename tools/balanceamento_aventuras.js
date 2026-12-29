@@ -13,7 +13,7 @@ const med=a=>[...a].sort((x,y)=>x-y)[a.length>>1];
 function luta(qual,chefe,area,b,seed){
   const V=qual==='vale',C=V?X.vale:X.castelo,sim=new (V?C.ValeSim:C.CasteloSim)({...b,seed,souls:process.env.ALMAS?[8,1,6,5,8].map((a,i)=>X.novaAlma(+process.env.ALMAS,a,i)):[],progresso:null},V?C.VALE:C.CASTELO);
   sim.ouve=0;const s=sim.s,RR=rng(seed);
-  if(!V)for(const k of ['tem:asas','tem:nevoa'])s.flags[k]=1;
+  if(!V)for(const k of ['tem:asas','tem:nevoa','tem:escama'])s.flags[k]=1;
   sim.comeca();while(sim.fala)sim.fechaFala();
   // níveis que se costuma ter ao chegar àquela área
   sim.runLevel=1+(process.env.NV?+process.env.NV:2+area*3);s.pontos=sim.runLevel-1;
@@ -39,8 +39,8 @@ function luta(qual,chefe,area,b,seed){
   return{ok:0,gp,T,b:sim.boss?sim.boss.hp/sim.boss.maxHp:1};}
 const {fork}=require('child_process');
 if(process.argv[2]==='-t'){const [q,c,a,L,g,cls]=process.argv.slice(3);const o=build(cls,+L,+g,{chefe:+g>=10?6:0}),r=[];for(let i=0;i<N;i++)r.push(luta(q,c,+a,o,i*71+9));const w=r.filter(x=>x.ok);
-  console.log(q.padEnd(8)+c.padEnd(9)+' nível '+String(L).padStart(2)+' equip '+String(g).padStart(2)+' '+o.classId.padEnd(13)+' vence '+w.length+'/'+N+' golpe '+Math.round(r[0].gp)+'% em '+(w.length?med(w.map(x=>x.T|0)):'-')+'s; sobra '+w.map(x=>Math.round(x.hp*100)+'%+'+x.fr).join(' ')+(w.length<N?' | chefe com '+r.filter(x=>!x.ok).map(x=>Math.round(x.b*100)+'%').join(' '):''));}
-else{const f=[];for(const [q,c,a] of [['vale','raiz',2],['vale','mare',3],['vale','brasa',4],['vale','sant',5],['castelo','armadura',2],['castelo','relogio',4],['castelo','morcego',5],['castelo','conde',6]].filter(x=>!process.env.SO||x[1]===process.env.SO||x[0]===process.env.SO))for(const [L,g,cl] of (process.env.TODAS?['paladin','templar','hunter','necromancer','druid','elementalist'].map(c=>[20,5,c]):[[1,0,'vanguard'],[8,2,'arcanist'],[20,5,'reaper'],[55,10,'vanguard'],[20,5,'druid']]))f.push([q,c,a,L,g,cl]);
+  console.log(q.padEnd(8)+c.padEnd(9)+' nível '+String(L).padStart(2)+' equip '+String(g).padStart(2)+' '+o.classId.padEnd(13)+' vence '+w.length+'/'+N+' golpe '+Math.round(r[0].gp)+'% em '+(w.length?med(w.map(x=>x.T|0)):'-')+'s; sobra '+w.map(x=>Math.round(x.hp*100)+'%+'+x.fr).join(' ')+(w.length<N?' | chefe com '+r.filter(x=>!x.ok).map(x=>Math.round(x.b*100)+'%@'+Math.round(x.T)+'s').join(' '):''));}
+else{const f=[];for(const [q,c,a] of [['vale','raiz',2],['vale','mare',3],['vale','brasa',4],['vale','sant',5],['castelo','armadura',2],['castelo','lobo',3],['castelo','cerbero',3],['castelo','alquimista',4],['castelo','relogio',4],['castelo','sapa',4],['castelo','morcego',5],['castelo','olho',5],['castelo','naiade',5],['castelo','duplo',5],['castelo','conde',6]].filter(x=>!process.env.SO||x[1]===process.env.SO||x[0]===process.env.SO))for(const [L,g,cl] of (process.env.TODAS?['paladin','templar','hunter','necromancer','druid','elementalist'].map(c=>[20,5,c]):[[1,0,'vanguard'],[8,2,'arcanist'],[20,5,'reaper'],[55,10,'vanguard'],[20,5,'druid']]))f.push([q,c,a,L,g,cl]);
   const p=()=>{const t=f.shift();t&&fork(__filename,['-t',...t.map(String)]).on('exit',p)};for(let i=0;i<4;i++)p();}
 `;
 new Function('require','process','__filename','__dirname','console','junta','N','SK',s+corpo)(require,process,__filename,__dirname,console,junta,N,SK);

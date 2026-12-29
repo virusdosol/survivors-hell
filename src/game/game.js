@@ -376,7 +376,7 @@ var CITY_MAP = {
     ...espelho(`x`, ...[5.5, 6.5, 7.5].flatMap((u) => [[u, -1.6, `av-pecas`, `arbusto`, 1.7], [u, 2.4, `av-pecas`, `arbusto`, 1.7]])),
     ...espelho(`x`, [2.3, -1.5, `adornos`, 36, 2]),
     // Vale das Runas
-    ...perto(-12, 0, [...espelho(`x`, [1.6, 0.4, `av-pecas`, `pedraviva`, 1.5], [2.3, -2.1, `av-grandes`, 0, 1.4], [1.1, -3.1, `av-grandes`, 0, 1.4], [3.3, 2.5, `av-grandes`, 0, 1.2]), [-2.2, 3.1, `av-pecas`, `arbusto`, 2], [2.2, 3.1, `av-pecas`, `arbusto`, 2], [-3.4, -0.6, `av-pecas`, `monolito`, 1.5]]),
+    ...perto(-12, 0, [...espelho(`x`, [1.6, 0.4, `av-pecas`, `pedrarruna`, 1.5], [2.3, -2.1, `av-grandes`, 0, 1.4], [1.1, -3.1, `av-grandes`, 0, 1.4], [3.3, 2.5, `av-grandes`, 0, 1.2]), [-2.2, 3.1, `av-pecas`, `arbusto`, 2], [2.2, 3.1, `av-pecas`, `arbusto`, 2], [-3.4, -0.6, `av-pecas`, `monolito`, 1.5]]),
     // Castelo Carmesim
     ...perto(12, 0, [...espelho(`x`, [1.45, 0.4, `becos`, 4, 2], [2.4, -2.1, `av-grandes`, 5, 1.4], [1.1, -3.1, `av-grandes`, 5, 1.4], [3.3, 2.5, `av-grandes`, 5, 1.2], [2.2, 2.7, `av-pecas`, `lapide`, 2]), [3.4, -0.4, `av-pecas`, `caixao`, 2]]),
     // Labirinto dos chefes
@@ -1742,7 +1742,7 @@ for (let [id, { file, fw, fh, pe, alt, larg, voa, esc, anims }] of Object.entrie
   PORTE[id] = esc.map((v) => v * alt);
 }
 // Cores dos golpes dos chefes das aventuras (11 a 19). Eles usam os sprites de monstros e chefes que já existem.
-const CHEFE_AV_COR = { 11: 0x8fe05a, 12: 0x5ac8ff, 13: 0xff8a2a, 14: 0xb48cff, 15: 0x9fc0ff, 16: 0xc05cf0, 17: 0xf2c43a, 18: 0xff4a5a, 19: 0xff2a3a };
+const CHEFE_AV_COR = { 11: 0x8fe05a, 12: 0x5ac8ff, 13: 0xff8a2a, 14: 0xb48cff, 15: 0x9fc0ff, 16: 0xc05cf0, 17: 0xf2c43a, 18: 0xff4a5a, 19: 0xff2a3a, 21: 0xff7a3a, 22: 0xc8d0e8, 23: 0xff4a5a, 24: 0x9af05a, 25: 0x7ad86a, 26: 0x7ae8f0, 27: 0xb48cff };
 // Totem que protege os chefes: um desenho parado.
 {
   let q = { file: `assets/bosses/totem.png`, fw: 48, fh: 64, start: 0, end: 0, fps: 1, loop: true };
@@ -5314,6 +5314,7 @@ var uf = class extends l.default.Scene {
       for (let [id, v] of Object.entries(GENTE)) this.load.spritesheet(`av-g-${id}`, v.file, { frameWidth: v.fw, frameHeight: v.fh });
       this.load.spritesheet(`av-gotico`, `assets/aventura/gotico/ladrilhos.png`, { frameWidth: 16, frameHeight: 16 });
       this.load.image(`av-g-objetos`, `assets/aventura/gotico/objetos.png`);
+      this.load.spritesheet(`av-moveis`, `assets/aventura/gotico/moveis.png`, { frameWidth: 136, frameHeight: 112 });
       this.load.image(`av-f-nobre`, `assets/aventura/gotico/fundo-nobre.png`);
       this.load.image(`av-f-vitral`, `assets/aventura/gotico/fundo-vitral.png`);
       this.load.image(`av-f-gruta`, `assets/aventura/gotico/fundo-gruta.png`);
@@ -6674,6 +6675,7 @@ var dm = class {
         (i.horde = !1),
         (i.skin = i.tinta = i.dorme = null),
         (i.forte = i.semPremio = !1),
+        (i.bicho = i.pose = i.alfa = i.escala = i.face = null),
         (i.guardiao = null),
         (i.marca = 0),
         (i.archetype = e),
@@ -7252,7 +7254,8 @@ var dm = class {
           (c.prende = 0),
           (c.orbita = null),
           (c.peso = 0),
-          (c.passa = c.bento = !1),
+          (c.freia = 0),
+          (c.passa = c.bento = c.acido = c.bolha = !1),
           (c.spr = null),
           (c.color = color),
           (c.crit = crit),
@@ -10108,7 +10111,7 @@ var dh = class extends l.default.Scene {
           dxs = im.lastSx === void 0 ? 0 : q.sx - im.lastSx,
           moved = im.lastSx !== void 0 && Math.abs(dxs) + Math.abs(q.sy - im.lastSy) > 0.4,
           a = m.ai,
-          esc = monEsc(tid, m.isBoss || m.clone) * (m.clone ? 0.5 : 1), // clone de chefe tem metade do tamanho
+          esc = monEsc(tid, m.isBoss || m.clone) * (m.clone ? 0.5 : 1) * (m.escala ?? 1), // clone de chefe tem metade do tamanho
           k = q.s * esc,
           now = this.time.now,
           st;
@@ -10135,7 +10138,7 @@ var dh = class extends l.default.Scene {
                       : `idle`;
         } else {
           if (m.flash > 0) im.hurtUntil = now + 260;
-          st = now < (im.hurtUntil || 0) ? `hurt` : m.windup > 0 || m.cooldown > ip[m.archetype].attackCooldown - 0.3 ? `attack` : moved ? `walk` : `idle`;
+          st = m.pose ?? (now < (im.hurtUntil || 0) ? `hurt` : m.windup > 0 || m.cooldown > ip[m.archetype].attackCooldown - 0.3 ? `attack` : moved ? `walk` : `idle`);
         }
         st === `cast` && !ma.anims.cast && (st = `idle`);
         let key = `mon-${tid}-${st}`;
@@ -10143,7 +10146,7 @@ var dh = class extends l.default.Scene {
           im.curKey = key;
           im.play(key, !0);
         }
-        m.isBoss ? im.setFlipX(m.face < 0) : Math.abs(dxs) > 0.4 && im.setFlipX(dxs < 0);
+        m.isBoss || m.face ? im.setFlipX(m.face < 0) : Math.abs(dxs) > 0.4 && im.setFlipX(dxs < 0);
         im.lastSx = q.sx;
         im.lastSy = q.sy;
         let sx = k,
@@ -10168,8 +10171,8 @@ var dh = class extends l.default.Scene {
           .setOrigin(0.5, ma.footY)
           .setPosition(q.sx + ox, q.sy + (m.isBoss ? 6 * q.s : 0))
           .setScale(sx, sy)
-          .setTint(m.frozen > 0 || m.chill > 0 ? 0x9fdcff : m.flash > 0 ? 0xff9a9a : m.burn > 0 ? 0xffb070 : m.isBoss ? (a.enraged ? 0xffb0a0 : (m.tinta ?? 0xffffff)) : m.totem ? 0xffffff : m.clone ? 0xb79aff : m.horde ? 0xff7a7a : m.elite ? mixHex(ELITES.find((x) => x.id === m.elite).cor, 0xffffff, 0.35) : heatTint(e.wave))
-          .setAlpha(m.clone ? 0.6 : 1)
+          .setTint(m.frozen > 0 || m.chill > 0 ? 0x9fdcff : m.flash > 0 ? 0xff9a9a : m.burn > 0 ? 0xffb070 : m.isBoss ? (a.enraged ? 0xffb0a0 : (m.tinta ?? 0xffffff)) : m.totem ? 0xffffff : m.clone ? 0xb79aff : m.horde ? (m.tinta ?? 0xff7a7a) : m.elite ? mixHex(ELITES.find((x) => x.id === m.elite).cor, 0xffffff, 0.35) : (m.tinta ?? heatTint(e.wave)))
+          .setAlpha(m.alfa ?? (m.clone ? 0.6 : 1))
           .setDepth(q.sy);
         if (m.burn > 0 || m.frozen > 0 || e.boons.gelo > 0) {
           let alto = (ma.voa + ma.alt * 0.45) * k,

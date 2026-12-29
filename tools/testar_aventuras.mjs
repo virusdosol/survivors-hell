@@ -1,5 +1,5 @@
 // Prova que o Vale das Runas pode ser terminado: explora casa a casa só com o que já foi achado, e lista o que ficou inalcançável.
-// Uso: node tools/testar_aventuras.mjs
+// Uso: node tools/testar_aventuras.mjs (SO=vale ou SO=castelo faz só um; dá para rodar os dois ao mesmo tempo)
 import { montaMapa, abertura, COLS, LINS } from "../src/game/vale-mapa.js";
 
 const T = montaMapa();
@@ -137,8 +137,16 @@ process.exitCode = erros ? 1 : 0;
   for (const d of [-1, 0, 1]) for (const p2 of [0, 0.3, 0.42]) for (const ds of [0, 0.05, 0.35, 0.6]) for (const vira of [0, 0.3]) if (d || (!ds && !vira)) acoes.push({ d, p2, ds, vira, pulo: 1 });
   for (const d of [-1, 1]) acoes.push({ d, pulo: 0 }, { d, pulo: 0, ds: 0.05 });
   acoes.push({ d: 0, pulo: 0, desce: 1 });
-  const chave = (id, p) => `${id}|${Math.round(p.x / 16)}|${Math.round(p.y / 8)}`;
-  const barra = (o) => (o.k === `fragil` ? true : o.k === `porta` ? !f.chave : o.k === `falsa` ? false : !f[`alav:${o.flag}`]);
+  // dentro d'água: boiar ou afundar para um lado, braçada, sair pulando
+  const molhadas = [];
+  for (const d of [-1, 0, 1]) molhadas.push({ d, pulo: 1, agua: 1 }, { d, pulo: 1, p2: 0.32, agua: 1 }, { d, pulo: 0, agua: 1 }, { d, pulo: 0, mergulha: 1, agua: 1 });
+  const chave = (id, p) => (p.nada ? `${id}|a${Math.round(p.x / 28)}|${Math.round(p.y / 28)}` : `${id}|${Math.round(p.x / 16)}|${Math.round(p.y / 8)}`);
+  const PARTES = { cerbero: `presa`, lobo: `garra`, olho: `olho`, alquimista: `anel`, naiade: `coracao` };
+  const barra = (o) => (o.k === `fragil` ? true : o.k === `porta` ? (o.flag === `partes` ? !Object.values(PARTES).every((p) => f[p]) : !f.chave) : o.k === `falsa` ? false : !f[`alav:${o.flag}`]);
+  const ligada = (a) => !a.flag || !!f[a.flag] !== !!a.seca;
+  const grupos = {};
+  for (const s of Object.values(SALAS)) for (const o of s.objs) if (o.grupo) (grupos[o.grupo] ??= new Set()).add(o.id);
+  for (const s of Object.values(SALAS)) for (const o of s.objs) if (o.k === `grade` && ![...Object.values(SALAS)].some((q) => q.objs.some((x) => (x.k === `alavanca` && x.flag === o.flag) || x.grupo === o.flag))) ruim(`${s.id}: nada abre a grade ${o.flag}`);
   function anda() {
     const ini = SALAS.portao, fila = [{ id: `portao`, x: 7 * TILE, y: 14 * TILE }], feito = new Set();
     let mudou = false;
@@ -146,26 +154,31 @@ process.exitCode = erros ? 1 : 0;
       const n = fila.pop(), k = chave(n.id, n);
       if (feito.has(k)) continue;
       feito.add(k);
-      const s = SALAS[n.id], g = montaGrade(s, barra);
+      const s = SALAS[n.id], g = montaGrade(s, barra, ligada);
       vistas.add(n.id);
       for (const o of s.objs) {
         const ox = (o.c + 0.5) * TILE, oy = (o.l + 1) * TILE;
         if (Math.abs(ox - n.x) > 60 || Math.abs(oy - n.y) > 40) continue;
         if (o.k === `bau`) pegos.add(o.id);
         if (o.k === `dom` && !dons[o.dom]) (dons[o.dom] = 1, (mudou = true));
+        if (o.k === `coisa`) pegos.add(o.id);
+        if (o.k === `comporta`) f.alcMare = 1;
+        if (o.grupo && !f[`alav:${o.grupo}`]) (grupos[o.grupo].delete(o.id), grupos[o.grupo].size || ((f[`alav:${o.grupo}`] = 1), (mudou = true)));
         if (o.k === `alavanca` && !f[`alav:${o.flag}`]) (f[`alav:${o.flag}`] = 1, (mudou = true));
       }
       const c = s.objs.find((o) => o.k === `chefe`);
       if (c?.chefe === `morcego` && !f.chave) (f.chave = 1, (mudou = true));
+      if (c?.chefe === `sapa` && !dons.escama) (dons.escama = 1, (mudou = true));
+      if (PARTES[c?.chefe] && !f[PARTES[c.chefe]]) (f[PARTES[c.chefe]] = 1, (mudou = true));
       if (c?.chefe === `conde`) f.fim = 1;
       // plataformas móveis: testa a partida em 5 momentos do trajeto
-      for (const fase of s.moveis.length ? [0, 0.25, 0.5, 0.75, 1] : [0]) for (const a of acoes) {
-        const p = { x: n.x, y: n.y, vy: 0, chao: true, meia: FIS.meia, alto: FIS.alto, desliza: 0 };
+      for (const fase of s.moveis.length ? [0, 0.25, 0.5, 0.75, 1] : [0]) for (const a of n.nada ? molhadas : acoes) {
+        const p = { x: n.x, y: n.y, vy: 0, chao: !n.nada, meia: FIS.meia, alto: FIS.alto, desliza: 0 };
         let t = 0, pulou2 = false, deslizou = false, saiu = false;
         const t0 = fase * (s.moveis[0]?.t ?? 0), mv = () => s.moveis.map((m) => movelEm(m, t0 * (m.t / (s.moveis[0].t || 1)) + t));
         if (n.movel !== undefined) { const m = mv()[n.movel]; p.x = m.x + m.w / 2; p.y = m.y; }
         while (t < 1.5) {
-          const i = { x: a.vira && t > a.vira ? -a.d : a.d, pula: true, pulou: t === 0 && !!(a.pulo || a.desce), desce: !!a.desce && t < 0.1 };
+          const i = { x: a.vira && t > a.vira ? -a.d : a.d, pula: true, pulou: t === 0 && !!(a.pulo || a.desce), desce: (!!a.desce && t < 0.1) || !!a.mergulha };
           if (a.p2 && !pulou2 && t >= a.p2) (pulou2 = true, (i.pulou = true));
           if (a.ds && !deslizou && t >= a.ds) (deslizou = true, (p.desliza = FIS.dashT), (p.dirDash = i.x || 1));
           passoHeroi(p, i, 1 / 60, g, dons, mv());
@@ -173,18 +186,22 @@ process.exitCode = erros ? 1 : 0;
           const q = passagem(s, p);
           if (q) { (liga[n.id] ??= new Set()).add(q.para); fila.push({ id: q.para, x: q.x, y: q.y }); saiu = true; break; }
           if (p.y > s.H - 40 && g[s.lins - 1][Math.floor(p.x / TILE)] === 3) { saiu = true; break; }
-          if (p.chao && t > 0.12) break;
+          if (p.chao && t > 0.12 && !a.agua) break;
+          if (p.nada && t > (a.agua ? 0.55 : 0.2)) break;
           if (!a.pulo && !a.desce && p.chao && t > 0.2) break;
         }
-        if (!saiu && p.chao) fila.push({ id: n.id, x: p.x, y: p.y, movel: p.movel ? mv().findIndex((m) => Math.abs(m.y - p.y) < 6 && p.x > m.x - 12 && p.x < m.x + m.w + 12) : undefined });
+        if (!saiu && p.nada) fila.push({ id: n.id, x: p.x, y: p.y, nada: 1 });
+        else if (!saiu && p.chao) fila.push({ id: n.id, x: p.x, y: p.y, movel: p.movel ? mv().findIndex((m) => Math.abs(m.y - p.y) < 6 && p.x > m.x - 12 && p.x < m.x + m.w + 12) : undefined });
       }
     }
     return mudou;
   }
   let liga = {}, etapa = 0;
-  do {
+  if (process.env.SO !== `vale`) do {
     liga = {};
     var mais = anda();
+    // a comporta vale nos dois estados depois de alcançada
+    if (f.alcMare) ((f.mare = f.mare ? 0 : 1), (mais = anda() || mais));
     // de toda sala alcançada tem de haver caminho de volta ao portão, senão o jogador fica preso
     for (const id of Object.keys(liga)) {
       const v = new Set([id]), q = [id];
@@ -194,10 +211,10 @@ process.exitCode = erros ? 1 : 0;
     process.env.V && console.log(`etapa ${etapa}: ${vistas.size} salas (${[...vistas].slice(-6)}) dons ${Object.keys(dons)} chave ${!!f.chave}`);
     etapa++;
   } while (mais);
-  f.fim || ruim(`não dá para chegar ao trono`);
-  for (const s of Object.values(SALAS)) {
+  if (process.env.SO !== `vale`) f.fim || ruim(`não dá para chegar ao trono`);
+  if (process.env.SO !== `vale`) for (const s of Object.values(SALAS)) {
     vistas.has(s.id) || ruim(`sala inalcançável: ${s.id} ${s.nome}`);
-    for (const o of s.objs) if (o.k === `bau` && !pegos.has(o.id)) ruim(`baú inalcançável: ${s.nome} ${o.tem}`);
+    for (const o of s.objs) if ((o.k === `bau` || o.k === `coisa`) && !pegos.has(o.id)) ruim(`baú inalcançável: ${s.nome} ${o.tem ?? o.coisa}`);
   }
   console.log(`Castelo: ${vistas.size}/${Object.keys(SALAS).length} salas, ${pegos.size} baús, dons ${Object.keys(dons)}`);
   if (falhas) process.exitCode = 1;

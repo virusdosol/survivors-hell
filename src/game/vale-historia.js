@@ -7,7 +7,7 @@ export const NPCS = {
   mercador: { nome: `Mercador Kobold`, sprite: `m-mercador` },
   cavaleiro: { nome: `Dama do Escudo`, sprite: `m-cavaleiro` },
   viking: { nome: `Viking Náufrago`, sprite: `m-viking` },
-  eco: { nome: `Voz do Mirante`, sprite: `pedraviva` },
+  eco: { nome: `Voz do Mirante`, sprite: `pedrarruna` },
   kira: { nome: `Dona Kira`, sprite: `m-kira` },
   pim: { nome: `Pim, o filhote`, sprite: `m-pim`, esc: 0.78, quando: (s) => !s.flag(`q:pim`) },
   pimcasa: { nome: `Pim, o filhote`, sprite: `m-pim`, esc: 0.78, quando: (s) => s.flag(`q:pim`) },

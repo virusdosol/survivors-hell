@@ -5,7 +5,7 @@
 // `cria(G)` recebe do game.js as peças de que precisa e devolve as classes que vale.js e castelo.js estendem.
 
 // Quadros de assets/aventura/pecas.png — gerado por tools/recortar_aventuras.py
-const AV_FR = { letreiro: 0, jarra: 1, anfora: 2, barril: 3, bloco: 4, pedraviva: 5, monolito: 6, rochedo: 7, pedra: 8, lanterna: 9, arbusto: 10, moita: 11, alavanca0: 12, alavanca1: 13, placa0: 14, placa1: 15, chave: 16, chavechefe: 17, runa0: 18, runa1: 19, runa2: 20, fragmento: 21, marco0: 22, marco1: 23, quadro: 24, lapide: 25, caixao: 26, porta1: 27, porta2: 28, porta3: 29, toco: 30, espinho: 31, arbusto1: 32, arbusto2: 33, moita1: 34, moita2: 35, reliquia0: 36, reliquia1: 37, reliquia2: 38, cubo: 39 };
+const AV_FR = { letreiro: 0, jarra: 1, anfora: 2, barril: 3, bloco: 4, pedrarruna: 5, monolito: 6, rochedo: 7, pedra: 8, lanterna: 9, arbusto: 10, moita: 11, alavanca0: 12, alavanca1: 13, placa0: 14, placa1: 15, chave: 16, chavechefe: 17, runa0: 18, runa1: 19, runa2: 20, fragmento: 21, marco0: 22, marco1: 23, quadro: 24, lapide: 25, caixao: 26, porta1: 27, porta2: 28, porta3: 29, toco: 30, espinho: 31, arbusto1: 32, arbusto2: 33, moita1: 34, moita2: 35, reliquia0: 36, reliquia1: 37, reliquia2: 38, cubo: 39, canto0: 40, canto1: 41, canto2: 42, canto3: 43, canto4: 44, canto5: 45, prisma: 46, orbe: 47, cristal: 48, altar: 49, mesa: 50, arbusto4: 51, moita4: 52, arbusto5: 53, moita5: 54, arbusto6: 55, moita6: 56, caco: 57 };
 
 // Força do herói que chega: o mapa acompanha parte dela, para a aventura servir do nível 1 ao fim do jogo.
 const EXPO = 0.72,
@@ -551,7 +551,7 @@ export function criaAventura(G) {
     retrato(nome, cor) {
       let cv = document.createElement(`canvas`),
         n = G.NPCS[nome],
-        q = this.c.textures.getFrame(n?.tex ?? `av-pecas`, n ? (n.fr ?? 0) : AV_FR.pedraviva),
+        q = this.c.textures.getFrame(n?.tex ?? `av-pecas`, n ? (n.fr ?? 0) : AV_FR.pedrarruna),
         g = cv.getContext(`2d`);
       ((cv.width = cv.height = 64), (cv.className = `retrato`));
       if (!q) return cv;
