@@ -127,7 +127,7 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 | Nome | Papel | Métodos principais |
 |---|---|---|
 | `_` | Lê/grava o save | `load`, `save` |
-| `is` | XP e níveis | `bankRunProgress`, `grantProfileXp`, `allocateAttribute` |
+| `is` | XP e níveis | `bankRunProgress`, `grantProfileXp`, `allocateAttribute`, `resetAttributes` |
 | `nc` | Classe e skills | `changeClass`, `allocateSkill`, `respecSkills`, `getActiveModifiers` |
 | `al` | Mochila, banco, equipamento | `addItem`, `addToBank`, `moveToBank`, `moveFromBank`, `equip`, `unequip` |
 | `ul` | Ouro e loja | `buy`, `sell`, `settleRun`, `depositGold` |
@@ -182,6 +182,7 @@ Além dos golpes de contato: fendas cruzadas, muralha de tiros com passagem, esp
 
 - **Poder novo:** entrada em `PODERES`, conta em `PODER_POT`, efeito em `tickPoderes()`, desenho em `drawPoderes()` e ícone na família `poder` (mesma ordem de `PODERES`).
 - **Ataque de alma novo:** texto em `SOUL_TIPOS`/`SERVO_GOLPES` e efeito em `golpeAlma()`/`golpeServo()`.
+- **Menu novo:** `aa()` (cidade) ou `caixa` com `xis()` (por cima da luta). No celular a altura vem de `--alt`, a parte visível da tela medida pelo jogo; não use `vh` nem tela cheia, senão o X fica atrás da barra do navegador.
 - **Peça de HUD nova:** CSS, com as cores do `:root`; painel novo entra na lista da regra de `--cantos`. Botão de toque: centro em `--x`/`--y`, medido do canto de baixo à direita. Efeito de passar o mouse só dentro de `@media (hover:hover)`.
 - **Caminho ou enfeite da cidade:** tudo em blocos de 64 a partir do centro da praça, em espelho. O chão sai de `bloco()` em `tools/gerar_cenario.py` (avenidas em `MUNDOS`, pátios em `PATIOS`; rode-o); portais, moradores, postes e enfeites ficam em `CITY_MAP` (`bl`, `espelho`, `perto`). Não ponha enfeite no canto do pátio por onde se entra. Depois rode `python tools/testar_cidade.py`.
 - **Mundo novo:** um portal no fim de uma avenida, com cor em `VIA`/`MATO`, nome em `CITY_MAP.rumos` e placa com o estilo de jogo (`mundo()` em `en`).
@@ -198,6 +199,7 @@ Além dos golpes de contato: fendas cruzadas, muralha de tiros com passagem, esp
 - **Golpe de chefe novo:** entrada em `BOSS_MOVES`, peso em `BOSS_KIT`, aviso em `bossPick()` e efeito em `bossAct()`/`bossActing()`.
 - **Tamanho de sprite:** 1 pixel do desenho = `PIXEL` (2) do mundo. A exceção são os monstros, que usam a arte original na escala de `monEsc`. A posição de herói e monstro é a dos pés (`footY`).
 - **Cenário novo:** linha em `TEMAS` de `tools/gerar_arenas.py`, depois `ARENA_NOMES` e `HORDA_TEMAS`. Tema de portal = número do portal.
+- **Risco na frente dos monstros** (raio): `dh.risca()`; o `gfx` fica sempre na camada do chão, atrás de todos.
 - **Elipse, aro ou barra na arena:** use `dh.disco()` e `dh.barra()` (carimbos do atlas `forma()`), não o `gfx`.
 - **Desenho vetorial na arena:** só para o que o atlas não faz; use `this.gfx`; ele é ampliado por `pintaGfx`. `caixaGfx` recorta a camada ao que foi desenhado. Linhas com menos de 2 de espessura somem.
 - **Ícone ou chefe novo:** edite o gerador em `tools/`, rode-o e confira a imagem.
@@ -229,15 +231,15 @@ Depois registre em `CHANGELOG.md`.
 <!-- LINHAS:INICIO -->
 | Grupo | Símbolo: linha |
 |---|---|
-| Base e save | `f`: 106 · `p`: 236 · `_`: 292 · `b`: 357 · `chaveSlot`: 271 · `leSlot`: 277 · `gravaSlot`: 11045 · `vaiParaSlot`: 11038 · `abreJogos`: 11050 · `abreConfig`: 11124 · `versaoDoSite`: 10943 · `atualizaJogo`: 10954 |
-| Cidade e labirinto | `CITY_MAP`: 390 · `LAB_MAPA`: 441 · `LAB`: 501 · `P`: 512 · `R`: 529 · `NPCS`: 725 · `en`: 733 · `labTextura`: 849 · `trevasTextura`: 882 · `rn`: 904 · `np`: 5907 · `HubHud`: 5821 · `anda`: 6400 · `livrePerto`: 6389 |
-| Classes, skills e atributos | `tr`: 1019 · `nr`: 1020 · `rr`: 1181 · `ar`: 1194 · `sd`: 4975 · `lo`: 3880 · `dd`: 5030 · `ef`: 5043 · `tc`: 4134 · `is`: 3918 · `nc`: 4143 · `ARMA_DE`: 1003 · `armaDe`: 1004 · `CLASSES_ARMA`: 1001 |
-| Itens e loja | `or`: 1637 · `sr`: 1638 · `shopGen`: 1684 · `ITEM_POW`: 139 · `ITEM_COST`: 140 · `ITEM_PRICE`: 141 · `ITEM_W`: 142 · `itemPrice`: 228 · `sellValue`: 1734 · `ea`: 2055 · `al`: 4381 · `ul`: 4589 · `lc`: 4274 · `el`: 4307 · `tl`: 4318 · `il`: 4329 |
-| Ícones e dicas | `ICONE_FAMILIAS`: 2604 · `icone`: 2610 · `iconCell`: 2630 · `icUrl`: 2660 · `icEl`: 2885 · `icoEl`: 2666 · `na`: 2897 · `itemBox`: 2970 · `attachItemTip`: 2882 · `fillItemTip`: 2782 · `openItemMenu`: 2999 · `ligaDica`: 2844 · `ligaAcoes`: 2874 |
-| Menus e sessão | `da`: 3097 · `od`: 4876 · `sf`: 5101 |
-| Chefes | `ii`: 1860 · `ni`: 1742 · `ri`: 1776 · `cu`: 4779 · `bossGold`: 4741 · `bossLevel`: 151 · `BOSS_W`: 152 · `BOSS_MODS`: 160 · `DONS`: 175 · `CONJUNTO`: 202 · `modsDoEquipamento`: 213 · `PORTAL_HP`: 6507 · `GOLPE_ALVO`: 6512 · `BOSS_MOVES`: 6451 · `GOLPE_NOME`: 6475 · `BOSS_KIT`: 6481 · `bossMarcas`: 6504 · `portalBossHp`: 6509 · `portalBossDamage`: 6510 · `CHEFE_SHEETS`: 2335 |
-| Horda | `ip`: 6103 · `rp`: 6102 · `op`: 6172 · `sp`: 6182 · `HORDE`: 2371 · `ELITES`: 6235 · `DROP`: 6243 · `WAVE_COMBOS`: 6199 · `up`: 6214 · `cp`: 6192 · `em`: 6265 · `RUN_UPS`: 6284 · `tm`: 6286 · `PODERES`: 6311 · `BONUS`: 6342 · `ghostBonus`: 6515 · `ghostShare`: 6517 · `dm`: 6518 · `eh`: 8893 · `dh`: 9617 · `RunHud`: 9303 · `Controles`: 9240 · `TOQUE`: 2426 · `NITIDEZ`: 10699 · `caixaGfx`: 9176 · `atlasFormas`: 9198 |
-| Almas | `SOUL_RARITY`: 2387 · `SOUL_FORCA`: 2389 · `SOUL_ASPECTOS`: 2392 · `FUSAO_CUSTO`: 2403 · `SOUL_PRICE`: 2427 · `novaAlma`: 2414 · `soulSoma`: 2418 · `soulInfoText`: 2517 · `soulIconEl`: 2755 · `SOUL_TIPOS`: 2491 · `nivelHorda`: 2385 · `SANTA`: 6356 · `SERVO_GOLPES`: 2503 · `SOUL_POWER`: 2487 · `fillSoulTip`: 2462 |
-| Sprites | `PIXEL`: 486 · `PODER_FR`: 6336 · `HORDE_SKINS`: 2214 · `PORTE`: 2327 · `FOLHA_NOME`: 2367 · `MON_ANIMS`: 2237 · `HERO`: 2529 · `heroUpdate`: 2586 · `uf`: 5702 |
+| Base e save | `f`: 106 · `p`: 236 · `_`: 292 · `b`: 357 · `chaveSlot`: 271 · `leSlot`: 277 · `gravaSlot`: 11097 · `vaiParaSlot`: 11090 · `abreJogos`: 11102 · `abreConfig`: 11176 · `versaoDoSite`: 10995 · `atualizaJogo`: 11006 |
+| Cidade e labirinto | `CITY_MAP`: 390 · `LAB_MAPA`: 441 · `LAB`: 501 · `P`: 512 · `R`: 529 · `NPCS`: 725 · `en`: 733 · `labTextura`: 849 · `trevasTextura`: 882 · `rn`: 904 · `np`: 5941 · `HubHud`: 5855 · `anda`: 6434 · `livrePerto`: 6423 |
+| Classes, skills e atributos | `tr`: 1019 · `nr`: 1020 · `rr`: 1181 · `ar`: 1194 · `sd`: 5008 · `lo`: 3905 · `dd`: 5063 · `ef`: 5076 · `tc`: 4167 · `is`: 3943 · `nc`: 4176 · `ARMA_DE`: 1003 · `armaDe`: 1004 · `CLASSES_ARMA`: 1001 |
+| Itens e loja | `or`: 1637 · `sr`: 1638 · `shopGen`: 1684 · `ITEM_POW`: 139 · `ITEM_COST`: 140 · `ITEM_PRICE`: 141 · `ITEM_W`: 142 · `itemPrice`: 228 · `sellValue`: 1734 · `ea`: 2055 · `al`: 4414 · `ul`: 4622 · `lc`: 4307 · `el`: 4340 · `tl`: 4351 · `il`: 4362 |
+| Ícones e dicas | `ICONE_FAMILIAS`: 2604 · `icone`: 2610 · `iconCell`: 2630 · `icUrl`: 2660 · `icEl`: 2885 · `icoEl`: 2666 · `na`: 2897 · `itemBox`: 2976 · `attachItemTip`: 2882 · `fillItemTip`: 2782 · `openItemMenu`: 3005 · `ligaDica`: 2844 · `ligaAcoes`: 2874 |
+| Menus e sessão | `da`: 3103 · `od`: 4909 · `sf`: 5134 |
+| Chefes | `ii`: 1860 · `ni`: 1742 · `ri`: 1776 · `cu`: 4812 · `bossGold`: 4774 · `bossLevel`: 151 · `BOSS_W`: 152 · `BOSS_MODS`: 160 · `DONS`: 175 · `CONJUNTO`: 202 · `modsDoEquipamento`: 213 · `PORTAL_HP`: 6541 · `GOLPE_ALVO`: 6546 · `BOSS_MOVES`: 6485 · `GOLPE_NOME`: 6509 · `BOSS_KIT`: 6515 · `bossMarcas`: 6538 · `portalBossHp`: 6543 · `portalBossDamage`: 6544 · `CHEFE_SHEETS`: 2335 |
+| Horda | `ip`: 6137 · `rp`: 6136 · `op`: 6206 · `sp`: 6216 · `HORDE`: 2371 · `ELITES`: 6269 · `DROP`: 6277 · `WAVE_COMBOS`: 6233 · `up`: 6248 · `cp`: 6226 · `em`: 6299 · `RUN_UPS`: 6318 · `tm`: 6320 · `PODERES`: 6345 · `BONUS`: 6376 · `ghostBonus`: 6549 · `ghostShare`: 6551 · `dm`: 6552 · `eh`: 8927 · `dh`: 9652 · `RunHud`: 9337 · `Controles`: 9274 · `TOQUE`: 2426 · `NITIDEZ`: 10751 · `caixaGfx`: 9210 · `atlasFormas`: 9232 |
+| Almas | `SOUL_RARITY`: 2387 · `SOUL_FORCA`: 2389 · `SOUL_ASPECTOS`: 2392 · `FUSAO_CUSTO`: 2403 · `SOUL_PRICE`: 2427 · `novaAlma`: 2414 · `soulSoma`: 2418 · `soulInfoText`: 2517 · `soulIconEl`: 2755 · `SOUL_TIPOS`: 2491 · `nivelHorda`: 2385 · `SANTA`: 6390 · `SERVO_GOLPES`: 2503 · `SOUL_POWER`: 2487 · `fillSoulTip`: 2462 |
+| Sprites | `PIXEL`: 486 · `PODER_FR`: 6370 · `HORDE_SKINS`: 2214 · `PORTE`: 2327 · `FOLHA_NOME`: 2367 · `MON_ANIMS`: 2237 · `HERO`: 2529 · `heroUpdate`: 2586 · `uf`: 5736 |
 
 <!-- LINHAS:FIM -->

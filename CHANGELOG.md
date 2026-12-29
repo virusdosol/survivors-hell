@@ -28,6 +28,15 @@
 ### Ícones das habilidades
 - As habilidades do Castelo e o Q do Paladino, do Templário, do Druida e do Caçador têm símbolos próprios, na cor da classe, no lugar dos emprestados de itens e atributos (pacote *RPG Skill Icons*, CC0). As foices do Ceifador continuam.
 
+### Menus no celular
+- Os menus viraram janelas menores, que cabem na parte visível da tela, longe da barra do navegador e do aparelho. O X é maior, fica sempre à vista e agora existe também na pausa, no mapa, nas missões, nos poderes e nas lojas das aventuras. Tocar fora da janela também fecha.
+
+### Redistribuir atributos
+- No Treinador, aba Atributos, **Redistribuir** devolve todos os pontos gastos, de graça e com confirmação. Botão **+10** para gastar mais rápido.
+
+### Raios na expedição
+- Corrigido: os raios (Cadeia de Raios, Olho Voador, Tempestade e outros) eram desenhados no chão, atrás dos monstros, finos demais para ver. Agora passam por cima, mais grossos e com clarão em quem é atingido.
+
 ### Chefes tiram mais vida
 - Cada golpe agora tira uma parte parecida da vida do herói, mesmo com equipamento forte: de 11 a 22% nos portões (antes 3 a 15%), de 7 a 21% nas hordas e de 10 a 18% nas aventuras.
 

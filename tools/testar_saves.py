@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Testa os jogos salvos e as configurações num navegador: save antigo vira o slot 1, jogo novo, trocar, copiar,
+"""Testa os jogos salvos, a redistribuição de atributos e as configurações num navegador: save antigo vira o slot 1, jogo novo, trocar, copiar,
 excluir, baixar e restaurar cópia, salvar no meio da expedição e os botões do celular.
 
 Uso: python tools/testar_saves.py   (precisa do Playwright; CHROMIUM=/caminho usa outro navegador)
@@ -75,6 +75,25 @@ def main():
         assert (perfil()["classId"], perfil()["bankGold"]) == ("paladin", 0)
         assert slot(1)["bankGold"] == 777, "o jogo novo mexeu no slot 1"
 
+        # no Treinador, os pontos de atributo voltam inteiros e podem ser gastos de novo
+        pg.evaluate("window.__survivors.store.update(p => ({ ...p, unspentAttributePoints: 3, attributes: { strength: 12, agility: 4, intellect: 9, vitality: 0 } }))")
+        pg.evaluate("window.__survivors.session.ui.showTrainer()")
+        pg.get_by_text("Atributos", exact=True).click()
+        pg.get_by_role("button", name="Redistribuir").click()
+        pg.get_by_role("button", name="Cancelar").click()
+        assert perfil()["attributes"]["strength"] == 12, "cancelar mexeu nos atributos"
+        pg.get_by_role("button", name="Redistribuir").click()
+        pg.get_by_role("button", name="Confirmar").click()
+        pg.wait_for_function("window.__survivors.store.getProfile().unspentAttributePoints === 28")
+        assert not any(perfil()["attributes"].values())
+        vigor = pg.locator(".row.atrib", has_text="Vitalidade")
+        vigor.get_by_role("button", name="+10").click()
+        vigor.get_by_role("button", name="+10").click()
+        vigor.get_by_role("button", name="+1", exact=True).click()
+        assert (perfil()["attributes"]["vitality"], perfil()["unspentAttributePoints"]) == (21, 7)
+        assert vigor.get_by_role("button", name="+10").is_disabled()
+        pg.keyboard.press("Escape", delay=150)
+
         # nome, salvar agora, copiar para o 5 e excluir o 5
         pg.evaluate("window.__survivors.store.update(p => ({ ...p, bankGold: 50 }))")
         pg.locator(".so-icone[title='Configurações']").click()
@@ -141,7 +160,7 @@ def main():
         assert pg.locator("#title-screen .start").inner_text() == "Jogar"
         assert slot(4) is None or not slot(4).get("gender"), "o slot excluído voltou"
 
-        # celular: configurações dos botões e nada saindo da tela
+        # celular: menus que cabem, X à mão, configurações dos botões e nada saindo da tela
         ctx = nav.new_context(viewport={"width": 844, "height": 390}, has_touch=True, is_mobile=True)
         cel = ctx.new_page()
         cel.on("pageerror", lambda e: erros.append(str(e)))
@@ -154,6 +173,18 @@ def main():
         cel.get_by_role("button", name="Grande").tap()
         cel.get_by_role("button", name="Esquerdo").tap()
         cel.keyboard.press("Escape")
+        cel.set_viewport_size({"width": 740, "height": 300})  # celular pequeno, com a barra do navegador
+        for menu in ("showInventory", "showBank", "showShop", "showTecela", "showTrainer"):
+            cel.evaluate("m => window.__survivors.session.ui[m]()", menu)
+            cabe = cel.evaluate("""() => { let x = document.querySelector('.panel-close').getBoundingClientRect(), p = document.querySelector('.panel').getBoundingClientRect();
+                return p.top >= 8 && p.bottom <= innerHeight - 8 && x.width >= 40 && x.top >= p.top && x.right <= p.right }""")
+            assert cabe, f"{menu} não cabe na tela do celular"
+            cel.locator(".panel-close").tap()
+            assert not cel.locator(".panel").count(), f"{menu} não fechou no X"
+        cel.evaluate("window.__survivors.session.ui.showShop()")
+        cel.touchscreen.tap(12, 150)
+        assert not cel.locator(".panel").count(), "tocar fora não fechou o menu"
+        cel.set_viewport_size({"width": 844, "height": 390})
         cel.evaluate("window.__survivors.session.startAventura('castelo')")
         cel.wait_for_function("window.__game.scene.getScene('castelo')?.hud?.controles")
         cel.wait_for_timeout(500)

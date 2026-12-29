@@ -2934,6 +2934,8 @@ function ia(e, t, n = `primary`, r = !1) {
   let i = Z(`button`, { class: `btn btn-${n}`, type: `button`, onclick: t }, e);
   return ((i.disabled = r), i);
 }
+// X dos menus que ficam por cima da luta e das aventuras (os da cidade já nascem com o seu em `aa`).
+const xis = (fn) => Z(`button`, { class: `panel-close`, type: `button`, "aria-label": `Fechar`, onclick: fn }, `✕`);
 function aa(e, t, n = {}) {
   let r = n.closable !== !1,
     i = Z(`div`, { class: `panel-body` }),
@@ -2958,6 +2960,10 @@ function aa(e, t, n = {}) {
         (document.removeEventListener(`keydown`, s), o.remove(), n.onClose?.());
       },
     };
+  // tocar fora da janela também fecha (o toque precisa começar e terminar fora, para não fechar o menu que acabou de abrir)
+  let fora = !1;
+  o.addEventListener(`pointerdown`, (e) => (fora = e.target === o));
+  o.addEventListener(`click`, (e) => r && fora && e.target === o && c.close());
   return (
     a.addEventListener(`click`, () => c.close()),
     document.addEventListener(`keydown`, s),
@@ -3185,7 +3191,24 @@ var ca = [
                 ...tr.filter((id) => !classeLivre(p, id)).map((id) => Z(`p`, { class: `falta` }, `${nr[id].name}: ${nr[id].onde}.`)),
               ));
           } else if (tab === `atributos`) {
-            t.body.append(Z(`h3`, {}, `Pontos disponíveis: ${p.unspentAttributePoints}`));
+            let gastos = ca.reduce((s, [k]) => s + p.attributes[k], 0);
+            t.body.append(
+              Z(
+                `div`,
+                { class: `row saldo-pontos` },
+                Z(`h3`, {}, `Pontos disponíveis: ${p.unspentAttributePoints}`),
+                ia(
+                  `Redistribuir`,
+                  async () => {
+                    if (!(await oa(this.host, `Tirar todos os pontos dos atributos? Você recebe ${gastos} de volta para distribuir como quiser.`))) return;
+                    let r = this.s.resetAttributes();
+                    (this.notify(r.ok ? `${gastos} pontos devolvidos.` : (r.message ?? `Falhou.`), r.ok ? `success` : `warning`), render());
+                  },
+                  `danger`,
+                  !gastos,
+                ),
+              ),
+            );
             let magica = sd[p.classId].kind === `bolt`,
               foice = [`sweep`, `lash`].includes(sd[p.classId].kind),
               // o que cada ponto dá para a classe atual (as contas estão em `ao` e `ef`)
@@ -3199,16 +3222,18 @@ var ca = [
               t.body.append(
                 Z(
                   `div`,
-                  { class: `row` },
+                  { class: `row atrib` },
                   Z(`span`, {}, `${l}: ${p.attributes[k]}`, Z(`small`, { class: `efeito` }, efeito[k])),
-                  ia(
-                    `+1`,
-                    () => {
-                      let r = this.s.allocateAttribute(k);
-                      (r.ok || this.notify(r.message ?? `Sem pontos.`, `warning`), render());
-                    },
-                    `ghost`,
-                    p.unspentAttributePoints <= 0,
+                  ...[1, 10].map((q) =>
+                    ia(
+                      `+${q}`,
+                      () => {
+                        let r = this.s.allocateAttribute(k, q);
+                        (r.ok || this.notify(r.message ?? `Sem pontos.`, `warning`), render());
+                      },
+                      `ghost`,
+                      p.unspentAttributePoints < q || p.attributes[k] >= 99,
+                    ),
                   ),
                 ),
               );
@@ -3955,15 +3980,23 @@ var is = class {
     let t = this.grantProfileXp(e);
     return (this.emitProfileChanges(t), this.commit(), uo({ levelsGained: t }));
   }
-  allocateAttribute(e) {
+  // Devolve todos os pontos de atributo gastos (os atributos começam em zero).
+  resetAttributes() {
+    let t = this.state.profile,
+      n = io.reduce((s, k) => s + t.attributes[k], 0);
+    for (let k of io) t.attributes[k] = 0;
+    return ((t.attributePoints += n), this.commit(), uo(n));
+  }
+  allocateAttribute(e, q = 1) {
     if (!io.includes(e)) return es(`atributo desconhecido`);
     let t = this.state.profile;
+    q = Math.max(1, Math.min(q, t.attributePoints, 99 - t.attributes[e]));
     return t.attributePoints <= 0
       ? es(`pontos de atributo insuficientes`)
       : t.attributes[e] >= 99
         ? es(`limite do atributo atingido`)
-        : (--t.attributePoints,
-          (t.attributes[e] += 1),
+        : ((t.attributePoints -= q),
+          (t.attributes[e] += q),
           this.emit({ type: `attributeAllocated`, attribute: e, value: t.attributes[e] }),
           this.commit(),
           uo(t.attributes[e]));
@@ -5390,7 +5423,8 @@ var sf = class {
         tickets: () => this.inventory.getTotal(`material_class_ticket`),
         getProfile: () => this.store.getProfile(),
         xpForNextLevel: (e) => this.progression.getXpForNextLevel(e),
-        allocateAttribute: (e) => af(this.prog(() => this.progression.allocateAttribute(e))),
+        allocateAttribute: (e, q) => af(this.prog(() => this.progression.allocateAttribute(e, q))),
+        resetAttributes: () => af(this.prog(() => this.progression.resetAttributes())),
         changeClass: (e) => (this.pausada ? { ok: !1, message: `Encerre a expedição pausada antes de trocar de classe.` } : af(this.classes.changeClass(e))),
         fuseSouls: (l) => this.fuseSouls(l),
         allocateSkill: (e) => af(this.classes.allocateSkill(e)),
@@ -7805,7 +7839,7 @@ var dm = class {
           d < bd && ((bd = d), (to = m));
         }
         if (to) {
-          this.addEffect({ kind: `bolt`, x: e.x, y: e.y, x2: to.x, y2: to.y, life: 0.2, color: 0x8fe0ff });
+          this.addEffect({ kind: `bolt`, x: e.x, y: e.y, x2: to.x, y2: to.y, life: 0.3, color: 0x8fe0ff });
           this.damageEnemy(to, dmg * 0.5, e.x, e.y);
         }
       }
@@ -8057,7 +8091,7 @@ var dm = class {
         }
         if (!para) break;
         vistos.add(para);
-        this.addEffect({ kind: `bolt`, x: de.x, y: de.y, x2: para.x, y2: para.y, life: 0.28, color: cor });
+        this.addEffect({ kind: `bolt`, x: de.x, y: de.y, x2: para.x, y2: para.y, life: 0.4, color: cor });
         de = { x: para.x, y: para.y };
         this.damageEnemy(para, dano, de.x, de.y);
       }
@@ -9581,6 +9615,7 @@ class RunHud {
       Z(
         `div`,
         { class: `caixa` },
+        xis(() => (s.paused = !1)),
         Z(`h2`, {}, `Pausa`),
         item(`Continuar`, () => ((s.paused = !1), telaCheia()), `primary`),
         item(`Inventário`, () => ((s.paused = !1), c.abreMochila())),
@@ -10032,7 +10067,7 @@ var dh = class extends l.default.Scene {
     // Carimbo do quadro atual, na mesma camada e ordem em que a forma era desenhada.
     carimbo(k, x, y, cor, alpha) {
       let im = this.formaImgs[this.nforma] || (this.formaImgs[this.nforma] = this.makeSprite(`formas`, !0));
-      im.setVisible(!0).setFrame(k).setPosition(x, y).setTint(cor).setAlpha(alpha).setDepth(-499999 + this.nforma++ * 0.001);
+      im.setVisible(!0).setFrame(k).setPosition(x, y).setRotation(0).setTint(cor).setAlpha(alpha).setDepth(-499999 + this.nforma++ * 0.001);
       return im;
     }
     // Elipse cheia (`esp` = 0) ou aro, nas medidas do mundo.
@@ -10042,6 +10077,19 @@ var dh = class extends l.default.Scene {
         k = forma(this.formas, fw, fh, Math.round(esp / PIXEL));
       if (k) return void this.carimbo(k, x, y, cor, alpha).setOrigin(0.5).setDisplaySize(fw * PIXEL, fh * PIXEL);
       esp ? this.gfx.lineStyle(esp, cor, alpha).strokeEllipse(x, y, w, h) : this.gfx.fillStyle(cor, alpha).fillEllipse(x, y, w, h);
+    }
+    // Linha quebrada na altura `prof`, à frente do que estiver atrás dela (o `gfx` fica sempre no chão).
+    risca(pts, esp, cor, alpha, prof) {
+      for (let i = 1; i < pts.length; i++) {
+        let a = pts[i - 1],
+          b = pts[i],
+          d = Math.hypot(b.x - a.x, b.y - a.y);
+        this.carimbo(this.cheio, (a.x + b.x) / 2, (a.y + b.y) / 2, cor, alpha)
+          .setOrigin(0.5)
+          .setDisplaySize(d + esp * 0.6, esp)
+          .setRotation(Math.atan2(b.y - a.y, b.x - a.x))
+          .setDepth(prof);
+      }
     }
     barra(x, y, w, h, cor, alpha) {
       this.carimbo(this.cheio, x, y, cor, alpha).setOrigin(0).setDisplaySize(w, h);
@@ -10625,8 +10673,12 @@ var dh = class extends l.default.Scene {
       } else if (e.kind === `bolt`) {
         let q = ch(e.x2, e.y2),
           pts = Array.from({ length: 6 }, (_, i) => lh(r.sx + ((q.sx - r.sx) * i) / 5 + (i % 5 ? (Math.random() - 0.5) * 22 : 0), r.sy - TIRO_ALT + ((q.sy - r.sy) * i) / 5 + (i % 5 ? (Math.random() - 0.5) * 22 : 0)));
-        t.lineStyle(6, e.color, 0.4 * n).strokePoints(pts);
-        t.lineStyle(2, 0xffffff, n).strokePoints(pts);
+        // por cima de herói e monstros: na camada do chão ele sumia no meio da horda
+        let al = Math.min(1, n * 2.2),
+          prof = Math.max(r.sy, q.sy) + 40;
+        this.risca(pts, 12, e.color, 0.45 * al, prof);
+        this.risca(pts, 4, 0xffffff, al, prof + 1);
+        n > 0.35 && this.fx(n > 0.7 ? 0 : 1, q.sx, q.sy - TIRO_ALT, prof + 2, PIXEL * 0.75, e.color, al);
       } else if (e.kind === `burst`) {
         // explosão: nuvens que se espalham do centro até o alcance
         let p = 1 - n,
@@ -10781,7 +10833,7 @@ function ajustaTela(g) {
 // Peças do jogo que as aventuras usam (aventura.js, vale.js e castelo.js).
 const G = {
   Phaser: l.default, dm, dh, RunHud, Z, ia, icoEl, icone, folhaEl, BONUS_IMG, itemEl: icEl, ligaDica, GLYPH, PODERES, PODER_IDX, PODER_MAX, tm, ea, ta, ch, maskOk, livrePerto, anda, op, sp, ip, TYPE_OF, MON_ANIMS, PIXEL, TIRO_ALT, TOQUE, ELITES,
-  poeTxt, poeEst, poeCls, perspectiva, corDeFundo, mixHex, uh, nr, CHAO, botaoConfig, acaoEl, GOLPE_ALVO, CLASS_WEAPON_FAM, CLASS_ICO, HERO, heroUpdate, BOSS_KIT, BOSS_MOVES, disco: null,
+  poeTxt, poeEst, poeCls, perspectiva, corDeFundo, mixHex, uh, nr, CHAO, botaoConfig, acaoEl, xis, GOLPE_ALVO, CLASS_WEAPON_FAM, CLASS_ICO, HERO, heroUpdate, BOSS_KIT, BOSS_MOVES, disco: null,
   NPCS: { kobold: NPCS.banker, knight: NPCS.trainer, viking: NPCS.merchant, tecela: NPCS.tecela, ...NPCS_VALE },
   setMask: (m) => (ARENA_MASK = m),
 };
@@ -11199,6 +11251,14 @@ function abreConfig({ cena, onClose } = {}) {
 
 
   if (TOQUE) document.documentElement.classList.add(`toque`);
+  // altura que se vê de verdade: no celular, `vh` conta também o pedaço atrás da barra do navegador
+  let medeTela = () => {
+    let v = window.visualViewport;
+    document.documentElement.style.setProperty(`--alt`, `${Math.round(v ? v.height * v.scale : innerHeight)}px`);
+  };
+  medeTela();
+  window.addEventListener(`resize`, medeTela);
+  window.visualViewport?.addEventListener(`resize`, medeTela);
   // a arte com o nome do jogo aparece inteira; atrás, a mesma arte desfocada enche a tela
   let slot = slotAtual(),
     salvo = leSlot(slot),

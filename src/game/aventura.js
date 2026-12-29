@@ -579,13 +579,14 @@ export function criaAventura(G) {
         Z(
           `div`,
           { class: `caixa livro` },
+          G.xis(() => c.fechaMapa()),
           Z(
             `div`,
             { class: `abas`, role: `tablist` },
             ...abas.map(([id, nome, k]) => Z(`button`, { class: `aba ${id === aba ? `ativa` : ``}`, type: `button`, role: `tab`, "aria-selected": String(id === aba), onclick: () => this.menuMapa(id) }, nome, TOQUE ? `` : Z(`kbd`, {}, k), id === `habs` && s.s.pontos ? Z(`b`, { class: `bolha` }, String(s.s.pontos)) : ``)),
           ),
           Z(`div`, { class: `pagina p-${aba}` }, ...corpo()),
-          ia(`Fechar`, () => c.fechaMapa(), `primary`),
+          TOQUE ? `` : ia(`Fechar`, () => c.fechaMapa(), `primary`),
         ),
       );
       c.aba = aba;
@@ -653,6 +654,7 @@ export function criaAventura(G) {
         Z(
           `div`,
           { class: `caixa` },
+          G.xis(() => c.fechaLista()),
           Z(`h2`, {}, titulo),
           texto && Z(`p`, {}, texto),
           Z(
@@ -673,6 +675,7 @@ export function criaAventura(G) {
         Z(
           `div`,
           { class: `caixa` },
+          G.xis(() => (s.paused = !1)),
           Z(`h2`, {}, `Pausa`),
           item(`Continuar`, () => (s.paused = !1), `primary`),
           Z(`div`, { class: `lado-a-lado` }, item(`Inventário`, () => ((s.paused = !1), c.abreMochila())), item(`Mapa`, () => ((s.paused = !1), c.abreMapa()))),

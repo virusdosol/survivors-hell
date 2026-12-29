@@ -1,6 +1,6 @@
 # Situação atual do projeto
 
-Última atualização: Paladino montado, dez jogos salvos, configurações, HUD do celular e chefes que tiram mais vida (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
+Última atualização: menus menores no celular, redistribuir atributos, raios visíveis, dez jogos salvos e Paladino (ver `CHANGELOG.md`, não lançado). O resumo do código está em `MAPA-DO-CODIGO.md`.
 
 ## Onde paramos (28/12/2026)
 
