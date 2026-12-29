@@ -392,7 +392,7 @@ def arvore():
 
 # Habilidades dos mestres do Vale, poderes e ferramentas novos do Vale, habilidades do Noviço e o orbe do renascimento (última posição: 11).
 EXTRA = """effect/searing_ray5 effect/cloud_neg2 effect/crystal_spear1 effect/cloud_cold2 effect/cloud_acid2 effect/cloud_magic_trail2
-effect/tomahawk2 effect/irradiate1 effect/frost1 vaults/statue_iron_golem d/blue_fountain wall/crystal_wall_lightblue""".split()
+effect/tomahawk2 effect/irradiate1 effect/frost1 vaults/statue_iron_golem d/blue_fountain orb_of_destruction""".split()
 
 
 def extra():
@@ -401,6 +401,16 @@ def extra():
         achados = sorted((RAIZ / "assets/fontes/dcss").rglob(f"{nome}.png"))
         assert achados, f"não achei {nome}"
         a = Image.open(achados[0]).convert("RGBA")
+        if nome == "orb_of_destruction":
+            # Orbe de Renascimento: só a esfera, sem a moldura do ícone, na cor do fogo, com contorno escuro
+            q = np.array(a).astype(int)
+            y, x = np.mgrid[0 : a.height, 0 : a.width]
+            d = np.hypot(x - (a.width - 1) / 2, y - (a.height - 1) / 2)
+            luz, brilho = q[..., :3].max(-1, keepdims=True) / 255, q[..., 1:2] / 255
+            q[..., :3] = (np.array([255, 120, 40]) * (0.35 + 0.75 * luz) + np.array([0, 150, 190]) * brilho**1.3).clip(0, 255)
+            q[d > 11.4, :3] = (32, 14, 24)
+            q[..., 3] = (d <= 12.6) * 255
+            a = Image.fromarray(q.astype("uint8"))
         cel = Image.new("RGBA", (L, L))
         cel.paste(a, ((L - a.width) // 2, (L - a.height) // 2))
         saida.append(cel)

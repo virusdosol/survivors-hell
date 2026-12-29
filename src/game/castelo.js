@@ -107,6 +107,7 @@ const HABS = {
 {
   let todos = Object.fromEntries(Object.values(HABS).flat().map((h) => [h.id, h]));
   for (let [c, l] of Object.entries({
+    novice: [`leque`, `roda`, `bencao`],
     paladin: [`lancas`, `ariete`, `bencao`], marshal: [`juizo`, `muralha`, `bencao`], executioner: [`leque`, `marca`, `roda`], necromancer: [`gemeas`, `colheita`, `orbe`],
     deathlord: [`roda`, `colheita`, `gemeas`], archdruid: [`enxame`, `espinhos`, `seiva`], elementalist: [`raios`, `anel`, `orbe`], archmage: [`raios`, `orbe`, `anel`],
   }))

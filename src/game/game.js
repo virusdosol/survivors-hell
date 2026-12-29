@@ -5,7 +5,7 @@ import { ICO_ACAO } from "./icones-acao.js";
 import { toca, preparaSom, volumeSom, poeVolume, criaOuvido, criaPassos } from "./som.js";
 import { perfilNovo, lePerfil, retratoValido, ALMAS_GUARDADAS } from "./perfil.js";
 import { HABS_NOVAS, tickHabs, seguraGolpe, caiu } from "./habilidades.js";
-import { MAE, CLASSES, INICIAIS, ARVORE, PASSIVAS, PROVAS, GRAUS, NIVEL_GRAU, caminhoDe, raizDe, grauDe, filhasDe, irmaDe, potencia, recarga, habsDoCaminho, maxHab, nivelHab, pontosGastos, pontosLivres, historiaFeita, travaHab, somaPassivas, distribui, arrumaHabil, opcoes, selosDaProva } from "./classes.js";
+import { BASE, MAE, CLASSES, INICIAIS, ARVORE, PASSIVAS, PROVAS, GRAUS, NIVEL_GRAU, caminhoDe, raizDe, grauDe, filhasDe, irmaDe, potencia, recarga, habsDoCaminho, maxHab, nivelHab, pontosGastos, pontosLivres, historiaFeita, travaHab, somaPassivas, distribui, arrumaHabil, opcoes, selosDaProva } from "./classes.js";
 import { VILA_ARTE } from "./vila-arte.js";
 import { BICHOS, GENTE } from "./castelo-bichos.js";
 var e = Object.create,
@@ -954,15 +954,17 @@ function er(e, t, n) {
   let r = 1 - (1 - E.followLerp) ** (n * 60);
   return e + (t - e) * r;
 }
-// Quinze classes numa árvore (classes.js). Só as três iniciais têm armas próprias (`CLASSES_ARMA`): as outras usam as da classe de onde vieram.
+// Dezesseis classes numa árvore (classes.js). Só as três iniciais têm armas próprias (`CLASSES_ARMA`): as outras usam as da classe de onde
+// vieram, e o Noviço usa qualquer uma.
 const CLASSES_ARMA = INICIAIS,
-  armaDe = raizDe,
-  serveNaClasse = (d, c) => !d.classRestriction || d.classRestriction === armaDe(c),
+  armaDe = (c) => (c === BASE ? `vanguard` : raizDe(c)),
+  serveNaClasse = (d, c) => c === BASE || !d.classRestriction || d.classRestriction === armaDe(c),
   nomesDaArma = (c) => `${nr[c].name} e quem vem dele`,
   // as que juntam almas do chão e absorvem fantasmas
   CEIFA_ALMAS = [`reaper`, `necromancer`, `deathlord`];
 var tr = CLASSES,
   nr = {
+    novice: { name: `Noviço`, description: `Todos começam aqui. Usa espada, foice ou cajado, aprende o básico e, no nível 25, escolhe o próprio caminho.`, accentColor: `#6fb3d9`, passiva: [`Vontade de Aprender`, { maxHpPct: 14, defensePct: 10, damagePct: 6, lifestealPct: 1.5 }] },
     vanguard: { name: `Vanguarda`, description: `Linha de frente. Golpes fortes em arco, muita vida e defesa.`, accentColor: `#c8843a`, passiva: [`Couraça`, { maxHpPct: 8, defensePct: 8, lifestealPct: 1 }] },
     reaper: { name: `Ceifador`, description: `Foice que acerta tudo ao redor. As almas dos mortos explodem ou lutam ao seu lado.`, accentColor: `#7b4fb8`, passiva: [`Sede Espectral`, { lifestealPct: 2, defensePct: 12 }] },
     arcanist: { name: `Arcanista`, description: `Projéteis de longo alcance que queimam, congelam e eletrocutam. Pouca vida.`, accentColor: `#4aa3df`, passiva: [`Afinidade Elemental`, { effectChancePct: 12, maxHpPct: 10 }] },
@@ -980,6 +982,7 @@ var tr = CLASSES,
     archmage: { name: `Arquimago`, description: `Dois tiros por vez, estrelas que caem e estrelas que morrem. O maior dano do jogo num corpo frágil.`, accentColor: `#b48aff`, passiva: [`Mente Suprema`, { effectChancePct: 22, damagePct: 22, maxHpPct: 20, defensePct: 10, cooldownReductionPct: 5 }] },
   },
   LINHAGEM = {
+    novice: { weaponType: `sword`, baseWeaponItemId: `weapon_vanguard_iron_sword`, baseAttributes: { strength: 4, agility: 4, intellect: 4, vitality: 5 } },
     vanguard: { weaponType: `sword`, baseWeaponItemId: `weapon_vanguard_iron_sword`, baseAttributes: { strength: 6, agility: 3, intellect: 1, vitality: 7 } },
     reaper: { weaponType: `scythe`, baseWeaponItemId: `weapon_reaper_iron_scythe`, baseAttributes: { strength: 4, agility: 5, intellect: 2, vitality: 4 } },
     arcanist: { weaponType: `staff`, baseWeaponItemId: `weapon_arcanist_oak_staff`, baseAttributes: { strength: 1, agility: 3, intellect: 7, vitality: 5 } },
@@ -1127,6 +1130,10 @@ function sellValue(id) {
   let v = ea[id]?.value ?? 0;
   return v > 0 ? Math.max(1, Math.floor(v * or.sellRatio)) : 0;
 }
+// Item raro que os chefes soltam; a Mestra das Classes o troca por um renascimento.
+const ORBE = `orbe_renascimento`,
+  // chance por chefe: de horda, das aventuras, do labirinto e da terceira luta do labirinto
+  ORBE_CHANCE = { horda: 0.005, aventura: 0.012, portao: 0.02, terceira: 0.05 };
 var dr = `material-boss-shard`,
   ei = [`vanguard`, `reaper`, `arcanist`],
   ni = (e, t) => {
@@ -1584,6 +1591,7 @@ var dr = `material-boss-shard`,
         value: 500,
         unique: !1,
       }),
+      (e[ORBE] = { id: ORBE, name: `Orbe de Renascimento`, rarity: `mythic`, type: `material`, stackMax: 99, stats: {}, price: 0, value: 0, txt: `Leve à Mestra das Classes para renascer como Noviço, sem perder os atributos.`, unique: !1 }),
       e
     );
   })();
@@ -1922,7 +1930,7 @@ function pickSkin(rng) {
   return HORDE_SKINS[Math.floor(rng.next() * HORDE_SKINS.length)].id;
 }
 // Quantos quadros tem o golpe de cada herói. Escrito por tools/gerar_herois.py.
-const HERO_GOLPE = { 'vanguard-m': 4, 'vanguard-f': 6, 'reaper-m': 3, 'reaper-f': 3, 'arcanist-m': 4, 'arcanist-f': 4, 'paladin-m': 3, 'paladin-f': 7, 'templar-m': 3, 'templar-f': 6, 'hunter-m': 4, 'hunter-f': 4, 'necromancer-m': 3, 'necromancer-f': 3, 'druid-m': 4, 'druid-f': 4, 'elementalist-m': 4, 'elementalist-f': 4, 'royal-m': 6, 'royal-f': 6, 'marshal-m': 5, 'marshal-f': 4, 'executioner-m': 4, 'executioner-f': 4, 'deathlord-m': 3, 'deathlord-f': 4, 'archdruid-m': 4, 'archdruid-f': 6, 'archmage-m': 4, 'archmage-f': 4 };
+const HERO_GOLPE = { 'novice-m': 4, 'novice-f': 4, 'vanguard-m': 4, 'vanguard-f': 6, 'reaper-m': 3, 'reaper-f': 3, 'arcanist-m': 4, 'arcanist-f': 4, 'paladin-m': 3, 'paladin-f': 7, 'templar-m': 3, 'templar-f': 6, 'hunter-m': 4, 'hunter-f': 4, 'necromancer-m': 3, 'necromancer-f': 3, 'druid-m': 4, 'druid-f': 4, 'elementalist-m': 4, 'elementalist-f': 4, 'royal-m': 6, 'royal-f': 6, 'marshal-m': 5, 'marshal-f': 4, 'executioner-m': 4, 'executioner-f': 4, 'deathlord-m': 3, 'deathlord-f': 4, 'archdruid-m': 4, 'archdruid-f': 6, 'archmage-m': 4, 'archmage-f': 4 };
 // Herói: um por classe e gênero (unidades do Battle for Wesnoth, preparadas por tools/gerar_herois.py).
 const HERO = {
   w: 96,
@@ -1932,6 +1940,8 @@ const HERO = {
   montado: { w: 160, h: 112, pe: 100 }, // quadro do Cavaleiro Real, que anda a cavalo
   // Duas linhas por herói, olhando para a direita: de frente e de costas. Em cada uma, 2 parado, 8 andando e o golpe (HERO_GOLPE). O jogo espelha.
   sheets: {
+    'novice-m': `assets/hero/novice-m.png`,
+    'novice-f': `assets/hero/novice-f.png`,
     'vanguard-m': `assets/hero/vanguard-m.png`,
     'vanguard-f': `assets/hero/vanguard-f.png`,
     'reaper-m': `assets/hero/reaper-m.png`,
@@ -2036,10 +2046,10 @@ const ICONES_SRC = `assets/sprites/icones.png`,
 ICONE_FAMILIAS.reduce((n, [k, q]) => ((ICONE_BASE[k] = n), n + q), 0);
 const icone = (fam, i = 0) => ICONE_BASE[fam] + i;
 const GLYPH = { damage: 0, crit: 1, haste: 2, dash: 3, range: 4, cooldown: 5, hp: 6, defense: 7, leech: 8, effect: 9, helmet: 10, armor: 11, relic: 12, acc: 13, lock: 14, soul: 15 };
-const FAM_ARMA = { vanguard: `sword`, reaper: `scythe`, arcanist: `staff` },
+const FAM_ARMA = { novice: `sword`, vanguard: `sword`, reaper: `scythe`, arcanist: `staff` },
   CLASS_WEAPON_FAM = Object.fromEntries(CLASSES.map((c) => [c, FAM_ARMA[raizDe(c)]]));
 // arma que representa a classe; as iniciais usam a 3
-const CLASS_ICO = { paladin: 12, templar: 8, hunter: 13, necromancer: 9, druid: 5, elementalist: 9, royal: 25, marshal: 22, executioner: 21, deathlord: 25, archdruid: 14, archmage: 25 };
+const CLASS_ICO = { novice: 0, paladin: 12, templar: 8, hunter: 13, necromancer: 9, druid: 5, elementalist: 9, royal: 25, marshal: 22, executioner: 21, deathlord: 25, archdruid: 14, archmage: 25 };
 const classeIco = (c, lado = 40) => icoEl(CLASS_WEAPON_FAM[c], CLASS_ICO[c] ?? 3, lado);
 const loadSheet = (src) => {
   let i = new Image();
@@ -2065,6 +2075,7 @@ function iconCell(id) {
     return ico(m[1], 1 + { elmo: 0, capacete: 10, coroa: 20, armadura: 0, peitoral: 10, couraca: 20 }[m[2]] + +m[3]);
   if ((m = id.match(/^drop_(helmet|armor)_(\d)$/))) return ico(m[1], 31 + +m[2]);
   if ((m = id.match(/^boss-(\d+)-(helmet|armor)$/))) return ico(m[2], 36 + +m[1]);
+  if (id === ORBE) return ico(`extra`, 11);
   let mi = [null, // célula do antigo ticket, sem uso
      `material_iron_ore`, `material_leather_scrap`, dr].indexOf(id);
   return mi >= 0 ? ico(`misc`, mi) : null;
@@ -2213,6 +2224,7 @@ function fillItemTip(t, itemId, o = {}) {
   t.append(line(`${SLOT_LABEL[d.slot || d.type] || ``} · ${RARITY_LABEL[rar] || rar}${d.classRestriction ? ` · ${nomesDaArma(d.classRestriction)}` : ``}`, `font-size:11px;color:#9a93b5`));
   let p = TIP_PROFILE?.(),
     cur = null;
+  d.txt && t.append(line(d.txt, `margin-top:6px;max-width:230px`));
   if (p && d.slot && !o.equipped && serveNaClasse(d, p.classId)) {
     let keys = d.slot === `accessory` ? ACC_SLOTS : [d.slot];
     // acessório: compara com o espaço que receberia o item
@@ -2634,13 +2646,14 @@ var ca = [
                 ),
               ),
             );
-            let magica = sd[p.classId].kind === `bolt`,
+            let novato = p.classId === BASE,
+              magica = sd[p.classId].kind === `bolt`,
               foice = [`sweep`, `lash`].includes(sd[p.classId].kind),
               // o que cada ponto dá para a classe atual (as contas estão em `ao` e `ef`)
               efeito = {
-                strength: magica ? `Dano físico. ${cls.name} ataca com magia: não aumenta o seu dano.` : `+${ao.physicalPerStrength} de dano físico, o dano da sua arma.`,
+                strength: novato ? `+${ao.physicalPerStrength} de dano físico. O Noviço ataca com o que tiver de maior: Força ou Intelecto.` : magica ? `Dano físico. ${cls.name} ataca com magia: não aumenta o seu dano.` : `+${ao.physicalPerStrength} de dano físico, o dano da sua arma.`,
                 agility: `+1,2% de velocidade de ataque e +0,5% de crítico.${foice ? ` Também aumenta o dano da sua arma.` : ``}`,
-                intellect: magica ? `+${ao.magicPerIntellect} de dano mágico, o dano do seu cajado.` : `Dano mágico, só para quem usa cajado. ${cls.name} não ganha nada.`,
+                intellect: novato ? `+${ao.magicPerIntellect} de dano mágico, para quem vai seguir o caminho do cajado.` : magica ? `+${ao.magicPerIntellect} de dano mágico, o dano do seu cajado.` : `Dano mágico, só para quem usa cajado. ${cls.name} não ganha nada.`,
                 vitality: `+${ao.hpPerVitality} de vida e +0,5 de defesa.`,
               };
             for (let [k, l] of ca)
@@ -2657,7 +2670,7 @@ var ca = [
                         (r.ok || this.notify(r.message ?? `Sem pontos.`, `warning`), render());
                       },
                       `ghost`,
-                      p.unspentAttributePoints < q || p.attributes[k] >= 99,
+                      p.unspentAttributePoints < q || p.attributes[k] >= TETO_ATRIBUTO,
                     ),
                   ),
                 ),
@@ -2724,8 +2737,8 @@ var ca = [
         Z(
           `div`,
           { class: `ha-abas` },
-          ...via.map((c, i) => Z(`button`, { class: st.aba === c ? `on` : ``, type: `button`, onclick: () => muda({ aba: c, sel: null }) }, Z(`small`, {}, GRAUS[i + 1]), nr[c].name)),
-          ...(filhasDe(p.classId).length ? [Z(`span`, { class: `ha-futura` }, Z(`small`, {}, GRAUS[via.length + 1]), p.profileLevel < NIVEL_GRAU[via.length] ? `Nível ${NIVEL_GRAU[via.length]}` : `Veja a Mestra`)] : []),
+          ...via.map((c, i) => Z(`button`, { class: st.aba === c ? `on` : ``, type: `button`, onclick: () => muda({ aba: c, sel: null }) }, Z(`small`, {}, GRAUS[grauDe(c)]), nr[c].name)),
+          ...(filhasDe(p.classId).length ? [Z(`span`, { class: `ha-futura` }, Z(`small`, {}, GRAUS[grauDe(p.classId) + 1]), opcoes(p)[0].falta === `nivel` ? `Nível ${opcoes(p)[0].nivel}` : `Veja a Mestra`)] : []),
         ),
         Z(`div`, { class: `ha-corpo` }, Z(`div`, { class: `ha-grade` }, ...habs.map(no)), this.fichaHab(p, sel, { eq, naCidade, aprende, faz })),
         naCidade
@@ -2784,8 +2797,8 @@ var ca = [
       let t = this.open(`Mestra das Classes`, { wide: !0, onClose: e }),
         p = this.s.getProfile(),
         prox = opcoes(p),
-        raiz = raizDe(p.classId),
-        sel = prox.find((o) => o.id === p.prova?.classe)?.id ?? (prox.length === 1 ? prox[0].id : p.classId),
+        raiz = p.classId === BASE ? INICIAIS[0] : raizDe(p.classId),
+        sel = prox.find((o) => o.id === p.prova?.classe)?.id ?? (prox.length === 1 ? prox[0].id : p.classId === BASE ? INICIAIS[0] : p.classId),
         feito = (id, r, titulo) => {
           if (!r.ok) return this.notify(r.message ?? `Não foi possível.`, `warning`);
           t.close();
@@ -2799,7 +2812,7 @@ var ca = [
             troca = trocasLivres(p),
             carta = (id) => {
               let o = prox.find((x) => x.id === id),
-                estado = id === p.classId ? `Você` : via.includes(id) ? `Já trilhada` : o ? (o.falta === `nivel` ? `Nível ${o.nivel}` : o.falta === `prova` ? (p.prova?.classe === id ? `Selos: ${selosDaProva(p.prova)} de 3` : `Prova`) : `Disponível`) : troca.includes(id) ? `Pode trocar` : `Nível ${NIVEL_GRAU[grauDe(id) - 1]}`,
+                estado = id === p.classId ? `Você` : via.includes(id) ? `Já trilhada` : o ? (o.falta === `nivel` ? `Nível ${o.nivel}` : o.falta === `prova` ? (p.prova?.classe === id ? `Selos: ${selosDaProva(p.prova)} de 3` : `Prova`) : `Disponível`) : troca.includes(id) ? `Pode trocar` : `Nível ${NIVEL_GRAU[grauDe(id)]}`,
                 aberta = via.includes(id) || troca.includes(id) || (o && o.falta !== `nivel`);
               return Z(
                 `button`,
@@ -2809,9 +2822,12 @@ var ca = [
                 Z(`small`, {}, estado),
               );
             },
-            ramos = filhasDe(raiz);
+            ramos = filhasDe(raiz),
+            abas = Z(`div`, { class: `ha-abas` }, ...INICIAIS.map((c) => Z(`button`, { class: raiz === c ? `on` : ``, type: `button`, onclick: () => ((raiz = c), (sel = via.includes(c) ? p.classId : c), render()) }, Z(`small`, {}, `Linhagem`), nr[c].name)), Z(`button`, { class: raiz === BASE ? `on` : ``, type: `button`, onclick: () => ((raiz = sel = BASE), render()) }, Z(`small`, {}, nr[BASE].name), `Renascer`));
+          if (raiz === BASE) return void t.body.replaceChildren(abas, this.fichaRenascer(p, t));
           t.body.replaceChildren(
-            Z(`div`, { class: `ha-abas` }, ...INICIAIS.map((c) => Z(`button`, { class: raiz === c ? `on` : ``, type: `button`, onclick: () => ((raiz = c), (sel = via.includes(c) ? p.classId : c), render()) }, Z(`small`, {}, `Linhagem`), nr[c].name))),
+            abas,
+            p.livre > 0 && troca.length ? Z(`p`, { class: `mc-livre` }, `Você ainda pode trocar de classe ${p.livre === 1 ? `uma vez` : `${p.livre} vezes`}, de graça. Escolha uma das marcadas com “Pode trocar”.`) : ``,
             Z(
               `div`,
               { class: `mc-corpo` },
@@ -2821,6 +2837,34 @@ var ca = [
           );
         };
       render();
+    }
+    // Renascer: o que fica, o que recomeça, o orbe e o botão.
+    fichaRenascer(p, painel) {
+      let n = this.s.orbes(),
+        novato = p.classId === BASE,
+        soma = ca.reduce((k, [a]) => k + p.attributes[a], 0) + p.unspentAttributePoints,
+        lista = (titulo, cls, l) => Z(`div`, { class: `mc-rena ${cls}` }, Z(`strong`, {}, titulo), Z(`ul`, {}, ...l.map((x) => Z(`li`, {}, x)))),
+        vai = async () => {
+          if (!(await oa(this.host, `Renascer como Noviço? Você volta ao nível 1 e gasta um Orbe de Renascimento. Seus ${soma} pontos de atributo ficam com você.`))) return;
+          let r = this.s.renasce();
+          if (!r.ok) return this.notify(r.message ?? `Não foi possível.`, `warning`);
+          painel.close();
+          celebra(this.host, { titulo: `Você renasceu`, classes: [BASE], genero: p.gender[0], txt: `Tudo o que você aprendeu com o corpo ficou. No nível ${NIVEL_GRAU[1]}, a Mestra das Classes deixa você escolher outro caminho.`, habs: ARVORE[BASE].habs.map((h) => h.id), botao: `Recomeçar` });
+        };
+      return Z(
+        `div`,
+        { class: `mc-ficha mc-renascer` },
+        Z(`div`, { class: `mc-topo` }, heroEl(BASE, p.gender[0], 1.5), Z(`div`, { class: `mc-nome` }, Z(`small`, {}, p.renascido ? `Você já renasceu ${p.renascido === 1 ? `uma vez` : `${p.renascido} vezes`}` : `Renascimento`), Z(`strong`, {}, nr[BASE].name))),
+        Z(`p`, {}, `O orbe devolve você ao começo sem apagar o que o corpo aprendeu. Serve para jogar com outra classe e ficar mais forte a cada vida.`),
+        Z(
+          `div`,
+          { class: `mc-renas` },
+          lista(`Fica com você`, `fica`, [`Os ${soma} pontos de atributo, já distribuídos ou não`, `Equipamento, mochila, banco e moedas`, `Almas, histórias, portões e melhor horda`]),
+          lista(`Recomeça`, `vai`, [`A classe: você volta a ser Noviço`, `O nível, do 1`, `As habilidades, com os pontos dos níveis que ganhar`]),
+        ),
+        Z(`div`, { class: `mc-selo${n ? ` tem` : ``}` }, icoEl(`extra`, 11, 32), Z(`span`, {}, Z(`strong`, {}, n > 1 ? `${ta(ORBE)} ×${n}` : ta(ORBE)), Z(`small`, {}, n ? `Você tem o que precisa.` : `Raríssimo. Pode cair de qualquer chefe: das hordas, do Vale, do Castelo e, com mais sorte, do labirinto.`))),
+        novato ? Z(`p`, { class: `ha-falta` }, `Você já é um Noviço. Evolua antes de renascer.`) : ia(`Renascer`, vai, `primary`, n < 1),
+      );
     }
     fichaClasse(p, id, { prox, troca, feito, render }) {
       let c = nr[id],
@@ -2846,14 +2890,14 @@ var ca = [
           ),
         );
         dela || partes.push(ia(`Aceitar a prova`, () => ((r) => (r.ok ? (this.notify(`Prova aceita. Os três selos podem vir em qualquer ordem.`, `success`), render()) : this.notify(r.message, `warning`)))(this.s.comecaProva(id)), `primary`));
-      } else if (o) partes.push(ia(`Virar ${c.name}`, () => feito(id, this.s.evolui(id), grauDe(id) === 3 ? `Você alcançou a 3ª classe` : `Você agora é da 2ª classe`), `primary`));
+      } else if (o) partes.push(ia(`Virar ${c.name}`, () => feito(id, this.s.evolui(id), [``, `Você escolheu o seu caminho`, `Você agora é da 2ª classe`, `Você alcançou a 3ª classe`][grauDe(id)]), `primary`));
       else if (troca.includes(id)) {
         partes.push(
           Z(`p`, {}, raizDe(id) === raizDe(p.classId) ? `Você mantém o nível. Os pontos das habilidades que não servem mais ficam guardados para quando voltar.` : `Você mantém o nível. Os atributos voltam para distribuir de novo, e a arma antiga vai para a mochila.`),
           ia(`Trocar para ${c.name}`, async () => (await oa(this.host, `Trocar de ${nr[p.classId].name} para ${c.name}?`)) && feito(id, this.s.trocaClasse(id), `Você agora é ${c.name}`), `primary`),
         );
       } else if (id !== p.classId && !caminhoDe(p.classId).includes(id)) {
-        let outra = raizDe(id) !== raizDe(p.classId);
+        let outra = p.classId !== BASE && raizDe(id) !== raizDe(p.classId);
         partes.push(Z(`p`, { class: `ha-falta` }, outra ? `Outra linhagem: termine a história do Castelo Carmesim para poder trocar.` : grauDe(id) > grauDe(p.classId) ? `Primeiro siga o caminho até ${nr[MAE[id]].name}.` : `Outro caminho: termine a história do Vale das Runas para poder trocar.`));
       }
       return Z(
@@ -3345,30 +3389,14 @@ var ca = [
     }
     showIntro(done) {
       let panel = this.open(`Bem-vindo`, { closable: !1 }),
-        b = panel.body,
-        step2 = (gender) => {
-          (b.replaceChildren(), b.append(Z(`p`, {}, `Escolha a classe inicial:`)));
-          let list = Z(`div`, { class: `option-list` });
-          for (let id of INICIAIS) {
-            let c = nr[id];
-            list.append(
-              Z(
-                `button`,
-                { class: `btn option com-figura`, type: `button`, onclick: () => (panel.close(), done({ gender: gender, classId: id })) },
-                heroEl(id, gender[0], 1.5),
-                Z(`span`, {}, Z(`strong`, {}, c.name), c.description, Z(`small`, { class: `abre` }, `Depois: ${filhasDe(id).map((x) => nr[x].name).join(` ou `)}`)),
-              ),
-            );
-          }
-          b.append(list);
-        };
+        b = panel.body;
       b.append(
-        Z(`p`, {}, `Escolha seu personagem:`),
+        Z(`p`, {}, `Escolha seu personagem. Todos começam como Noviço e escolhem a classe no nível ${NIVEL_GRAU[1]}.`),
         Z(
           `div`,
           { class: `row row-centro escolha-genero` },
           ...[`Masculino`, `Feminino`].map((n) =>
-            Z(`button`, { class: `btn com-figura`, type: `button`, onclick: () => step2(n.toLowerCase()) }, heroEl(`vanguard`, n[0].toLowerCase(), 2), n),
+            Z(`button`, { class: `btn com-figura`, type: `button`, onclick: () => (panel.close(), done({ gender: n.toLowerCase() })) }, heroEl(BASE, n[0].toLowerCase(), 2), n),
           ),
         ),
       );
@@ -3415,7 +3443,9 @@ var ca = [
       e.close();
     }
   },
-  to = { base: 140, growth: 75, pot: 1.35 },
+  // XP de cada nível. Somada, dá umas 13 mil até o 25, 57 mil até o 50 e 138 mil até o 75
+  to = { base: 100, growth: 18, pot: 1.25 },
+  TETO_ATRIBUTO = 9999,
   no = { attribute: 1, skill: 0 },
   io = [`strength`, `agility`, `intellect`, `vitality`],
   ao = {
@@ -3534,10 +3564,10 @@ var is = class {
   allocateAttribute(e, q = 1) {
     if (!io.includes(e)) return es(`atributo desconhecido`);
     let t = this.state.profile;
-    q = Math.max(1, Math.min(q, t.attributePoints, 99 - t.attributes[e]));
+    q = Math.max(1, Math.min(q, t.attributePoints, TETO_ATRIBUTO - t.attributes[e]));
     return t.attributePoints <= 0
       ? es(`pontos de atributo insuficientes`)
-      : t.attributes[e] >= 99
+      : t.attributes[e] >= TETO_ATRIBUTO
         ? es(`limite do atributo atingido`)
         : ((t.attributePoints -= q),
           (t.attributes[e] += q),
@@ -3651,7 +3681,7 @@ const niveisHab = (p) => Object.fromEntries(ativasDe(p.classId).map((id) => [id,
 function trocasLivres(p) {
   let g = grauDe(p.classId),
     r = raizDe(p.classId);
-  return CLASSES.filter((c) => c !== p.classId && grauDe(c) === g && (p.livre || historiaFeita(p, raizDe(c) === r ? `vale` : `castelo`)));
+  return CLASSES.filter((c) => c !== p.classId && grauDe(c) === g && (p.livre > 0 || historiaFeita(p, raizDe(c) === r ? `vale` : `castelo`)));
 }
 const SELOS = {
   horda: { nome: `Selo da Batalha`, ico: [`sword`, 3] },
@@ -3662,9 +3692,11 @@ const SELOS = {
 function premioHistoria(p, k) {
   let r = raizDe(p.classId),
     g = grauDe(p.classId);
+  // o Noviço ainda não escolheu: o prêmio fica guardado para quando ele evoluir
+  if (g === 0) return { titulo: k === `vale` ? `Dois caminhos se abriram` : `Você liberou novas classes`, classes: INICIAIS, txt: k === `vale` ? `Depois de evoluir, você poderá trocar entre as duas classes da sua linhagem sempre que quiser, com a Mestra das Classes.` : `Depois de evoluir, você poderá mudar de uma linhagem para outra sempre que quiser, com a Mestra das Classes.` };
   if (k === `vale`)
     return g === 1
-      ? { titulo: `Dois caminhos se abriram`, classes: filhasDe(p.classId), txt: `As duas segundas classes da sua linhagem são suas. Escolha uma no nível ${NIVEL_GRAU[1]} com a Mestra das Classes e troque pela outra quando quiser.` }
+      ? { titulo: `Dois caminhos se abriram`, classes: filhasDe(p.classId), txt: `As duas segundas classes da sua linhagem são suas. Escolha uma no nível ${NIVEL_GRAU[2]} com a Mestra das Classes e troque pela outra quando quiser.` }
       : { titulo: `Você liberou uma nova classe`, classes: [irmaDe(p.classId)], txt: `O outro caminho da sua linhagem também é seu. Na cidade, a Mestra das Classes troca um pelo outro quando você quiser, sem perder nível.` };
   return { titulo: `Você liberou novas classes`, classes: CLASSES.filter((c) => raizDe(c) !== r && grauDe(c) === g), txt: `As outras linhagens agora também são suas. Na cidade, a Mestra das Classes muda você de uma para outra quando quiser, sem perder nível.` };
 }
@@ -3696,7 +3728,7 @@ var nc = class {
         i = null,
         a = p.equipment.weapon;
       if (p.classId === e) return as({ classId: e, movedWeapon: null });
-      if (a !== null && this.ports.items.getWeaponType(a.itemId) !== nr[e].weaponType) {
+      if (a !== null && !serveNaClasse(ea[a.itemId] ?? {}, e)) {
         let t = this.ports.inventory.unequip(`weapon`);
         if (!t.ok) return os(t.code, t.message);
         i = t.value.destination;
@@ -3706,14 +3738,19 @@ var nc = class {
         if (!t.ok) return os(t.code, t.message);
       }
       let o = { ...this.ports.store.getProfile(), ...extra, classId: e };
-      // outra linhagem usa outros atributos: os pontos voltam
-      if (raizDe(e) !== raizDe(p.classId)) ((o.unspentAttributePoints += io.reduce((n, k) => n + o.attributes[k], 0)), (o.attributes = Object.fromEntries(io.map((k) => [k, 0]))));
+      // outra linhagem usa outros atributos: os pontos voltam. De Noviço para uma classe, e ao renascer, eles ficam como estão
+      if (e !== BASE && p.classId !== BASE && raizDe(e) !== raizDe(p.classId)) ((o.unspentAttributePoints += io.reduce((n, k) => n + o.attributes[k], 0)), (o.attributes = Object.fromEntries(io.map((k) => [k, 0]))));
       o.habil = arrumaHabil(o);
       this.ports.store.setProfile(o);
       this.ports.events.emit(`class:changed`, { classId: e });
       return as({ classId: e, movedWeapon: i });
     }
-    // Sobe para a 2ª ou a 3ª classe.
+    // Volta a ser Noviço no nível 1. Atributos, pontos de atributo, itens, almas, histórias e portões ficam como estão.
+    renasce() {
+      let p = this.ports.store.getProfile();
+      return this.mudaPara(BASE, { profileLevel: 1, profileXp: 0, prova: null, veterano: 0, renascido: p.renascido + 1 });
+    }
+    // Sobe de Noviço para a 1ª classe, e dela para a 2ª e a 3ª.
     evolui(id) {
       let t = this.requireCity(),
         p = this.ports.store.getProfile(),
@@ -3721,7 +3758,7 @@ var nc = class {
       if (!t.ok) return t;
       if (!o) return os(`WRONG_PATH`, `${nr[id]?.name ?? id} não vem da sua classe.`);
       if (o.falta) return os(`LOCKED`, o.falta === `nivel` ? `${nr[id].name} pede o nível ${o.nivel}.` : `Termine antes a Prova de Ascensão.`);
-      return this.mudaPara(id, { prova: null, livre: 0 });
+      return this.mudaPara(id, { prova: null });
     }
     // Troca por outra classe do mesmo grau. Uma prova em andamento continua, com os selos já ganhos.
     troca(id) {
@@ -3730,7 +3767,7 @@ var nc = class {
       if (!t.ok) return t;
       if (!trocasLivres(p).includes(id)) return os(`LOCKED`, `${nr[id]?.name ?? id} ainda não foi liberada para você.`);
       let nova = filhasDe(id)[0];
-      return this.mudaPara(id, { livre: historiaFeita(p, raizDe(id) === raizDe(p.classId) ? `vale` : `castelo`) ? p.livre : 0, prova: p.prova && grauDe(id) === 2 ? { ...p.prova, classe: nova } : null });
+      return this.mudaPara(id, { livre: historiaFeita(p, raizDe(id) === raizDe(p.classId) ? `vale` : `castelo`) ? p.livre : Math.max(0, p.livre - 1), prova: p.prova && grauDe(id) === 2 ? { ...p.prova, classe: nova } : null });
     }
     comecaProva(id) {
       let p = this.ports.store.getProfile(),
@@ -4495,6 +4532,19 @@ var rd = () => ({ ok: !0, value: void 0 }),
     }
   },
   sd = {
+    novice: {
+      id: `longsword`,
+      classId: `novice`,
+      name: `Porrete`,
+      kind: `arc`,
+      damage: 20,
+      cooldown: 0.58,
+      range: 88,
+      arcHalfAngle: 1.05,
+      projectileSpeed: 0,
+      projectileRadius: 0,
+      color: 0xf2dcaa,
+    },
     vanguard: {
       id: `longsword`,
       classId: `vanguard`,
@@ -4584,7 +4634,10 @@ function ef(e) {
     i = lo(nr[e.classId].baseAttributes),
     a = sd[e.classId],
     // Ceifador: a foice usa Força e Agilidade.
-    power = (st, agi) => (a.kind === `bolt` ? st.magicDamage : st.physicalDamage + (a.kind === `sweep` || a.kind === `lash` ? agi * 1.5 : 0)),
+    // Noviço: vale o que a arma dele tiver de melhor, seja Força, Intelecto ou Força com Agilidade.
+    novo = e.classId === BASE,
+    maior = (st, agi) => Math.max(st.physicalDamage / i.physicalDamage, st.magicDamage / i.magicDamage, (st.physicalDamage + agi * 1.5) / (i.physicalDamage + nr[BASE].baseAttributes.agility * 1.5)),
+    power = (st, agi) => (novo ? maior(st, agi) : a.kind === `bolt` ? st.magicDamage : st.physicalDamage + (a.kind === `sweep` || a.kind === `lash` ? agi * 1.5 : 0)),
     o =
       (power(r, e.effectiveAttributes.agility + n.agility) / power(i, nr[e.classId].baseAttributes.agility)) *
       (1 + t.damagePct / 100),
@@ -4928,6 +4981,8 @@ var sf = class {
         resetAttributes: () => af(this.prog(() => this.progression.resetAttributes())),
         evolui: (id) => this.mudaClasse(() => this.classes.evolui(id)),
         trocaClasse: (id) => this.mudaClasse(() => this.classes.troca(id)),
+        renasce: () => this.renasce(),
+        orbes: () => this.orbes(),
         comecaProva: (id) => af(this.classes.comecaProva(id)),
         aprende: (id) => af(this.classes.aprende(id)),
         refazHabil: (sugere) => af(this.classes.refazHabil(sugere)),
@@ -4960,8 +5015,20 @@ var sf = class {
     mudaClasse(faz) {
       return this.pausada ? { ok: !1, message: `Encerre a expedição pausada antes de mudar de classe.` } : af(faz());
     }
-    chooseStart(e) {
-      INICIAIS.includes(e) && this.classes.mudaPara(e);
+    // ===== Renascimento =====
+    orbes() {
+      return this.inventory.getTotal(ORBE); // mochila e banco
+    }
+    // Um chefe caiu: sorteia o orbe e, se vier, guarda na hora.
+    sorteiaOrbe(chance) {
+      return Math.random() < chance && this.inv(() => this.inventory.addItem(ORBE, 1, `loot`)).ok;
+    }
+    renasce() {
+      if (this.store.getProfile().classId === BASE) return { ok: !1, message: `Você já é um Noviço.` };
+      if (this.orbes() < 1) return { ok: !1, message: `Renascer pede um Orbe de Renascimento.` };
+      let r = this.mudaClasse(() => this.classes.renasce());
+      if (r.ok) this.inv(() => (this.inventory.bankCount(ORBE) ? this.inventory.removeFromBank(ORBE, 1) : this.inventory.removeItem(ORBE, 1)));
+      return r;
     }
     // ===== Prova de Ascensão =====
     // Um selo ganho numa horda, no Vale ou no Castelo.
@@ -4975,7 +5042,7 @@ var sf = class {
     }
     // O aviso de save convertido aparece uma vez só.
     aviso() {
-      return this.store.getProfile().aviso === `arvore` && (this.store.update(({ aviso, ...t }) => t), !0);
+      return this.store.getProfile().aviso === `novico` && (this.store.update(({ aviso, ...t }) => t), !0);
     }
     // Histórias terminadas cuja festa ainda não apareceu.
     festasPendentes() {
@@ -5110,6 +5177,7 @@ var sf = class {
           let t = n.value.grants.map((e) => ({ itemId: e.itemId, nome: `${ta(e.itemId)}${e.classe ? ` (${nr[e.classe].name})` : ``}` }));
           (n.value.gold > 0 && t.push(`+${numero(n.value.gold)} moedas no banco.`),
             t.push(n.value.phase === `first` ? `O portão continua aberto para uma segunda luta, que dá as armas.` : `O portão se fechou para sempre.`),
+            this.sorteiaOrbe(ORBE_CHANCE.portao) && t.unshift({ itemId: ORBE, nome: ta(ORBE) }),
             (this.pending = { title: `Vitória sobre ${e.name}`, lines: t }));
         } else this.pending = { title: `Recompensa não concedida`, lines: [n.message] };
       } else if (t === `death`)
@@ -5160,8 +5228,8 @@ var sf = class {
     writeProgression(e) {
       let antes = this.store.getProfile(),
         g = grauDe(antes.classId),
-        marco = NIVEL_GRAU[g];
-      if (marco && antes.profileLevel < marco && e.profile.level >= marco) this.notify(g === 1 ? `Nível ${marco}: você já pode escolher a sua 2ª classe com a Mestra das Classes, na praça.` : `Nível ${marco}: a Mestra das Classes tem uma prova para você.`, `success`);
+        marco = NIVEL_GRAU[g + 1];
+      if (marco && antes.profileLevel < marco && e.profile.level >= marco) this.notify(g === 0 ? `Nível ${marco}: você já pode escolher a sua 1ª classe com a Mestra das Classes, na praça.` : g === 1 ? `Nível ${marco}: você já pode escolher a sua 2ª classe com a Mestra das Classes, na praça.` : `Nível ${marco}: a Mestra das Classes tem uma prova para você.`, `success`);
       this.store.update((t) => ({
         ...t,
         profileXp: e.profile.xp,
@@ -5575,7 +5643,7 @@ var uf = class extends l.default.Scene {
     festas(r, ui, espera) {
       if (NA_ENTRADA) return void window.addEventListener(`entrou`, () => this.sys.isActive() && this.festas(r, ui), { once: !0 });
       if (espera || ui.hasOpenPanel()) return void this.time.delayedCall(400, () => this.festas(r, ui));
-      if (r.aviso()) return void ui.showResult(`As classes mudaram`, [`Agora você evolui: a 1ª classe abre dois caminhos, e cada um tem a sua 3ª classe. Seu nível foi mantido.`, `Gaste os pontos de habilidade com o Treinador e fale com a Mestra das Classes, no centro da praça.`], () => this.festas(r, ui));
+      if (r.aviso()) return void ui.showResult(`As classes mudaram`, [`Agora todo personagem novo nasce Noviço. A 1ª classe vem no nível ${NIVEL_GRAU[1]}, a 2ª no ${NIVEL_GRAU[2]} e a 3ª no ${NIVEL_GRAU[3]}, e depois disso os níveis não têm fim.`, `Você continua com a sua classe e o seu nível, e ainda pode evoluir nos níveis antigos que já tinha passado.`, `Escolheu errado? A Mestra das Classes, no centro da praça, deixa você trocar de classe três vezes, de graça.`], () => this.festas(r, ui));
       let k = r.festasPendentes()[0];
       k && celebra(ui.host, r.festaHistoria(k)).then(() => this.festas(r, ui));
     }
@@ -6484,7 +6552,7 @@ var dm = class {
         kinds = Object.keys(ACC_KINDS),
         id =
           slot === `weapon`
-            ? `drop_weapon_${armaDe(this.classId)}_${tier}`
+            ? `drop_weapon_${this.classId === BASE ? INICIAIS[Math.floor(this.rng.next() * 3)] : armaDe(this.classId)}_${tier}`
             : slot === `accessory`
               ? `drop_acc_${kinds[Math.floor(this.rng.next() * kinds.length)]}_${tier}`
               : `drop_${slot}_${tier}`;
@@ -7987,6 +8055,7 @@ var dm = class {
       this.rng.next() < 0.3 * this.mods.luck && this.grantDrop(this.dropTier(1.6), b.x - 50, b.y);
       this.reward(b.x, b.y - 10, `xp`, Math.round(45 * k));
       this.reward(b.x, b.y + 14, `coin`, Math.round(10 * k ** 1.3) * 10);
+      this.rng.next() < ORBE_CHANCE.horda * Math.min(2, this.mods.luck) && (this.addLoot(ORBE, b.x, b.y + 46), this.push({ type: `notice`, text: `${ea[ORBE].name}\nO chefe deixou cair algo raríssimo` }));
       this.push({ type: `boss-down`, name: b.bossName });
     }
     reward(e, t, n, r) {
@@ -10661,7 +10730,7 @@ const G = {
   trevasTextura,
   tocou,
   Phaser: l.default, dm, dh, RunHud, Z, ia, icoEl, icone, folhaEl, BONUS_IMG, itemEl: icEl, ligaDica, GLYPH, PODERES, PODER_IDX, PODER_MAX, tm, ea, ta, ch, maskOk, livrePerto, anda, op, sp, ip, TYPE_OF, MON_ANIMS, PIXEL, TIRO_ALT, TOQUE, ELITES,
-  poeTxt, poeEst, poeCls, perspectiva, corDeFundo, mixHex, uh, nr, CHAO, botaoConfig, acaoEl, xis, GOLPE_ALVO, CLASS_WEAPON_FAM, CLASS_ICO, HERO, heroUpdate, BOSS_KIT, BOSS_MOVES, disco: null, celebra, grauDe, raizDe,
+  poeTxt, poeEst, poeCls, perspectiva, corDeFundo, mixHex, uh, nr, CHAO, botaoConfig, acaoEl, xis, GOLPE_ALVO, CLASS_WEAPON_FAM, CLASS_ICO, HERO, heroUpdate, BOSS_KIT, BOSS_MOVES, disco: null, celebra, grauDe, raizDe, ea, ORBE, ORBE_CHANCE,
   GENTE,
   NPCS: { kobold: NPCS.banker, knight: NPCS.trainer, viking: NPCS.merchant, tecela: NPCS.tecela, ...NPCS_VALE },
   setMask: (m) => (ARENA_MASK = m),
@@ -10760,9 +10829,7 @@ new (class {
   }
   showIntro(t) {
     this.ui.showIntro((e) => {
-      (this.session.chooseStart(e.classId),
-        this.store.update((t) => ({ ...t, gender: e.gender })),
-        this.bootGame(t));
+      (this.store.update((t) => ({ ...t, gender: e.gender })), this.bootGame(t));
     });
   }
   exposeDebugHook() {

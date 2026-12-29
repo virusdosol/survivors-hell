@@ -4,6 +4,33 @@
 // a recarga não é gasta; se devolver um número, a recarga é multiplicada por ele.
 
 export const HABS_NOVAS = [
+  // --- noviço
+    {
+      id: `arremesso`, nome: `Arremesso`, cd: 5, ico: [`extra`, 6], txt: `Três machadinhas giram para a frente, atravessam quem estiver no caminho e voltam para você.`,
+      usa(s, k) {
+        let p = s.player,
+          a = s.mira(360) ?? Math.atan2(p.facingY, p.facingX);
+        for (let i = -1; i < 2; i++) s.tiroAliado(p, a + i * 0.24, 430, k * 1.3, 18, 1.8, `lamina`, { fura: new Set(), volta: 1.35 });
+      },
+    },
+    {
+      id: `clarao`, nome: `Clarão`, cd: 10, ico: [`extra`, 7], txt: `Uma luz estoura ao seu redor, fere e atordoa por 1,2 s quem estiver perto.`,
+      usa(s, k) {
+        let p = s.player,
+          r = 175 * s.mods.area;
+        s.addEffect({ kind: `quake`, x: p.x, y: p.y, radius: r, r0: 0, shape: `circle`, life: 0.45, color: 0xffe08a });
+        s.push({ type: `shake`, power: 0.005 });
+        for (let m of s.near(p.x, p.y, r)) (s.stun(m, 1.2), s.acerta(m, k * 2.4));
+      },
+    },
+    {
+      id: `folego`, nome: `Fôlego`, cd: 15, ico: [`extra`, 10], txt: `Você respira fundo: recupera 18% da vida e recebe 32% menos dano por 3 s.`,
+      usa(s) {
+        s.healPlayer(s.maxHp * 0.18);
+        s.buffs.guard = Math.max(s.buffs.guard, 3);
+        s.addEffect({ kind: `burst`, x: s.player.x, y: s.player.y, radius: 60, life: 0.4, color: 0x8fd8ff });
+      },
+    },
   // --- ensinadas pelos mestres do Vale das Runas: só abrem na árvore depois do pedido de cada um, e também são poderes no Vale
     {
       id: `aurora`, nome: `Corte da Aurora`, cd: 12, ico: [`extra`, 0], txt: `Três lâminas de luz varrem tudo à frente, uma depois da outra, cada vez mais largas.`,

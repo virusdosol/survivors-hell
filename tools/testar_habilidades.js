@@ -82,16 +82,16 @@ for(const m of MISSOES){
  const m=sim.placeEnemy('brute',p.x+315,p.y,{hpMultiplier:900,damageMultiplier:0,speedMultiplier:.01}),h=m.hp;sim.abilityCd=0;sim.useAbility();
  conf(m.hp<h,'a explosão não feriu o monstro');conf(!sim.corpses.length,'sobraram almas no chão');conf(sim.allies.length===0,'o Q ainda cria fantasmas');conf(sim.ghostForce===3,'as almas não viraram dano: '+sim.ghostForce);
  sim.corpses=[{x:p.x+5,y:p.y,arch:'skeleton'}];sim.loot=[];sim.soulDrops=[];sim.pickup();conf(sim.allies.length===1&&sim.ghostForce===3,'o E não chamou o fantasma');}
-// ----- Árvore: 15 classes, pontos que fecham, requisitos possíveis e nenhum ícone repetido
+// ----- Árvore: 16 classes, pontos que fecham, requisitos possíveis e nenhum ícone repetido
 {const ico=new Map();
 for(const cls of X.tr){
  for(const h of X.ARVORE[cls].habs){const d=X.PASSIVAS[h.id]??X.HABS[h.id];conf(!!d,cls+': '+h.id+' sem texto');const k=d.ico.join(),q=ico.get(k);conf(!q||q===h.id,'ícone repetido: '+h.id+' e '+q);ico.set(k,h.id);
   if(h.req)conf(X.caminhoDe(cls).some(c=>X.ARVORE[c].habs.some(o=>o.id===h.req)),h.id+' pede '+h.req+', que não está no caminho')}
  for(const h of X.ARVORE[cls].herda??[])conf(X.caminhoDe(cls).some(c=>X.ARVORE[c].habs.some(o=>o.id===h))&&X.maxHab(cls,h)===10,cls+' não herda '+h);
- for(const L of [1,9,10,29,30,60,120]){const p={classId:cls,profileLevel:L,habil:{}};p.habil=X.distribui(p);conf(X.pontosLivres(p)===0||L>=60,cls+' nível '+L+': sobraram '+X.pontosLivres(p)+' pontos');conf(X.pontosLivres(p)>=0,cls+' gastou mais do que tem');
+ for(const L of [1,9,24,25,49,50,75,120]){const p={classId:cls,profileLevel:L,habil:{}};p.habil=X.distribui(p);conf(X.pontosLivres(p)===0||L>=60||(L>=49&&X.grauDe(cls)<2),cls+' nível '+L+': sobraram '+X.pontosLivres(p)+' pontos');conf(X.pontosLivres(p)>=0,cls+' gastou mais do que tem');
   const eq=X.habsEquipadas(p).filter(Boolean);conf(new Set(eq).size===eq.length&&eq.every(id=>X.nivelHab(p,id)>0),cls+': encaixe inválido '+eq);conf(L<10||eq.length>=2,cls+' nível '+L+' com '+eq.length+' habilidade(s)')}
 }
-conf(X.tr.length===15&&X.CLASSES.filter(c=>X.grauDe(c)===3).length===6,'faltam classes');
+conf(X.tr.length===16&&X.CLASSES.filter(c=>X.grauDe(c)===3).length===6,'faltam classes');
 for(const c in X.PROVAS){const v=X.PROVAS[c],t=X.vale.TELAS[v.vale[0]],q=X.castelo.SALAS[v.castelo[0]];conf(!!t&&t.nome===v.vale[3],c+': tela da prova errada');conf(!!q&&q.nome===v.castelo[2],c+': sala da prova errada '+q?.nome);
  for(const qual of ['vale','castelo']){const sim=novo(qual,c,{prova:v[qual]}),V=qual==='vale';sim.entra(v[qual][0],V?{x:0,y:200}:{x:300,y:14*32},V?{corte:true}:undefined);const m=sim.enemies.find(m=>m.active&&m.guardiao);conf(m?.guardiao===v[qual][V?2:1],c+': guardião errado no '+qual+': '+m?.guardiao);
   if(m){roda(sim,2);conf(V?sim.livre?.(m.x,m.y,m.radius)!==false:m.y>40&&m.y<sim.sala.H,c+': guardião fora do chão no '+qual);sim.drain?.();sim.player.invuln=99;sim.damageEnemy(m,1e9,0,0);conf(!sim.prova&&!m.active,c+': o guardião não deu o selo no '+qual)}}}}
@@ -120,7 +120,7 @@ for(const cls of X.tr){
   const t0=sim[cd];if(h.id==='armadilhas'){alvos[0].x=sim.armas[0].x;alvos[0].y=sim.armas[0].y}
   f(1,{});f(2.4,{moveX:1,anda:1});
   if(h.id==='ceifa')conf(sim.runKills>0&&(sim.corpses.length>0||!sim.ceifaAlmas),'a Hora Marcada não ceifou, ou a alma sumiu');
-  conf(['morte','bencao'].includes(h.id)||alvos.some(m=>!m.active||m.hp<m.maxHp),cls+' '+h.id+' não feriu ninguém');
+  conf(['morte','bencao','folego'].includes(h.id)||alvos.some(m=>!m.active||m.hp<m.maxHp),cls+' '+h.id+' não feriu ninguém');
   f(Math.max(0,t0)+.5);conf(!(sim[cd]>0),h.id+' não recarregou');conf(!Object.keys(sim.hc).some(k=>sim.hc[k]&&!['voto','presa'].includes(k)),h.id+' não terminou: '+Object.keys(sim.hc).filter(k=>sim.hc[k]));
   conf(Number.isFinite(p.x+p.y+p.hp),h.id+' estragou a posição');
  }});

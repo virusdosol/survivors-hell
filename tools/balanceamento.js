@@ -2,7 +2,7 @@
 // Uso: node tools/balanceamento.js                 → ondas e portais das 3 classes em 3 perfis (leva cerca de 1 min)
 // As bordas da arena (muros, margem e estátuas) valem na simulação; SEM_BORDA=1 volta ao círculo aberto.
 // SO_HORDA=1 mede só as hordas; N e SEG mudam o número de partidas e o limite de segundos por tarefa.
-// As classes sobem com o nível (2ª no 10, 3ª no 30); RAMO=1 segue o segundo caminho e CLASSES=royal,druid mede classes avulsas.
+// As classes sobem com o nível (Noviço até o 24, 1ª no 25, 2ª no 50, 3ª no 75); RAMO=1 segue o segundo caminho e CLASSES=royal,druid mede classes avulsas.
 // CHEFE=1 troca as peças da loja pelo conjunto do chefe anterior ao portal medido.
 // PERFIS=0:0,10:2 mede só as hordas desses perfis (nível:equipamento).
 // O robô não absorve fantasmas; use EAT=1 para ele segurar R com o Ceifador.
@@ -11,7 +11,7 @@ let s=fs.readFileSync(path.join(__dirname,'../src/game/game.js'),'utf8');
 // a arte do Castelo é um módulo à parte: a simulação só precisa dos nomes. Classes, habilidades e save entram inteiros.
 const poeModulos=(t)=>t.replace(/^import (\{[^}]*\}) from "\.\/(habilidades|classes|perfil)\.js";$/mg,(_,n,m)=>`const ${n}=(()=>{${poeModulos(fs.readFileSync(path.join(__dirname,`../src/game/${m}.js`),'utf8')).replace(/^export /mg,'')}\nreturn ${n}})();`);
 s=poeModulos(s);
-s=s.slice(0,s.indexOf('var dh = class extends')).replace(/^\s*import \{([^}]*)\} from .*$/mg,(_,n)=>n.split(',').map(x=>`var ${x.trim()}={};`).join('')).replace(/^\s*import .*$/mg,'')+';globalThis.X={dm,ef,nr,ea,rr,somaPassivas,distribui,caminhoDe,raizDe,grauDe,filhasDe,NIVEL_GRAU,habsEquipadas,niveisHab,HABS,up,ii,HORDE,cp,BOSS_MOVES,itemPrice,tm,PODERES,novaAlma,shopGen,sellValue,icUrl:0,iconCell,maskOk,modsDoEquipamento,donsDoEquipamento,get mask(){return ARENA_MASK}};process.env.SEM_BORDA||(ARENA_MASK=arenaMask(process.argv[3]==="portal"));';
+s=s.slice(0,s.indexOf('var dh = class extends')).replace(/^\s*import \{([^}]*)\} from .*$/mg,(_,n)=>n.split(',').map(x=>`var ${x.trim()}={};`).join('')).replace(/^\s*import .*$/mg,'')+';globalThis.X={dm,ef,nr,ea,rr,somaPassivas,distribui,caminhoDe,raizDe,armaDe,grauDe,filhasDe,NIVEL_GRAU,habsEquipadas,niveisHab,HABS,up,ii,HORDE,cp,BOSS_MOVES,itemPrice,tm,PODERES,novaAlma,shopGen,sellValue,icUrl:0,iconCell,maskOk,modsDoEquipamento,donsDoEquipamento,get mask(){return ARENA_MASK}};process.env.SEM_BORDA||(ARENA_MASK=arenaMask(process.argv[3]==="portal"));';
 // remove o carregador de módulos do topo
 s=s.replace(/\(function \(\) \{\n  let e = document\.createElement\(`link`\)[\s\S]*?\n\}\)\(\);\n/,'');
 const stub=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k==='prototype'?{}:stub,apply:()=>stub,construct:()=>({})});
@@ -21,12 +21,12 @@ vm.createContext(w);vm.runInContext(s,w);
 const X=w.X;
 const MAIN={vanguard:['strength','vitality'],reaper:['strength','agility'],arcanist:['intellect','vitality']};
 const GEAR={vanguard:['elmo','armadura','relicario','ring'],reaper:['capacete','peitoral','amuleto','bracelet'],arcanist:['coroa','couraca','orbe','amulet']};
-// Classe que o jogador teria no nível L: a linhagem sobe no 10 e no 30. RAMO=1 segue o segundo caminho.
+// Classe que o jogador teria no nível L: Noviço até o 24, e a linhagem sobe no 25, no 50 e no 75. RAMO=1 segue o segundo caminho.
 const RAMO=+(process.env.RAMO||0);
-const classeNo=(cls,L)=>{if(X.grauDe(cls)>1)return cls;if(L>=X.NIVEL_GRAU[1])cls=X.filhasDe(cls)[RAMO];if(L>=X.NIVEL_GRAU[2])cls=X.filhasDe(cls)[0];return cls};
+const classeNo=(cls,L)=>{if(X.grauDe(cls)!==1)return cls;if(L<X.NIVEL_GRAU[1])return'novice';if(L>=X.NIVEL_GRAU[2])cls=X.filhasDe(cls)[RAMO];if(L>=X.NIVEL_GRAU[3])cls=X.filhasDe(cls)[0];return cls};
 // perfil: nivel do perfil L, nivel de equipamento g (1..10) ou 0
 function build(cls,L,g,o={}){
-  cls=classeNo(cls,L);const raiz=X.raizDe(cls);
+  const raiz=X.armaDe(cls);cls=classeNo(cls,L);
   let c=X.nr[cls],a={...c.baseAttributes};
   if(raiz==='reaper'){a.strength+=Math.ceil(L*.35);a.agility+=Math.floor(L*.3);a.vitality+=Math.floor(L*.35)}else{a[MAIN[raiz][0]]+=Math.ceil(L*.6);a[MAIN[raiz][1]]+=Math.floor(L*.4);}
   let eq={};const find=(re)=>Object.keys(X.ea).find(k=>re.test(k));
@@ -88,7 +88,7 @@ if(process.argv[2]==='--tarefa'){
   else{for(let i=0;i<(+process.env.NP||12);i++)r.push(play({...b,seed:i*91+5,boss:X.ii[n-1],souls:ALMAS(n)},{maxT:500}));const w=r.filter(x=>x.reason==='boss-victory');
     console.log(`portal ${String(n).padStart(2)} nível ${L} equip ${g} ${b.classId.padEnd(13)} vence ${w.length}/${r.length} em ${w.length?md(w.map(x=>x.t|0)):'-'}s; golpe tira ${r[0].golpes[0]}% da vida; nas derrotas o chefe fica com ${r.filter(x=>x.reason!=='boss-victory').map(x=>x.sim.portalBoss?Math.round(100*(x.sim.boss?.hp??0)/(x.sim.boss?.maxHp??1))+'%':'').join(' ')}`);}
 }else{
-  const fila=[];if(!process.env.SO_PORTAL)for(const[L,g]of process.env.PERFIS?process.env.PERFIS.split(',').map(x=>x.split(':').map(Number)):[[0,0],[20,5],[40,8],[55,10]])for(const c of CL)fila.push(['horda',c,L,g]);
-  if(!process.env.SO_HORDA)for(const[n,L,g]of[[1,20,5],[5,40,8],[10,55,10],...(process.env.CHEFE?[[2,25,6],[3,30,7],[7,45,9]]:[])])for(const c of CL)fila.push(['portal',c,L,g,n]);
+  const fila=[];if(!process.env.SO_PORTAL)for(const[L,g]of process.env.PERFIS?process.env.PERFIS.split(',').map(x=>x.split(':').map(Number)):[[0,0],[20,3],[38,5],[78,8],[105,10]])for(const c of CL)fila.push(['horda',c,L,g]);
+  if(!process.env.SO_HORDA)for(const[n,L,g]of[[1,38,5],[5,78,8],[10,105,10],...(process.env.CHEFE?[[2,48,6],[3,57,7],[7,88,9]]:[])])for(const c of CL)fila.push(['portal',c,L,g,n]);
   const prox=()=>{const t=fila.shift();t&&fork(__filename,['--tarefa',...t.map(String)]).on('exit',prox)};for(let i=0;i<4;i++)prox();
 }

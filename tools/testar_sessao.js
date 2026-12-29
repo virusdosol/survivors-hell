@@ -2,7 +2,7 @@
 // milhares de ações sorteadas (comprar, vender, equipar, guardar, lutar, pausar, recarregar, vencer portões), conferindo as contas a cada passo.
 // Uso: node tools/testar_sessao.js   (RODADAS=40 e SEMENTE=1 mudam o sorteio)
 const abre = require('./carrega_jogo'), ls = abre.guarda(), CH = 'cidade-2-5d:profile';
-const X = abre(['sf', 'dm', 'ea', 'tr', 'nr', '_', 'd', 'u', 'g', 'leSlot', 'slotEstragado', 'sr', 'ii', 'ativasDe', 'nivelHab', 'pontosLivres', 'habsDoCaminho', 'trocasLivres', 'opcoes', 'raizDe', 'grauDe', 'habsEquipadas', 'ALMAS_GUARDADAS', 'filhasDe', 'novaAlma', 'itemPrice', 'perfilNovo', 'lePerfil', 'retratoValido', 'sellValue', 'portaoEstado', 'serveNaClasse'], { localStorage: ls });
+const X = abre(['sf', 'dm', 'ea', 'tr', 'nr', '_', 'd', 'u', 'g', 'leSlot', 'slotEstragado', 'sr', 'ii', 'ativasDe', 'nivelHab', 'pontosLivres', 'habsDoCaminho', 'trocasLivres', 'opcoes', 'raizDe', 'INICIAIS', 'grauDe', 'habsEquipadas', 'ALMAS_GUARDADAS', 'filhasDe', 'novaAlma', 'itemPrice', 'perfilNovo', 'lePerfil', 'retratoValido', 'sellValue', 'portaoEstado', 'serveNaClasse'], { localStorage: ls });
 let erros = 0;
 const conf = (ok, m) => (ok || (erros++, erros < 25 && console.log('ERRO: ' + m)), ok);
 const semente = +(process.env.SEMENTE || 1);
@@ -61,16 +61,41 @@ for (const de of X.tr) for (const para of X.tr) {
   r.ok && conf(!s.P().livre && !X.trocasLivres(s.P()).length, 'a troca livre valeu duas vezes');
 }
 for (const raiz of X.tr.filter((c) => X.grauDe(c) === 1)) for (const seg of X.filhasDe(raiz)) {
-  const ter = X.filhasDe(seg)[0]; ls.m.clear(); const s = abreSessao(base({ classId: raiz, profileLevel: 9, unspentAttributePoints: 8 }));
-  conf(!s.ui$.evolui(seg).ok, 'virou 2ª classe antes do nível 10'); s.store.update((p) => ({ ...p, profileLevel: 10, unspentAttributePoints: 9 }));
-  conf(s.ui$.evolui(seg).ok && s.P().classId === seg, `não virou ${seg}`); conf(!s.ui$.evolui(ter).ok && !s.ui$.comecaProva(ter).ok, 'prova antes do nível 30');
-  s.store.update((p) => ({ ...p, profileLevel: 30, unspentAttributePoints: 29 })); conf(s.ui$.comecaProva(ter).ok && !s.ui$.evolui(ter).ok, 'a prova não começou, ou não faz falta');
+  const ter = X.filhasDe(seg)[0]; ls.m.clear(); const s = abreSessao(base({ classId: raiz, profileLevel: 49, unspentAttributePoints: 48 }));
+  conf(!s.ui$.evolui(seg).ok, 'virou 2ª classe antes do nível 50'); s.store.update((p) => ({ ...p, profileLevel: 50, unspentAttributePoints: 49 }));
+  conf(s.ui$.evolui(seg).ok && s.P().classId === seg, `não virou ${seg}`); conf(!s.ui$.evolui(ter).ok && !s.ui$.comecaProva(ter).ok, 'prova antes do nível 75');
+  s.store.update((p) => ({ ...p, profileLevel: 75, unspentAttributePoints: 74 })); conf(s.ui$.comecaProva(ter).ok && !s.ui$.evolui(ter).ok, 'a prova não começou, ou não faz falta');
   for (const k of ['horda', 'vale', 'castelo']) { conf(!s.ui$.evolui(ter).ok, 'virou 3ª classe sem os três selos'); s.ganhaSelo(k); }
   conf(s.ui$.evolui(ter).ok && s.P().classId === ter && !s.P().prova, `não virou ${ter}`); s.ui$.refazHabil(true); conf(X.pontosLivres(s.P()) === 0, `${ter}: a sugestão não gastou tudo`);
 }
 {
   ls.m.clear(); ls.m.set(CH, JSON.stringify({ saveVersion: 1, gender: 'masculino', classId: 'reaper', profileLevel: 4, bankGold: 100, attributes: { strength: 3 }, classesLivres: ['templar'], habsClasse: { reaper: ['almas'] }, inventory: [{ itemId: 'material_class_ticket', quantity: 2 }], bankItems: [{ itemId: 'material_class_ticket', quantity: 1 }], classProgress: { paladin: { profileLevel: 22, profileXp: 5, unspentAttributePoints: 1, attributes: { strength: 20 } } } }));
-  const p = abreSessao().P(); conf(p.profileLevel === 22 && p.bankGold === 460 && p.unspentAttributePoints === 21 && p.livre === 1 && !p.classesLivres && !p.classProgress && !p.inventory.some(Boolean), 'o save antigo foi convertido errado: ' + JSON.stringify([p.profileLevel, p.bankGold, p.unspentAttributePoints, p.livre]));
+  const p = abreSessao().P(); conf(p.profileLevel === 22 && p.bankGold === 460 && p.unspentAttributePoints === 21 && p.livre === 3 && p.veterano === 22 && p.aviso === 'novico' && !p.classesLivres && !p.classProgress && !p.inventory.some(Boolean), 'o save antigo foi convertido errado: ' + JSON.stringify([p.profileLevel, p.bankGold, p.unspentAttributePoints, p.livre]));
+}
+// ----- Noviço: nasce assim, usa qualquer arma, evolui no 25 sem perder atributos, e o orbe faz renascer
+{
+  for (const c of X.INICIAIS) {
+    ls.m.clear(); const s = abreSessao(base()); conf(s.P().classId === 'novice' && s.P().equipment.weapon, 'não nasceu Noviço com uma arma'); conf(!s.P().aviso && !s.P().livre, 'jogo novo avisado como antigo');
+    s.store.update((p) => ({ ...p, profileLevel: 24, attributes: { strength: 10, agility: 5, intellect: 5, vitality: 3 } })); conf(!s.ui$.evolui(c).ok, 'virou 1ª classe antes do nível 25');
+    const arma = Object.values(X.ea).find((d) => d.classRestriction === c && d.id.startsWith('shop_')).id; s.inv(() => s.inventory.addItem(arma, 1)); conf(s.ui$.equip(arma).ok, 'o Noviço não usa ' + arma);
+    s.ui$.refazHabil(true); s.store.update((p) => ({ ...p, profileLevel: 25, unspentAttributePoints: 1 })); conf(s.ui$.evolui(c).ok && s.P().classId === c, 'não virou ' + c);
+    const p = s.P(); conf(p.equipment.weapon.itemId === arma, 'evoluir tirou a arma certa'); conf(p.attributes.strength === 10 && p.unspentAttributePoints === 1, 'evoluir mexeu nos atributos'); const comuns = ['vigor', 'agil', 'mente'].reduce((n, k) => n + (p.habil[k] ?? 0), 0); conf(X.pontosLivres(p) === 26 - comuns, 'os pontos do Noviço não voltaram: ' + X.pontosLivres(p)); conf(!X.trocasLivres(p).length, 'jogo novo trocou de graça');
+    conf(!s.ui$.renasce().ok, 'renasceu sem orbe'); s.inv(() => s.inventory.addItem('orbe_renascimento', 1)); s.inv(() => s.inventory.addItem('orbe_renascimento', 1)); s.ui$.moveToBank('orbe_renascimento', 1);
+    const ouro = p.bankGold, itens = s.P().inventory.filter(Boolean).length;
+    for (const n of [1, 0]) {
+      const usa = s.P().equipment.weapon.itemId;
+      conf(s.ui$.renasce().ok && s.P().classId === 'novice' && s.P().profileLevel === 1 && s.ui$.orbes() === n, 'renascer falhou, ou não gastou um orbe'); conf(s.P().attributes.strength === 10 && s.P().unspentAttributePoints === 1 && s.P().bankGold === ouro && s.P().equipment.weapon.itemId === usa, 'renascer tirou alguma coisa');
+      conf(X.pontosLivres(s.P()) >= 0 && X.pontosLivres(s.P()) <= 2 && !s.ui$.renasce().ok, 'pontos errados depois de renascer: ' + X.pontosLivres(s.P())); s.store.update((p) => ({ ...p, profileLevel: 25 })); conf(s.ui$.evolui(X.INICIAIS.find((x) => x !== c)).ok, 'não escolheu outra classe'); conf(s.P().attributes.strength === 10, 'escolher outra linhagem depois de renascer devolveu os atributos');
+    }
+    conf(s.P().renascido === 2, 'não contou os renascimentos');
+  }
+  // quem já tinha passado do nível antigo: evolui já, e tem três trocas para voltar atrás na 1ª e na 2ª
+  const velho = base({ classId: 'vanguard', profileLevel: 12 }); for (const k of ['novico', 'veterano', 'livre']) delete velho[k];
+  ls.m.clear(); ls.m.set(CH, JSON.stringify(velho)); let s = abreSessao(); conf(s.P().livre === 3 && s.aviso() && !s.aviso(), 'o save de antes do Noviço não ganhou as trocas ou o aviso'); conf(X.trocasLivres(s.P()).join() === 'reaper,arcanist', 'a 1ª classe continua travada');
+  conf(s.ui$.trocaClasse('reaper').ok && s.P().livre === 2, 'não trocou a 1ª classe'); conf(s.ui$.evolui('hunter').ok, 'perdeu o direito à 2ª classe'); conf(s.ui$.trocaClasse('necromancer').ok && s.P().livre === 1 && s.ui$.trocaClasse('paladin').ok && s.P().livre === 0, 'a 2ª classe continua travada'); conf(!s.ui$.trocaClasse('hunter').ok, 'trocou mais de três vezes'); conf(!s.ui$.comecaProva('royal').ok, 'nível 12 começou a prova');
+  s = abreSessao(); conf(s.P().livre === 0 && s.P().veterano === 12 && s.P().classId === 'paladin', 'o save perdeu as trocas usadas');
+  // níveis sem fim: cada um soma dano e vida
+  const at = (n) => { ls.m.clear(); return abreSessao(base({ classId: 'royal', profileLevel: n })).currentStats(); }; conf(at(200).maxHp > at(75).maxHp * 1.5 && at(200).bonuses.damageMult > at(75).bonuses.damageMult * 1.5, 'nível alto não soma nada');
 }
 // ----- Itens iguais ficam numa pilha só, na mochila e no banco
 {
@@ -88,7 +113,7 @@ function confere(s, onde, ant) {
   for (const k in conta) X.ea[k].unique && conf(conta[k] === 1, `${onde}: ${k} repetido`);
   for (const [k, i] of Object.entries(p.equipment)) i && conf(X.serveNaClasse(X.ea[i.itemId], p.classId), `${onde}: ${p.classId} usando ${i.itemId}`);
   for (const k of ['bankGold', 'walletGold', 'profileXp', 'unspentAttributePoints', 'bestWave', 'lifetimeKills']) conf(Number.isSafeInteger(p[k]) && p[k] >= 0, `${onde}: ${k}=${p[k]}`);
-  conf(p.profileLevel - 1 === p.unspentAttributePoints + Object.values(p.attributes).reduce((a, b) => a + b, 0), `${onde}: pontos de atributo não batem com o nível`);
+  conf(p.profileLevel - 1 + vidas === p.unspentAttributePoints + Object.values(p.attributes).reduce((a, b) => a + b, 0), `${onde}: pontos de atributo não batem com o nível`);
   conf(X.pontosLivres(p) >= 0, `${onde}: gastou mais pontos de habilidade do que tem`); conf(X.habsEquipadas(p).every((h) => !h || X.nivelHab(p, h) > 0), `${onde}: habilidade não aprendida no encaixe`);
   const st = s.currentStats(); conf(Number.isFinite(st.maxHp) && Object.values(st.bonuses).every(Number.isFinite), `${onde}: atributos inválidos`);
   conf(p.inventory.length === 30 && p.soulBag.length === X.ALMAS_GUARDADAS && p.soulEquipped.length === 5, `${onde}: tamanho das bolsas`);
@@ -96,10 +121,12 @@ function confere(s, onde, ant) {
   return conta;
 }
 const passos = {};
+// níveis ganhos nas vidas anteriores: os pontos de atributo deles continuam com o personagem
+var vidas = 0;
 for (let rod = 0; rod < +(process.env.RODADAS || 30); rod++) {
   const R = sorte(semente * 1000 + rod), n = (k) => Math.floor(R() * k), um = (l) => l[n(l.length)];
-  ls.m.clear(); let s = abreSessao(base({ classId: um(X.tr.slice(0, 3)), bankGold: 50000, lifetimeKills: 1 })), sim = null;
-  s.progression.addProfileXp(0);
+  ls.m.clear(); let s = abreSessao(base({ classId: um(['novice', ...X.INICIAIS]), bankGold: 50000, lifetimeKills: 1 })), sim = null;
+  s.progression.addProfileXp(0); vidas = 0;
   const acoes = {
     compra: () => s.ui$.buy(um(X.sr).itemId),
     vende: () => { const v = [...s.P().inventory, ...s.P().bankItems].filter(Boolean); if (!v.length) return; const i = um(v), banco = s.P().bankItems.includes(i), g = s.P().bankGold, r = s.ui$.sell(i.itemId, 1, banco ? 'bank' : 'pocket'); r.ok && conf(s.P().bankGold - g === X.sellValue(i.itemId), 'venda pagou errado'); r.ok || conf(s.P().bankGold === g, 'venda recusada mexeu no ouro'); },
@@ -113,6 +140,7 @@ for (let rod = 0; rod < +(process.env.RODADAS || 30); rod++) {
     redistribui: () => s.ui$.resetAttributes(),
     evolui: () => { const p = s.P(), o = X.opcoes(p)[0], pausada = !!p.pendingRun; if (!o) return; const r = s.ui$.evolui(um(X.opcoes(p)).id); pausada && conf(!r.ok, 'mudou de classe com a expedição pausada'); },
     troca: () => { const l = X.trocasLivres(s.P()), pausada = !!s.P().pendingRun; const r = s.ui$.trocaClasse(um(l.length ? l : X.tr)); (pausada || !l.length) && conf(!r.ok, 'trocou de classe sem poder'); },
+    renasce: () => { const n = s.P().profileLevel, orbe = s.ui$.orbes(), pode = orbe && s.P().classId !== 'novice' && !s.P().pendingRun, r = s.ui$.renasce(); conf(r.ok === !!pode, 'renascer: a regra discorda'); r.ok && ((vidas += n - 1), conf(s.ui$.orbes() === orbe - 1, 'renascer não gastou o orbe')); },
     prova: () => { const o = X.opcoes(s.P())[0]; o && s.ui$.comecaProva(o.id); },
     selo: () => s.ganhaSelo(um(['horda', 'vale', 'castelo'])),
     historia: () => s.store.update((p) => ({ ...p, aventuras: { ...p.aventuras, [um(['vale', 'castelo'])]: { v: 2, flags: { fim: 1 } } } })),

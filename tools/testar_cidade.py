@@ -53,7 +53,7 @@ class Site(http.server.SimpleHTTPRequestHandler):
 
 def anda(pg, id_, toque):
     pg.goto((ROOT / "jogar.html").as_uri() + "?debug=1" + ("&celular=1" if toque else ""))
-    pg.click("text=Jogar"); pg.click("text=Masculino"); pg.click("text=Vanguarda")
+    pg.click("text=Jogar"); pg.click("text=Masculino")
     pg.wait_for_function("()=>window.__game?.scene?.isActive('CityScene')"); pg.wait_for_timeout(500)
     for x, y in ROTAS[id_]:
         fim, teclas = time.time() + 12, set()

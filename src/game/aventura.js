@@ -24,7 +24,7 @@ const ATRIBUTOS = [
 export const TECLAS_HAB = [`Q`, `R`, `X`];
 
 export function criaAventura(G) {
-  const { tocou, dm, dh, RunHud, Phaser, Z, ia, icoEl, ligaDica, GLYPH, GOLPE_ALVO, PODERES, PODER_IDX, tm, ch, ip, TOQUE, poeTxt, poeEst, poeCls, ta, folhaEl, BONUS_IMG } = G;
+  const { tocou, dm, dh, RunHud, Phaser, Z, ia, icoEl, ligaDica, GLYPH, GOLPE_ALVO, PODERES, PODER_IDX, tm, ch, ip, TOQUE, poeTxt, poeEst, poeCls, ta, folhaEl, BONUS_IMG, ea, ORBE, ORBE_CHANCE } = G;
   const num = (v) => Math.round(v).toLocaleString(`pt-BR`);
 
   // ===== Simulação =====
@@ -389,7 +389,7 @@ export function criaAventura(G) {
         k === `drop` ? this.grantDrop(Math.min(5, +v), p.x, p.y) : this.addLoot(v, p.x, p.y);
         let l = this.loot.pop();
         (this.drops.push(l.id), this.onPickup?.(l.id));
-        acha(ta(l.id), `Guardado na mochila. Dá para equipar agora com H.`, [`item`, l.id]);
+        acha(ta(l.id), l.id === ORBE ? ea[ORBE].txt : `Guardado na mochila. Dá para equipar agora com H.`, [`item`, l.id]);
       } else this.daProprio(k, v, acha);
     }
     daProprio() {}
@@ -451,7 +451,10 @@ export function criaAventura(G) {
       this.hazards = this.hazards.filter((h) => h.friendly);
       this.feixes = [];
       this.push({ type: `boss-down`, name: b.bossName });
+      let treino = this.treino;
       this.chefeCaiu(b);
+      // só quando a luta acabou de verdade: nem revanche no espelho, nem a primeira forma do Conde
+      !treino && !this.lutando && this.rng.next() < ORBE_CHANCE.aventura && this.da(`item:${ORBE}`, b.bossName);
     }
     chefeCaiu() {}
   }

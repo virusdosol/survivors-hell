@@ -1,7 +1,7 @@
 // O perfil (save): como nasce, como é lido e como é consertado.
 // Regra: progresso nunca é jogado fora por causa de um campo ruim. `arrumaPerfil` troca só o que está estragado pelo valor
 // de um perfil novo e mantém o resto. Só não há conserto para o que não é um perfil (JSON quebrado) e para versão futura.
-import { CLASSES, raizDe, arrumaHabil } from "./classes.js";
+import { BASE, CLASSES, raizDe, arrumaHabil } from "./classes.js";
 export const VERSAO_SAVE = 1;
 export const ALMAS_GUARDADAS = 200;
 const MOCHILA = 30,
@@ -23,7 +23,7 @@ export function perfilNovo() {
     unspentAttributePoints: 0,
     unspentSkillPoints: 0,
     attributes: { strength: 0, agility: 0, intellect: 0, vitality: 0 },
-    classId: `vanguard`,
+    classId: BASE,
     inventory: vazios(MOCHILA),
     bankGold: 0,
     walletGold: 0,
@@ -35,7 +35,10 @@ export function perfilNovo() {
     habil: {}, // habilidade -> nível
     encaixes: [], // habilidades em Q, X e C
     prova: null, // Prova de Ascensão em andamento: { classe, horda, vale, castelo }
-    livre: 0, // 1 = pode trocar de classe uma vez sem ter terminado história nenhuma
+    novico: 1, // o save já é da época do Noviço; sem isto, passa por `veterano`
+    veterano: 0, // nível que o personagem tinha antes do Noviço: garante a evolução nos níveis antigos (10 e 30)
+    renascido: 0, // quantas vezes renasceu
+    livre: 0, // quantas vezes ainda pode trocar de classe sem ter terminado história nenhuma
     festas: [], // histórias cuja festa de classe nova já apareceu
     unlockedBossPortals: [],
     claimedBossRewards: [],
@@ -57,7 +60,7 @@ function arrumaProgresso(e) {
     profileXp: inteiro(e.profileXp),
     unspentAttributePoints: inteiro(e.unspentAttributePoints),
     unspentSkillPoints: inteiro(e.unspentSkillPoints),
-    attributes: Object.fromEntries(ATRIBUTOS.map((k) => [k, inteiro(e.attributes?.[k], 0, 0, 99)])),
+    attributes: Object.fromEntries(ATRIBUTOS.map((k) => [k, inteiro(e.attributes?.[k], 0, 0, 9999)])),
   };
 }
 // Lista de almas com tamanho fixo. O que sobrar de uma lista grande demais entra nos lugares vagos.
@@ -109,13 +112,20 @@ function converte(t) {
   // quem está começando não tem do que ser avisado
   return inteiro(r.profileLevel, 1) > 1 ? { ...r, livre: 1, aviso: `arvore` } : r;
 }
+// Saves de antes do Noviço ficam com a classe que tinham, ganham três trocas livres (a 1ª e a 2ª classe não davam volta) e continuam
+// podendo evoluir nos níveis antigos, se já tinham passado deles.
+function veterano(t) {
+  let n = inteiro(t.profileLevel, 1, 1, 9999);
+  return { ...t, novico: 1, veterano: n, livre: 3, ...(n > 1 && { aviso: `novico` }) };
+}
 function arrumaProva(v) {
   return objeto(v) && CLASSES.includes(v.classe) ? { classe: v.classe, horda: v.horda ? 1 : 0, vale: v.vale ? 1 : 0, castelo: v.castelo ? 1 : 0 } : null;
 }
 // `classes` = ids das classes que existem.
 export function arrumaPerfil(e, classes) {
   let novo = perfilNovo(),
-    t = { ...novo, ...(e.arvore ? e : converte(e)), arvore: 1 },
+    v = e.arvore ? e : converte(e),
+    t = { ...novo, ...(e.novico ? v : veterano(v)), arvore: 1 },
     classe = classes.includes(t.classId) ? t.classId : novo.classId,
     portas = [...new Set(lista(t.unlockedBossPortals).filter((n) => Number.isInteger(n) && n >= 1 && n <= 10))].sort((a, b) => a - b),
     eq = objeto(t.equipment) ? t.equipment : {};
@@ -136,7 +146,10 @@ export function arrumaPerfil(e, classes) {
     soulEquipped: arrumaAlmas(t.soulEquipped, ALMAS_EQUIPADAS),
     encaixes: lista(t.encaixes).slice(0, 3).map((x) => (typeof x === `string` ? x : null)),
     prova: arrumaProva(t.prova),
-    livre: t.livre ? 1 : 0,
+    novico: 1,
+    veterano: inteiro(t.veterano, 0, 0, 9999),
+    renascido: inteiro(t.renascido),
+    livre: inteiro(+t.livre, 0, 0, 9),
     festas: textos(t.festas),
     unlockedBossPortals: portas,
     claimedBossRewards: textos(t.claimedBossRewards),

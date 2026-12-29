@@ -24,11 +24,20 @@ with sync_playwright() as p:
     foto = lambda: pg.evaluate(f"()=>{{const s={SIM};return [s.wave,s.runLevel,s.runKills,s.poderes.laminas,Math.round(s.player.x),Math.round(s.player.hp)]}}")
 
     pg.goto(URL)
-    pg.click("text=Jogar"); pg.click("text=Masculino"); pg.click("text=Ceifador")
+    pg.click("text=Jogar"); pg.click("text=Masculino")
     cena("CityScene"); pg.wait_for_timeout(800)
 
-    # no nível 10 a Mestra oferece os dois caminhos; a nova classe ganha tela própria, e a habilidade aprendida vai para o encaixe X
-    pg.evaluate(f"()=>{{const s={SESSAO};while(s.store.getProfile().profileLevel<12)s.progression.addProfileXp(2000);s.ui.showMestra()}}")
+    # todos nascem Noviço; no nível 25 a Mestra oferece as três linhagens
+    assert perfil()["classId"] == "novice", "o jogo novo não começou com o Noviço"
+    pg.evaluate(f"()=>{{const s={SESSAO};while(s.store.getProfile().profileLevel<25)s.progression.addProfileXp(2000);s.ui.showMestra()}}")
+    pg.locator(".ha-abas button", has_text="Ceifador").click()
+    pg.locator(".mc-ficha .btn-primary").click()
+    assert "Ceifador" in pg.inner_text(".festa"), "a tela da 1ª classe não apareceu"
+    pg.wait_for_timeout(1000); pg.locator(".festa .btn").click(); pg.wait_for_timeout(200)
+    assert perfil()["classId"] == "reaper", "a 1ª classe não foi salva"
+
+    # no nível 50 ela oferece os dois caminhos; a nova classe ganha tela própria, e a habilidade aprendida vai para o encaixe X
+    pg.evaluate(f"()=>{{const s={SESSAO};while(s.store.getProfile().profileLevel<50)s.progression.addProfileXp(2000);s.ui.showMestra()}}")
     pg.locator(".mc-carta", has_text="Necromante").click()
     pg.locator(".mc-ficha .btn-primary").click()
     assert "Necromante" in pg.inner_text(".festa"), "a tela da nova classe não apareceu"

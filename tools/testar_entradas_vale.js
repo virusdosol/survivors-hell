@@ -16,7 +16,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
     pg.on('pageerror', (e) => conf(false, 'página: ' + e.message));
     await pg.goto(`http://localhost:${PORTA}/dev.html?debug=1`);
     pg.setDefaultTimeout(15000);
-    for (const t of ['Jogar', 'Masculino', 'Ceifador']) await pg.click('text=' + t);
+    for (const t of ['Jogar', 'Masculino']) await pg.click('text=' + t);
     await pg.waitForFunction(() => window.__game?.scene?.isActive('CityScene'));
     await espera(600);
     await pg.evaluate(() => window.__survivors.session.startAventura('vale'));
