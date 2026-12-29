@@ -31,13 +31,27 @@ export const SONS = {
   alma: { cada: 0.12, c: [{ o: `sine`, f: [330, 660], t: 0.4, v: 0.16, sobe: 0.08 }, { o: `sine`, f: [495, 990], t: 0.4, v: 0.09, em: 0.06, sobe: 0.08 }] },
   bonus: { cada: 0.12, c: [{ o: `triangle`, f: [392, 784], t: 0.16, v: 0.18 }, { o: `sine`, f: [784, 1175], t: 0.22, v: 0.1, em: 0.08 }] },
   nivel: { cada: 0.3, c: [392, 494, 587, 784].map((f, i) => ({ o: `triangle`, f: [f, f], t: 0.12 + i * 0.08, v: 0.17, em: i * 0.075 })) },
+  festa: { cada: 2, c: [[392, 0], [523, 0.13], [659, 0.26], [784, 0.39], [659, 0.56], [784, 0.69], [1047, 0.69]].flatMap(([f, em], i) => [{ o: `sawtooth`, f: [f, f], t: i > 4 ? 1.1 : 0.2, v: 0.075, em, sobe: 0.015 }, { o: `triangle`, f: [f / 2, f / 2], t: i > 4 ? 1.1 : 0.2, v: 0.09, em, sobe: 0.015 }]) },
   descobre: { cada: 0.4, c: [294, 370, 440, 587, 740].map((f, i) => ({ o: `triangle`, f: [f, f], t: 0.18 + i * 0.09, v: 0.15, em: i * 0.1 })) },
   // herói
   lamina: { cada: 0.09, varia: 0.12, c: [{ o: `ruido`, f: [2600, 700], t: 0.12, v: 0.075, q: 1.4 }] },
   foice: { cada: 0.09, varia: 0.1, c: [{ o: `ruido`, f: [1500, 420], t: 0.18, v: 0.085, q: 1.6 }] },
   disparo: { cada: 0.09, varia: 0.1, c: [{ o: `triangle`, f: [760, 260], t: 0.12, v: 0.075 }, { o: `ruido`, f: [3000, 1500], t: 0.06, v: 0.03, q: 1 }] },
   acerto: { cada: 0.07, varia: 0.18, c: [{ o: `ruido`, f: [900, 240], t: 0.07, v: 0.1, q: 0.9 }] },
-  esquiva: { cada: 0.1, varia: 0.06, c: [{ o: `ruido`, f: [500, 2300], t: 0.17, v: 0.11, q: 1.1, sobe: 0.03 }] },
+// o "vuush": o ar sobe de repente, passa pelo ouvido e some atrás do herói
+  esquiva: { cada: 0.1, varia: 0.07, c: [{ o: `ruido`, f: [380, 2900], t: 0.17, v: 0.3, q: 0.9, sobe: 0.1 }, { o: `ruido`, f: [2900, 420], t: 0.3, v: 0.26, q: 0.8, em: 0.11, sobe: 0.03 }, { o: `sine`, f: [130, 60], t: 0.2, v: 0.12, sobe: 0.04 }] },
+  // passos, um por tipo de chão. Baixos de propósito: são ouvidos o tempo todo
+  "passo-grama": { cada: 0.1, varia: 0.2, c: [{ o: `ruido`, f: [2600, 1100], t: 0.09, v: 0.105, q: 0.6, sobe: 0.018 }, { o: `ruido`, f: [380, 180], t: 0.06, v: 0.135, q: 0.8 }] },
+  "passo-pedra": { cada: 0.1, varia: 0.1, c: [{ o: `ruido`, f: [1700, 1250], t: 0.032, v: 0.12, q: 2.4 }, { o: `triangle`, f: [210, 120], t: 0.05, v: 0.088 }] },
+  "passo-terra": { cada: 0.1, varia: 0.16, c: [{ o: `ruido`, f: [620, 240], t: 0.075, v: 0.119, q: 0.8 }, { o: `sine`, f: [120, 70], t: 0.06, v: 0.084 }] },
+  "passo-areia": { cada: 0.1, varia: 0.18, c: [{ o: `ruido`, f: [1500, 3200], t: 0.13, v: 0.105, q: 0.5, sobe: 0.035 }] },
+  "passo-neve": { cada: 0.1, varia: 0.14, c: [{ o: `ruido`, f: [900, 2100], t: 0.07, v: 0.16, q: 1.6, sobe: 0.015 }, { o: `ruido`, f: [2400, 1300], t: 0.06, v: 0.128, q: 1.8, em: 0.055 }] },
+  "passo-agua": { cada: 0.1, varia: 0.2, c: [{ o: `ruido`, f: [700, 2300], t: 0.14, v: 0.12, q: 1, sobe: 0.02 }, { o: `sine`, f: [340, 720], t: 0.07, v: 0.05, em: 0.03 }] },
+  "passo-tapete": { cada: 0.1, varia: 0.14, c: [{ o: `ruido`, f: [340, 160], t: 0.07, v: 0.255, q: 0.8 }] },
+  // cascos: cada receita é uma batida dupla ("tocotó"), seca na pedra e surda na terra
+  "casco-duro": { cada: 0.12, varia: 0.07, c: [{ o: `triangle`, f: [920, 520], t: 0.045, v: 0.112 }, { o: `ruido`, f: [1900, 1200], t: 0.03, v: 0.128, q: 2.5 }, { o: `triangle`, f: [700, 400], t: 0.05, v: 0.104, em: 0.1 }, { o: `ruido`, f: [1500, 900], t: 0.03, v: 0.104, q: 2.5, em: 0.1 }] },
+  "casco-macio": { cada: 0.12, varia: 0.09, c: [{ o: `sine`, f: [170, 75], t: 0.08, v: 0.156 }, { o: `ruido`, f: [700, 260], t: 0.05, v: 0.096, q: 0.8 }, { o: `sine`, f: [140, 65], t: 0.08, v: 0.132, em: 0.1 }, { o: `ruido`, f: [560, 220], t: 0.05, v: 0.078, q: 0.8, em: 0.1 }] },
+  "casco-galope": { cada: 0.2, varia: 0.06, c: [0, 0.075, 0.15].flatMap((em, i) => [{ o: `triangle`, f: [560 - i * 90, 260], t: 0.05, v: 0.075, em }, { o: `sine`, f: [165, 70], t: 0.08, v: 0.12, em }, { o: `ruido`, f: [1100, 500], t: 0.035, v: 0.06, q: 1.4, em }]) },
   habilidade: { cada: 0.12, c: [{ o: `sawtooth`, f: [150, 420], t: 0.2, v: 0.09 }, { o: `ruido`, f: [500, 2600], t: 0.28, v: 0.12, q: 0.8, sobe: 0.02 }, { o: `sine`, f: [90, 50], t: 0.25, v: 0.24 }] },
   reliquia: { cada: 0.2, c: [{ o: `sine`, f: [220, 880], t: 0.5, v: 0.16, sobe: 0.03 }, { o: `triangle`, f: [330, 1320], t: 0.42, v: 0.08, em: 0.05 }, { o: `ruido`, f: [800, 4200], t: 0.4, v: 0.06, q: 1.2 }] },
   cura: { cada: 0.2, c: [{ o: `sine`, f: [392, 523], t: 0.18, v: 0.18, sobe: 0.02 }, { o: `sine`, f: [523, 784], t: 0.26, v: 0.15, em: 0.12, sobe: 0.02 }] },
@@ -141,9 +155,9 @@ export function criaOuvido() {
     olha(s) {
       if (!nivel) return void (a = null);
       let p = s.player,
-        b = { golpe: p.attackId || 0, dash: p.dashTimer, hab: s.abilityCd, seg: s.segCd, rel: s.relicCd, ouro: s.runCoins, nivel: s.runLevel, vida: p.hp, frascos: s.s?.frascos, fala: s.fala, cds: s.cds ? { ...s.cds } : null, fim: s.ended };
+        b = { golpe: p.attackId || 0, dash: p.dashTimer, hab: s.abilityCd, seg: s.segCd, ter: s.terCd, rel: s.relicCd, ouro: s.runCoins, nivel: s.runLevel, vida: p.hp, frascos: s.s?.frascos, fala: s.fala, cds: s.cds ? { ...s.cds } : null, fim: s.ended };
       if (a) {
-        let usou = b.hab > a.hab + 0.2 || b.seg > a.seg + 0.2 || (b.cds && Object.keys(b.cds).some((k) => b.cds[k] > (a.cds?.[k] ?? 0) + 0.2));
+        let usou = b.hab > a.hab + 0.2 || b.seg > a.seg + 0.2 || b.ter > a.ter + 0.2 || (b.cds && Object.keys(b.cds).some((k) => b.cds[k] > (a.cds?.[k] ?? 0) + 0.2));
         usou ? toca(`habilidade`) : b.golpe !== a.golpe && toca(GOLPE[s.weapon?.kind] ?? `lamina`);
         b.rel > a.rel + 0.2 && toca(`reliquia`);
         b.dash > a.dash + 0.01 && toca(`esquiva`);
@@ -155,6 +169,34 @@ export function criaOuvido() {
         s.enemies.some((m) => m.active && m.flash > 0.06) && toca(`acerto`);
       }
       a = b;
+    },
+  };
+}
+
+// Passos do herói. `anda` recebe a posição de cada quadro e o chão pisado; o som sai a cada tanto de caminho percorrido,
+// e por isso acompanha a velocidade. Montado, troca o passo pelo trote (dois tempos) e, correndo, pelo galope (três).
+const PASSADA = { pe: 56, trote: 66, galope: 98 },
+  DURO = new Set([`pedra`]);
+export function criaPassos() {
+  let a = null,
+    d = 0,
+    noAr = !1;
+  return {
+    anda(x, y, piso, { montado = !1, galope = !1, calado = !1 } = {}) {
+      let ant = a;
+      a = { x, y };
+      if (!ant || !nivel) return;
+      let v = Math.hypot(x - ant.x, y - ant.y);
+      // sem chão debaixo dos pés, em plena esquiva ou levado de uma sala a outra: nada soa
+      if (!piso || calado || v > 70) return void ((d = 0), (noAr = !piso));
+      let caiu = noAr;
+      noAr = !1;
+      if (v < 0.15 && !caiu) return void (d = Math.max(d, PASSADA.pe * 0.6)); // parado: o primeiro passo sai logo ao andar
+      d += v;
+      let passada = montado ? (galope ? PASSADA.galope : PASSADA.trote) : PASSADA.pe;
+      if (d < passada && !caiu) return;
+      d = caiu ? 0 : d % passada;
+      toca(montado ? (galope ? `casco-galope` : DURO.has(piso) ? `casco-duro` : `casco-macio`) : `passo-${piso}`);
     },
   };
 }

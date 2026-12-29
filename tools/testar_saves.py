@@ -71,8 +71,8 @@ def main():
         pg.get_by_role("button", name="Jogos salvos").click()
         assert pg.locator(".slot-jogo").count() == 10
         linha(4).get_by_role("button", name="Novo jogo").click()
-        cria("Feminino", "Paladino")
-        assert (perfil()["classId"], perfil()["bankGold"]) == ("paladin", 0)
+        cria("Feminino", "Arcanista")
+        assert (perfil()["classId"], perfil()["bankGold"]) == ("arcanist", 0)
         assert slot(1)["bankGold"] == 777, "o jogo novo mexeu no slot 1"
 
         # no Treinador, os pontos de atributo voltam inteiros e podem ser gastos de novo
@@ -127,7 +127,7 @@ def main():
         pg.locator(".menu-pausa").get_by_role("button", name="Configurações").click()
         pg.get_by_role("button", name="Jogos salvos").click()
         linha(4).get_by_role("button", name="Jogar").click()
-        pg.wait_for_function("window.__survivors?.store.getProfile().classId === 'paladin'", timeout=60000)
+        pg.wait_for_function("window.__survivors?.store.getProfile().classId === 'arcanist'", timeout=60000)
         cidade()
         assert slot(1)["pendingRun"]["wave"] == 3, "a expedição do slot 1 se perdeu"
 
@@ -206,7 +206,7 @@ def main():
         cel.goto(url + "&celular=1")
         cel.locator(".start").tap()
         cel.get_by_text("Masculino", exact=True).tap()
-        cel.locator(".option", has_text="Paladino").tap()
+        cel.locator(".option", has_text="Arcanista").tap()
         cel.wait_for_function("window.__game?.scene?.isActive('CityScene')", timeout=60000)
         cel.locator(".so-icone[title='Configurações']").tap()
         cel.get_by_role("button", name="Grande").tap()

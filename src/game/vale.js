@@ -265,6 +265,11 @@ export function criaVale(G, base) {
       let t = this.tela,
         morto = this.mortos[t.id],
         feito = t.abre === `limpa` && this.flag(`abre:${t.id}`);
+      if (this.prova?.[0] === t.id) {
+        let o = { x: 0, y: 0 };
+        this.poeSolto(o);
+        this.poeGuardiao(this.prova[2], this.prova[1], o.x, o.y);
+      }
       if (t.chefe) return void (this.flag(`chefe-caiu:${t.chefe}`) ? this.flag(`premio:${t.chefe}`) || this.poePremio(CHEFES[t.chefe]) : this.chamaChefe(CHEFES[t.chefe]));
       if (feito || (morto !== undefined && (t.mapa !== `vale` || this.s.tempo - morto < 75))) return;
       t.g.forEach((lin, l) =>
@@ -644,7 +649,7 @@ export function criaVale(G, base) {
           fim: () => {
             this.da(d.da, d.nome);
             let novo = { 1: `onda`, 2: `meteoro` }[d.runa];
-            novo && (this.fala.fim = () => (this.da(`dom:${novo}`, d.nome), d.runa === 1 && (this.fala.fim = () => this.liberaClasse(`druid`, `Druida`, `As águas devolvem um nome esquecido. A classe Druida está liberada na cidade.`))));
+            novo && (this.fala.fim = () => this.da(`dom:${novo}`, d.nome));
           },
         });
       } else {
@@ -652,16 +657,11 @@ export function criaVale(G, base) {
         this.diz(`O Guardião Oco`, [`A armadura cai vazia. Dentro dela só havia uma promessa: guardar o vale até alguém melhor aparecer.`, `Você guardou o vale. Ele agora guarda você.`], {
           fim: () => {
             this.da(d.da, d.nome);
-            this.fala.fim = () => this.s.ciclo > 1 || this.liberaClasse(`templar`, `Templário`, `O juramento do Guardião passa adiante. A classe Templário está liberada na cidade.`);
+            this.fala.fim = () => this.push({ type: `av-historia` });
           },
         });
       }
       this.fixaPonto({ x: 0, y: 100 });
-    }
-    liberaClasse(id, nome, txt) {
-      this.push({ type: `av-classe`, id });
-      this.diz(`Vale das Runas`, txt, { achado: `Nova classe: ${nome}`, ico: [`glyph`, 0] });
-      this.guarda();
     }
     // ===== Gente do vale =====
     // Fala da missão principal que o morador tem para agora; dizer uma também cumpre as anteriores.
@@ -766,7 +766,7 @@ export function criaVale(G, base) {
           return m === aqui ? id : aqui === `vale` ? entradaDe(TELAS, m === `gruta` ? id : m) : null;
         },
         p = this.passo;
-      return { alvo: naTela(p?.alvo), lado: MISSOES.filter((m) => this.flag(`aceita:${m.id}`) && !this.flag(`feita:${m.id}`)).map((m) => naTela(m.alvo(this))).filter(Boolean) };
+      return { alvo: naTela(p?.alvo), prova: naTela(this.prova?.[0]), lado: MISSOES.filter((m) => this.flag(`aceita:${m.id}`) && !this.flag(`feita:${m.id}`)).map((m) => naTela(m.alvo(this))).filter(Boolean) };
     }
     // ===== Poderes do vale =====
     get habsUso() {
@@ -893,6 +893,7 @@ export function criaVale(G, base) {
   const VALE = {
     id: `vale`,
     nome: `Vale das Runas`,
+    selo: { nome: `Selo das Runas`, ico: [`glyph`, 9] },
     municao: `bomba`,
     ferramentas: (s) => FERRAMENTAS.filter((f) => s.flag(`tem:${f}`)).length,
     inicio: () => ({ bombas: 0, eq: [null, null, null] }),
@@ -913,7 +914,7 @@ export function criaVale(G, base) {
     icoFerramenta: (k) => (k === `chama` ? [`av`, `lanterna`] : [`bomba`, 0]),
     dicaFerramenta: (s) => (s.s.ferramenta === `chama` ? `Lanterna de Chama: queima espinhos e acende tochas. T troca.` : s.s.ferramenta ? `Bomba: abre pedras e paredes rachadas. T troca.` : `Ferramenta: ainda não achada`),
     qtdFerramenta: (s) => (s.s.ferramenta === `bomba` ? s.s.bombas : null),
-    legenda: [[`#ffb52e`, `Missão principal`], [`#9fd8ff`, `Pedido`], [`#7fe8ff`, `Marco`], [`#ff5a5a`, `Chefe`], [`#ffd86a`, `Baú`]],
+    legenda: [[`#ffb52e`, `Missão principal`], [`#9fd8ff`, `Pedido`], [`#e07aff`, `Prova`], [`#7fe8ff`, `Marco`], [`#ff5a5a`, `Chefe`], [`#ffd86a`, `Baú`]],
     ajuda: `WASD anda · J ou clique ataca · K ou botão direito usa a ferramenta · T troca · C frasco · E conversa e abre · M mapa · Espaço esquiva · Q, R e X poderes · L missões · P escolhe poderes`,
     ajudaToque: `Arraste o direcional para andar. O botão grande ataca; os menores usam frasco e ferramenta. Toque no mapa para ver missões e poderes.`,
     bolsa: (s) => [
@@ -949,7 +950,7 @@ export function criaVale(G, base) {
             my = y + (h - px) / 2;
           for (let [q, f] of [[r + px * 0.5, `#14101a`], [r, cor]]) ((g.fillStyle = f), g.beginPath(), g.moveTo(mx, my - q), g.lineTo(mx + q, my), g.lineTo(mx, my + q), g.lineTo(mx - q, my), g.fill());
         },
-          marca = () => (k === marcas.alvo ? losango(`#ffb52e`, px * 1.5) : marcas.lado.includes(k) && losango(`#9fd8ff`, px * 1.1));
+          marca = () => (k === marcas.prova ? losango(`#e07aff`, px * 1.3) : k === marcas.alvo ? losango(`#ffb52e`, px * 1.5) : marcas.lado.includes(k) && losango(`#9fd8ff`, px * 1.1));
         if (!visto) {
           marca();
           continue;
@@ -1065,6 +1066,17 @@ export function criaVale(G, base) {
           o.topo = (n.oy * s.frame.realHeight - s.frame.y) * s.scaleY + 6;
           (n.anim && s.play(n.anim, !0), this.worldLayer.add(s), this.gente.push(s));
         }
+    }
+    // Chão do passo: grama, terra ou areia lá fora (a trilha é de pedra); nos templos, o piso do tema.
+    piso(p) {
+      let t = this.sim.tela,
+        c = Math.floor((p.x + MX) / L),
+        l = Math.floor((p.y + MY) / A),
+        k = t?.g[l]?.[c];
+      if (!t) return null;
+      if (k === `=` || k === `%`) return `agua`;
+      if (t.clima !== undefined) return k === `,` ? `pedra` : [`grama`, `grama`, `terra`, `areia`][t.clima];
+      return l > 2 && l < LINS - 3 && c > 5 && c < COLS - 6 ? `pedra` : (G.PISO_TEMA[t.tema]?.[0] ?? `pedra`);
     }
     updateCamera() {
       let q = ch(this.sim.player.x, this.sim.player.y),

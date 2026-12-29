@@ -1,9 +1,12 @@
 // O perfil (save): como nasce, como é lido e como é consertado.
 // Regra: progresso nunca é jogado fora por causa de um campo ruim. `arrumaPerfil` troca só o que está estragado pelo valor
 // de um perfil novo e mantém o resto. Só não há conserto para o que não é um perfil (JSON quebrado) e para versão futura.
+import { CLASSES, raizDe, arrumaHabil } from "./classes.js";
 export const VERSAO_SAVE = 1;
+export const ALMAS_GUARDADAS = 200;
 const MOCHILA = 30,
   ALMAS_EQUIPADAS = 5,
+  PRECO_TICKET = 120, // o que valia vender um
   ATRIBUTOS = [`strength`, `agility`, `intellect`, `vitality`],
   ESPACOS = [`helmet`, `armor`, `weapon`, `relic`, `acc1`, `acc2`, `acc3`],
   vazios = (n) => Array.from({ length: n }, () => null),
@@ -25,19 +28,21 @@ export function perfilNovo() {
     bankGold: 0,
     walletGold: 0,
     bankItems: [],
-    soulBag: vazios(MOCHILA),
+    soulBag: vazios(ALMAS_GUARDADAS),
     soulEquipped: vazios(ALMAS_EQUIPADAS),
     equipment: { helmet: null, armor: null, weapon: null, relic: null, acc1: null, acc2: null, acc3: null },
-    unlockedSkills: {}, // da antiga árvore; não vale mais nada
-    habsClasse: {}, // classe -> [habilidade do Q, habilidade do X]
+    arvore: 1, // o save já é da árvore de classes; sem isto, passa por `converte`
+    habil: {}, // habilidade -> nível
+    encaixes: [], // habilidades em Q, X e C
+    prova: null, // Prova de Ascensão em andamento: { classe, horda, vale, castelo }
+    livre: 0, // 1 = pode trocar de classe uma vez sem ter terminado história nenhuma
+    festas: [], // histórias cuja festa de classe nova já apareceu
     unlockedBossPortals: [],
     claimedBossRewards: [],
     bestWave: 0,
     lifetimeKills: 0,
     bankedRunIds: [],
-    classProgress: {},
     pendingRun: null,
-    classesLivres: [], // classes de aventura já liberadas
     descobertas: [], // poderes e passivas da expedição achados nas aventuras
     aventuras: {}, // progresso do Vale e do Castelo
   };
@@ -45,7 +50,7 @@ export function perfilNovo() {
 // Inteiro dentro dos limites; o que não for número vira `padrao`.
 const inteiro = (v, padrao = 0, min = 0, max = Number.MAX_SAFE_INTEGER) => (typeof v === `number` && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.floor(v))) : padrao);
 const textos = (l) => [...new Set(lista(l).filter((x) => typeof x === `string`))];
-// Nível, XP, pontos e atributos: a parte do perfil que cada classe tem a sua.
+// Nível, XP, pontos e atributos.
 function arrumaProgresso(e) {
   return {
     profileLevel: inteiro(e.profileLevel, 1, 1, 9999),
@@ -53,7 +58,6 @@ function arrumaProgresso(e) {
     unspentAttributePoints: inteiro(e.unspentAttributePoints),
     unspentSkillPoints: inteiro(e.unspentSkillPoints),
     attributes: Object.fromEntries(ATRIBUTOS.map((k) => [k, inteiro(e.attributes?.[k], 0, 0, 99)])),
-    unlockedSkills: objeto(e.unlockedSkills) ? e.unlockedSkills : {},
   };
 }
 // Lista de almas com tamanho fixo. O que sobrar de uma lista grande demais entra nos lugares vagos.
@@ -89,12 +93,30 @@ function arrumaExpedicao(r) {
     bancado: { xp: inteiro(b.xp), coins: inteiro(b.coins), kills: inteiro(b.kills), n: inteiro(b.n) },
   };
 }
+// Saves de antes da árvore tinham um nível por classe e tickets de troca. Fica o nível mais alto, os atributos voltam se eram de outra
+// linhagem, os tickets viram moedas e o jogador ganha uma troca de classe livre.
+function converte(t) {
+  let outras = Object.entries(objeto(t.classProgress) ? t.classProgress : {}).filter(([k, v]) => CLASSES.includes(k) && objeto(v)),
+    r = { ...t },
+    dono = t.classId;
+  for (let [k, v] of outras) if (inteiro(v.profileLevel, 1) > inteiro(r.profileLevel, 1) || (v.profileLevel === r.profileLevel && inteiro(v.profileXp) > inteiro(r.profileXp))) (Object.assign(r, arrumaProgresso(v)), (dono = k));
+  if (raizDe(dono) !== raizDe(t.classId)) ((r.unspentAttributePoints += ATRIBUTOS.reduce((n, k) => n + r.attributes[k], 0)), (r.attributes = {}));
+  let n = 0,
+    ticket = (x) => objeto(x) && x.itemId === `material_class_ticket` && ((n += inteiro(x.quantity, 1)), !0);
+  r.inventory = Array.isArray(t.inventory) ? t.inventory.map((x) => (ticket(x) ? null : x)) : t.inventory;
+  r.bankItems = lista(t.bankItems).filter((x) => !ticket(x));
+  r.bankGold = inteiro(t.bankGold) + n * PRECO_TICKET;
+  // quem está começando não tem do que ser avisado
+  return inteiro(r.profileLevel, 1) > 1 ? { ...r, livre: 1, aviso: `arvore` } : r;
+}
+function arrumaProva(v) {
+  return objeto(v) && CLASSES.includes(v.classe) ? { classe: v.classe, horda: v.horda ? 1 : 0, vale: v.vale ? 1 : 0, castelo: v.castelo ? 1 : 0 } : null;
+}
 // `classes` = ids das classes que existem.
 export function arrumaPerfil(e, classes) {
   let novo = perfilNovo(),
-    t = { ...novo, ...e },
+    t = { ...novo, ...(e.arvore ? e : converte(e)), arvore: 1 },
     classe = classes.includes(t.classId) ? t.classId : novo.classId,
-    outras = objeto(t.classProgress) ? t.classProgress : {},
     portas = [...new Set(lista(t.unlockedBossPortals).filter((n) => Number.isInteger(n) && n >= 1 && n <= 10))].sort((a, b) => a - b),
     eq = objeto(t.equipment) ? t.equipment : {};
   let r = {
@@ -110,20 +132,23 @@ export function arrumaPerfil(e, classes) {
     equipment: Object.fromEntries(ESPACOS.map((k) => [k, objeto(eq[k]) && typeof eq[k].itemId === `string` ? eq[k] : null])),
     bankGold: inteiro(t.bankGold),
     walletGold: inteiro(t.walletGold),
-    soulBag: arrumaAlmas(t.soulBag, MOCHILA),
+    soulBag: arrumaAlmas(t.soulBag, ALMAS_GUARDADAS),
     soulEquipped: arrumaAlmas(t.soulEquipped, ALMAS_EQUIPADAS),
-    habsClasse: objeto(t.habsClasse) ? t.habsClasse : {},
+    encaixes: lista(t.encaixes).slice(0, 3).map((x) => (typeof x === `string` ? x : null)),
+    prova: arrumaProva(t.prova),
+    livre: t.livre ? 1 : 0,
+    festas: textos(t.festas),
     unlockedBossPortals: portas,
     claimedBossRewards: textos(t.claimedBossRewards),
     bestWave: inteiro(t.bestWave),
     lifetimeKills: inteiro(t.lifetimeKills),
     bankedRunIds: textos(t.bankedRunIds).slice(-50),
-    classProgress: Object.fromEntries(Object.entries(outras).filter(([k, v]) => classes.includes(k) && objeto(v)).map(([k, v]) => [k, arrumaProgresso(v)])),
     pendingRun: arrumaExpedicao(t.pendingRun),
-    classesLivres: textos(t.classesLivres).filter((c) => classes.includes(c)),
     descobertas: textos(t.descobertas),
     aventuras: objeto(t.aventuras) ? Object.fromEntries(Object.entries(t.aventuras).filter(([, v]) => objeto(v))) : {},
   };
+  r.habil = arrumaHabil({ ...r, habil: objeto(t.habil) ? t.habil : {} });
+  for (let k of [`habsClasse`, `classesLivres`, `classProgress`, `unlockedSkills`]) delete r[k]; // da versão antiga
   if (typeof t.gender !== `string` || !/^[mf]/.test(t.gender)) delete r.gender;
   return r;
 }

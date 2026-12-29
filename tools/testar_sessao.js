@@ -2,7 +2,7 @@
 // milhares de ações sorteadas (comprar, vender, equipar, guardar, lutar, pausar, recarregar, vencer portões), conferindo as contas a cada passo.
 // Uso: node tools/testar_sessao.js   (RODADAS=40 e SEMENTE=1 mudam o sorteio)
 const abre = require('./carrega_jogo'), ls = abre.guarda(), CH = 'cidade-2-5d:profile';
-const X = abre(['sf', 'dm', 'ea', 'tr', 'nr', '_', 'd', 'u', 'g', 'leSlot', 'slotEstragado', 'sr', 'ii', 'HABS_CLASSE', 'novaAlma', 'itemPrice', 'perfilNovo', 'lePerfil', 'retratoValido', 'sellValue', 'portaoEstado', 'serveNaClasse', 'nivelClasse'], { localStorage: ls });
+const X = abre(['sf', 'dm', 'ea', 'tr', 'nr', '_', 'd', 'u', 'g', 'leSlot', 'slotEstragado', 'sr', 'ii', 'ativasDe', 'nivelHab', 'pontosLivres', 'habsDoCaminho', 'trocasLivres', 'opcoes', 'raizDe', 'grauDe', 'habsEquipadas', 'ALMAS_GUARDADAS', 'filhasDe', 'novaAlma', 'itemPrice', 'perfilNovo', 'lePerfil', 'retratoValido', 'sellValue', 'portaoEstado', 'serveNaClasse'], { localStorage: ls });
 let erros = 0;
 const conf = (ok, m) => (ok || (erros++, erros < 25 && console.log('ERRO: ' + m)), ok);
 const semente = +(process.env.SEMENTE || 1);
@@ -18,12 +18,12 @@ function abreSessao(perfil) {
   return s;
 }
 // ao abrir, a mochila junta os itens nos primeiros lugares: a ordem muda, o conteúdo não
-const semOrdem = (p) => ({ ...p, inventory: p.inventory.filter(Boolean).map((i) => i.itemId + ':' + i.quantity).sort() });
+const semOrdem = (p) => ({ ...p, habil: Object.entries(p.habil).filter(([, v]) => v).map(String).sort(), inventory: p.inventory.filter(Boolean).map((i) => i.itemId + ':' + i.quantity).sort() });
 const base = (o = {}) => ({ ...X.perfilNovo(), gender: 'masculino', ...o });
 
 // ----- 1. Saves estragados: nada explode, e o que está bom fica
 {
-  const bom = base({ classId: 'reaper', profileLevel: 40, bankGold: 9000, bestWave: 120, attributes: { strength: 9, agility: 8, intellect: 0, vitality: 3 }, unlockedBossPortals: [1], bankItems: [{ itemId: 'relic-1', quantity: 1 }], classProgress: { vanguard: { profileLevel: 22, profileXp: 5, unspentAttributePoints: 1, unspentSkillPoints: 0, attributes: { strength: 20, agility: 0, intellect: 0, vitality: 0 }, unlockedSkills: {} } } });
+  const bom = base({ classId: 'reaper', profileLevel: 40, bankGold: 9000, bestWave: 120, attributes: { strength: 9, agility: 8, intellect: 0, vitality: 3 }, habil: { foice: 3 }, unlockedBossPortals: [1], bankItems: [{ itemId: 'relic-1', quantity: 1 }] });
   const lixo = [null, undefined, 'x', -5, 1.5, NaN, 1e400, [], {}, [null], [{}], [[]], { a: 1 }, true, [{ itemId: 5 }], [{ itemId: 'nada', quantity: 2 }]];
   for (const k of Object.keys(bom)) {
     if (k === 'saveVersion') continue;
@@ -33,7 +33,7 @@ const base = (o = {}) => ({ ...X.perfilNovo(), gender: 'masculino', ...o });
         const s = abreSessao(); s.currentStats(); s.runLoadout(); s.ui$.getProfile();
         const p = s.P();
         for (const m of ['profileLevel', 'bankGold', 'bestWave', 'classId']) m !== k && conf(p[m] === bom[m], `campo ${k}=${JSON.stringify(v)} estragou ${m}`);
-        k !== 'classProgress' && conf(p.classProgress.vanguard?.profileLevel === 22, `campo ${k} apagou a outra classe`);
+        !['habil', 'classId', 'profileLevel'].includes(k) && conf(p.habil.foice === 3, `campo ${k}=${JSON.stringify(v)} apagou as habilidades`);
         k !== 'bankItems' && k !== 'inventory' && k !== 'equipment' && conf(s.inventory.getTotal('relic-1') === 1, `campo ${k} sumiu com a relíquia`);
         k === 'gender' || conf(p.gender === 'masculino', `campo ${k} apagou o gênero`);
       } catch (e) { conf(false, `campo ${k}=${JSON.stringify(v)} derruba o jogo: ${e.message}`); }
@@ -50,14 +50,35 @@ const base = (o = {}) => ({ ...X.perfilNovo(), gender: 'masculino', ...o });
   ls.cheio = false; conf(s.save.save(s.P()).ok, 'não voltou a salvar');
   conf(!X.lePerfil('{"a":1}', X.tr).ok && !X.lePerfil('[]', X.tr).ok && !X.lePerfil('null', X.tr).ok, 'aceitou um arquivo que não é save');
 }
-// ----- 2. Troca de classe com a mochila cheia
+// ----- 2. Classes: subir, trocar com a mochila cheia e converter o save antigo
 for (const de of X.tr) for (const para of X.tr) {
-  if (de === para) continue;
-  ls.m.clear(); const s = abreSessao(base({ classId: de, classesLivres: [...X.tr] }));
-  s.inv(() => s.inventory.addItem('material_class_ticket', 1));
-  for (const d of Object.values(X.ea).filter((d) => d.slot && !d.unique && d.slot !== 'weapon').slice(0, 29)) s.inv(() => s.inventory.addItem(d.id, 1));
-  const r = s.ui$.changeClass(para), p = s.P();
-  conf(r.ok && p.classId === para && p.equipment.weapon && X.serveNaClasse(X.ea[p.equipment.weapon.itemId], para), `${de} → ${para} com a mochila cheia: ${r.message ?? JSON.stringify(p.equipment.weapon)}`);
+  if (de === para || X.grauDe(de) !== X.grauDe(para)) continue;
+  ls.m.clear(); const s = abreSessao(base({ classId: de, profileLevel: 40, unspentAttributePoints: 39, livre: 1 }));
+  for (const d of Object.values(X.ea).filter((d) => d.slot && !d.unique && d.slot !== 'weapon').slice(0, 30)) s.inv(() => s.inventory.addItem(d.id, 1));
+  const pode = X.trocasLivres(s.P()).includes(para), r = s.ui$.trocaClasse(para), p = s.P();
+  conf(r.ok === pode, `${de} → ${para}: a tela e a regra discordam`);
+  r.ok && conf(p.classId === para && p.equipment.weapon && X.serveNaClasse(X.ea[p.equipment.weapon.itemId], para) && X.pontosLivres(p) >= 0, `${de} → ${para} com a mochila cheia: ${JSON.stringify(p.equipment.weapon)}`);
+  r.ok && conf(!s.P().livre && !X.trocasLivres(s.P()).length, 'a troca livre valeu duas vezes');
+}
+for (const raiz of X.tr.filter((c) => X.grauDe(c) === 1)) for (const seg of X.filhasDe(raiz)) {
+  const ter = X.filhasDe(seg)[0]; ls.m.clear(); const s = abreSessao(base({ classId: raiz, profileLevel: 9, unspentAttributePoints: 8 }));
+  conf(!s.ui$.evolui(seg).ok, 'virou 2ª classe antes do nível 10'); s.store.update((p) => ({ ...p, profileLevel: 10, unspentAttributePoints: 9 }));
+  conf(s.ui$.evolui(seg).ok && s.P().classId === seg, `não virou ${seg}`); conf(!s.ui$.evolui(ter).ok && !s.ui$.comecaProva(ter).ok, 'prova antes do nível 30');
+  s.store.update((p) => ({ ...p, profileLevel: 30, unspentAttributePoints: 29 })); conf(s.ui$.comecaProva(ter).ok && !s.ui$.evolui(ter).ok, 'a prova não começou, ou não faz falta');
+  for (const k of ['horda', 'vale', 'castelo']) { conf(!s.ui$.evolui(ter).ok, 'virou 3ª classe sem os três selos'); s.ganhaSelo(k); }
+  conf(s.ui$.evolui(ter).ok && s.P().classId === ter && !s.P().prova, `não virou ${ter}`); s.ui$.refazHabil(true); conf(X.pontosLivres(s.P()) === 0, `${ter}: a sugestão não gastou tudo`);
+}
+{
+  ls.m.clear(); ls.m.set(CH, JSON.stringify({ saveVersion: 1, gender: 'masculino', classId: 'reaper', profileLevel: 4, bankGold: 100, attributes: { strength: 3 }, classesLivres: ['templar'], habsClasse: { reaper: ['almas'] }, inventory: [{ itemId: 'material_class_ticket', quantity: 2 }], bankItems: [{ itemId: 'material_class_ticket', quantity: 1 }], classProgress: { paladin: { profileLevel: 22, profileXp: 5, unspentAttributePoints: 1, attributes: { strength: 20 } } } }));
+  const p = abreSessao().P(); conf(p.profileLevel === 22 && p.bankGold === 460 && p.unspentAttributePoints === 21 && p.livre === 1 && !p.classesLivres && !p.classProgress && !p.inventory.some(Boolean), 'o save antigo foi convertido errado: ' + JSON.stringify([p.profileLevel, p.bankGold, p.unspentAttributePoints, p.livre]));
+}
+// ----- Itens iguais ficam numa pilha só, na mochila e no banco
+{
+  ls.m.clear(); const s = abreSessao(base()), id = 'drop_armor_3'; for (let i = 0; i < 40; i++) conf(s.inv(() => s.inventory.addItem(id, 1, 'loot')).ok, 'não coube na pilha');
+  const l = s.P().inventory.filter((x) => x?.itemId === id); conf(l.length === 1 && l[0].quantity === 40, 'peças iguais em células separadas');
+  conf(s.ui$.equip(id).ok && s.inventory.getTotal(id) === 39 && s.P().equipment.armor.quantity === 1, 'equipar levou a pilha inteira'); s.ui$.moveToBank(id, 39); conf(s.P().bankItems.filter((x) => x.itemId === id).length === 1, 'pilha partida no banco');
+  s.ui$.sell(id, 10, 'bank'); conf(s.inventory.getTotal(id) === 29, 'vendeu a quantidade errada');
+  ls.m.clear(); const v = abreSessao(base({ inventory: Array.from({ length: 30 }, () => ({ itemId: id, quantity: 1 })), bankItems: Array.from({ length: 80 }, () => ({ itemId: id, quantity: 1 })) })); conf(v.P().inventory.filter(Boolean).length === 1 && v.inventory.getTotal(id) === 110, 'o save antigo não juntou os iguais');
 }
 // ----- 3. Ações sorteadas
 const NOMES = Object.keys(X.ea);
@@ -68,15 +89,16 @@ function confere(s, onde, ant) {
   for (const [k, i] of Object.entries(p.equipment)) i && conf(X.serveNaClasse(X.ea[i.itemId], p.classId), `${onde}: ${p.classId} usando ${i.itemId}`);
   for (const k of ['bankGold', 'walletGold', 'profileXp', 'unspentAttributePoints', 'bestWave', 'lifetimeKills']) conf(Number.isSafeInteger(p[k]) && p[k] >= 0, `${onde}: ${k}=${p[k]}`);
   conf(p.profileLevel - 1 === p.unspentAttributePoints + Object.values(p.attributes).reduce((a, b) => a + b, 0), `${onde}: pontos de atributo não batem com o nível`);
+  conf(X.pontosLivres(p) >= 0, `${onde}: gastou mais pontos de habilidade do que tem`); conf(X.habsEquipadas(p).every((h) => !h || X.nivelHab(p, h) > 0), `${onde}: habilidade não aprendida no encaixe`);
   const st = s.currentStats(); conf(Number.isFinite(st.maxHp) && Object.values(st.bonuses).every(Number.isFinite), `${onde}: atributos inválidos`);
-  conf(p.inventory.length === 30 && p.soulBag.length === 30 && p.soulEquipped.length === 5, `${onde}: tamanho das bolsas`);
+  conf(p.inventory.length === 30 && p.soulBag.length === X.ALMAS_GUARDADAS && p.soulEquipped.length === 5, `${onde}: tamanho das bolsas`);
   const salvo = X.lePerfil(ls.m.get(CH) ?? 'null', X.tr); salvo.ok && conf(JSON.stringify({ ...semOrdem(salvo.value), salvoEm: 0 }) === JSON.stringify({ ...semOrdem(X.lePerfil(JSON.stringify(p), X.tr).value), salvoEm: 0 }), `${onde}: o save não é igual ao jogo`);
   return conta;
 }
 const passos = {};
 for (let rod = 0; rod < +(process.env.RODADAS || 30); rod++) {
   const R = sorte(semente * 1000 + rod), n = (k) => Math.floor(R() * k), um = (l) => l[n(l.length)];
-  ls.m.clear(); let s = abreSessao(base({ classId: um(X.tr.slice(0, 4)), classesLivres: ['templar', 'druid', 'hunter'], bankGold: 50000, lifetimeKills: 1 })), sim = null;
+  ls.m.clear(); let s = abreSessao(base({ classId: um(X.tr.slice(0, 3)), bankGold: 50000, lifetimeKills: 1 })), sim = null;
   s.progression.addProfileXp(0);
   const acoes = {
     compra: () => s.ui$.buy(um(X.sr).itemId),
@@ -89,10 +111,16 @@ for (let rod = 0; rod < +(process.env.RODADAS || 30); rod++) {
     xp: () => s.prog(() => s.progression.addProfileXp(n(4000))),
     atributo: () => s.ui$.allocateAttribute(um(['strength', 'agility', 'intellect', 'vitality']), 1 + n(10)),
     redistribui: () => s.ui$.resetAttributes(),
-    classe: () => { s.inv(() => s.inventory.addItem('material_class_ticket', 1, 'loot')); const pausada = !!s.P().pendingRun, r = s.ui$.changeClass(um(X.tr)); pausada && conf(!r.ok, 'trocou de classe com a expedição pausada'); },
-    habilidade: () => { const l = X.HABS_CLASSE[s.P().classId], h = um(l), r = s.ui$.equipaHab(h.id, n(2)); conf(r.ok === h.nv <= X.nivelClasse(s.P().profileLevel), 'encaixe de habilidade errado'); },
+    evolui: () => { const p = s.P(), o = X.opcoes(p)[0], pausada = !!p.pendingRun; if (!o) return; const r = s.ui$.evolui(um(X.opcoes(p)).id); pausada && conf(!r.ok, 'mudou de classe com a expedição pausada'); },
+    troca: () => { const l = X.trocasLivres(s.P()), pausada = !!s.P().pendingRun; const r = s.ui$.trocaClasse(um(l.length ? l : X.tr)); (pausada || !l.length) && conf(!r.ok, 'trocou de classe sem poder'); },
+    prova: () => { const o = X.opcoes(s.P())[0]; o && s.ui$.comecaProva(o.id); },
+    selo: () => s.ganhaSelo(um(['horda', 'vale', 'castelo'])),
+    historia: () => s.store.update((p) => ({ ...p, aventuras: { ...p.aventuras, [um(['vale', 'castelo'])]: { v: 2, flags: { fim: 1 } } } })),
+    aprende: () => { const h = um(X.habsDoCaminho(s.P().classId)), a = X.nivelHab(s.P(), h.id), r = s.ui$.aprende(h.id); conf(X.nivelHab(s.P(), h.id) === a + (r.ok ? 1 : 0), 'subir habilidade errou o nível'); },
+    refaz: () => { s.ui$.refazHabil(R() < 0.5); },
+    habilidade: () => { const l = X.ativasDe(s.P().classId), h = um(l), r = s.ui$.equipaHab(h, n(3)); r.ok && conf(X.habsEquipadas(s.P()).includes(h), 'encaixe de habilidade errado'); },
     alma: () => s.bankSouls([X.novaAlma(1 + n(5), 1 + n(9), n(1e9))]),
-    almaPoe: () => s.ui$.equipSoul(n(30)),
+    almaPoe: () => s.ui$.equipSoul(n(12)),
     almaTira: () => s.ui$.unequipSoul(n(5)),
     almaVende: () => s.ui$.sellSoul(n(30)),
     funde: () => { const i = s.P().soulBag.map((a, i) => a && i).filter((i) => i !== null && i !== false), nv = {}; for (const k of i) (nv[s.P().soulBag[k].rarity] ??= []).push(k); const t = Object.values(nv).find((l) => l.length > 2); if (t) { const a = s.P().soulBag.filter(Boolean).length, r = s.ui$.fuseSouls(t.slice(0, 3)); r.ok && conf(s.P().soulBag.filter(Boolean).length === a - 2, 'fusão perdeu almas'); } },
@@ -104,7 +132,7 @@ for (let rod = 0; rod < +(process.env.RODADAS || 30); rod++) {
       const e = s.cena; sim = e.sim ?? new X.dm({ ...e, seed: n(1e9) }); if (e.sim) { sim.paused = false; sim.setBase(e); sim.setSouls(e.souls); }
       const antes = { g: s.P().bankGold, x: s.P().pendingRun?.bancado ?? { xp: 0, coins: 0, kills: 0 }, k: s.P().lifetimeKills };
       sim.mods.incomingDamageMult = 0;
-      for (let i = 0; i < 90; i++) { sim.levelChoice && sim.chooseUpgrade(sim.levelChoice[0]); sim.step(1 / 20, { moveX: R() - 0.5, moveY: R() - 0.5, ability: R() < 0.1, habX: R() < 0.1 }); }
+      for (let i = 0; i < 90; i++) { sim.levelChoice && sim.chooseUpgrade(sim.levelChoice[0]); sim.step(1 / 20, { moveX: R() - 0.5, moveY: R() - 0.5, ability: R() < 0.1, habX: R() < 0.1, habC: R() < 0.1 }); }
       sim.runCoins += n(500); sim.runKills += n(50); sim.totalXp += n(900);
       const fim = um(['pausa', 'morre', 'recarrega']), snap = { wave: sim.wave, totalXp: sim.totalXp, runCoins: sim.runCoins, runKills: sim.runKills };
       if (fim === 'pausa') s.suspendExpedition(sim);
@@ -124,7 +152,7 @@ for (let rod = 0; rod < +(process.env.RODADAS || 30); rod++) {
       conf(venceu === s.P().bankGold > g, 'ouro do portão errado'); venceu && conf(X.portaoEstado(s.P(), b.portal) !== e0, `portão ${b.portal} não avançou de ${e0}: ${JSON.stringify(s.pending)}`); conf(JSON.stringify(s.P().pendingRun) === pend, 'o portão mexeu na expedição pausada');
       s.takePendingResult();
     },
-    recarrega: () => { if (s.mode !== 'city') return; const a = semOrdem(copia(s.P())); s = abreSessao(); const d = semOrdem(copia(s.P())); for (const k of ['inventory', 'bankItems', 'equipment', 'bankGold', 'profileLevel', 'profileXp', 'attributes', 'soulBag', 'soulEquipped', 'claimedBossRewards', 'classProgress', 'habsClasse', 'bestWave']) conf(JSON.stringify(a[k]) === JSON.stringify(d[k]), `recarregar mudou ${k}`); },
+    recarrega: () => { if (s.mode !== 'city') return; const a = semOrdem(copia(s.P())); s = abreSessao(); const d = semOrdem(copia(s.P())); for (const k of ['inventory', 'bankItems', 'equipment', 'bankGold', 'profileLevel', 'profileXp', 'attributes', 'soulBag', 'soulEquipped', 'claimedBossRewards', 'habil', 'encaixes', 'prova', 'livre', 'festas', 'bestWave']) conf(JSON.stringify(a[k]) === JSON.stringify(d[k]), `recarregar mudou ${k}`); },
   };
   const nomes = Object.keys(acoes);
   let ult = '';
