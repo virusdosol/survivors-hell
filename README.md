@@ -117,4 +117,4 @@ python tools/build.py
 
 ## Créditos
 
-As artes são de vários autores, entre eles Battle for Wesnoth, Liberated Pixel Cup, Dungeon Crawl Stone Soup, LuizMelo, Voxmill e Game-icons.net. A lista completa, com as licenças, está em [`CREDITOS.md`](CREDITOS.md) e no botão **Créditos** da tela de entrada. As artes têm licenças próprias: não as reaproveite fora do jogo sem conferir a de cada uma.
+As artes são de vários autores, entre eles Battle for Wesnoth, Liberated Pixel Cup, Dungeon Crawl Stone Soup, LuizMelo, Ansimuz, Voxmill e Game-icons.net. A lista completa, com as licenças, está em [`CREDITOS.md`](CREDITOS.md) e no botão **Créditos** da tela de entrada. As artes têm licenças próprias: não as reaproveite fora do jogo sem conferir a de cada uma.

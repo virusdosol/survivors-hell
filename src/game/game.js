@@ -3,6 +3,7 @@ import { criaVale } from "./vale.js";
 import { criaCastelo } from "./castelo.js";
 import { ICO_ACAO } from "./icones-acao.js";
 import { VILA_ARTE } from "./vila-arte.js";
+import { BICHOS, GENTE } from "./castelo-bichos.js";
 var e = Object.create,
   t = Object.defineProperty,
   n = Object.getOwnPropertyDescriptor,
@@ -2352,6 +2353,13 @@ CHEFE_SHEETS.forEach((file, i) => {
     anims: { idle: q(0, 3, 6, true), walk: q(4, 9, 9, true), cast: q(10, 12, 7), attack: q(13, 16, 12), hurt: q(17, 18, 12), death: q(19, 25, 8) },
   };
 });
+// Inimigos e chefes do Castelo: uma folha por bicho, de tools/gerar_gotico.py. O tamanho vem em escala, não em altura.
+for (let [id, { file, fw, fh, pe, alt, larg, voa, esc, anims }] of Object.entries(BICHOS)) {
+  let an = {};
+  for (let [k, [start, end, fps]] of Object.entries(anims)) an[k] = { file, fw, fh, start, end, fps, loop: k === `idle` || k === `walk` };
+  MON_ANIMS[id] = { corpo: alt, footY: (pe + voa) / fh, alt, larg, voa, anims: an };
+  PORTE[id] = esc.map((v) => v * alt);
+}
 // Cores dos golpes dos chefes das aventuras (11 a 19). Eles usam os sprites de monstros e chefes que já existem.
 const CHEFE_AV_COR = { 11: 0x8fe05a, 12: 0x5ac8ff, 13: 0xff8a2a, 14: 0xb48cff, 15: 0x9fc0ff, 16: 0xc05cf0, 17: 0xf2c43a, 18: 0xff4a5a, 19: 0xff2a3a };
 // Totem que protege os chefes: um desenho parado.
@@ -5756,7 +5764,6 @@ var uf = class extends l.default.Scene {
       this.load.image(`arenas`, `assets/exp/arenas.png`);
       this.load.image(`lab-ladrilhos`, `assets/maze/ladrilhos.png`);
       this.load.spritesheet(`cast-tijolos`, `assets/maze/ladrilhos.png`, { frameWidth: 32, frameHeight: 32 });
-      this.load.spritesheet(`cast-blocos`, `assets/maze/ladrilhos.png`, { frameWidth: 16, frameHeight: 7, spacing: 0 });
       this.load.spritesheet(`portoes`, `assets/maze/portoes.png`, { frameWidth: 96, frameHeight: 96 });
       this.load.spritesheet(`porta`, `assets/maze/porta.png`, { frameWidth: 48, frameHeight: 48 });
       this.load.spritesheet(`braseiro`, `assets/maze/braseiro.png`, { frameWidth: 40, frameHeight: 48 });
@@ -5773,6 +5780,21 @@ var uf = class extends l.default.Scene {
       this.load.spritesheet(`av-grandes`, `assets/aventura/grandes.png`, { frameWidth: 112, frameHeight: 144 });
       this.load.spritesheet(`av-arcos`, `assets/aventura/arcos.png`, { frameWidth: 64, frameHeight: 64 });
       this.load.spritesheet(`av-vila`, VILA_ARTE, { frameWidth: 80, frameHeight: 88 });
+      // Castelo: tools/gerar_gotico.py
+      for (let [id, v] of Object.entries(GENTE)) this.load.spritesheet(`av-g-${id}`, v.file, { frameWidth: v.fw, frameHeight: v.fh });
+      this.load.spritesheet(`av-gotico`, `assets/aventura/gotico/ladrilhos.png`, { frameWidth: 16, frameHeight: 16 });
+      this.load.image(`av-g-objetos`, `assets/aventura/gotico/objetos.png`);
+      this.load.image(`av-f-nobre`, `assets/aventura/gotico/fundo-nobre.png`);
+      this.load.image(`av-f-vitral`, `assets/aventura/gotico/fundo-vitral.png`);
+      this.load.image(`av-f-gruta`, `assets/aventura/gotico/fundo-gruta.png`);
+      this.load.image(`av-f-cristais`, `assets/aventura/gotico/fundo-cristais.png`);
+      this.load.image(`av-f-sangue`, `assets/aventura/gotico/fundo-sangue.png`);
+      this.load.image(`av-f-ouro`, `assets/aventura/gotico/fundo-ouro.png`);
+      this.load.image(`av-f-ouro2`, `assets/aventura/gotico/fundo-ouro2.png`);
+      this.load.image(`av-f-nuvens`, `assets/aventura/gotico/fundo-nuvens.png`);
+      this.load.image(`av-f-vila`, `assets/aventura/gotico/fundo-vila.png`);
+      this.load.image(`av-f-ceu`, `assets/aventura/gotico/fundo-ceu.png`);
+      this.load.image(`av-f-cidade`, `assets/aventura/gotico/fundo-cidade.png`);
       this.load.image(`av-terreno`, `assets/aventura/terreno.png`);
       (this.load.spritesheet(`portalSwirl`, `assets/city/portal.png`, {
           frameWidth: 48,
@@ -5800,6 +5822,7 @@ var uf = class extends l.default.Scene {
             frameRate: v.fps,
             repeat: v.loop ? -1 : 0,
           });
+      for (let [id, v] of Object.entries(GENTE)) this.anims.create({ key: `gente-${id}`, frames: this.anims.generateFrameNumbers(`av-g-${id}`, { start: 0, end: v.n }), frameRate: v.fps, repeat: -1 });
       this.anims.create({ key: `trainer-idle`, frames: this.anims.generateFrameNumbers(`knightIdle`, { start: 0, end: 13 }), frameRate: 8, repeat: -1 }), this.anims.create({ key: `merchant-idle`, frames: this.anims.generateFrameNumbers(`vikingIdle`, { start: 0, end: 12 }), frameRate: 8, repeat: -1 }), this.anims.create({ key: `banker-idle`, frames: this.anims.generateFrameNumbers(`koboldIdle`, { start: 0, end: 5 }), frameRate: 8, repeat: -1 }), (this.anims.create({
           key: `portal-spin`,
           frames: this.anims.generateFrameNumbers(`portalSwirl`, { start: 0, end: 5 }),
@@ -10352,7 +10375,7 @@ var dh = class extends l.default.Scene {
         if (m.isBoss) {
           // sombra, aura da fase, tremor antes do golpe e corpo pesado quando cansa
           let L = ma.larg * esc;
-          this.disco(q.sx, q.sy, L * q.s, L * 0.32 * q.s, 0x0a0612, 0.42);
+          m.voa || this.disco(q.sx, q.sy, L * q.s, L * 0.32 * q.s, 0x0a0612, 0.42);
           e.enemies.some((o) => o.active && o.totem) && t.lineStyle(6, 0x8fd0ff, 0.6 + 0.3 * Math.sin(now / 120)).strokeEllipse(q.sx, q.sy, L * 1.1, L * 0.42, 48).fillStyle(0x5a9bff, 0.2).fillEllipse(q.sx, q.sy, L * 1.1, L * 0.42, 48);
           a.phase > 0 && t.lineStyle(3, e_glow(m), 0.35 + 0.25 * Math.sin(now / 160)).strokeEllipse(q.sx, q.sy, (L * 1.05 + 14 * a.phase) * q.s, (L * 0.36 + 6 * a.phase) * q.s);
           if (a.state === `tele`) ox = Math.sin(now / 24) * 1.6 * (1 - a.t / a.tMax);
@@ -10837,6 +10860,7 @@ function ajustaTela(g) {
 const G = {
   Phaser: l.default, dm, dh, RunHud, Z, ia, icoEl, icone, folhaEl, BONUS_IMG, itemEl: icEl, ligaDica, GLYPH, PODERES, PODER_IDX, PODER_MAX, tm, ea, ta, ch, maskOk, livrePerto, anda, op, sp, ip, TYPE_OF, MON_ANIMS, PIXEL, TIRO_ALT, TOQUE, ELITES,
   poeTxt, poeEst, poeCls, perspectiva, corDeFundo, mixHex, uh, nr, CHAO, botaoConfig, acaoEl, xis, GOLPE_ALVO, CLASS_WEAPON_FAM, CLASS_ICO, HERO, heroUpdate, BOSS_KIT, BOSS_MOVES, disco: null,
+  GENTE,
   NPCS: { kobold: NPCS.banker, knight: NPCS.trainer, viking: NPCS.merchant, tecela: NPCS.tecela, ...NPCS_VALE },
   setMask: (m) => (ARENA_MASK = m),
 };
@@ -11026,6 +11050,7 @@ const CREDITOS = [
   [`Heróis e moradores do Vale`, `Francisco Muñoz (fmunoz), Richard Kettering (Jetrel), Emilien Rotival (LordBob), Hogne Håskjold (frame), J. W. Bjerk (Eleazar), James Woo (Pickslide), Kathrin Polikeit (Kitty), Lari Nieminen (zookeeper), Neoriceisgood, Pekka Aikio (pekka), Phil Barber (thespaceinvader), Timo Honkasalo (Sgt. Groovy) e a equipe de arte do projeto`, `Battle for Wesnoth, licença GNU GPL v2 ou posterior, recoloridos para este jogo`, `https://github.com/wesnoth/wesnoth`],
   [`Pisos, muros, árvores e móveis`, `Eliza Wyatt (DeathsDarling), Lanea Zimmerman (Sharm), Hyptosis, Demetrius, bluecarrot16, YuriNikolai`, `Liberated Pixel Cup, licença OGA-BY 3.0, recoloridos para este jogo`, `https://github.com/ElizaWy/LPC`],
   [`Casas e poço do Vale`, `Voxmill`, `uso livre em jogos; proibido redistribuir as artes soltas`, `https://voxmill.itch.io/free-village-tileset-sampler`],
+  [`Castelo: cenário, chefes, inimigos e moradores`, `Luis Zuno (Ansimuz)`, `domínio público (CC0)`, `https://ansimuz.itch.io/gothicvania-patreon-collection`],
   [`Itens, estátuas e portões`, `Dungeon Crawl Stone Soup`, `domínio público (CC0)`, `https://github.com/crawl/tiles`],
   [`Goblin, cogumelo, esqueleto e olho voador`, `LuizMelo`, `domínio público (CC0)`, `https://luizmelo.itch.io/monsters-creatures-fantasy`],
   [`Ícones dos botões`, `Lorc, Delapouite e outros autores do Game-icons.net`, `CC BY 3.0`, `https://game-icons.net`],

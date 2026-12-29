@@ -236,7 +236,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `rare`
 - `uncommon`
 
-## Textos da interface (628)
+## Textos da interface (629)
 -  a linha dos pés, 
 -  até 
 - +1 projétil com 55% do dano
@@ -341,6 +341,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Casas e poço do Vale
 - Castelo Carmesim
 - Castelo Carmesim ›
+- Castelo: cenário, chefes, inimigos e moradores
 - Caçador
 - CC BY 3.0
 - Ceifa Total

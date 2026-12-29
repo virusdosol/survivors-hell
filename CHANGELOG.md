@@ -2,6 +2,13 @@
 
 ## [Não lançado]
 
+### Castelo Carmesim de cara nova
+- Cenário próprio em cada ala: salões com colunas, gárgulas e candelabros, vitrais na capela, na biblioteca e no trono, cavernas no subterrâneo, montanhas de ouro no tesouro e a cidade ao fundo no portão, no mirante e na ponte.
+- Quatro chefes com corpo próprio: Ceifador das Horas, Morcego Ancião, Conde Carmesim e Fera Carmesim. A força e os golpes são os mesmos.
+- Inimigos próprios do Castelo: ogro, lobisomem, cão infernal, sapo, encapuzado, espectro, olho rubro e corvo, com clarão ao cair.
+- Três moradores com dicas que mudam conforme a história, e o Bibliotecário com desenho próprio.
+- O Morcego Ancião não ataca mais de costas, e a sombra dele fica só no chão.
+
 ### Cidade nova
 - A cidade virou o centro que liga os mundos: praça octogonal com a estátua, quatro avenidas com a cor do seu mundo (Vale a oeste, labirinto ao norte, Castelo a leste, expedição ao sul) e, em cada portal, o nome e o estilo de jogo.
 - Cada morador ganhou um pátio com tapete, pilares e as coisas do ofício. Tudo fica em simetria.

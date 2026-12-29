@@ -190,7 +190,7 @@ export function criaAventura(G) {
         b = this.placeEnemy(`brute`, x, y, { hpMultiplier: (d.hp * e.hp * q.hp) / ip.brute.hp, damageMultiplier: (d.dano * e.dano * q.dano) / ip.brute.damage, speedMultiplier: d.vel ?? 1.5 });
       this.setupBoss(b, d.n, d.nome, d.skin, d.duro ? GOLPE_ALVO.final : GOLPE_ALVO.aventura);
       ((b.tinta = d.tinta ?? null), (b.minionSkin = d.servo ?? `skeleton`), (b.idChefe = d.id), (b.nomeGolpe = null));
-      d.skin.startsWith(`chefe`) && (b.radius = 42);
+      (d.raio || d.skin.startsWith(`chefe`)) && (b.radius = d.raio ?? 42);
       this.push({ type: `boss-spawn`, wave: this.wave, name: d.nome });
       return b;
     }
