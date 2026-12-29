@@ -2,6 +2,7 @@ import { criaAventura } from "./aventura.js";
 import { criaVale } from "./vale.js";
 import { criaCastelo } from "./castelo.js";
 import { ICO_ACAO } from "./icones-acao.js";
+import { toca, preparaSom, volumeSom, poeVolume, criaOuvido } from "./som.js";
 import { perfilNovo, lePerfil, retratoValido } from "./perfil.js";
 import { NIVEL_CLASSE, nivelClasse, cresce, HABS_NOVAS, tickHabs, seguraGolpe, caiu } from "./habilidades.js";
 import { VILA_ARTE } from "./vila-arte.js";
@@ -2163,7 +2164,7 @@ function icoEl(fam, i = 0, size = 32, cls = ``) {
   return el;
 }
 const RARITY_LABEL = { common: `Comum`, uncommon: `Incomum`, rare: `Raro`, epic: `Épico`, legendary: `Lendário`, mythic: `Mítico` },
-  RARITY_COLOR = { common: `#d8d8d8`, uncommon: `#55dd55`, rare: `#4da6ff`, epic: `#a855f7`, legendary: `#ffa23a`, mythic: `#ff5c8a` };
+  RARITY_COLOR = { common: `#d8d8d8`, uncommon: `#55dd55`, rare: `#4da6ff`, epic: `#b983ff`, legendary: `#ffa23a`, mythic: `#ff5c8a` };
 function pickIconKey(scene, id) {
   let u = icUrl(id);
   if (!u) return null;
@@ -2316,8 +2317,8 @@ function fillItemTip(t, itemId, o = {}) {
   if (itemId === `material_class_ticket`) t.append(line(`Usado no Treinador para trocar de classe.`, `margin-top:6px;font-size:12px`));
   if (itemId === dr) t.append(line(`Prova de vitória contra um chefe. Vale um bom preço.`, `margin-top:6px;font-size:12px`));
   let sv = sellValue(itemId);
-  if (o.price) t.append(line(`Preço: ${o.price} moedas`, `margin-top:6px;color:${o.poor ? `#ff7b7b` : `#f2c46b`}`));
-  else if (sv) t.append(line(`Venda: ${sv} moedas${o.qty > 1 ? ` cada` : ``}`, `margin-top:6px;color:#f2c46b`));
+  if (o.price) t.append(line(`Preço: ${numero(o.price)} moedas`, `margin-top:6px;color:${o.poor ? `#ff7b7b` : `#f2c46b`}`));
+  else if (sv) t.append(line(`Venda: ${numero(sv)} moedas${o.qty > 1 ? ` cada` : ``}`, `margin-top:6px;color:#f2c46b`));
 }
 function moveTip(t, ev) {
   let w = t.offsetWidth,
@@ -2363,7 +2364,8 @@ function ligaDica(el, enche, toca = !1) {
 function ligaAcoes(el, titulo, click, menu) {
   if (TOQUE) menu && el.addEventListener(`click`, (ev) => openItemMenu(ev, titulo, menu(), el.enche));
   else {
-    click && el.addEventListener(`click`, click);
+    // sem ação principal (loja), o clique esquerdo abre as mesmas opções
+    el.addEventListener(`click`, click || ((ev) => menu && openItemMenu(ev, titulo, menu())));
     menu && el.addEventListener(`contextmenu`, (ev) => openItemMenu(ev, titulo, menu()));
   }
   return el;
@@ -2447,7 +2449,7 @@ function aa(e, t, n = {}) {
       root: o,
       body: i,
       close() {
-        (document.removeEventListener(`keydown`, s), o.remove(), n.onClose?.());
+        (toca(`fecha`), document.removeEventListener(`keydown`, s), o.remove(), n.onClose?.());
       },
     };
   // tocar fora da janela também fecha (o toque precisa começar e terminar fora, para não fechar o menu que acabou de abrir)
@@ -2458,6 +2460,7 @@ function aa(e, t, n = {}) {
     a.addEventListener(`click`, () => c.close()),
     document.addEventListener(`keydown`, s),
     e.append(o),
+    toca(`abre`),
     o.querySelector(`button`)?.focus(),
     c
   );
@@ -2484,12 +2487,20 @@ function sortItems(list) {
     return 0;
   });
 }
+// Número com ponto de milhar, como se escreve em português.
+const numero = (v) => Math.round(v).toLocaleString(`pt-BR`);
+// A tecla foi apertada desde a última pergunta? O `JustDown` do Phaser esquece o toque que começa e termina entre dois quadros.
+function tocou(k) {
+  if (!k.timeDown || k.timeDown === k.visto) return !1;
+  k.visto = k.timeDown;
+  return performance.now() - k.timeDown < 250;
+}
 function goldLine(v) {
   return Z(
     `p`,
     { class: `gold-line` },
     icoEl(`misc`, 4, 24, `coin-ico`),
-    Z(`span`, { class: `gold-num` }, String(v)),
+    Z(`span`, { class: `gold-num` }, numero(v)),
   );
 }
 function openItemMenu(ev, title, opts, enche) {
@@ -2577,6 +2588,7 @@ function sa(e) {
       show(e, n = `info`) {
         if (NA_ENTRADA) return void window.addEventListener(`entrou`, () => this.show(e, n), { once: !0 });
         let r = Z(`div`, { class: `toast toast-${n}` }, e);
+        n !== `info` && toca(n === `warning` ? `erro` : `certo`);
         t.append(r);
         // no máximo 4 avisos na tela, para não cobrir o HUD
         while (t.children.length > 4) t.firstChild.remove();
@@ -2886,11 +2898,28 @@ var ca = [
               let i = p.equipment[sl];
               if (i) for (let [k, v] of Object.entries(ea[i.itemId]?.stats || {})) tot[k] = (tot[k] || 0) + v;
             }
-            statsBox.append(Z(`h3`, {}, `Status`));
+            statsBox.append(Z(`h3`, {}, `Equipamento dá`));
             for (let k of Object.keys(STAT_LABEL))
               statsBox.append(Z(`div`, { class: `stat-row`, title: STAT_LABEL[k] }, Z(`span`, {}, STAT_ABBR[k]), Z(`strong`, {}, `+${tot[k] || 0}`)));
             for (let k of Object.keys(tot))
               STAT_LABEL[k] || statsBox.append(Z(`div`, { class: `stat-row` }, Z(`span`, {}, k.slice(0, 3)), Z(`strong`, {}, `+${tot[k]}`)));
+            // o herói de verdade: classe, pontos, nível da classe e equipamento já somados (os mesmos números da luta)
+            let { maxHp, bonuses: b } = this.s.currentStats(),
+              pc = (v) => `${numero(v * 100)}%`,
+              arma = sd[p.classId];
+            t.body.append(
+              Z(
+                `div`,
+                { class: `resumo-heroi` },
+                ...[
+                  [`Dano`, numero(arma.damage * b.damageMult), `Dano de cada golpe, antes do crítico`],
+                  [`Golpes/s`, (b.attackSpeedMult / arma.cooldown).toFixed(1).replace(`.`, `,`), `Golpes por segundo`],
+                  [`Crítico`, pc(b.critChance), `Chance de acerto crítico`],
+                  [`Vida`, numero(maxHp), `Vida máxima`],
+                  [`Defesa`, pc(1 - b.incomingDamageMult), `Quanto do dano recebido é cortado`],
+                ].map(([nome, v, dica]) => Z(`div`, { title: dica }, Z(`span`, {}, nome), Z(`strong`, {}, v))),
+              ),
+            );
           } else if (tab === `skills`) {
             t.body.append(...this.habsClasse(p.classId, n));
           } else if (tab === `souls`) {
@@ -2936,7 +2965,7 @@ var ca = [
                 ligaAcoes(box, soulNome(s), () => run(this.s.equipSoul(i)), () => [
                     { label: `Equipar`, fn: () => run(this.s.equipSoul(i)) },
                     {
-                      label: `Vender (${soulPrice(s)} moedas)`,
+                      label: `Vender (${numero(soulPrice(s))} moedas)`,
                       color: `#f2c12e`,
                       fn: () => run(this.s.sellSoul(i)),
                     },
@@ -3008,7 +3037,7 @@ var ca = [
       let v = sellValue(it.itemId);
       return (
         v > 0 && {
-          label: `Vender${it.quantity > 1 ? ` ×${it.quantity}` : ``} (${v * it.quantity} moedas)`,
+          label: `Vender${it.quantity > 1 ? ` ×${it.quantity}` : ``} (${numero(v * it.quantity)} moedas)`,
           color: `#f2c12e`,
           fn: async () => {
             if (ea[it.itemId].unique && !(await ocMini(this.host, `${ta(it.itemId)} é único e não volta. Vender?`, `Vender`))) return;
@@ -3145,13 +3174,13 @@ var ca = [
               row.append(
                 itemBox(
                   { itemId: it.itemId, quantity: 1 },
-                  { cls: gold < it.price ? `poor` : ``, tip: { price: it.price, poor: gold < it.price }, menu: () => [{ label: `Comprar (${it.price} moedas)`, color: `#f2c12e`, fn: buy }] },
+                  { cls: gold < it.price ? `poor` : ``, tip: { price: it.price, poor: gold < it.price }, menu: () => [{ label: `Comprar (${numero(it.price)} moedas)`, color: `#f2c12e`, fn: buy }] },
                 ),
               );
             }
             area.append(row);
           }
-          t.body.append(area, Z(`p`, {}, `${TOQUE ? `Toque` : `Botão direito`} para comprar · apagado = moedas insuficientes`));
+          t.body.append(area, Z(`p`, {}, `${TOQUE ? `Toque` : `Clique`} para comprar · apagado = moedas insuficientes`));
         };
       n();
     }
@@ -3159,7 +3188,7 @@ var ca = [
     showExpedicao(r, continua, encerra) {
       let p = this.open(`Expedição pausada`, {});
       p.body.append(
-        Z(`p`, {}, `Horda ${r.wave} · nível ${r.runLevel} · ${r.runKills} abates`),
+        Z(`p`, {}, `Horda ${r.wave} · nível ${r.runLevel} · ${numero(r.runKills)} abates`),
         Z(`p`, {}, `Você volta ao mesmo lugar, com os mesmos poderes. O equipamento e as almas de agora passam a valer.`),
         Z(
           `div`,
@@ -3221,14 +3250,14 @@ var ca = [
                 sel.length < 3 && ((sel = []), this.notify(`Você ainda não tem 3 almas do mesmo nível guardadas.`));
                 n();
               }, `ghost`),
-              ia(pronto ? `Fundir por ${custo} moedas` : `Fundir`, () => {
+              ia(pronto ? `Fundir por ${numero(custo)} moedas` : `Fundir`, () => {
                 let r = this.s.fuseSouls(sel);
                 this.notify(r.ok ? `Nova alma: ${soulNome(r.soul)}.` : r.message, r.ok ? `success` : `warning`);
                 r.ok && (sel = []);
                 n();
               }, `primary`, !pronto || p.bankGold < custo),
             ),
-            pronto && p.bankGold < custo ? Z(`p`, {}, `Faltam ${custo - p.bankGold} moedas no banco.`) : ``,
+            pronto && p.bankGold < custo ? Z(`p`, {}, `Faltam ${numero(custo - p.bankGold)} moedas no banco.`) : ``,
             Z(`h3`, {}, `Almas guardadas`),
             grade,
             goldLine(p.bankGold),
@@ -3268,12 +3297,20 @@ var ca = [
     }
     showResult(e, t, n) {
       let r = this.open(e, { closable: !1 });
-      for (let e of t) r.body.append(Z(`p`, {}, e));
+      // linhas soltas viram texto; itens ganhos aparecem com ícone e dica
+      let itens = t.filter((e) => e.itemId);
+      itens.length && r.body.append(Z(`h3`, { class: `premio-titulo` }, `Você recebeu`), Z(`div`, { class: `premio` }, ...itens.map((e) => Z(`div`, {}, itemBox({ itemId: e.itemId, quantity: 1 }), Z(`span`, { style: `color:${RARITY_COLOR[ea[e.itemId]?.rarity || `common`]}` }, e.nome)))));
+      for (let e of t) e.itemId || r.body.append(Z(`p`, {}, e));
       r.body.append(
-        ia(`Continuar`, () => {
-          (this.close(r), n());
-        }),
+        Z(
+          `div`,
+          { class: `row row-centro` },
+          ia(`Continuar`, () => {
+            (this.close(r), n());
+          }),
+        ),
       );
+      r.body.querySelector(`.btn`).focus();
     }
     closeAll() {
       for (let e of [...this.openPanels]) e.close();
@@ -4025,7 +4062,7 @@ var al = class {
       return o.ok
         ? (this.deps.events.emit(`economy:changed`, { bankGold: a }),
           this.deps.events.emit(`inventory:changed`, {}),
-          this.notify(`Vendido: ${ta(e)}${t > 1 ? ` ×${t}` : ``} por ${i} moedas.`, `success`),
+          this.notify(`Vendido: ${ta(e)}${t > 1 ? ` ×${t}` : ``} por ${numero(i)} moedas.`, `success`),
           ol({ itemId: e, quantity: t, goldReceived: i, bankGoldAfter: a }))
         : o;
     }
@@ -4069,7 +4106,7 @@ var al = class {
       return (
         this.settledRuns.add(e),
         this.deps.events.emit(`economy:changed`, { bankGold: n }),
-        t > 0 && !calado && this.notify(`+${t} moedas depositadas no banco.`, `info`),
+        t > 0 && !calado && this.notify(`+${numero(t)} moedas depositadas no banco.`, `info`),
         ol({ credited: t, duplicate: !1 })
       );
     }
@@ -4581,7 +4618,8 @@ var sf = class {
           }),
           this.bus.on(`run:checkpoint`, (e) => this.saveCheckpoint(e)),
           this.bus.on(`expedition:pickup`, ({ itemId: id }) => this.pickupRunLoot(id)),
-          this.bus.on(`equipment:changed`, () => this.refreshRun()),
+          this.bus.on(`equipment:changed`, () => (toca(`equipa`), this.refreshRun())),
+          this.bus.on(`economy:changed`, () => this.mode === `city` && toca(`moeda`)),
           this.bus.on(`expedition:soul`, ({ soul }) => this.bankSouls([soul])),
           this.bus.on(`expedition:souls`, ({ souls }) => ACTIVE_SIM && ACTIVE_SIM.setSouls(souls)),
         ));
@@ -4704,7 +4742,7 @@ var sf = class {
       let price = soulPrice(s);
       bag[idx] = null;
       this.store.update((t) => ({ ...t, soulBag: bag, bankGold: (t.bankGold || 0) + price }));
-      this.notify(`Vendido: ${soulNome(s)} por ${price} moedas.`, `success`);
+      this.notify(`Vendido: ${soulNome(s)} por ${numero(price)} moedas.`, `success`);
       return tf(void 0);
     }
     soulAction(kind, idx) {
@@ -4752,7 +4790,7 @@ var sf = class {
       let g = this.bancaParcial(r, r.bestWave ?? r.wave ?? 0);
       this.store.update((t) => ({ ...t, pendingRun: vale ? { ...r, bancado: { ...this.bancado } } : null }));
       this.runId = null;
-      this.notify(vale ? `Expedição pausada na horda ${r.wave}. Use o portal para continuar.` : `Expedição interrompida recuperada: horda ${r.wave}, +${g.xp} XP e +${g.coins} moedas.`, `success`);
+      this.notify(vale ? `Expedição pausada na horda ${r.wave}. Use o portal para continuar.` : `Expedição interrompida recuperada: horda ${r.wave}, +${numero(g.xp)} XP e +${numero(g.coins)} moedas.`, `success`);
     }
     ui = null;
     attachNavigator(e) {
@@ -4778,6 +4816,7 @@ var sf = class {
         moveFromBank: (e, t) => af(this.inv(() => this.inventory.moveFromBank(e, t))),
         equipSoul: (i) => this.soulAction(`equip`, i),
         unequipSoul: (i) => this.soulAction(`unequip`, i),
+        currentStats: () => this.currentStats(),
         sellSoul: (i) => this.soulSell(i),
         dropSoul: (where, i) => this.soulDrop(where, i),
         inRun: () => this.mode !== `city`,
@@ -4837,10 +4876,10 @@ var sf = class {
     }
     finishExpedition(e) {
       if (this.runId === null) return;
-      this.bancaParcial(e, this.runBestWave);
+      this.bancaParcial(e, this.runBestWave, !0);
       ((this.runId = null), (this.mode = `city`), (this.lugar = `cidade`));
       this.store.update((t) => ({ ...t, pendingRun: null }));
-      this.notify(`Expedição encerrada na horda ${e.wave}: ${e.totalXp} XP e ${e.runCoins} moedas no total.`, `success`);
+      this.notify(`Expedição encerrada na horda ${e.wave}: ${numero(e.totalXp)} XP e ${numero(e.runCoins)} moedas no total.`, `success`);
       this.nav?.toCity();
     }
     startBoss(e) {
@@ -4914,10 +4953,10 @@ var sf = class {
         let t = this.store.getProfile(),
           n = rf(this.bosses.recordBossVictory(e.id, t.classId));
         if (n.ok) {
-          let t = n.value.grants.map((e) => `Recebido: ${ta(e.itemId)}${e.classe ? ` (${nr[e.classe].name})` : ``}`);
-          (n.value.gold > 0 && t.push(`+${n.value.gold} moedas no banco.`),
+          let t = n.value.grants.map((e) => ({ itemId: e.itemId, nome: `${ta(e.itemId)}${e.classe ? ` (${nr[e.classe].name})` : ``}` }));
+          (n.value.gold > 0 && t.push(`+${numero(n.value.gold)} moedas no banco.`),
             t.push(n.value.phase === `first` ? `O portão continua aberto para uma segunda luta, que dá as armas.` : `O portão se fechou para sempre.`),
-            (this.pending = { title: `${e.name} derrotado`, lines: t }));
+            (this.pending = { title: `Vitória sobre ${e.name}`, lines: t }));
         } else this.pending = { title: `Recompensa não concedida`, lines: [n.message] };
       } else if (t === `death`)
         this.pending = {
@@ -5251,7 +5290,7 @@ var uf = class extends l.default.Scene {
         Z(
           `div`,
           { class: `hub-dir` },
-          Z(`span`, { class: `ouro` }, icoEl(`misc`, 4, 20), String(p.bankGold)),
+          Z(`span`, { class: `ouro` }, icoEl(`misc`, 4, 20), numero(p.bankGold)),
           Z(`button`, { class: `so-icone`, type: `button`, title: `Inventário (H)`, onclick: (ev) => (ev.currentTarget.blur(), this.s.bus.emit(`ui:inventory-request`, { onClose: () => {} })) }, acaoEl(`mochila`, 26)),
           Z(`button`, { class: `so-icone`, type: `button`, title: `Configurações`, onclick: (ev) => (ev.currentTarget.blur(), abreConfig()) }, acaoEl(`config`, 26)),
         ),
@@ -5392,8 +5431,8 @@ var uf = class extends l.default.Scene {
         a = this.readMoveInput(),
         o = on(a.x, a.y);
       ((o.x !== 0 || o.y !== 0) && (this.facing = o),
-        (this.hud.esquiva || l.default.Input.Keyboard.JustDown(this.keys.dash) ||
-          l.default.Input.Keyboard.JustDown(this.keys.shift)) &&
+        (this.hud.esquiva || tocou(this.keys.dash) ||
+          tocou(this.keys.shift)) &&
           this.dash.tryStart(o, this.facing));
       this.hud.esquiva = !1;
       for (let e = 0; e < r; e += 1) this.simulate(i, o);
@@ -5427,14 +5466,14 @@ var uf = class extends l.default.Scene {
     }
     updateInteractions(e) {
       this.keys.inv &&
-        l.default.Input.Keyboard.JustDown(this.keys.inv) &&
+        tocou(this.keys.inv) &&
         this.services.bus.emit(`ui:inventory-request`, { onClose: () => {} });
       let t = un(this.pos, this.anchors, D[this.lugar]);
       (t?.id !== this.nearby?.id &&
         ((this.nearby = t),
         t ? this.prompt?.show(this.rotulo(t)) : this.prompt?.hide()),
         this.hud.acao(t && !this.rotulo(t).parado && this.rotulo(t).label),
-        t && (this.hud.age || l.default.Input.Keyboard.JustDown(this.keys.interact)) && e.interact(t.id));
+        t && (this.hud.age || tocou(this.keys.interact)) && e.interact(t.id));
       this.hud.age = !1;
     }
     updateCamera(e) {
@@ -8897,8 +8936,8 @@ class RunHud {
     poeEst(this.ferida, `opacity`, String(Math.round(Math.max(vida < 0.3 ? 0.45 + 0.15 * Math.sin(this.c.time.now / 180) : 0, this.c.ferida * 0.8) * 50) / 50));
     // horda, moedas e abates
     this.pintaTopo(e, boss, pct);
-    this.ouro && poeTxt(this.ouro, String(e.runCoins));
-    poeTxt(this.abates, String(e.runKills));
+    this.ouro && poeTxt(this.ouro, numero(e.runCoins));
+    poeTxt(this.abates, numero(e.runKills));
     this.barraChefe(boss, pct);
     // recargas
     let botoes = this.controles?.botoes ?? this.porId;
@@ -9041,7 +9080,7 @@ class RunHud {
         `div`,
         { class: `row row-centro` },
         s.trocas > 0 && ia(`Trocar (${s.trocas})`, livre(() => s.trocaOpcoes()), `ghost`),
-        ia(`Pular (+${s.valePular()} moedas)`, livre(() => s.pulaEscolha()), `ghost`),
+        ia(`Pular (+${numero(s.valePular())} moedas)`, livre(() => s.pulaEscolha()), `ghost`),
       ),
     );
   }
@@ -9082,7 +9121,7 @@ class RunHud {
         Z(`h2`, {}, `Você caiu`),
         ...(b
           ? [Z(`p`, {}, `${b.name} venceu desta vez.`), Z(`p`, {}, `Observe os avisos no chão e ataque quando ele cansar.`)]
-          : [Z(`p`, {}, `Horda ${n.wave} · Nível ${n.runLevel} · ${n.runKills} abates`), Z(`p`, {}, `${n.totalXp} XP · ${n.runCoins} moedas`)]),
+          : [Z(`p`, {}, `Horda ${n.wave} · Nível ${n.runLevel} · ${numero(n.runKills)} abates`), Z(`p`, {}, `${numero(n.totalXp)} XP · ${numero(n.runCoins)} moedas`)]),
         ia(`Voltar à cidade`, () => this.c.finish(), `primary`),
       ),
     );
@@ -9125,7 +9164,8 @@ var dh = class extends l.default.Scene {
         (this.textPool = []),
         (this.ferida = 0),
         (this.menuLivre = 0),
-        (this.invOpen = !1));
+        (this.invOpen = !1),
+        (this.ouvido = criaOuvido()));
     }
     create() {
       ((this.director = new eh(this.sceneData.bus)),
@@ -9276,14 +9316,14 @@ var dh = class extends l.default.Scene {
       if (this.finished) return;
       let n = this.sim;
       this.keys &&
-        l.default.Input.Keyboard.JustDown(this.keys.pause) &&
+        tocou(this.keys.pause) &&
         this.time.now > (this.semPausa ?? 0) && // o Esc que fecha a mochila não pausa junto
         !n.ended &&
         !this.invOpen &&
         n.levelChoice === null &&
         (n.paused = !n.paused);
       this.keys &&
-        l.default.Input.Keyboard.JustDown(this.keys.inv) &&
+        tocou(this.keys.inv) &&
         !this.invOpen &&
         !n.paused &&
         !n.ended &&
@@ -9291,6 +9331,7 @@ var dh = class extends l.default.Scene {
         (this.abreMochila());
       let r = this.readInput();
       for (let ev of this.director.update(t / 1e3, r)) this.onSimEvent(ev);
+      this.ouvido.olha(n);
       (n.ended && n.endReason !== `death`
           ? this.finish()
           : (this.syncOverlay(), this.updateCamera(), this.drawWorld(), this.desenhaEsquiva(), this.trocouReliquia(), this.hud.update()));
@@ -9323,6 +9364,7 @@ var dh = class extends l.default.Scene {
       SEM_TREMOR || this.cameras.main.shake(ms, k);
     }
     onSimEvent(ev) {
+      this.ouvido.evento(ev);
       let cor = { 1: `#f2c46b`, 2: `#ff9a3d`, 3: `#ff5c5c` };
       switch (ev.type) {
         case `shake`:
@@ -9347,7 +9389,7 @@ var dh = class extends l.default.Scene {
           this.banner(`O chefe está furioso!`, `#ff5c5c`, 1800);
           break;
         case `boss-down`:
-          this.banner(`${ev.name} derrotado!`, `#7fd18a`, 2200);
+          this.banner(`Vitória!\n${ev.name}`, `#7fd18a`, 2200);
           break;
         case `notice`:
           this.banner(ev.text, `#f6d27a`, 2000);
@@ -9383,7 +9425,7 @@ var dh = class extends l.default.Scene {
           dash: r,
           ability: !!q.ability,
           relic: !!q.relic,
-          consume: !!q.consume || !!c?.seguro.consume || (!!e && !!e.consume && (e.consume.isDown || l.default.Input.Keyboard.JustDown(e.consume))),
+          consume: !!q.consume || !!c?.seguro.consume || (!!e && !!e.consume && (e.consume.isDown || tocou(e.consume))),
           habX: !!q.habX && !this.sim?.aventura, // nas aventuras o X é a terceira habilidade
           pick: !!q.pick,
         }
@@ -10334,6 +10376,7 @@ function ajustaTela(g) {
 }
 // Peças do jogo que as aventuras usam (aventura.js, vale.js e castelo.js).
 const G = {
+  tocou,
   Phaser: l.default, dm, dh, RunHud, Z, ia, icoEl, icone, folhaEl, BONUS_IMG, itemEl: icEl, ligaDica, GLYPH, PODERES, PODER_IDX, PODER_MAX, tm, ea, ta, ch, maskOk, livrePerto, anda, op, sp, ip, TYPE_OF, MON_ANIMS, PIXEL, TIRO_ALT, TOQUE, ELITES,
   poeTxt, poeEst, poeCls, perspectiva, corDeFundo, mixHex, uh, nr, CHAO, botaoConfig, acaoEl, xis, GOLPE_ALVO, CLASS_WEAPON_FAM, CLASS_ICO, HERO, heroUpdate, BOSS_KIT, BOSS_MOVES, disco: null,
   GENTE,
@@ -10745,10 +10788,12 @@ function abreConfig({ cena, onClose } = {}) {
       ia(`Restaurar cópia`, () => restauraCopia(diz), `ghost`),
     ),
     aviso,
+    Z(`h3`, {}, `Som`),
+    escolha(`Volume dos sons`, [`Mudo`, `Baixo`, `Médio`, `Alto`], volumeSom(), (i) => (poeVolume(i), setTimeout(toca, 80, `moeda`))),
     Z(`h3`, {}, `Imagem`),
     sn(`Economia de bateria`, DESEMPENHO, (q) => ((DESEMPENHO = q), guardaPref(`survivors:desempenho`, q), JOGO.game && ajustaTela(JOGO.game))),
-    sn(`Tremor da tela`, !SEM_TREMOR, (q) => ((SEM_TREMOR = !q), guardaPref(`survivors:sem-tremor`, !q))),
     sn(`Mostrar FPS`, MOSTRA_MS, (q) => ((MOSTRA_MS = q), guardaPref(`survivors:ms`, q))),
+    sn(`Tremor da tela`, !SEM_TREMOR, (q) => ((SEM_TREMOR = !q), guardaPref(`survivors:sem-tremor`, !q))),
     ...(TOQUE
       ? [
           Z(`h3`, {}, `Botões`),
@@ -10799,7 +10844,7 @@ function abreConfig({ cena, onClose } = {}) {
     // o jogador acabou de escolher um jogo salvo: entra nele sem parar aqui
     ((direto = sessionStorage.getItem(`survivors:direto`) === `1`), sessionStorage.removeItem(`survivors:direto`));
   } catch {}
-  aplicaPrefs();
+  (aplicaPrefs(), preparaSom());
   const screen = Z(
     `div`,
     { id: `title-screen` },

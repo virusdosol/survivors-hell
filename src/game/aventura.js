@@ -24,7 +24,7 @@ const ATRIBUTOS = [
 export const TECLAS_HAB = [`Q`, `R`, `X`];
 
 export function criaAventura(G) {
-  const { dm, dh, RunHud, Phaser, Z, ia, icoEl, ligaDica, GLYPH, GOLPE_ALVO, PODERES, PODER_IDX, tm, ch, ip, TOQUE, poeTxt, poeEst, poeCls, ta, folhaEl, BONUS_IMG } = G;
+  const { tocou, dm, dh, RunHud, Phaser, Z, ia, icoEl, ligaDica, GLYPH, GOLPE_ALVO, PODERES, PODER_IDX, tm, ch, ip, TOQUE, poeTxt, poeEst, poeCls, ta, folhaEl, BONUS_IMG } = G;
   const num = (v) => Math.round(v).toLocaleString(`pt-BR`);
 
   // ===== Simulação =====
@@ -806,18 +806,17 @@ export function criaAventura(G) {
         q = this.filaAv ?? {},
         t = this.teclas,
         p = this.input.activePointer,
-        JD = Phaser.Input.Keyboard.JustDown,
         c = this.hud.controles;
       this.filaAv = {};
       let rato = !TOQUE && p.leftButtonDown() && !this.sobreHud(p);
-      ((r.ataca = !!t?.ataca.isDown || rato || !!c?.seguro.ataca || !!q.ataca), (r.ferramenta = !!q.ferramenta), (r.frasco = !!q.frasco), (r.troca = !!q.troca));
-      let tecla = (k) => !!t && JD(t[k]);
-      ((r.ability = r.ability || !!q.hab0), (r.hab1 = !!q.hab1 || (!!this.keys && JD(this.keys.consume))), (r.hab2 = !!q.hab2), (r.consume = !1));
+      ((r.ataca = !!t?.ataca.isDown || (!!t && tocou(t.ataca)) || rato || !!c?.seguro.ataca || !!q.ataca), (r.ferramenta = !!q.ferramenta), (r.frasco = !!q.frasco), (r.troca = !!q.troca));
+      let tecla = (k) => !!t && tocou(t[k]);
+      ((r.ability = r.ability || !!q.hab0), (r.hab1 = !!q.hab1 || (!!this.keys && tocou(this.keys.consume))), (r.hab2 = !!q.hab2), (r.consume = !1));
       if (rato) {
         let w = this.cameras.main.getWorldPoint(p.x, p.y);
         ((r.miraX = w.x), (r.miraY = w.y / this.inclina + (this.inclina < 1 ? 20 : 26)));
       }
-      r.avanca = this.avancaFala || !!(t && JD(t.enter)) || (!!this.sim.fala && (r.pick || r.dash));
+      r.avanca = this.avancaFala || !!(t && tocou(t.enter)) || (!!this.sim.fala && (r.pick || r.dash));
       this.sim.fala && this.time.now < (this.hud.falaEm ?? 0) && (r.avanca = !1);
       this.avancaFala = !1;
       for (let [k, aba] of [[`mapa`, `mapa`], [`habs`, `habs`], [`missoes`, `missoes`]]) {
@@ -879,6 +878,7 @@ export function criaAventura(G) {
       this.sceneData.onSai?.(s.aventura);
     }
     onSimEvent(ev) {
+      ev.type.startsWith(`av-`) && this.ouvido.evento(ev);
       if (ev.type === `av-fala`) return this.hud.pintaFala();
       if (ev.type === `av-guarda`) return this.guarda();
       if (ev.type === `av-negou`) {
