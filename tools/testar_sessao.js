@@ -72,6 +72,38 @@ for (const raiz of X.tr.filter((c) => X.grauDe(c) === 1)) for (const seg of X.fi
   ls.m.clear(); ls.m.set(CH, JSON.stringify({ saveVersion: 1, gender: 'masculino', classId: 'reaper', profileLevel: 4, bankGold: 100, attributes: { strength: 3 }, classesLivres: ['templar'], habsClasse: { reaper: ['almas'] }, inventory: [{ itemId: 'material_class_ticket', quantity: 2 }], bankItems: [{ itemId: 'material_class_ticket', quantity: 1 }], classProgress: { paladin: { profileLevel: 22, profileXp: 5, unspentAttributePoints: 1, attributes: { strength: 20 } } } }));
   const p = abreSessao().P(); conf(p.profileLevel === 22 && p.bankGold === 460 && p.unspentAttributePoints === 21 && p.livre === 3 && p.veterano === 22 && p.aviso === 'novico' && !p.classesLivres && !p.classProgress && !p.inventory.some(Boolean), 'o save antigo foi convertido errado: ' + JSON.stringify([p.profileLevel, p.bankGold, p.unspentAttributePoints, p.livre]));
 }
+// ----- Labirinto: duas lutas fecham o portão; com os dez fechados, todos voltam para a terceira, que dá as peças divinas
+{
+  ls.m.clear(); let s = abreSessao(base({ classId: 'reaper', profileLevel: 90, bestWave: 1000 })); s.syncPortals();
+  const luta = (n) => { const r = s.startBoss(n); if (!r.ok) return null; const asc = !!s.cena.boss.asc; s.cena.onEnd({ reason: 'boss-victory' }); const p = s.pending; s.takePendingResult(); return { asc, p }; };
+  for (let v = 0; v < 2; v++) for (let n = 1; n <= 10; n++) {
+    conf(X.portaoEstado(s.P(), n) === ['primeira', 'segunda'][v], `portão ${n}: ${X.portaoEstado(s.P(), n)} na volta ${v + 1}`);
+    conf(luta(n)?.asc === false, `a volta ${v + 1} do portão ${n} não devia ser ascendida`);
+    v && n < 10 && conf(X.portaoEstado(s.P(), n) === 'fechado' && !s.startBoss(n).ok, `portão ${n} não fechou depois de duas vitórias`);
+  }
+  s = abreSessao(); // recarregar não muda nada
+  for (let n = 1; n <= 10; n++) {
+    conf(X.portaoEstado(s.P(), n) === 'terceira', `portão ${n} não se abriu de novo`);
+    const g = s.P().bankGold, r = luta(n); conf(r?.asc && s.P().bankGold > g, `terceira luta ${n} falhou`);
+    for (const k of ['helmet', 'armor', 'weapon-vanguard', 'weapon-reaper', 'weapon-arcanist']) conf(s.inventory.getTotal(`asc-${n}-${k}`) === 1, `faltou asc-${n}-${k}`);
+    conf(X.portaoEstado(s.P(), n) === 'vencido' && !s.startBoss(n).ok, `portão ${n} não acabou depois da terceira`);
+    const [a, b] = [X.ea[`asc-${n}-weapon-reaper`], X.ea[`boss-${n}-weapon-reaper`]]; conf(a.rarity === 'divine' && a.stats.str > b.stats.str && a.mods.damagePct !== undefined === (b.mods.damagePct !== undefined), `peça divina ${n} não é melhor`);
+  }
+  s = abreSessao(); conf(s.inventory.getTotal('asc-10-armor') === 1, 'a peça divina não sobrevive a recarregar');
+}
+// ----- As dez mecânicas da terceira luta: nenhuma trava a luta, e todo chefe pode cair
+for (let n = 1; n <= 10; n++) {
+  const sim = new X.dm({ classId: 'marshal', maxHp: 900, bonuses: {}, seed: n, boss: { ...X.ii[n - 1], asc: true } }), viu = new Set();
+  sim.mods.incomingDamageMult = 0;
+  for (let i = 0; i < 20 * 150 && !sim.ended; i++) {
+    const b = sim.boss;
+    if (b) { const z = b.asc; z.olho && viu.add(5); z.pocos.length && viu.add(9); z.aneis.length && viu.add(10); z.eco > 0 && viu.add(3); z.estacao === 3 && viu.add(6); z.monte > 0 && viu.add(8); n === 1 && viu.add(1); sim.hazards.some((h) => h.mare) && viu.add(2); sim.enemies.some((m) => m.active && m.fixo === 'cristal') && viu.add(4); sim.hazards.filter((h) => h.shape === 'cone' && !h.x && !h.y).length > 3 && viu.add(7); }
+    sim.step(1 / 20, { moveX: Math.cos(i / 30), moveY: Math.sin(i / 30) });
+    if (i > 900) for (const m of sim.enemies) m.active && sim.damageEnemy(m, m.maxHp * 0.02, sim.player.x, sim.player.y);
+    conf(Number.isFinite(sim.player.x + sim.player.hp + (sim.boss?.hp ?? 0)), `terceira luta ${n}: conta quebrada`);
+  }
+  conf(viu.has(n), `a mecânica do chefe ${n} não apareceu`); conf(sim.endReason === 'boss-victory', `o chefe ${n} não cai na terceira luta: ${sim.endReason}`);
+}
 // ----- Noviço: nasce assim, usa qualquer arma, evolui no 25 sem perder atributos, e o orbe faz renascer
 {
   for (const c of X.INICIAIS) {
@@ -174,7 +206,7 @@ for (let rod = 0; rod < +(process.env.RODADAS || 30); rod++) {
       if (s.mode !== 'city') return;
       const b = um(X.ii); s.store.update((p) => ({ ...p, bestWave: Math.max(p.bestWave, b.requiredWave) })); s.syncPortals();
       const e0 = X.portaoEstado(s.P(), b.portal), r = s.startBoss(b.portal);
-      if (e0 === 'fechado') return void conf(!r.ok, 'portão fechado abriu');
+      if (e0 === 'fechado' || e0 === 'vencido') return void conf(!r.ok, 'portão fechado abriu');
       if (!conf(r.ok, 'portão não abriu: ' + r.message)) return;
       const g = s.P().bankGold, venceu = R() < 0.8, pend = JSON.stringify(s.P().pendingRun); s.cena.onEnd({ reason: venceu ? 'boss-victory' : 'death' });
       conf(venceu === s.P().bankGold > g, 'ouro do portão errado'); venceu && conf(X.portaoEstado(s.P(), b.portal) !== e0, `portão ${b.portal} não avançou de ${e0}: ${JSON.stringify(s.pending)}`); conf(JSON.stringify(s.P().pendingRun) === pend, 'o portão mexeu na expedição pausada');

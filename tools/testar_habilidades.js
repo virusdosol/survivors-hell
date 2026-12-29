@@ -138,6 +138,6 @@ for(const qual of ['vale','castelo']){
   sim.setSouls([]);roda(sim,.1);conf(!sim.soulAllies.length&&!sim.soulMinions.length&&sim.maxHp===v,qual+': tirar a alma não desfez o efeito')}
  const sim=novo(qual,'vanguard',{souls:[A[7]]});conf(sim.soulAllies.length===1&&sim.maxHp>novo(qual,'vanguard').maxHp,qual+': a alma já equipada não entrou');
 }
-console.log(erros?erros+' erro(s)':'OK: habilidades do Castelo e do Vale, missões, jogo salvo antigo, almas nos três mundos, a árvore das 15 classes e todas as habilidades ativas da expedição funcionam.');process.exitCode=erros?1:0;
+console.log(erros?erros+' erro(s)':'OK: habilidades do Castelo e do Vale, missões, jogo salvo antigo, almas nos três mundos, a árvore das 16 classes e todas as habilidades ativas da expedição funcionam.');process.exitCode=erros?1:0;
 `;
 new Function('require','process','__filename','__dirname','console','junta','H',s+corpo)(require,process,__filename,__dirname,console,junta,historia);

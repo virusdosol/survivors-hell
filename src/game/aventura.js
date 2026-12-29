@@ -160,7 +160,7 @@ export function criaAventura(G) {
         this.diz(nome, `Um dos três selos da sua Prova de Ascensão. A Mestra das Classes vai reconhecê-lo.`, { achado: this.def.selo.nome, ico: this.def.selo.ico });
         this.guarda();
       }
-      this.dons.armadura === 9 && Object.keys(this.cds).forEach((k) => (this.cds[k] = Math.max(0, this.cds[k] - 0.15)));
+      this.dons.armadura === 9 && Object.keys(this.cds).forEach((k) => (this.cds[k] = Math.max(0, this.cds[k] - (this.dons.armaduraAsc ? 0.25 : 0.15))));
     }
     // Quanto a sala fica mais forte: área do mapa, ciclo e parte da força do herói.
     get escala() {

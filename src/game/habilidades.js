@@ -82,7 +82,7 @@ export const HABS_NOVAS = [
         l.forEach((m, i) => {
           let dx = m.x - p.x, dy = m.y - p.y, d = Math.hypot(dx, dy) || 1;
           i < 16 && s.addEffect({ kind: `corrente`, x: p.x, y: p.y, angle: Math.atan2(dy, dx), radius: d, life: 0.3, color: 0xd8dce6 });
-          if (!m.isBoss && !m.totem && d > 62) ((m.x = p.x + (dx / d) * 62), (m.y = p.y + (dy / d) * 62), (m.kbX = m.kbY = 0), s.fit(m));
+          if (!m.isBoss && !m.totem && !m.fixo && d > 62) ((m.x = p.x + (dx / d) * 62), (m.y = p.y + (dy / d) * 62), (m.kbX = m.kbY = 0), s.fit(m));
           (s.stun(m, 1.3), s.acerta(m, k * 1.6));
         });
         s.buffs.guard = Math.max(s.buffs.guard, 2.5);
@@ -324,7 +324,7 @@ export function tickHabs(s, e) {
     if ((h.ceifa.tique -= e) <= 0) {
       h.ceifa.tique = 0.15;
       for (let m of s.near(p.x, p.y, 280 * s.mods.area)) {
-        if (m.isBoss || m.totem || m.hp > m.maxHp * 0.3) continue;
+        if (m.isBoss || m.totem || m.fixo || m.hp > m.maxHp * 0.3) continue;
         s.addEffect({ kind: `sweep`, x: m.x, y: m.y, angle: s.elapsed * 9, halfArc: 0, radius: 34, life: 0.25, color: 0x5fe8dc });
         s.damageEnemy(m, m.hp + 1, p.x, p.y);
       }

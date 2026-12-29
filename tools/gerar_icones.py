@@ -417,12 +417,38 @@ def extra():
     return saida
 
 
+def divinos(cel):
+    """Peças da terceira luta do labirinto: o mesmo desenho da peça comum de cada chefe, com luz de ouro em volta."""
+    ini, n = {}, 0
+    for nome, *f in FAMILIAS:
+        ini[nome] = n
+        n += len(f[0]) if len(f) == 1 else len(f[1] or [])
+    saida = []
+    for fam, base in (("helmet", 37), ("armor", 37), ("sword", 16), ("scythe", 16), ("staff", 16)):
+        for i in range(10):
+            a = np.array(cel[ini[fam] + base + i].convert("RGBA")).astype(float)
+            cheio = a[..., 3] > 0
+            cor = a[..., :3]
+            luz = cor.max(-1, keepdims=True) / 255
+            # os claros puxam para o ouro branco; os escuros ficam
+            a[..., :3] = np.where(cheio[..., None], (cor * (1 - 0.35 * luz) + np.array([255, 226, 140]) * 0.42 * luz).clip(0, 255), 0)
+            perto = cheio.copy()
+            for passo, tom, alfa in ((0, (255, 224, 128), 255), (1, (255, 168, 48), 130)):
+                viz = perto.copy()
+                viz[1:] |= perto[:-1]; viz[:-1] |= perto[1:]; viz[:, 1:] |= perto[:, :-1]; viz[:, :-1] |= perto[:, 1:]
+                novo = viz & ~perto
+                a[novo] = (*tom, alfa)
+                perto = viz
+            saida.append(Image.fromarray(a.astype("uint8")))
+    return saida
+
+
 FAMILIAS = [
     ("sword", dcss.ESPADAS), ("scythe", dcss.FOICES), ("staff", dcss.CAJADOS),
     ("relicario", dcss.RELICARIOS), ("orbe", orbe, LOJA), ("amuleto", dcss.AMULETOS_SAGRADOS), ("bossrelic", reliquia_chefe, CHEFE),
     ("book", dcss.LIVROS), ("ring", anel, ACESSORIOS), ("amulet", dcss.COLARES), ("talisman", dcss.TALISMAS), ("bracelet", bracelete, ACESSORIOS),
     ("helmet", dcss.ELMOS), ("armor", dcss.ARMADURAS), ("misc", diversos, [None] * 6), ("glyph", glifo, [None] * 16),
-    ("poder", gerar_poderes.icones_poder()), ("hud", hud, [None] * 6), ("habil", habilidades()), ("classe", classe()), ("arvore", arvore()), ("extra", extra()),
+    ("poder", gerar_poderes.icones_poder()), ("hud", hud, [None] * 6), ("habil", habilidades()), ("classe", classe()), ("arvore", arvore()), ("extra", extra()), ("divino", None, None),
 ]
 
 
@@ -431,6 +457,9 @@ def main():
     for nome, *f in FAMILIAS:
         if len(f) == 1:  # do acervo CC0
             cel += [spec if isinstance(spec, Image.Image) else dcss.icone(spec, L) for spec in f[0]]
+            continue
+        if nome == "divino":
+            cel += divinos(cel)
             continue
         desenha, cores = f
         for i, cor in enumerate(cores):
@@ -446,7 +475,7 @@ def main():
     for k, c in enumerate(cel):
         folha.paste(c, (k % COLUNAS * L, k // COLUNAS * L))
     folha.save(RAIZ / "assets/sprites/icones.png", optimize=True)
-    print(len(cel), "ícones:", ", ".join(f"{f[0]}={len(f[-1])}" for f in FAMILIAS))
+    print(len(cel), "ícones:", ", ".join(f"{f[0]}={len(f[-1] or [0] * 50)}" for f in FAMILIAS))
     if len(sys.argv) > 1:
         f = Image.new("RGBA", folha.size, (22, 20, 40, 255))
         f.alpha_composite(folha)
