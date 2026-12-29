@@ -220,7 +220,7 @@ Além dos golpes de contato: fendas cruzadas, muralha de tiros com passagem, esp
 ## 7. Antes de entregar
 
 ```bash
-for f in src/game/*.js; do node --check $f; done; node tools/testar_aventuras.mjs && node tools/testar_habilidades.js && node tools/testar_entradas_vale.js && python tools/build.py && python tools/smoke_test.py && python tools/testar_cidade.py && python tools/testar_saves.py && python tools/inventario.py && python tools/mapa.py
+for f in src/game/*.js; do node --input-type=module --check < $f; done; node tools/testar_aventuras.mjs && node tools/testar_habilidades.js && node tools/testar_entradas_vale.js && python tools/build.py && python tools/smoke_test.py && python tools/testar_cidade.py && python tools/testar_saves.py && python tools/inventario.py && python tools/mapa.py
 ```
 
 Depois registre em `CHANGELOG.md`.

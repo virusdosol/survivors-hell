@@ -767,7 +767,7 @@ export function criaAventura(G) {
       ((this.obImgs = []), (this.nob = 0), (this.mapaAberto = !1), (this.lista = null), (this.avancaFala = !1));
       super.create();
       let r = this.input.keyboard;
-      r && (this.teclas = r.addKeys({ ataca: `J`, ferramenta: `K`, frasco: `C`, troca: `T`, mapa: `M`, missoes: `L`, habs: `P`, hab2: `X`, n1: `ONE`, n2: `TWO`, n3: `THREE`, enter: `ENTER` }));
+      r && ((this.teclas = r.addKeys({ ataca: `J`, ferramenta: `K`, frasco: `C`, troca: `T`, mapa: `M`, missoes: `L`, habs: `P`, hab2: `X`, n1: `ONE`, n2: `TWO`, n3: `THREE`, enter: `ENTER` })), this.filaTeclas({ ferramenta: `ferramenta`, frasco: `frasco`, troca: `troca`, hab2: `hab2`, n1: `hab0`, n2: `hab1`, n3: `hab2` }, this.teclas));
       this.input.mouse?.disableContextMenu();
       this.clique = (p) => {
         if (TOQUE || this.finished) return;
@@ -810,9 +810,9 @@ export function criaAventura(G) {
         c = this.hud.controles;
       this.filaAv = {};
       let rato = !TOQUE && p.leftButtonDown() && !this.sobreHud(p);
-      ((r.ataca = !!t?.ataca.isDown || rato || !!c?.seguro.ataca || !!q.ataca), (r.ferramenta = !!q.ferramenta || !!(t && JD(t.ferramenta))), (r.frasco = !!q.frasco || !!(t && JD(t.frasco))), (r.troca = !!q.troca || !!(t && JD(t.troca))));
+      ((r.ataca = !!t?.ataca.isDown || rato || !!c?.seguro.ataca || !!q.ataca), (r.ferramenta = !!q.ferramenta), (r.frasco = !!q.frasco), (r.troca = !!q.troca));
       let tecla = (k) => !!t && JD(t[k]);
-      ((r.ability = r.ability || !!q.hab0 || tecla(`n1`)), (r.hab1 = !!q.hab1 || tecla(`n2`) || (!!this.keys && JD(this.keys.consume))), (r.hab2 = !!q.hab2 || tecla(`n3`) || tecla(`hab2`)), (r.consume = !1));
+      ((r.ability = r.ability || !!q.hab0), (r.hab1 = !!q.hab1 || (!!this.keys && JD(this.keys.consume))), (r.hab2 = !!q.hab2), (r.consume = !1));
       if (rato) {
         let w = this.cameras.main.getWorldPoint(p.x, p.y);
         ((r.miraX = w.x), (r.miraY = w.y / this.inclina + (this.inclina < 1 ? 20 : 26)));

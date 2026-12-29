@@ -6092,6 +6092,7 @@ var dm = class {
           runXp: this.runXp, totalXp: this.totalXp, runLevel: this.runLevel, runCoins: this.runCoins, runKills: this.runKills,
           ups: this.ups, temporaryUpgrades: this.temporaryUpgrades, poderes: this.poderes, trocas: this.trocas, escudos: this.escudos,
           drops: this.drops, loot: this.loot, soulDrops: this.soulDrops, corpses: this.corpses, bonusChao: this.bonusChao, boons: this.boons,
+          elites: this.elites ?? [],
           allies: this.allies.map((g) => ({ x: g.x, y: g.y, arch: g.arch })),
           ghostForce: this.ghostForce, rebirthUsed: this.rebirthUsed, bossOrder: this.bossOrder, bossCount: this.bossCount, soulSeq: this.soulSeq,
           abilityCd: this.abilityCd, segCd: this.segCd, relicCd: this.relicCd, pendingLevelUps: this.pendingLevelUps + (this.levelChoice ? 1 : 0),
@@ -7033,7 +7034,8 @@ var dm = class {
         : null;
     }
     updateProjectiles(e) {
-      let t = this.player;
+      let t = this.player,
+        vivos = this.enemies.filter((m) => m.active);
       for (let n of this.projectiles) {
         if (!n.active || (n.hostile && (this.buffs.timeStop > 0 || this.boons.gelo > 0))) continue;
         n.homing && this.persegue(n, e);
@@ -7064,8 +7066,11 @@ var dm = class {
           Math.hypot(t.x - n.x, t.y - n.y) <= op.radius + n.radius &&
             ((n.active = !1), this.damagePlayer(n.damage, n.x, n.y));
         else
-          for (let e of this.enemies)
-            if (e.active && !n.fura?.has(e) && Math.hypot(e.x - n.x, e.y - n.y) <= e.radius + n.radius) {
+          for (let e of vivos) {
+            let dx = e.x - n.x,
+              dy = e.y - n.y,
+              R = e.radius + n.radius;
+            if (dx * dx + dy * dy <= R * R && e.active && !n.fura?.has(e)) {
               if (n.fura) {
                 (n.fura.add(e), n.lento && (e.chill = Math.max(e.chill, n.lento)), n.prende && this.stun(e, n.prende), this.damageEnemy(e, n.damage, n.x, n.y));
                 continue;
@@ -7073,6 +7078,7 @@ var dm = class {
               (this.damageEnemy(e, n.damage, n.x, n.y, { crit: n.crit, proc: !n.ghost }), n.cura && this.healPlayer(this.maxHp * n.cura), (n.active = !1));
               break;
             }
+          }
       }
     }
     updateAttack(e) {
@@ -7920,17 +7926,19 @@ var dm = class {
     }
     // Monstros não ficam empilhados num ponto só (desligado em multidões para não pesar).
     separateEnemies() {
-      let A = this.enemies.filter((m) => m.active);
-      if (A.length > 140) return;
+      // em ordem de x, cada um só olha os vizinhos: quem está longe demais encerra a busca
+      let A = this.enemies.filter((m) => m.active).sort((a, b) => a.x - b.x),
+        maior = A.reduce((r, m) => Math.max(r, m.radius), 0);
       for (let i = 0; i < A.length; i++)
         for (let j = i + 1; j < A.length; j++) {
           let a = A[i],
             b = A[j],
-            R = (a.radius + b.radius) * 0.85,
-            dx = b.x - a.x,
+            dx = b.x - a.x;
+          if (dx >= (a.radius + maior) * 0.85 + 12) break; // 12: folga para quem já foi empurrado nesta volta
+          let R = (a.radius + b.radius) * 0.85,
             dy = b.y - a.y;
-          if (Math.abs(dx) >= R || Math.abs(dy) >= R) continue;
-          let d = Math.hypot(dx, dy);
+          if (dx >= R || dx <= -R || dy >= R || dy <= -R) continue;
+          let d = Math.sqrt(dx * dx + dy * dy);
           if (d >= R) continue;
           let ux = d > 0.001 ? dx / d : Math.cos(i * 2.1),
             uy = d > 0.001 ? dy / d : Math.sin(i * 2.1),
@@ -9235,7 +9243,7 @@ var dh = class extends l.default.Scene {
       ((this.camX = n.sx), (this.camY = n.sy), this.applyZoom());
       let r = this.input.keyboard;
       (r &&
-        (this.keys = r.addKeys({
+        ((this.keys = r.addKeys({
           up: `W`,
           down: `S`,
           left: `A`,
@@ -9254,9 +9262,15 @@ var dh = class extends l.default.Scene {
           pick: `E`,
           relic: `F`,
         })),
+        this.filaTeclas({ dash: `dash`, dashShift: `dash`, ability: `ability`, habX: `habX`, relic: `relic`, pick: `pick` })),
         this.input.on(`pointerdown`, this.onPointerDown, this),
         this.scale.on(`resize`, this.onResize, this),
         this.events.once(l.default.Scenes.Events.SHUTDOWN, this.cleanup, this));
+    }
+    // O toque na tecla entra na mesma fila dos botões da tela, na hora em que acontece. Perguntar só uma vez por quadro
+    // (`JustDown`) perdia o toque rápido quando o jogo estava lento.
+    filaTeclas(mapa, teclas = this.keys) {
+      for (let [k, acao] of Object.entries(mapa)) teclas[k].on(`down`, () => (acao === `dash` ? (this.dashQueued = !0) : (this.touchQueue[acao] = !0)));
     }
     update(e, t) {
       if (this.finished) return;
@@ -9363,18 +9377,15 @@ var dh = class extends l.default.Scene {
       this.touchQueue = {};
       return (
         (this.dashQueued = !1),
-        e &&
-          (l.default.Input.Keyboard.JustDown(e.dash) && (r = !0),
-          l.default.Input.Keyboard.JustDown(e.dashShift) && (r = !0)),
         {
           moveX: Math.max(-1, Math.min(1, t)),
           moveY: Math.max(-1, Math.min(1, n)),
           dash: r,
-          ability: !!q.ability || (!!e && l.default.Input.Keyboard.JustDown(e.ability)),
-          relic: !!q.relic || (!!e && l.default.Input.Keyboard.JustDown(e.relic)),
+          ability: !!q.ability,
+          relic: !!q.relic,
           consume: !!q.consume || !!c?.seguro.consume || (!!e && !!e.consume && (e.consume.isDown || l.default.Input.Keyboard.JustDown(e.consume))),
-          habX: !!q.habX || (!this.sim?.aventura && !!e?.habX && l.default.Input.Keyboard.JustDown(e.habX)),
-          pick: !!q.pick || (!!e && l.default.Input.Keyboard.JustDown(e.pick)),
+          habX: !!q.habX && !this.sim?.aventura, // nas aventuras o X é a terceira habilidade
+          pick: !!q.pick,
         }
       );
     }

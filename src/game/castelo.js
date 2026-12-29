@@ -987,10 +987,13 @@ export function criaCastelo(G, base) {
     botoesExtra() {
       return [{ id: `pula`, cls: `tq-pula`, nome: `Pular`, ico: G.acaoEl(`pular`), segura: !0 }];
     }
+    // aqui o espaço pula; quem desliza é o Shift
+    filaTeclas(mapa, teclas) {
+      super.filaTeclas(mapa.dash ? { ...mapa, dash: `pulou` } : mapa, teclas);
+    }
     readInput() {
-      let JD = G.Phaser.Input.Keyboard.JustDown,
-        k = this.keys,
-        esp = !!k && JD(k.dash),
+      let k = this.keys,
+        esp = !!this.touchQueue.pulou,
         seg = !!this.hud.controles?.seguro.pula,
         r = super.readInput();
       r.pulou = esp || (seg && !this.pulaAntes);
