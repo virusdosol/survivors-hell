@@ -92,6 +92,9 @@ export function criaVale(G, base) {
       for (let g of [...this.allies, ...this.soulAllies, ...this.soulMinions]) ((g.x = p.x), (g.y = p.y), (g.okX = void 0));
       this.povoa(de);
       this.confere(!0);
+      // povoa() pode fechar as passagens (chefe ou sala trancada): o ponto de nascer tem de ser conferido de novo
+      let r = livrePerto(this.livre, p.x, p.y);
+      ((p.x = p.okX = r.x), (p.y = p.okY = r.y));
       ((this.para = de ? 0.32 : 0.12), this.push({ type: `av-sala`, de, corte }));
       this.guarda();
     }
