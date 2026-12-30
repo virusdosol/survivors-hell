@@ -2,6 +2,15 @@
 
 ## [Não lançado]
 
+### Expedição mais difícil, mais longa e mais rápida
+- **Hordas mais fortes** a partir da 8ª, em vida, dano e quantidade de monstros, e **chefes de horda muito mais fortes** a partir do segundo. A primeira horda e o primeiro chefe não mudaram, nem os chefes do labirinto.
+- **Seis poderes novos** (Martelo Celeste, Onda Sísmica, Roda de Flechas, Toque do Abismo, Raio Solar, Minas Arcanas) e **quatro passivas novas** (Mata-Gigantes, Arsenal Arcano, Golpe de Misericórdia, Sabedoria).
+- Cabem 8 poderes e 9 passivas. Depois do máximo, poderes e passivas de dano e vida continuam subindo sem limite.
+- Os níveis da expedição saem com mais frequência nas hordas altas.
+- **Velocidade 1×, 2× ou 3×** na expedição (botão no alto ou tecla V).
+- **Escolha em 5 segundos:** sem resposta, o jogo pega a carta marcada e segue.
+- **Passos** mais suaves, a pé e a cavalo.
+
 ### Recomeço do zero e furos fechados
 - **Todos recomeçam do zero.** Jogos salvos, portões, banco da conta e classes liberadas são apagados uma vez em cada aparelho, ao abrir esta versão. Ficam só as preferências (som, controles). Cópias em arquivo de antes não abrem mais.
 - **Save com selo:** arquivo, jogo salvo ou banco da conta alterado fora do jogo não abre. O jogo volta para a última cópia boa.

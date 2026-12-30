@@ -1910,8 +1910,9 @@ const HORDE = {
   minionRespawnSeconds: 5,
   // força do n-ésimo chefe de horda em relação ao monstro comum da mesma horda
   // o primeiro (k < 1) é a porta de entrada do jogo: mais leve, para não barrar quem ainda não tem equipamento
-  bossHpMult: (k) => (k < 1 ? 6 : 4 + 7 * k),
-  bossDamageMult: (k) => (k < 1 ? 0.85 : 0.85 + 0.25 * k),
+  // do segundo em diante o reforço cresce junto: pouco no começo, mais que o dobro do 5º em diante
+  bossHpMult: (k) => (k < 1 ? 6 : (4 + 7 * k) * (1 + Math.min(1.4, 0.28 * (k - 1)))),
+  bossDamageMult: (k) => (k < 1 ? 0.85 : (0.85 + 0.25 * k) * (1 + Math.min(0.4, 0.1 * (k - 1)))),
   enrageSeconds: 90,
   minionHpMult: 0.8,
   minionSpeedMult: 1.1,
@@ -2211,7 +2212,7 @@ const ICONES_SRC = `assets/sprites/icones.png`,
   ICONE_COLS = 20,
   ICONE_FAMILIAS = [
     [`sword`, 26], [`scythe`, 26], [`staff`, 26], [`relicario`, 10], [`orbe`, 10], [`amuleto`, 10], [`bossrelic`, 10],
-    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`helmet`, 47], [`armor`, 47], [`misc`, 6], [`glyph`, 16], [`poder`, 18], [`hud`, 6], [`habil`, 19], [`classe`, 8], [`arvore`, 47], [`extra`, 12], [`bow`, 26], [`linhagem`, 28], [`divino`, 60],
+    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`helmet`, 47], [`armor`, 47], [`misc`, 6], [`glyph`, 16], [`poder`, 24], [`hud`, 6], [`habil`, 19], [`classe`, 8], [`arvore`, 47], [`extra`, 12], [`bow`, 26], [`linhagem`, 28], [`divino`, 60],
   ],
   ICONE_BASE = {};
 ICONE_FAMILIAS.reduce((n, [k, q]) => ((ICONE_BASE[k] = n), n + q), 0);
@@ -2269,7 +2270,7 @@ function icUrl(id) {
 const PODER_CEL = [45, 158, 282, 43, 92, 102];
 function icoEl(fam, i = 0, size = 32, cls = ``) {
   let k = fam === `glyph` && typeof i == `string` ? GLYPH[i] : i,
-    u = cellUrl(`${fam}#${k}`, { img: ICONES_IMG, cell: fam === `cel` ? k : fam === `poder` && k > 11 ? PODER_CEL[k - 12] : icone(fam, k), size: 32, cols: ICONE_COLS }),
+    u = cellUrl(`${fam}#${k}`, { img: ICONES_IMG, cell: fam === `cel` ? k : fam === `poder` && k > 11 && k < 18 ? PODER_CEL[k - 12] : icone(fam, k), size: 32, cols: ICONE_COLS }),
     el = document.createElement(`img`);
   u && (el.src = u);
   el.width = el.height = size;
@@ -6235,9 +6236,9 @@ var uf = class extends l.default.Scene {
     coinChance: 0.1,
     maxStepSeconds: 0.05,
   };
-// XP do nível da run: sobe devagar no começo e pesa nas hordas altas. Todas as melhorias ficam prontas por volta da horda 250.
+// XP do nível da run: sobe devagar no começo e pesa nas hordas altas. Os níveis continuam saindo até a horda 1000.
 function cp(e) {
-  return Math.floor(30 + 3.3 * Math.max(1, e) ** 1.88);
+  return Math.floor(30 + 3.3 * Math.max(1, e) ** 1.72);
 }
 // O que cada nível da expedição dá sozinho, além da melhoria escolhida, e o que dá cada Ascensão (nível ganho com tudo no máximo).
 const POR_NIVEL = 0.01,
@@ -6261,6 +6262,9 @@ const WAVE_COMBOS = [
 function waveCombo(w) {
   return WAVE_COMBOS[(w - 1) % WAVE_COMBOS.length];
 }
+// Reforço pelo número da horda, por cima da curva de `nivelHorda`: nada muda na horda 1 e cresce até a 1000.
+const reforcoVida = (w) => 1 + 2.2 * Math.min(1, Math.max(0, w - 7) / 100) + Math.max(0, w - 100) / 250,
+  reforcoDano = (w) => 1 + 0.8 * Math.min(1, Math.max(0, w - 7) / 90) + Math.max(0, w - 7) / 900;
 function up(e) {
   let t = Math.max(1, Math.floor(e)),
     n = nivelHorda(t) - 1,
@@ -6270,14 +6274,14 @@ function up(e) {
   return {
     wave: t,
     durationSeconds: 40,
-    budget: Math.floor(Math.min(110, 12 + 4 * n)),
+    budget: Math.floor(Math.min(140, 12 + 5 * n)),
     spawnInterval: Math.max(0.18, 0.85 * 0.92 ** n),
     spawnCount: Math.min(16, 1 + Math.floor(n / 3)),
-    maxAlive: Math.floor(Math.min(90, 8 + 2 * n)),
+    maxAlive: Math.floor(Math.min(110, 8 + 2.6 * n)),
     // do nível 13 (horda 46) em diante a curva acelera, para acompanhar o equipamento da loja
-    hpMultiplier: (1 + 0.42 * n + 0.02 * n * n) * 1.1 ** Math.max(0, n - 12),
+    hpMultiplier: (1 + 0.42 * n + 0.02 * n * n) * 1.1 ** Math.max(0, n - 12) * reforcoVida(t),
     speedMultiplier: Math.min(2.4, 1 + 0.05 * n),
-    damageMultiplier: (1.15 + 0.2 * n + 0.009 * n * n) * 1.055 ** Math.max(0, n - 12),
+    damageMultiplier: (1.15 + 0.2 * n + 0.009 * n * n) * 1.055 ** Math.max(0, n - 12) * reforcoDano(t),
     weights: r,
   };
 }
@@ -6327,37 +6331,48 @@ function em() {
     lifesteal: 0,
     effectChance: 0,
     regen: 0,
+    bossDmg: 0,
+    execDmg: 0,
+    powerMult: 1,
+    xpMult: 1,
   };
 }
 const RUN_BASE = { damageMult: 1, attackSpeedMult: 1, incomingDamageMult: 1, critChance: 0, lifesteal: 0, rangeMult: 1, abilityCdMult: 1, dashCdMult: 1, effectChance: 0, critDmg: 0, speed: 0, ghost: 1 };
-const RUN_UPS = { asc: 0, dmg: 0, haste: 0, range: 0, speed: 0, hp: 0, dash: 0, ability: 0, shots: 0, guard: 0, crit: 0, critDmg: 0, leech: 0, effect: 0, regen: 0, luck: 0 };
+const RUN_UPS = { asc: 0, dmg: 0, haste: 0, range: 0, speed: 0, hp: 0, dash: 0, ability: 0, shots: 0, guard: 0, crit: 0, critDmg: 0, leech: 0, effect: 0, regen: 0, luck: 0, boss: 0, power: 0, exec: 0, xp: 0 };
 // Melhorias passivas da run. `add` soma em RUN_UPS a cada nível; `max` é o nível máximo.
 var tm = [
-  { id: `might`, glyph: `damage`, name: `Força Bruta`, description: `+12% de dano`, max: 5, add: { dmg: 0.12 } },
+  { id: `might`, semTeto: !0, glyph: `damage`, name: `Força Bruta`, description: `+12% de dano`, max: 5, add: { dmg: 0.12 } },
   { id: `haste`, glyph: `haste`, name: `Ritmo de Guerra`, description: `+10% de velocidade de ataque`, max: 5, add: { haste: 0.1 } },
-  { id: `crit`, glyph: `crit`, name: `Olho Certeiro`, description: `+6% de chance e +12% de dano crítico`, max: 5, add: { crit: 0.06, critDmg: 0.12 } },
+  { id: `crit`, semTeto: !0, glyph: `crit`, name: `Olho Certeiro`, description: `+6% de chance e +12% de dano crítico`, max: 5, add: { crit: 0.06, critDmg: 0.12 } },
   { id: `reach`, glyph: `range`, name: `Alcance`, description: `+9% de alcance e de área dos poderes`, max: 4, add: { range: 0.09 } },
   { id: `mastery`, glyph: `cooldown`, name: `Domínio`, description: `Poderes, habilidade e relíquia recarregam 9% mais rápido`, max: 5, add: { ability: 0.09 } },
   { id: `multishot`, glyph: `damage`, name: `Projétil Extra`, description: `+1 projétil com 55% do dano`, max: 3, classes: [`arcanist`, `archer`], add: { shots: 1 } },
-  { id: `war_cry`, glyph: `defense`, name: `Bastião`, description: `−8% de dano recebido e +6% de dano`, max: 4, classes: [`vanguard`], add: { guard: 0.08, dmg: 0.06 } },
-  { id: `reaping`, glyph: `effect`, name: `Marca da Ceifa`, description: `+8% de dano e +4% de crítico`, max: 4, classes: [`reaper`], add: { dmg: 0.08, crit: 0.04 } },
-  { id: `riposta`, glyph: `crit`, name: `Riposta`, description: `+7% de dano e +5% de crítico`, max: 4, classes: [`fencer`], add: { dmg: 0.07, crit: 0.05 } },
+  { id: `war_cry`, semTeto: !0, glyph: `defense`, name: `Bastião`, description: `−8% de dano recebido e +6% de dano`, max: 4, classes: [`vanguard`], add: { guard: 0.08, dmg: 0.06 } },
+  { id: `reaping`, semTeto: !0, glyph: `effect`, name: `Marca da Ceifa`, description: `+8% de dano e +4% de crítico`, max: 4, classes: [`reaper`], add: { dmg: 0.08, crit: 0.04 } },
+  { id: `riposta`, semTeto: !0, glyph: `crit`, name: `Riposta`, description: `+7% de dano e +5% de crítico`, max: 4, classes: [`fencer`], add: { dmg: 0.07, crit: 0.05 } },
   { id: `swift`, glyph: `dash`, name: `Passo Leve`, description: `+6% de velocidade e esquiva 12% mais rápida`, max: 5, add: { speed: 0.06, dash: 0.12 } },
-  { id: `vigor`, glyph: `hp`, name: `Vigor`, description: `+12% de vida máxima (cura o mesmo valor)`, max: 5, add: { hp: 0.12 } },
+  { id: `vigor`, semTeto: !0, glyph: `hp`, name: `Vigor`, description: `+12% de vida máxima (cura o mesmo valor)`, max: 5, add: { hp: 0.12 } },
   { id: `hide`, glyph: `defense`, name: `Couro Reforçado`, description: `−4% de dano recebido e regenera 0,2% da vida por segundo`, max: 5, add: { guard: 0.04, regen: 0.002 } },
   { id: `vampire`, glyph: `leech`, name: `Sede de Sangue`, description: `+1,2% do dano causado vira vida`, max: 4, add: { leech: 1.2 } },
   { id: `luck`, glyph: `effect`, name: `Fortuna`, description: `+12% de chance de itens, moedas e bônus`, max: 4, add: { luck: 0.12 } },
+  { id: `gigantes`, semTeto: !0, glyph: `damage`, name: `Mata-Gigantes`, description: `+15% de dano contra chefes e elites`, max: 5, add: { boss: 0.15 } },
+  { id: `arsenal`, semTeto: !0, glyph: `effect`, name: `Arsenal Arcano`, description: `+12% de dano dos poderes`, max: 5, add: { power: 0.12 } },
+  { id: `executor`, semTeto: !0, glyph: `crit`, name: `Golpe de Misericórdia`, description: `+18% de dano em quem está com menos de 30% da vida`, max: 5, add: { exec: 0.18 } },
+  { id: `sabedoria`, glyph: `soul`, name: `Sabedoria`, description: `+10% de experiência: os níveis vêm mais cedo`, max: 5, add: { xp: 0.1 } },
   // `achado`: só aparecem depois de encontradas na aventura indicada
-  { id: `coracao`, glyph: `hp`, name: `Coração do Bosque`, description: `+9% de vida máxima e regenera 0,25% da vida por segundo`, max: 4, achado: `vale`, add: { hp: 0.09, regen: 0.0025 } },
+  { id: `coracao`, semTeto: !0, glyph: `hp`, name: `Coração do Bosque`, description: `+9% de vida máxima e regenera 0,25% da vida por segundo`, max: 4, achado: `vale`, add: { hp: 0.09, regen: 0.0025 } },
   { id: `trevo`, glyph: `crit`, name: `Trevo de Quatro Folhas`, description: `+5% de crítico e +10% de sorte`, max: 4, achado: `vale`, add: { crit: 0.05, luck: 0.1 } },
-  { id: `pacto`, glyph: `leech`, name: `Pacto de Sangue`, description: `+13% de dano e +0,6% do dano vira vida`, max: 4, achado: `castelo`, add: { dmg: 0.13, leech: 0.6 } },
+  { id: `pacto`, semTeto: !0, glyph: `leech`, name: `Pacto de Sangue`, description: `+13% de dano e +0,6% do dano vira vida`, max: 4, achado: `castelo`, add: { dmg: 0.13, leech: 0.6 } },
   { id: `ampulheta`, glyph: `cooldown`, name: `Relógio de Areia`, description: `+7% de velocidade de ataque e recargas 7% mais rápidas`, max: 4, achado: `castelo`, add: { haste: 0.07, ability: 0.07 } },
 ];
 // Poderes: agem sozinhos. Do nível 1 ao 5 crescem aos poucos; o nível 6 é a forma final.
 const PODER_POT = [0, 1, 1.35, 1.75, 2.2, 2.7, 3.7],
   PODER_MAX = 6,
-  PODER_SLOTS = 5,
-  PASSIVA_SLOTS = 6;
+  PODER_SLOTS = 8,
+  PASSIVA_SLOTS = 9;
+// Depois da forma final o poder segue sem teto: o comportamento é o do nível 6 e só o dano cresce.
+const potPoder = (n) => (n <= PODER_MAX ? PODER_POT[n] : PODER_POT[PODER_MAX] + 0.6 * (n - PODER_MAX)),
+  formaDe = (n) => Math.min(n, PODER_MAX);
 const PODERES = [
   { id: `laminas`, name: `Lâminas Orbitais`, final: `Ciranda de Aço`, cd: 0, desc: `Machados giram ao seu redor e cortam quem encostar`, up: `Mais dano e mais machados` },
   { id: `chamas`, name: `Aura de Chamas`, final: `Sol Interior`, cd: 0, desc: `Um anel de fogo queima os inimigos próximos`, up: `Mais dano e anel maior` },
@@ -6379,6 +6394,13 @@ const PODERES = [
   { id: `chicote`, achado: `castelo`, name: `Chicote Sagrado`, final: `Açoite do Juízo`, cd: 1.6, desc: `Estala dos dois lados e fura a fila inteira`, up: `Mais dano e mais alcance` },
   { id: `aguabenta`, achado: `castelo`, name: `Água Benta`, final: `Dilúvio Bento`, cd: 3.4, desc: `Frascos quebram e deixam chamas azuis no chão`, up: `Mais dano e mais frascos` },
   { id: `morcegos`, achado: `castelo`, name: `Enxame de Morcegos`, final: `Noite Viva`, cd: 2.6, desc: `Morcegos caçam os inimigos e trazem vida de volta`, up: `Mais dano e mais morcegos` },
+  // poderes de reforço, para as hordas altas
+  { id: `martelo`, name: `Martelo Celeste`, final: `Julgamento Final`, cd: 3.2, desc: `Um golpe do céu esmaga o inimigo mais forte por perto`, up: `Mais dano e mais alvos` },
+  { id: `sismo`, name: `Onda Sísmica`, final: `Terremoto`, cd: 4.5, desc: `Uma onda de choque fere e empurra tudo em volta`, up: `Mais dano e alcance` },
+  { id: `roda`, name: `Roda de Flechas`, final: `Chuva de Flechas`, cd: 3, desc: `Flechas saem em todas as direções e atravessam`, up: `Mais dano e mais flechas` },
+  { id: `abismo`, name: `Toque do Abismo`, final: `Fim dos Tempos`, cd: 6, desc: `Arranca parte da vida máxima dos inimigos próximos (dos chefes, só um golpe forte)`, up: `Arranca mais vida` },
+  { id: `solar`, name: `Raio Solar`, final: `Alvorada`, cd: 3.6, desc: `Um feixe de luz atravessa o maior grupo de inimigos`, up: `Mais dano e alcance` },
+  { id: `minas`, name: `Minas Arcanas`, final: `Campo Minado`, cd: 2.4, desc: `Cargas ficam pelo caminho e explodem`, up: `Mais dano e mais cargas` },
 ];
 const naoAchado = (x, achados) => x.achado && !achados.includes(x.id);
 // Quadros de assets/sprites/poderes.png: [primeiro, quantos]. Séries de 8 são direções (0 = norte, sentido horário).
@@ -6574,7 +6596,7 @@ const PORTAL_HP = [38e3, 22e4, 39e4, 57e4, 8e5, 93e4, 105e4, 116e4, 127e4, 155e4
 const portalBossHp = (n) => PORTAL_HP[n - 1];
 const portalBossDamage = (n) => PORTAL_DANO[n - 1];
 // Quanto da vida do herói um golpe de chefe deve tirar. Sem isso, equipamento bom deixava o golpe em 1% a 6% da vida.
-const GOLPE_ALVO = { horda: (k) => Math.min(0.26, 0.2 + 0.012 * k), portao: (n) => 0.15 + 0.017 * (n - 1), aventura: 0.2, final: 0.175 };
+const GOLPE_ALVO = { horda: (k) => (k < 1 ? 0.2 : Math.min(0.38, 0.2 + 0.022 * k)), portao: (n) => 0.15 + 0.017 * (n - 1), aventura: 0.2, final: 0.175 };
 const bossRaio = (d) => (d === 10 ? 54 : 44);
 // Almas consumidas pelo Ceifador: +1 de dano cada até 20, depois rende cada vez menos.
 const ghostBonus = (n) => (n <= 20 ? n : 20 + 1.6 * Math.sqrt(n - 20));
@@ -6730,6 +6752,10 @@ var dm = class {
       m.effectChance = Math.min(0.6, b.effectChance + u.effect);
       m.regen = u.regen + (0.12 * s.mare) / 100 + (this.dons?.armadura === 6 ? (this.dons.armaduraAsc ? 0.013 : 0.008) : 0);
       m.luck = 1 + u.luck;
+      m.bossDmg = u.boss;
+      m.execDmg = u.exec;
+      m.powerMult = 1 + u.power;
+      m.xpMult = 1 + u.xp;
     }
     // Encaixes Q, X e C. Sem escolha (robôs de teste), as primeiras ativas da classe.
     poeHabs(ids, niveis = {}) {
@@ -7912,6 +7938,8 @@ var dm = class {
         t *= (st === `rec` ? 1.25 : st === `roar` ? 0.3 : 1) * (this.enemies.some((m) => m.active && m.totem) ? 0.12 : 1);
       }
       if (this.hc.duelo?.m === e) t *= 1.35;
+      (e.isBoss || e.elite) && (t *= 1 + this.mods.bossDmg);
+      e.hp < e.maxHp * 0.3 && (t *= 1 + this.mods.execDmg);
       let i = Math.max(1, Math.round(t));
       ((e.hp -= i), (e.flash = 0.08));
       if (this.mods.lifesteal > 0 && this.leechPool > 0) {
@@ -8241,16 +8269,16 @@ var dm = class {
       this.addEffect({ kind: `poder`, fr: `espectro`, x: p.x, y: p.y, radius: r, life: 0.5, color: 0xffffff });
       for (let m of this.near(p.x, p.y, r)) {
         m.isBoss || ((m.kbX += (m.x - p.x) * 4), (m.kbY += (m.y - p.y) * 4));
-        this.damageEnemy(m, this.hitPower * PODER_POT[n], p.x, p.y);
+        this.damageEnemy(m, this.hitPower * this.mods.powerMult * potPoder(n), p.x, p.y);
       }
     }
     get laminas() {
-      let n = this.poderes.laminas;
+      let n = formaDe(this.poderes.laminas ?? 0);
       if (!n) return null;
       return { q: n === PODER_MAX ? 7 : 2 + Math.floor(n / 2), r: (92 + 4 * n) * this.mods.area, ang: this.elapsed * (2.6 + 0.12 * n) };
     }
     get fadas() {
-      let n = this.poderes.fada ?? 0;
+      let n = formaDe(this.poderes.fada ?? 0);
       return n && (n === PODER_MAX ? 4 : 1 + Math.floor(n / 3));
     }
     fadaPos(i) {
@@ -8258,11 +8286,11 @@ var dm = class {
       return { x: this.player.x + Math.cos(g) * 44, y: this.player.y - 26 + Math.sin(g) * 22 };
     }
     get auraR() {
-      return this.poderes.chamas ? (74 + 9 * this.poderes.chamas) * this.mods.area : 0;
+      return this.poderes.chamas ? (74 + 9 * formaDe(this.poderes.chamas)) * this.mods.area : 0;
     }
     tickPoderes(e) {
       let p = this.player,
-        dano = this.hitPower,
+        dano = this.hitPower * this.mods.powerMult,
         area = this.mods.area,
         passo = e * (this.boons.clareza > 0 ? 3 : 1);
       for (let l of this.lascas) l.t -= e;
@@ -8277,7 +8305,7 @@ var dm = class {
       }
       let lam = this.laminas;
       if (lam) {
-        let k = dano * 0.42 * PODER_POT[this.poderes.laminas];
+        let k = dano * 0.42 * potPoder(this.poderes.laminas);
         for (let m of this.enemies) {
           if (!m.active || m.lamT > this.elapsed || Math.abs(Math.hypot(m.x - p.x, m.y - p.y) - lam.r) > m.radius + 20) continue;
           for (let i = 0; i < lam.q; i++) {
@@ -8290,9 +8318,9 @@ var dm = class {
         }
       }
       for (let id in this.poderes) {
-        let n = this.poderes[id],
+        let n = formaDe(this.poderes[id]),
           def = PODERES[PODER_IDX[id]],
-          pot = PODER_POT[n],
+          pot = potPoder(this.poderes[id]),
           max = n === PODER_MAX,
           s = (this.pw[id] ??= { t: 0.6 });
         if (id === `laminas`) continue;
@@ -8449,6 +8477,71 @@ var dm = class {
             for (let i = 0, q = 2 + Math.ceil(n / 2) + (max ? 4 : 0); i < q; i++) this.tiroAliado(p, this.rng.next() * 6.28, 260, dano * 0.46 * pot, 11, 3, `morcego`, { homing: 5, alvo: null, cura: 0.0025 });
             break;
           }
+          case `martelo`: {
+            let vivos = this.near(p.x, p.y, 480).sort((a, b) => (b.isBoss ? 1 : 0) - (a.isBoss ? 1 : 0) || b.hp - a.hp);
+            if (!vivos.length) {
+              s.t = 0.4;
+              break;
+            }
+            vivos.slice(0, max ? 4 : 1 + Math.floor(n / 4)).forEach((m, i) => this.addHazard(null, { shape: `circle`, friendly: !0, x: m.x, y: m.y, r: (58 + 4 * n) * area, t: 0.3 + i * 0.1, dmg: dano * 2.4 * pot, color: 0xffe58a }));
+            break;
+          }
+          case `sismo`: {
+            let r = (165 + 14 * n) * area;
+            this.addEffect({ kind: `quake`, x: p.x, y: p.y, radius: r, r0: 0, shape: `circle`, life: 0.5, color: 0xd9a86a });
+            for (let m of this.near(p.x, p.y, r)) {
+              m.isBoss || m.totem || m.fixo || ((m.kbX += (m.x - p.x) * 3), (m.kbY += (m.y - p.y) * 3));
+              this.damageEnemy(m, dano * (max ? 1.5 : 0.9) * pot, p.x, p.y);
+            }
+            break;
+          }
+          case `roda`:
+            if (!this.nearestEnemy(p.x, p.y, 480)) {
+              s.t = 0.4;
+              break;
+            }
+            this.roda(p, 6 + n + (max ? 8 : 0), 430, dano * 0.55 * pot, `flecha`, 11 * area, 1.2);
+            break;
+          case `abismo`: {
+            let vivos = this.near(p.x, p.y, (210 + 14 * n) * area).slice(0, max ? 40 : 24);
+            if (!vivos.length) {
+              s.t = 0.5;
+              break;
+            }
+            for (let m of vivos) {
+              this.addEffect({ kind: `burst`, x: m.x, y: m.y, radius: m.radius * 2, life: 0.3, color: 0x8a5cff });
+              this.damageEnemy(m, m.isBoss ? dano * 1.6 * pot : m.maxHp * (0.1 + 0.025 * n) + dano * 0.2 * pot, p.x, p.y);
+            }
+            break;
+          }
+          case `solar`: {
+            let q = this.grupo(460, 90);
+            if (!q) {
+              s.t = 0.4;
+              break;
+            }
+            let g = Math.atan2(q.y - p.y, q.x - p.x),
+              r = (430 + 20 * n) * area,
+              w = 28 * area;
+            for (let a of max ? [g, g + Math.PI / 2, g + Math.PI, g - Math.PI / 2] : [g]) {
+              let ux = Math.cos(a),
+                uy = Math.sin(a);
+              this.addEffect({ kind: `corrente`, x: p.x, y: p.y, angle: a, radius: r, life: 0.25, color: 0xffe58a });
+              for (let m of this.near(p.x, p.y, r)) {
+                let dx = m.x - p.x,
+                  dy = m.y - p.y;
+                dx * ux + dy * uy > 0 && Math.abs(dy * ux - dx * uy) <= w + m.radius && this.damageEnemy(m, dano * 1.6 * pot, p.x, p.y);
+              }
+            }
+            break;
+          }
+          case `minas`:
+            for (let i = 0, q = max ? 4 : 1 + Math.floor(n / 3); i < q; i++) {
+              let g = this.rng.next() * 6.28,
+                d = i ? 70 + this.rng.next() * 70 : 0;
+              this.addHazard(null, { shape: `circle`, friendly: !0, x: p.x + Math.cos(g) * d, y: p.y + Math.sin(g) * d, r: (66 + 4 * n) * area, t: 1 + i * 0.1, dmg: dano * 1.6 * pot, color: 0xb48cff });
+            }
+            break;
           case `guarda`:
             this.escudos < (max ? 2 : 1) ? this.escudos++ : (s.t = 1);
             s.t *= 1 - 0.06 * n;
@@ -8481,6 +8574,7 @@ var dm = class {
         }));
     }
     addXp(e) {
+      this.aventura || (e = Math.round(e * this.mods.xpMult));
       for (this.totalXp += e, this.runXp += e; this.runXp >= this.xpNivel(this.runLevel); ) ((this.runXp -= this.xpNivel(this.runLevel)), this.runLevel++, this.pendingLevelUps++);
       this.push({ type: `run-xp`, current: this.runXp, needed: this.xpNivel(this.runLevel), level: this.runLevel });
       if (this.pendingLevelUps > 0 && !this.aventura) this.cresceVida();
@@ -8510,8 +8604,13 @@ var dm = class {
         },
         poder = PODERES.filter((x) => (this.poderes[x.id] || this.ofereceNovo(x)) && vale(x.id, PODER_MAX, donos >= PODER_SLOTS)).map((x) => x.id),
         passiva = tm.filter((u) => (this.nivelDe(u.id) || !naoAchado(u, this.achados)) && (!u.classes || u.classes.includes(raizDe(this.classId))) && vale(u.id, u.max, tipos >= PASSIVA_SLOTS)).map((u) => u.id),
-        out = [],
-        pega = (l) => {
+        out = [];
+      // acabando o que é novo, o que já está no máximo continua subindo
+      if (poder.length + passiva.length < 3) {
+        poder.push(...PODERES.filter((x) => this.poderes[x.id] >= PODER_MAX).map((x) => x.id));
+        passiva.push(...tm.filter((u) => u.semTeto && this.nivelDe(u.id) >= u.max && (!u.classes || u.classes.includes(raizDe(this.classId)))).map((u) => u.id));
+      }
+      let pega = (l) => {
           l = l.filter((x) => !out.includes(x));
           let novos = l.filter((x) => !this.recentOffers.includes(x));
           (novos.length ? (l = novos) : 0, l.length && out.push(this.sorteia(l.map((x) => [x, this.nivelDe(x) ? 1.7 : 1]))));
@@ -8532,6 +8631,16 @@ var dm = class {
       this.recentOffers = [...this.recentOffers, ...out].slice(-5);
       this.levelChoice = out;
       this.push({ type: `level-choice`, options: out });
+    }
+    // A que o jogo pega sozinho quando o tempo de escolha acaba: fechar forma final, subir poder e somar dano vêm antes.
+    melhorEscolha() {
+      let nota = (id) => {
+        let n = this.nivelDe(id);
+        if (id in PODER_IDX) return n === PODER_MAX - 1 ? 100 : n >= PODER_MAX ? 66 : n ? 70 + n : Object.keys(this.poderes).length < 4 ? 80 : 55;
+        let a = tm.find((x) => x.id === id).add;
+        return (a.dmg || a.boss || a.power ? 63 : a.hp || a.guard ? 61 : a.haste || a.crit || a.shots ? 59 : 40) + Math.min(n, 5);
+      };
+      return this.levelChoice?.reduce((a, b) => (nota(b) > nota(a) ? b : a)) ?? null;
     }
     healPlayer(e) {
       let p = this.player;
@@ -9523,6 +9632,19 @@ function botaoConfig(c) {
     });
   }, `ghost`);
 }
+// Velocidade da expedição: 1×, 2× ou 3×, guardada no aparelho. Os portões e as aventuras seguem em 1×.
+const VELOCIDADES = [1, 2, 3],
+  CHAVE_VEL = `survivors:vel`,
+  TEMPO_ESCOLHA = 5000;
+function lerVelocidade() {
+  try {
+    let v = +localStorage.getItem(CHAVE_VEL);
+    return VELOCIDADES.includes(v) ? v : 1;
+  } catch {
+    return 1;
+  }
+}
+let VELOCIDADE = 1;
 class RunHud {
   constructor(c) {
     ((this.c = c), (this.chefe = !!c.sceneData.boss), (this.lag = 1), (this.bossLag = null), (this.selos = new Map()));
@@ -9566,6 +9688,7 @@ class RunHud {
         `canto-dir`,
         d(
           `botoes`,
+          ...(this.chefe || s.aventura ? [] : [this.botaoVel()]),
           ...[
             [`mochila`, `Inventário (H)`, () => c.abreMochila()],
             ...(this.chefe ? [] : [[`cidade`, `Voltar à cidade: a expedição fica pausada aqui`, () => c.irCidade()]]),
@@ -9611,6 +9734,20 @@ class RunHud {
     // na mesma camada dos menus, para a mochila abrir por cima do HUD
     (document.getElementById(C.parentId) ?? document.body).append(this.el);
     this.relicId = s.relicId;
+  }
+  botaoVel() {
+    VELOCIDADE = lerVelocidade();
+    let dica = `Velocidade da expedição (V)`,
+      b = (this.bVel = Z(`button`, { class: `so-icone so-vel`, type: `button`, "aria-label": dica, onclick: (ev) => (ev.currentTarget.blur(), hideItemTip(), this.trocaVelocidade()) }, `${VELOCIDADE}×`));
+    return ligaDica(b, (el) => el.replaceChildren(dica));
+  }
+  trocaVelocidade() {
+    if (!this.bVel) return;
+    VELOCIDADE = VELOCIDADES[(VELOCIDADES.indexOf(VELOCIDADE) + 1) % VELOCIDADES.length];
+    this.bVel.textContent = `${VELOCIDADE}×`;
+    try {
+      localStorage.setItem(CHAVE_VEL, String(VELOCIDADE));
+    } catch {}
   }
   // Selo pequeno (poder, bônus ou alma): criado uma vez e só mostrado ou escondido depois.
   selo(pai, id, faz, dica) {
@@ -9677,8 +9814,8 @@ class RunHud {
     for (let id in e.poderes) {
       let nv = e.poderes[id],
         d = PODERES[PODER_IDX[id]],
-        q = this.selo(this.poderes, `p-${id}`, (q) => [icoEl(`poder`, PODER_IDX[id], 32), (q.pinos = Z(`em`))], `${nv === PODER_MAX ? d.final : d.name} · ${nv === PODER_MAX ? `forma final` : `nível ${nv}`}\n${d.desc}`);
-      (poeEst(q.pinos, `--n`, String(nv)), poeCls(q.el, `final`, nv === PODER_MAX));
+        q = this.selo(this.poderes, `p-${id}`, (q) => [icoEl(`poder`, PODER_IDX[id], 32), (q.pinos = Z(`em`))], `${nv >= PODER_MAX ? d.final : d.name} · ${nv === PODER_MAX ? `forma final` : `nível ${nv}`}\n${d.desc}`);
+      (poeEst(q.pinos, `--n`, String(formaDe(nv))), poeCls(q.el, `final`, nv >= PODER_MAX));
     }
     for (let b of BONUS) {
       if (!(e.boons[b.id] > 0)) continue;
@@ -9762,6 +9899,7 @@ class RunHud {
       livre = (fn) => () => c.time.now >= c.menuLivre && fn();
     // um instante de folga para o clique da luta não escolher sem querer
     c.menuLivre = c.time.now + 300;
+    let auto = s.melhorEscolha();
     this.menu(
       `menu-nivel`,
       Z(`h2`, {}, `Nível ${s.runLevel - s.pendingLevelUps}`),
@@ -9773,22 +9911,24 @@ class RunHud {
             poder = ip !== void 0,
             d = poder ? PODERES[ip] : tm.find((x) => x.id === id),
             n = s.nivelDe(id),
-            fim = poder && n === PODER_MAX - 1;
+            fim = poder && n === PODER_MAX - 1,
+            alem = poder && n >= PODER_MAX;
           return Z(
             `button`,
-            { class: `carta ${fim ? `carta-final` : poder ? `carta-poder` : ``}`, type: `button`, onclick: livre(() => c.director.chooseUpgrade(id)) },
+            { class: `carta ${fim || alem ? `carta-final` : poder ? `carta-poder` : ``} ${id === auto ? `carta-auto` : ``}`, type: `button`, onclick: livre(() => c.director.chooseUpgrade(id)) },
             poder ? icoEl(`poder`, ip, 48) : icoEl(`glyph`, GLYPH[d.glyph], 48),
             Z(
               `span`,
               {},
-              Z(`strong`, {}, fim ? d.final : d.name),
+              Z(`strong`, {}, fim || alem ? d.final : d.name),
               Z(`small`, {}, fim ? `Forma final` : n ? `Nível ${n} → ${n + 1}` : poder ? `Novo poder` : `Nova passiva`),
-              Z(`em`, {}, poder && n ? (fim ? `O poder chega ao máximo` : d.up) : (d.description ?? d.desc)),
+              Z(`em`, {}, alem ? `Mais dano, sem limite` : poder && n ? (fim ? `O poder ganha a forma final` : d.up) : (d.description ?? d.desc)),
             ),
             TOQUE ? `` : Z(`kbd`, {}, String(i + 1)),
           );
         }),
       ),
+      Z(`div`, { class: `contagem` }, Z(`span`, {}, `A marcada é escolhida em `, (this.cSeg = Z(`b`, {}, String(TEMPO_ESCOLHA / 1000))), ` s`), Z(`i`, {}, (this.cBarra = Z(`i`)))),
       Z(
         `div`,
         { class: `row row-centro` },
@@ -9796,6 +9936,11 @@ class RunHud {
         ia(`Pular (+${numero(s.valePular())} moedas)`, livre(() => s.pulaEscolha()), `ghost`),
       ),
     );
+  }
+  contagem(resta) {
+    if (!this.cSeg) return;
+    poeTxt(this.cSeg, String(Math.max(0, Math.ceil(resta / 1000))));
+    poeEst(this.cBarra, `width`, `${Math.max(0, Math.round((100 * resta) / TEMPO_ESCOLHA))}%`);
   }
   menuPausa() {
     let c = this.c,
@@ -9818,7 +9963,7 @@ class RunHud {
           ok && !c.finished && ((s.paused = !1), s.end(`returned`), c.finish());
         }, `danger`),
         !this.chefe && Z(`p`, {}, `A expedição fica guardada neste ponto.`),
-        Z(`p`, {}, TOQUE ? `Arraste o direcional para andar. O herói ataca sozinho.` : `WASD move · Espaço esquiva · ${[`Q`, `Q`, `Q e X`, `Q, X e C`][s.encaixes.length]} habilidades · F relíquia · E pega${s.ceifaAlmas ? ` · R absorve fantasmas` : ``} · H inventário`),
+        Z(`p`, {}, TOQUE ? `Arraste o direcional para andar. O herói ataca sozinho.` : `WASD move · Espaço esquiva · ${[`Q`, `Q`, `Q e X`, `Q, X e C`][s.encaixes.length]} habilidades · F relíquia · V velocidade · E pega${s.ceifaAlmas ? ` · R absorve fantasmas` : ``} · H inventário`),
       ),
     );
   }
@@ -10019,7 +10164,9 @@ var dh = class extends l.default.Scene {
           habC: `C`,
           pick: `E`,
           relic: `F`,
+          vel: `V`,
         })),
+        this.keys.vel.on(`down`, () => this.hud.trocaVelocidade?.()),
         this.filaTeclas({ dash: `dash`, dashShift: `dash`, ability: `ability`, habX: `habX`, habC: `habC`, relic: `relic`, pick: `pick` })),
         this.input.on(`pointerdown`, this.onPointerDown, this),
         this.scale.on(`resize`, this.onResize, this),
@@ -10048,14 +10195,25 @@ var dh = class extends l.default.Scene {
         n.levelChoice === null &&
         (this.abreMochila());
       let r = this.readInput();
-      for (let ev of this.director.update(t / 1e3, r)) this.onSimEvent(ev);
+      // acelerado: o mesmo quadro roda a simulação mais vezes; os toques de botão valem só na primeira
+      for (let k = 0, vezes = this.hud.bVel ? VELOCIDADE : 1; k < vezes; k++) {
+        for (let ev of this.director.update(t / 1e3, k ? { ...r, dash: !1, ability: !1, habX: !1, habC: !1, relic: !1, pick: !1 } : r)) this.onSimEvent(ev);
+        if (this.finished || n.ended || n.paused || n.levelChoice) break;
+      }
       // sair pelo portal da aventura desliga a cena aqui no meio: a câmera já não existe
       if (this.finished) return;
       this.ouvido.olha(n);
       this.ouvePassos(n);
       (n.ended && n.endReason !== `death`
           ? this.finish()
-          : (this.syncOverlay(), this.updateCamera(), this.drawWorld(), this.desenhaEsquiva(), this.trocouReliquia(), this.hud.update()));
+          : (this.syncOverlay(), this.contaEscolha(t), this.updateCamera(), this.drawWorld(), this.desenhaEsquiva(), this.trocouReliquia(), this.hud.update()));
+    }
+    // Sem escolha em 5 segundos, o jogo pega a carta marcada e segue. Fora da tela ou na mochila o relógio para.
+    contaEscolha(ms) {
+      let n = this.sim;
+      if (!n.levelChoice || this.invOpen || document.hidden) return;
+      this.hud.contagem((this.restaEscolha -= Math.min(ms, 100)));
+      this.restaEscolha <= 0 && this.director.chooseUpgrade(n.melhorEscolha());
     }
     // relíquia trocada na mochila: refaz o HUD para o botão dela aparecer, sumir ou mudar de ícone
     trocouReliquia() {
@@ -10169,7 +10327,8 @@ var dh = class extends l.default.Scene {
           ? (t = `level:${e.runLevel}:${e.pendingLevelUps}:${e.trocas}:${e.levelChoice.join(`|`)}`)
           : e.paused && !this.invOpen && (t = `pause`),
         t !== this.overlayKey &&
-          (this.clearOverlay(),
+          ((this.restaEscolha = TEMPO_ESCOLHA),
+          this.clearOverlay(),
           (this.overlayKey = t),
           t !== null &&
             (t === `death`
