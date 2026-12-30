@@ -27,11 +27,15 @@ with sync_playwright() as p:
     pg.click("text=Jogar"); pg.click("text=Masculino")
     cena("CityScene"); pg.wait_for_timeout(800)
 
-    # todos nascem Noviço; no nível 25 a Mestra oferece as três linhagens
+    # todos nascem Noviço; no nível 25 a Mestra oferece as linhagens abertas
     assert perfil()["classId"] == "novice", "o jogo novo não começou com o Noviço"
     pg.evaluate(f"()=>{{const s={SESSAO};while(s.store.getProfile().profileLevel<25)s.progression.addProfileXp(2000);s.ui.showMestra()}}")
     pg.locator(".ha-abas button", has_text="Ceifador").click()
-    pg.locator(".mc-ficha .btn-primary").click()
+    # o Ceifador nasce trancado e abre para a conta com o fim do Castelo
+    assert "trancada" in pg.inner_text(".mc-ficha").lower() and not pg.locator(".mc-ficha .btn-primary").count(), "o Ceifador não está trancado"
+    pg.evaluate("()=>localStorage.setItem('survivors:conta',JSON.stringify({v:1,itens:[],historias:['castelo']}))")
+    pg.locator(".ha-abas button", has_text="Ceifador").click()
+    pg.locator(".mc-ficha .btn-primary").click(); pg.get_by_role("button", name="Confirmar").click()
     assert "Ceifador" in pg.inner_text(".festa"), "a tela da 1ª classe não apareceu"
     pg.wait_for_timeout(1000); pg.locator(".festa .btn").click(); pg.wait_for_timeout(200)
     assert perfil()["classId"] == "reaper", "a 1ª classe não foi salva"
@@ -39,7 +43,7 @@ with sync_playwright() as p:
     # no nível 50 ela oferece os dois caminhos; a nova classe ganha tela própria, e a habilidade aprendida vai para o encaixe X
     pg.evaluate(f"()=>{{const s={SESSAO};while(s.store.getProfile().profileLevel<50)s.progression.addProfileXp(2000);s.ui.showMestra()}}")
     pg.locator(".mc-carta", has_text="Necromante").click()
-    pg.locator(".mc-ficha .btn-primary").click()
+    pg.locator(".mc-ficha .btn-primary").click(); pg.get_by_role("button", name="Confirmar").click()
     assert "Necromante" in pg.inner_text(".festa"), "a tela da nova classe não apareceu"
     pg.wait_for_timeout(600); pg.locator(".festa .btn").click()
     assert perfil()["classId"] == "necromancer", "a classe nova não foi salva"

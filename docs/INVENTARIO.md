@@ -208,7 +208,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `mythic`
 - `uncommon`
 
-## Textos da interface (639)
+## Textos da interface (647)
 -  a linha dos pés, 
 -  até 
 -  são as posições delas em 
@@ -246,6 +246,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Agora só há um de você
 - Ainda não.
 - Alma não encontrada.
+- Almas e moedas não entram aqui
 - Almas míticas não sobem mais.
 - Almas, histórias, portões e melhor horda
 - Ampulheta Partida
@@ -277,6 +278,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Baixando a versão nova
 - Baixar cópia
 - Baixar resgate
+- Banco da conta
+- Banco da conta cheio.
 - Bando de sombras
 - Barreira que anula um golpe e explode ao quebrar
 - Bastião
@@ -384,8 +387,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - de vida máxima
 - deixa o chão em brasa por três segundos
 - deixa ácido no chão
-- Depois de evoluir, você poderá mudar de uma linhagem para outra sempre que quiser, com a Mestra das Classes.
-- Depois de evoluir, você poderá trocar entre as duas classes da sua linhagem sempre que quiser, com a Mestra das Classes.
 - Descartar 1
 - Descer ao labirinto
 - Deserto de Sal
@@ -396,7 +397,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Dilúvio Bento
 - Disponível
 - Distribuir por mim
-- Dois caminhos se abriram
 - Dois tiros por vez, estrelas que caem e estrelas que morrem. O maior dano do jogo num corpo frágil.
 - Domínio
 - Doze meteoros de 180% do seu dano caem sobre os inimigos.
@@ -443,6 +443,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Esta pira já está acesa.
 - Estala dos dois lados e fura a fila inteira
 - Este arquivo não é uma cópia do Survivors Hell.
+- Este item já saiu do banco da conta.
+- Este item não está mais aí.
 - Este item não está à venda.
 - Este item não pode ser vendido.
 - Este navegador não deixa guardar o progresso.
@@ -511,6 +513,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Guarda Espectral
 - Guarda Jurada
 - Guardar no banco
+- Guardar no banco da conta
 - Guardar tudo
 - Guardiã da primeira ponte
 - Heróis e moradores do Vale
@@ -577,6 +580,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Mente Suprema
 - Mergulho de tempestade
 - Mestra das Classes
+- Meu banco
 - Minério de Ferro
 - Missão
 - Missão aceita. Procure o Calado no labirinto.
@@ -615,6 +619,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Não
 - Não abriu
 - Não deu para atualizar agora. Jogue assim e tente mais tarde.
+- Não deu para guardar: falta espaço no aparelho.
+- Não deu para retirar: falta espaço no aparelho.
 - Não deu para salvar: falta espaço no aparelho. Baixe uma cópia em Configurações.
 - Não foi possível comprar.
 - Não foi possível guardar o item.
@@ -624,6 +630,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Névoa Gélida
 - Névoa que envenena e deixa lento
 - O Arauto caiu e deixou uma brasa que não queima. De perto, ela sussurra um verso:
+- O banco da conta fica na cidade.
 - O Calado
 - O Calado, no labirinto, guarda os versos que você ouvir.
 - O cavalo empina e desce com tudo: fere e atordoa em volta por 1,3 s, cura 6% da vida e deixa você 3 s mais resistente.
@@ -653,11 +660,14 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Os mortos obedecem. Ergue legiões de fantasmas e faz os ossos lutarem.
 - Osso Duro
 - Ossos que se erguem
+- Outro caminho
 - Pacto de Sangue
 - Para instalar: Compartilhar → Adicionar à Tela de Início
 - Para instalar: menu ⋮ do Chrome → Adicionar à tela inicial → Instalar
 - Parabéns!
 - Paralisa por 2 s tudo ao redor e causa 250% do seu dano.
+- Passar para o banco da conta
+- Passar para o meu banco
 - Passo de colosso
 - Passo de Eco
 - Passo Leve
@@ -667,7 +677,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Pisão de bigorna
 - Placa Forjada
 - Placas de Vidro Temperado
-- Pode trocar
 - Poderes e habilidades recarregam 3× mais rápido
 - Poderes, habilidade e relíquia recarregam 9% mais rápido
 - Pontos devolvidos.
@@ -687,8 +696,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Pântano Mortal
 - Q e X
 - Q, X e C
-- Quando você chegar à 3ª classe, a Mestra das Classes vai deixar trocar pelo outro caminho da sua linhagem.
-- Quando você chegar à 3ª classe, a Mestra das Classes vai deixar trocar por qualquer outra linhagem.
 - quantidade de XP inválida
 - Quantidade deve ser inteiro positivo
 - Quantidade insuficiente na mochila
@@ -775,6 +782,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Supernova anelar
 - surge atrás do alvo e golpeia duas vezes
 - Survivors Hell
+- Só deste jogo
 - Só se renasce uma vez.
 - Talismã
 - Tecelã de Almas
@@ -791,6 +799,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Titã de Vidro Quebrado
 - Todos começam aqui. Usa espada, foice ou cajado, aprende o básico e, no nível 25, escolhe o próprio caminho.
 - Todos os inimigos param
+- Todos os jogos salvos
 - Totens de proteção
 - Tremor da tela
 - Trevo de Quatro Folhas
@@ -826,7 +835,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Você escolheu o seu caminho
 - Você foi marcado: corra!
 - Você já renasceu
-- Você liberou novas classes
 - Você liberou uma nova classe
 - Você renasceu
 - Você voltou à cidade.

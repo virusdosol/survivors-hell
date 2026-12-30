@@ -1,16 +1,16 @@
-// Prova, sem navegador, que o progresso não se perde: saves estragados, aparelho sem espaço, troca de classe com a mochila cheia e
+// Prova, sem navegador, que o progresso não se perde: saves estragados, aparelho sem espaço, banco da conta e
 // milhares de ações sorteadas (comprar, vender, equipar, guardar, lutar, pausar, recarregar, vencer portões), conferindo as contas a cada passo.
 // Uso: node tools/testar_sessao.js   (RODADAS=40 e SEMENTE=1 mudam o sorteio)
 const abre = require('./carrega_jogo'), ls = abre.guarda(), CH = 'cidade-2-5d:profile';
-const X = abre(['sf', 'dm', 'ea', 'tr', 'nr', '_', 'd', 'u', 'g', 'leSlot', 'slotEstragado', 'sr', 'ii', 'ativasDe', 'nivelHab', 'pontosLivres', 'habsDoCaminho', 'trocasLivres', 'opcoes', 'podeRenascer', 'ordemPiras', 'PIRAS', 'versos', 'etapaDa', 'RECOMECOU', 'raizDe', 'INICIAIS', 'grauDe', 'habsEquipadas', 'ALMAS_GUARDADAS', 'filhasDe', 'novaAlma', 'itemPrice', 'perfilNovo', 'lePerfil', 'retratoValido', 'sellValue', 'portaoEstado', 'serveNaClasse'], { localStorage: ls });
+const X = abre(['sf', 'dm', 'ea', 'tr', 'nr', '_', 'd', 'u', 'g', 'leSlot', 'slotEstragado', 'sr', 'ii', 'ativasDe', 'nivelHab', 'pontosLivres', 'habsDoCaminho', 'CHAVE_CLASSE', 'LIBERA', 'classeAberta', 'juntaHistorias', 'leConta', 'gravaConta', 'CONTA_ESPACOS', 'MOCHILA', 'opcoes', 'podeRenascer', 'ordemPiras', 'PIRAS', 'versos', 'etapaDa', 'RECOMECOU', 'raizDe', 'INICIAIS', 'grauDe', 'habsEquipadas', 'ALMAS_GUARDADAS', 'filhasDe', 'novaAlma', 'itemPrice', 'perfilNovo', 'lePerfil', 'retratoValido', 'sellValue', 'portaoEstado', 'serveNaClasse'], { localStorage: ls });
 let erros = 0;
 const conf = (ok, m) => (ok || (erros++, erros < 25 && console.log('ERRO: ' + m)), ok);
 const semente = +(process.env.SEMENTE || 1);
 const sorte = (s) => () => { s = (s + 0x6d2b79f5) >>> 0; let e = Math.imul(s ^ (s >>> 15), s | 1); e ^= e + Math.imul(e ^ (e >>> 7), e | 61); return ((e ^ (e >>> 14)) >>> 0) / 4294967296; };
 const copia = (o) => JSON.parse(JSON.stringify(o));
 // uma sessão ligada ao save, como no jogo
-function abreSessao(perfil) {
-  const save = new X._(X.g()), bus = new X.u(), store = new X.d(perfil ?? save.load()), s = new X.sf({ store, bus });
+function abreSessao(perfil, chave) {
+  const save = new X._(X.g(), chave), bus = new X.u(), store = new X.d(perfil ?? save.load()), s = new X.sf({ store, bus, grava: (p) => !save.trava && save.save(p).ok });
   s.avisos = []; bus.on('ui:notification', (e) => s.avisos.push(e.message));
   s.attachNavigator({ toCity: () => (s.cena = null, s.enterCity()), toExpedition: (e) => (s.cena = e), toAventura: (id, e) => (s.cena = e) });
   store.subscribe((p) => save.save(p));
@@ -19,6 +19,8 @@ function abreSessao(perfil) {
 }
 // ao abrir, a mochila junta os itens nos primeiros lugares: a ordem muda, o conteúdo não
 const semOrdem = (p) => ({ ...p, habil: Object.entries(p.habil).filter(([, v]) => v).map(String).sort(), inventory: p.inventory.filter(Boolean).map((i) => i.itemId + ':' + i.quantity).sort() });
+// tudo o que o jogo e a conta têm juntos, item por item
+const soma = (s) => { const c = {}, p = s.P(); for (const i of [...p.inventory, ...p.bankItems, ...Object.values(p.equipment), ...X.leConta().itens]) i && (c[i.itemId] = (c[i.itemId] ?? 0) + i.quantity); return JSON.stringify(Object.entries(c).sort()); };
 const base = (o = {}) => ({ ...X.perfilNovo(), gender: 'masculino', ...o });
 
 // ----- 1. Saves estragados: nada explode, e o que está bom fica
@@ -50,17 +52,13 @@ const base = (o = {}) => ({ ...X.perfilNovo(), gender: 'masculino', ...o });
   ls.cheio = false; conf(s.save.save(s.P()).ok, 'não voltou a salvar');
   conf(!X.lePerfil('{"a":1}', X.tr).ok && !X.lePerfil('[]', X.tr).ok && !X.lePerfil('null', X.tr).ok, 'aceitou um arquivo que não é save');
 }
-// ----- 2. Classes: subir, trocar com a mochila cheia, renascer e fazer a missão da 3ª
-for (const de of X.tr) for (const para of X.tr) {
-  if (de === para || X.grauDe(de) !== X.grauDe(para)) continue;
-  ls.m.clear(); const s = abreSessao(base({ classId: de, profileLevel: 40, unspentAttributePoints: 39, aventuras: { castelo: { v: 2, flags: { fim: 1 } } } }));
-  for (const d of Object.values(X.ea).filter((d) => d.slot && !d.unique && d.slot !== 'weapon').slice(0, 30)) s.inv(() => s.inventory.addItem(d.id, 1));
-  const pode = X.trocasLivres(s.P()).includes(para), r = s.ui$.trocaClasse(para), p = s.P();
-  conf(r.ok === pode, `${de} → ${para}: a tela e a regra discordam`);
-  r.ok && conf(p.classId === para && p.equipment.weapon && X.serveNaClasse(X.ea[p.equipment.weapon.itemId], para) && X.pontosLivres(p) >= 0, `${de} → ${para} com a mochila cheia: ${JSON.stringify(p.equipment.weapon)}`);
+// ----- 2. Classes: subir, renascer e fazer a missão da 3ª
+// Ninguém troca de classe, nem com as duas histórias terminadas: dá para subir só para as filhas da classe em que se está.
+for (const de of X.tr) {
+  ls.m.clear(); const s = abreSessao(base({ classId: de, profileLevel: 99, unspentAttributePoints: 98, aventuras: { vale: { v: 2, flags: { fim: 1 } }, castelo: { v: 2, flags: { fim: 1 } } } }));
+  conf(!s.ui$.trocaClasse && !s.classes.troca, 'a troca de classe ainda existe');
+  for (const para of X.tr) if (!X.filhasDe(de).includes(para)) conf(!s.ui$.evolui(para).ok && s.P().classId === de, `${de} virou ${para}`);
 }
-// quem terminou história nenhuma não troca de classe
-for (const c of X.tr) conf(!X.trocasLivres(base({ classId: c, profileLevel: 90 })).length, `${c} trocou de graça`);
 for (const raiz of X.tr.filter((c) => X.grauDe(c) === 1)) for (const seg of X.filhasDe(raiz)) {
   const ter = X.filhasDe(seg)[0], outra = X.filhasDe(raiz).find((c) => c !== seg), nivel = (n) => s.store.update((p) => ({ ...p, profileLevel: n, unspentAttributePoints: n - 1 }));
   ls.m.clear(); let s = abreSessao(base({ classId: raiz, profileLevel: 49, unspentAttributePoints: 48, bankGold: 777, aventuras: { vale: { v: 2, flags: { fim: 1 } }, castelo: { v: 2, flags: { fim: 1 } } } }));
@@ -69,7 +67,7 @@ for (const raiz of X.tr.filter((c) => X.grauDe(c) === 1)) for (const seg of X.fi
   const at = s.P().attributes, bolsa = JSON.stringify([s.P().equipment, s.P().inventory, s.P().bankItems]);
   conf(s.ui$.renasce().ok, 'não renasceu'); let p = s.P(); conf(p.classId === 'novice' && p.profileLevel === 1 && p.renascido === 1 && p.linha === seg && p.bankGold === 777 && p.unspentAttributePoints === 74 && JSON.stringify(p.attributes) === JSON.stringify(at) && JSON.stringify([p.equipment, p.inventory, p.bankItems]) === bolsa, `renascer de ${seg} tirou alguma coisa`);
   s = abreSessao(); nivel(25); for (const c of X.INICIAIS) c !== raiz && conf(!s.ui$.evolui(c).ok, `${seg} renasceu e virou ${c}`);
-  conf(!X.trocasLivres(s.P()).length && s.ui$.evolui(raiz).ok, `${seg} não voltou a ${raiz}`); nivel(50); conf(!s.ui$.evolui(outra).ok && !s.ui$.trocaClasse(outra).ok && s.ui$.evolui(seg).ok, `quem renasceu ${seg} pôde virar ${outra}`);
+  conf(s.ui$.evolui(raiz).ok, `${seg} não voltou a ${raiz}`); nivel(50); conf(!s.ui$.evolui(outra).ok && s.ui$.evolui(seg).ok, `quem renasceu ${seg} pôde virar ${outra}`);
   conf(!s.ui$.renasce().ok && !X.podeRenascer({ ...s.P(), profileLevel: 99 }), 'renasceu duas vezes');
   // a missão: acordar o Calado, três brasas em qualquer ordem, as piras na ordem dos versos, a sombra
   conf(!s.comecaRito('vigilia').ok && !s.comecaRito('sombra').ok, 'a luta começou sem a missão'); conf(s.ui$.comecaProva(ter).ok, 'a missão não começou'); nivel(75); conf(!s.ui$.evolui(ter).ok, 'a missão não faz falta');
@@ -82,7 +80,7 @@ for (const raiz of X.tr.filter((c) => X.grauDe(c) === 1)) for (const seg of X.fi
   const ordem = X.ordemPiras(ter); s.pira(ordem[0]); s.pira(ordem[1]); conf(s.P().prova.piras === 2, 'piras certas não acenderam'); s.pira(ordem[3]); conf(s.P().prova.piras === 0, 'pira errada não apagou as outras'); for (const i of ordem) s.pira(i);
   conf(X.etapaDa(s.P().prova) === 'sombra' && s.comecaRito('sombra').ok, 'a sombra não veio'); s.cena.onEnd({ reason: 'boss-victory' }); s.takePendingResult(); conf(s.P().prova.sombra === 1, 'a sombra não caiu');
   s = abreSessao(); nivel(74); conf(!s.ui$.evolui(ter).ok, 'virou 3ª classe antes do nível 75'); nivel(75); conf(s.ui$.evolui(ter).ok && s.P().classId === ter && !s.P().prova, `não virou ${ter}`); s.ui$.refazHabil(true); conf(X.pontosLivres(s.P()) >= 0, 'gastou pontos que não tem');
-  conf(X.trocasLivres(s.P()).length > 0, 'a 3ª classe não recuperou as trocas das histórias'); conf(!s.ui$.renasce().ok, 'a 3ª classe renasceu');
+  conf(!s.ui$.renasce().ok, 'a 3ª classe renasceu');
 }
 // Os três versos só deixam uma ordem de piras, em qualquer classe
 for (const ter of X.tr.filter((c) => X.grauDe(c) === 3)) {
@@ -132,11 +130,11 @@ for (let n = 1; n <= 10; n++) {
 // ----- Noviço: nasce assim, usa qualquer arma, evolui no 25 sem perder atributos, e só renasce na 2ª classe
 {
   for (const c of X.INICIAIS) {
-    ls.m.clear(); const s = abreSessao(base()); conf(s.P().classId === 'novice' && s.P().equipment.weapon, 'não nasceu Noviço com uma arma'); 
+    ls.m.clear(); X.gravaConta({ itens: [], historias: ['vale', 'castelo'] }); const s = abreSessao(base()); conf(s.P().classId === 'novice' && s.P().equipment.weapon, 'não nasceu Noviço com uma arma'); 
     s.store.update((p) => ({ ...p, profileLevel: 24, attributes: { strength: 10, agility: 5, intellect: 5, vitality: 3 } })); conf(!s.ui$.evolui(c).ok, 'virou 1ª classe antes do nível 25');
     const arma = Object.values(X.ea).find((d) => d.classRestriction === c && d.id.startsWith('shop_')).id; s.inv(() => s.inventory.addItem(arma, 1)); conf(s.ui$.equip(arma).ok, 'o Noviço não usa ' + arma);
     s.ui$.refazHabil(true); s.store.update((p) => ({ ...p, profileLevel: 25, unspentAttributePoints: 1 })); conf(s.ui$.evolui(c).ok && s.P().classId === c, 'não virou ' + c);
-    const p = s.P(); conf(p.equipment.weapon.itemId === arma, 'evoluir tirou a arma certa'); conf(p.attributes.strength === 10 && p.unspentAttributePoints === 1, 'evoluir mexeu nos atributos'); const comuns = ['vigor', 'agil', 'mente'].reduce((n, k) => n + (p.habil[k] ?? 0), 0); conf(X.pontosLivres(p) === 26 - comuns, 'os pontos do Noviço não voltaram: ' + X.pontosLivres(p)); conf(!X.trocasLivres(p).length, 'jogo novo trocou de graça');
+    const p = s.P(); conf(p.equipment.weapon.itemId === arma, 'evoluir tirou a arma certa'); conf(p.attributes.strength === 10 && p.unspentAttributePoints === 1, 'evoluir mexeu nos atributos'); const comuns = ['vigor', 'agil', 'mente'].reduce((n, k) => n + (p.habil[k] ?? 0), 0); conf(X.pontosLivres(p) === 26 - comuns, 'os pontos do Noviço não voltaram: ' + X.pontosLivres(p));
   }
   // níveis sem fim: cada um soma dano e vida
   const at = (n) => { ls.m.clear(); return abreSessao(base({ classId: 'royal', profileLevel: n })).currentStats(); }; conf(at(200).maxHp > at(75).maxHp * 1.5 && at(200).bonuses.damageMult > at(75).bonuses.damageMult * 1.5, 'nível alto não soma nada');
@@ -149,6 +147,39 @@ for (let n = 1; n <= 10; n++) {
   s.ui$.sell(id, 10, 'bank'); conf(s.inventory.getTotal(id) === 29, 'vendeu a quantidade errada');
   ls.m.clear(); const v = abreSessao(base({ inventory: Array.from({ length: 30 }, () => ({ itemId: id, quantity: 1 })), bankItems: Array.from({ length: 80 }, () => ({ itemId: id, quantity: 1 })) })); conf(v.P().inventory.filter(Boolean).length === 1 && v.inventory.getTotal(id) === 110, 'o save antigo não juntou os iguais');
 }
+// ----- Banco da conta: o mesmo em todos os jogos salvos; mochila, banco, moedas e almas são de cada um
+{
+  ls.m.clear(); const C2 = CH + ':2', arma = 'boss-3-weapon-arcanist', junto = 'drop_armor_3';
+  let a = abreSessao(base({ classId: 'vanguard', profileLevel: 30, bankGold: 500, bankItems: [{ itemId: arma, quantity: 1 }], soulBag: [X.novaAlma(3, 2, 7)] }));
+  for (let i = 0; i < 40; i++) a.inv(() => a.inventory.addItem(junto, 1, 'loot')); a.save.save(a.P());
+  let b = abreSessao(base({ classId: 'arcanist', profileLevel: 30 }), C2); b.save.save(b.P());
+  conf(a.ui$.contaGuarda(arma, 1, 'bank').ok && a.ui$.contaGuarda(junto, 25).ok, 'não guardou no banco da conta'); conf(a.inventory.getTotal(arma) === 0 && a.inventory.getTotal(junto) === 15, 'o item ficou nos dois lugares');
+  conf(b.ui$.contaItens().length === 2 && b.ui$.contaRetira(arma, 1).ok && b.ui$.contaRetira(junto, 5, 'bank').ok && b.ui$.equip(arma).ok, 'o outro jogo salvo não usou o item da conta'); conf(b.P().bankItems.find((i) => i.itemId === junto)?.quantity === 5, 'não passou para o banco do jogo');
+  conf(!a.ui$.contaRetira(arma, 1).ok, 'o mesmo item saiu duas vezes'); conf(a.P().bankGold === 500 && !b.P().soulBag.some(Boolean) && b.P().bankGold === 0, 'moedas ou almas passaram de um jogo para outro');
+  // o que foi guardado sobrevive a fechar o jogo na mesma hora, e a apagar o slot de onde veio
+  a = abreSessao(); b = abreSessao(null, C2); conf(a.inventory.getTotal(junto) === 15 && b.P().equipment.weapon.itemId === arma && X.leConta().itens[0].quantity === 20, 'recarregar mudou a conta');
+  for (const k of ['', '#copia']) ls.m.delete(CH + k); conf(b.ui$.contaRetira(junto, 20).ok && !X.leConta().itens.length, 'apagar um slot levou o banco da conta');
+  // um único repetido não sai; aba antiga (save travado) não guarda nem retira; na luta também não
+  X.gravaConta({ itens: [{ itemId: arma, quantity: 1 }, { itemId: 'item-de-versao-futura', quantity: 3 }], historias: [] }); conf(!b.ui$.contaRetira(arma, 1).ok && b.ui$.contaItens().length === 1, 'pegou um item único repetido'); conf(b.ui$.contaGuarda(junto, 1).ok && X.leConta().itens.some((i) => i.itemId === 'item-de-versao-futura'), 'jogou fora um item que não conhece');
+  b.save.trava = true; const antes = soma(b); conf(!b.ui$.contaGuarda(junto, 1).ok && !b.ui$.contaRetira(junto, 1).ok && soma(b) === antes, 'a aba travada mexeu na conta'); b.save.trava = false; b.mode = 'expedition'; conf(!b.ui$.contaGuarda(junto, 1).ok && !b.ui$.contaRetira(junto, 1).ok, 'mexeu na conta no meio da luta'); b.mode = 'city';
+  // cheio, estragado
+  X.gravaConta({ itens: Array.from({ length: X.CONTA_ESPACOS }, () => ({ itemId: 'relic-1', quantity: 1 })), historias: [] }); conf(!b.ui$.contaGuarda(junto, 1).ok && b.inventory.getTotal(junto) > 0, 'passou do limite do banco da conta');
+  for (const t of ['{"itens":[', '5', 'null', '[]', '{"itens":7,"historias":"vale"}', '{"itens":[null,{},{"itemId":"relic-1","quantity":-2}]}']) { ls.m.set('survivors:conta', t); conf(!X.leConta().itens.length && b.ui$.contaGuarda(junto, 1).ok && b.ui$.contaRetira(junto, 1).ok, 'conta estragada travou o banco: ' + t); }
+  ls.m.set('survivors:conta', '{"itens":['); b.ui$.contaGuarda(junto, 1); conf(ls.m.get('survivors:conta#resgate') === '{"itens":[', 'a conta estragada não foi guardada ao lado');
+}
+// ----- Classes trancadas: o Vale abre o Arcanista e o Castelo, o Ceifador, para todos os jogos salvos
+{
+  for (const [k, c, outro] of [['vale', 'arcanist', 'reaper'], ['castelo', 'reaper', 'arcanist']]) {
+    ls.m.clear(); const novo = () => abreSessao(base({ profileLevel: 25, unspentAttributePoints: 24 }), CH + ':3'); let n = novo();
+    conf(n.ui$.evolui('vanguard').ok, 'a Vanguarda não está aberta'); n = novo(); conf(!n.ui$.evolui('arcanist').ok && !n.ui$.evolui('reaper').ok, 'jogo novo já veio com as três classes');
+    const v = abreSessao(base({ classId: 'paladin', profileLevel: 60 })); v.startAventura(k); v.guardaAventura(k, { v: 2, flags: { fim: 1 } }, { totalXp: 0, runCoins: 0, runKills: 0 }); const f = v.cena.onHistoria(); conf(f?.classes[0] === c && v.festaHistoria(k) === null, `a história não anunciou ${c}`); conf(v.P().classId === 'paladin' && !v.ui$.evolui(c).ok, 'quem já tem classe trocou');
+    for (const q of ['', '#copia']) ls.m.delete(CH + q); n = novo(); conf(!n.ui$.evolui(outro).ok && n.ui$.evolui(c).ok, `terminar ${k} não abriu só ${c} nos outros jogos`);
+    // quem terminou antes desta versão: a conta aprende ao abrir o jogo
+    ls.m.clear(); ls.m.set(CH + ':7', JSON.stringify(base({ classId: 'vanguard', profileLevel: 30, aventuras: { [k]: { v: 2, flags: { fim: 1 } } } }))); X.juntaHistorias(); conf(X.leConta().historias.join() === k, 'a história de outro slot não contou');
+    // o Noviço que termina a história aproveita na hora, mesmo sem a conta gravar; e quem renasce volta à linhagem dele
+    ls.m.clear(); conf(X.classeAberta(base({ aventuras: { [k]: { ciclo: 2 } } }), c), 'o Noviço não aproveitou a própria história'); n = abreSessao(base({ profileLevel: 25, unspentAttributePoints: 98, renascido: 1, linha: X.filhasDe(c)[0] })); conf(n.ui$.evolui(c).ok, 'quem renasceu ficou trancado fora da própria classe');
+  }
+}
 // ----- 3. Ações sorteadas
 const NOMES = Object.keys(X.ea);
 function confere(s, onde, ant) {
@@ -160,7 +191,7 @@ function confere(s, onde, ant) {
   conf(p.profileLevel - 1 + vidas === p.unspentAttributePoints + Object.values(p.attributes).reduce((a, b) => a + b, 0), `${onde}: pontos de atributo não batem com o nível`);
   conf(X.pontosLivres(p) >= 0, `${onde}: gastou mais pontos de habilidade do que tem`); conf(X.habsEquipadas(p).every((h) => !h || X.nivelHab(p, h) > 0), `${onde}: habilidade não aprendida no encaixe`);
   const st = s.currentStats(); conf(Number.isFinite(st.maxHp) && Object.values(st.bonuses).every(Number.isFinite), `${onde}: atributos inválidos`);
-  conf(p.inventory.length === 30 && p.soulBag.length === X.ALMAS_GUARDADAS && p.soulEquipped.length === 5, `${onde}: tamanho das bolsas`);
+  conf(p.inventory.length === X.MOCHILA && X.MOCHILA === 60 && p.soulBag.length === X.ALMAS_GUARDADAS && p.soulEquipped.length === 5, `${onde}: tamanho das bolsas`);
   const salvo = X.lePerfil(ls.m.get(CH) ?? 'null', X.tr); salvo.ok && conf(JSON.stringify({ ...semOrdem(salvo.value), salvoEm: 0 }) === JSON.stringify({ ...semOrdem(X.lePerfil(JSON.stringify(p), X.tr).value), salvoEm: 0 }), `${onde}: o save não é igual ao jogo`);
   return conta;
 }
@@ -183,7 +214,9 @@ for (let rod = 0; rod < +(process.env.RODADAS || 30); rod++) {
     atributo: () => s.ui$.allocateAttribute(um(['strength', 'agility', 'intellect', 'vitality']), 1 + n(10)),
     redistribui: () => s.ui$.resetAttributes(),
     evolui: () => { const p = s.P(), o = X.opcoes(p)[0], pausada = !!p.pendingRun; if (!o) return; const r = s.ui$.evolui(um(X.opcoes(p)).id); pausada && conf(!r.ok, 'mudou de classe com a expedição pausada'); },
-    troca: () => { const l = X.trocasLivres(s.P()), pausada = !!s.P().pendingRun; const r = s.ui$.trocaClasse(um(l.length ? l : X.tr)); (pausada || !l.length) && conf(!r.ok, 'trocou de classe sem poder'); },
+    contaPoe: () => { const de = um(['bag', 'bank']), l = s.P()[de === 'bag' ? 'inventory' : 'bankItems'].filter(Boolean); if (!l.length) return; const i = um(l), q = 1 + n(i.quantity), a = soma(s), r = s.ui$.contaGuarda(i.itemId, q, de); conf(soma(s) === a, 'guardar na conta mudou o total de itens'); s.mode === 'city' && conf(r.ok, 'não guardou na conta: ' + r.message); },
+    contaTira: () => { const l = s.ui$.contaItens(); if (!l.length) return; const i = um(l), a = soma(s); s.ui$.contaRetira(i.itemId, 1 + n(i.quantity), um(['bag', 'bank'])); conf(soma(s) === a, 'retirar da conta mudou o total de itens'); },
+    contaCheia: () => { const l = s.P().inventory.filter(Boolean), c = s.ui$.contaItens(), a = soma(s); ls.cheio = true; l.length && conf(!s.ui$.contaGuarda(um(l).itemId, 1).ok, 'guardou sem espaço no aparelho'); c.length && conf(!s.ui$.contaRetira(um(c).itemId, 1).ok, 'retirou sem espaço no aparelho'); ls.cheio = false; conf(soma(s) === a, 'aparelho cheio mudou o total de itens'); s.gravaJa(); },
     renasce: () => { const n = s.P().profileLevel, pode = X.podeRenascer(s.P()) && !s.P().pendingRun, de = s.P().classId, r = s.ui$.renasce(); conf(r.ok === !!pode, 'renascer: a regra discorda'); r.ok && ((vidas += n - 1), conf(s.P().linha === de, 'renascer esqueceu o caminho')); },
     prova: () => { const o = X.opcoes(s.P())[0]; o && s.ui$.comecaProva(o.id); },
     calado: () => { s.calado(); },

@@ -2,6 +2,12 @@
 
 ## [Não lançado]
 
+### Banco da conta e classes trancadas
+- **Ninguém troca de classe.** A escolha dos níveis 25 e 50 é para sempre naquele jogo salvo, e a Mestra pede confirmação. Terminar uma história não libera mais trocas.
+- **Duas classes trancadas:** o Arcanista abre ao terminar o Vale e o Ceifador, ao terminar o Castelo. Vale para todos os jogos salvos do aparelho. Quem já era de uma delas continua.
+- **Banco da conta:** 200 espaços divididos entre os dez jogos salvos, na segunda aba do Banco. Almas, moedas e progresso continuam de cada jogo.
+- A mochila passou de 30 para 60 espaços. O banco de cada jogo segue sem limite e mostra 60 itens por página.
+
 ### Recomeço geral e a missão da 3ª classe
 - **Todos recomeçam do zero.** Com a subida de classes nova, os jogos salvos antigos são apagados uma vez, em cada aparelho. A tela de entrada avisa. Som, controles e outras preferências ficam. Cópias em arquivo de antes também não abrem mais.
 - As três trocas de classe de graça acabaram, assim como os direitos de quem já jogava.

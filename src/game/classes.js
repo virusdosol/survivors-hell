@@ -2,6 +2,8 @@
 // com uma terceira classe no fim de cada um.
 // Aqui ficam só os dados e as contas; o efeito das habilidades está em habilidades.js e a definição de cada classe, em `nr` (game.js).
 
+import { leConta } from "./conta.js";
+
 // Classe -> classe de onde ela vem. O Noviço é a base de todas, mas não entra no caminho de ninguém: quem evolui deixa as habilidades
 // dele para trás e recebe os pontos de volta.
 export const BASE = `novice`,
@@ -17,9 +19,16 @@ export const CLASSES = Object.keys(MAE),
 export const caminhoDe = (c) => (c in MAE ? [...(MAE[c] ? caminhoDe(MAE[c]) : []), c] : []),
   raizDe = (c) => caminhoDe(c)[0] ?? c,
   grauDe = (c) => (c === BASE ? 0 : caminhoDe(c).length),
-  filhasDe = (c) => (c === BASE ? INICIAIS : CLASSES.filter((x) => MAE[x] === c)),
-  // a classe do mesmo grau no outro caminho da mesma linhagem
-  irmaDe = (c) => (MAE[c] ? (grauDe(c) === 2 ? filhasDe(MAE[c]) : filhasDe(irmaDe(MAE[c]))).find((x) => x !== c) : null);
+  filhasDe = (c) => (c === BASE ? INICIAIS : CLASSES.filter((x) => MAE[x] === c));
+// Primeiras classes que começam trancadas, e a história que abre cada uma. Vale para a conta: terminar com um personagem abre para todos.
+export const CHAVE_CLASSE = { arcanist: `vale`, reaper: `castelo` },
+  LIBERA = Object.fromEntries(Object.entries(CHAVE_CLASSE).map(([c, k]) => [k, c])),
+  // quem já é dessa linhagem, ou era antes de renascer, está dentro
+  classeAberta = (p, c) => {
+    let r = raizDe(c),
+      k = CHAVE_CLASSE[r];
+    return !k || r === raizDe(p.classId) || r === raizDe(p.linha) || historiaFeita(p, k) || leConta().historias.includes(k);
+  };
 // Nível de personagem que cada grau pede: Noviço, 1ª, 2ª e 3ª classe. Do último em diante não há limite, e cada nível soma `ALEM`.
 export const NIVEL_GRAU = [1, 25, 50, 75],
   ALEM = { damagePct: 1, maxHpPct: 1, defensePct: 0.5 },
@@ -175,7 +184,7 @@ export function distribui(p) {
   }
   return q.habil;
 }
-// Guarda só o que existe e, se o caminho gastou mais do que tem (troca de caminho, save editado), devolve os pontos dele.
+// Guarda só o que existe e, se o caminho gastou mais do que tem (save editado), devolve os pontos dele.
 export function arrumaHabil(p) {
   let h = {};
   for (let c of CLASSES)
@@ -189,8 +198,8 @@ export function arrumaHabil(p) {
 }
 
 // ===== Evolução =====
-// Que classes o personagem pode receber agora, e o que falta para cada uma: `nivel`, `renascer` ou `prova` (a missão de limiar.js).
-// Quem renasceu só volta pelo caminho que já tinha (`p.linha`), e a 3ª classe só existe para quem renasceu.
+// Que classes o personagem pode receber agora, e o que falta para cada uma: `conta` (classe trancada), `nivel`, `renascer` ou `prova` (a missão de limiar.js).
+// Subir é só para a frente: ninguém troca uma classe por outra. Quem renasceu só volta pelo caminho que já tinha (`p.linha`), e a 3ª classe só existe para quem renasceu.
 export const podeRenascer = (p) => !p.renascido && grauDe(p.classId) === 2 && p.profileLevel >= NIVEL_GRAU[3];
 export function opcoes(p) {
   let g = grauDe(p.classId),
@@ -200,6 +209,6 @@ export function opcoes(p) {
     .map((id) => ({
       id,
       nivel: NIVEL_GRAU[g + 1],
-      falta: g === 2 && !p.renascido ? `renascer` : g === 2 && !(p.prova?.classe === id && p.prova.sombra) ? `prova` : p.profileLevel < NIVEL_GRAU[g + 1] ? `nivel` : null,
+      falta: g === 0 && !classeAberta(p, id) ? `conta` : g === 2 && !p.renascido ? `renascer` : g === 2 && !(p.prova?.classe === id && p.prova.sombra) ? `prova` : p.profileLevel < NIVEL_GRAU[g + 1] ? `nivel` : null,
     }));
 }
