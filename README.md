@@ -11,8 +11,8 @@ RPG de ação em pixel art, em português, que roda no navegador do computador e
 | Mundo | Estilo | O que tem |
 |---|---|---|
 | **Expedição** (sul) | Hordas, *bullet heaven* | Ondas cada vez mais fortes, melhorias a cada nível, 12 poderes que evoluem, chefe a cada 7 hordas e almas que viram aliados |
-| **Vale das Runas** (oeste) | Aventura vista de cima, estilo Zelda antigo | 110 telas de formas e tamanhos diferentes, oito masmorras, gelo, areia movediça, espelhos de luz e pedras que cantam, 21 moradores, missão principal de 44 passos em cinco atos, 10 chefes, 16 pedidos (três ensinam habilidade de classe) e 11 poderes próprios |
-| **Castelo Carmesim** (leste) | Ação de lado, estilo Castlevania antigo | 50 salas ligadas, água para nadar, enigmas, armas secundárias, um poder para cada monstro, 3 habilidades próprias por classe e 13 chefes até o Conde |
+| **Vale das Runas** (oeste) | Aventura vista de cima, estilo Zelda antigo | 116 telas de formas e tamanhos diferentes, oito masmorras, gelo, areia movediça, espelhos de luz e pedras que cantam, 21 moradores, missão principal de 44 passos em cinco atos, 11 chefes, 16 pedidos (três ensinam habilidade de classe) e 11 poderes próprios |
+| **Castelo Carmesim** (leste) | Ação de lado, estilo Castlevania antigo | 55 salas ligadas, água para nadar, enigmas, armas secundárias, um poder para cada monstro, 3 habilidades próprias por classe e 14 chefes até o Conde |
 | **Labirinto** (norte) | Caça aos chefes | 10 portões, um chefe em cada, abertos conforme as hordas vencidas. Vencidos duas vezes, todos voltam para uma terceira luta, com mecânicas novas e as peças divinas |
 
 Equipamento, moedas, nível e almas de chefe acompanham você em todos os mundos. Poderes, melhorias e habilidades de cada mundo só valem nele.
@@ -33,7 +33,7 @@ A praça central tem uma avenida para cada mundo e um pátio para cada morador: 
 
 São 16, cada uma com visual masculino e feminino. Todo mundo começa como **Noviço**, que usa qualquer arma. No nível 25 você escolhe a 1ª classe, e ela abre dois caminhos.
 
-| 1ª classe (nível 25) | 2ª classe (nível 50) | 3ª classe (nível 75 e prova) |
+| 1ª classe (nível 25) | 2ª classe (nível 50) | 3ª classe (depois de renascer, nível 75 e missão) |
 |---|---|---|
 | **Vanguarda** – espada e investida | **Paladino** – lança longa e bênçãos | **Cavaleiro Real** – a cavalo, ganha força no galope |
 | | **Templário** – ondas sagradas e chão consagrado | **Marechal** – estandarte de guerra e juízo |
@@ -42,11 +42,12 @@ São 16, cada uma com visual masculino e feminino. Todo mundo começa como **Nov
 | **Arcanista** – magia à distância | **Druida** – sementes, raízes e cura | **Arquidruida** – floresta que luta por você |
 | | **Elementalista** – fogo, gelo e trovão | **Arquimago** – cometas e colapso arcano |
 
-- **Subir de classe:** fale com a Mestra das Classes, na praça. A 3ª classe pede uma prova com três selos: vencer a horda 21 e derrotar um guardião no Vale e outro no Castelo.
+- **Subir de classe:** fale com a Mestra das Classes, na praça. A 3ª classe só vem para quem renasceu, e pede uma missão que passa pelos quatro mapas.
 - **Habilidades:** cada nível dá um ponto para gastar na árvore, com o Treinador. As ativas vão para Q, X e C. A 3ª classe herda duas habilidades da 2ª e as leva até o nível 10.
 - **Mudar de caminho:** terminar o Vale libera a classe irmã; terminar o Castelo libera as outras linhagens. O nível se mantém.
 - **Sem limite:** depois do 75, cada nível soma dano, vida e defesa.
-- **Renascer:** o raríssimo Orbe de Renascimento, que qualquer chefe pode soltar, leva você de volta ao Noviço no nível 1, com todos os atributos e itens.
+- **Renascer:** na 2ª classe e no nível 75, uma vez só. Você volta ao Noviço no nível 1 com os atributos e itens, e refaz o mesmo caminho de classes.
+- **Missão da 3ª classe:** alguém parado num beco do labirinto acorda e pede três brasas. Uma está na Expedição, uma num bosque escondido do Vale e uma numa ala murada do Castelo. Os versos delas dizem em que ordem acender as quatro piras do labirinto, e no fim espera a sua própria sombra.
 
 ## Controles
 

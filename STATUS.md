@@ -1,9 +1,10 @@
 # Situação atual do projeto
 
-Última atualização: ciclo de consolidação (saves, sons, menus, equilíbrio do começo e desempenho). Relatório e pendências em `docs/AUDITORIA.md`; resumo do código em `MAPA-DO-CODIGO.md`.
+Última atualização: recomeço geral dos jogos salvos, renascimento único e a missão da 3ª classe nos quatro mapas. Relatório e pendências em `docs/AUDITORIA.md`; resumo do código em `MAPA-DO-CODIGO.md`.
 
-## Onde paramos (29/12/2026)
+## Onde paramos (30/12/2026)
 
+- **Missão da 3ª classe com o robô:** Vigília e Sombra em `SO_RITO=1 node tools/balanceamento.js`; Cervo Oco 78 a 155 s e Viúva de Pedra 36 a 91 s, quase sempre com vitória; a Vigília vence 11 ou 12 em 12 e a Sombra 5 a 12 em 12, conforme a classe. Falta alguém jogar a missão inteira.
 - **Falta:** testar num celular de verdade (só houve emulação); teste com gente jogando; conferir as licenças pendentes do `CREDITOS.md`, agora também a das runas.
 - **Medição com o robô** (horda em que ele cai, uma partida por caso): sem equipamento 7; equipamento 5, Vanguarda 167, Arcanista 77 e Ceifador (absorvendo fantasmas) ainda vivo na 250; equipamentos 8 e 10, Vanguarda ainda viva na 337. Cada horda leva uns 20 s.
 - **Portões** (vitórias em 6, com o conjunto do chefe anterior a partir do 2º; Vanguarda / Ceifador / Arcanista): portão 1, 3/5/3; portões 2, 3, 5 e 7, sempre 6/6/6; portão 10, 5/5/6. Um golpe tira 11 a 22% da vida.
@@ -12,7 +13,7 @@
 
 ## Resumo
 
-RPG de ação em Phaser 3: uma cidade liga a expedição em hordas, o labirinto dos chefes e duas aventuras (Vale das Runas e Castelo Carmesim), com sete classes.
+RPG de ação em Phaser 3: uma cidade liga a expedição em hordas, o labirinto dos chefes e duas aventuras (Vale das Runas e Castelo Carmesim), com 16 classes.
 O código está em `src/`; `jogar.html` é gerado por `tools/build.py` e funciona com duplo clique.
 Na v0.11 o jogo foi aberto em navegador (Chromium headless) e passou no `tools/smoke_test.py`.
 Além do teste de fumaça, `node tools/balanceamento.js` simula hordas e portais com as três classes.

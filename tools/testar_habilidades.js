@@ -92,9 +92,21 @@ for(const cls of X.tr){
   const eq=X.habsEquipadas(p).filter(Boolean);conf(new Set(eq).size===eq.length&&eq.every(id=>X.nivelHab(p,id)>0),cls+': encaixe inválido '+eq);conf(L<10||eq.length>=2,cls+' nível '+L+' com '+eq.length+' habilidade(s)')}
 }
 conf(X.tr.length===16&&X.CLASSES.filter(c=>X.grauDe(c)===3).length===6,'faltam classes');
-for(const c in X.PROVAS){const v=X.PROVAS[c],t=X.vale.TELAS[v.vale[0]],q=X.castelo.SALAS[v.castelo[0]];conf(!!t&&t.nome===v.vale[3],c+': tela da prova errada');conf(!!q&&q.nome===v.castelo[2],c+': sala da prova errada '+q?.nome);
- for(const qual of ['vale','castelo']){const sim=novo(qual,c,{prova:v[qual]}),V=qual==='vale';sim.entra(v[qual][0],V?{x:0,y:200}:{x:300,y:14*32},V?{corte:true}:undefined);const m=sim.enemies.find(m=>m.active&&m.guardiao);conf(m?.guardiao===v[qual][V?2:1],c+': guardião errado no '+qual+': '+m?.guardiao);
-  if(m){roda(sim,2);conf(V?sim.livre?.(m.x,m.y,m.radius)!==false:m.y>40&&m.y<sim.sala.H,c+': guardião fora do chão no '+qual);sim.drain?.();sim.player.invuln=99;sim.damageEnemy(m,1e9,0,0);conf(!sim.prova&&!m.active,c+': o guardião não deu o selo no '+qual)}}}}
+conf(Object.keys(X.PROVAS).sort().join()===X.CLASSES.filter(c=>X.grauDe(c)===3).sort().join(),'3ª classe sem missão');
+// a parte de cada aventura na missão: fechada antes, aberta durante, com chefe que dá a brasa uma vez só, e aberta depois
+for(const [qual,entrada,chefe,sala] of [['vale','vale:2,3','cervo','virado:1,0'],['castelo','salao','viuva','viuva']]){const V=qual==='vale',lugar=s=>V?s.tela.id:s.sala.id;
+ const usaPorta=sim=>{sim.entra(entrada,V?{x:0,y:120}:{x:300,y:14*32},V?{corte:true}:undefined);sim.limpaCampo();sim.aliveEnemies=0;const o=sim.coisas.find(o=>o.limiar);conf(!!o,qual+': sem porta da missão');roda(sim,.7);if(V){sim.player.x=o.x;sim.player.y=o.y}else sim.usa(o);roda(sim,.2);return lugar(sim)};
+ conf(usaPorta(novo(qual,'marshal'))===entrada,qual+': a porta abriu sem a missão');
+ const l={aberto:true,verso:'um verso'},sim=novo(qual,'marshal',{limiar:l});let selos=0;const tira=()=>{for(const e of sim.drain?.()?.events??[])e.type==='av-selo'&&selos++};
+ const push=sim.push;sim.push=function(e){e.type==='av-selo'&&selos++;return push.call(this,e)};
+ conf(usaPorta(sim)!==entrada,qual+': a porta não abriu na missão');conf(sim.missoes().some(m=>/Limiar/.test(m.nome)&&!m.feita),qual+': a missão não está no livro');
+ sim.entra(sala,V?{x:0,y:200}:{x:450,y:14*32},V?{corte:true}:undefined);roda(sim,1.2);conf(sim.boss?.idChefe===chefe,qual+': cadê o chefe? '+sim.boss?.idChefe);sim.player.invuln=99;sim.mods.incomingDamageMult=0;
+ for(let i=0;i<12;i++)roda(sim,1);conf(Number.isFinite(sim.boss.x+sim.boss.y+sim.boss.hp),qual+': conta quebrada no chefe');
+ sim.damageEnemy(sim.boss,1e9,0,0);sim.damageEnemy(sim.boss??{},1e9,0,0);roda(sim,.5);const o=sim.coisas.find(o=>o.k==='premio');conf(!!o,qual+': sem prêmio');if(o){if(V){sim.player.x=o.x;sim.player.y=o.y;roda(sim,.4)}else{sim.usa(o);roda(sim,.4)}}
+ conf(selos===1&&!l.aberto,qual+': a brasa veio '+selos+' vezes');conf(sim.missoes().some(m=>/Limiar/.test(m.nome)&&m.feita),qual+': o livro não marcou a brasa');roda(sim,2);conf(selos===1,qual+': a brasa veio de novo');conf(usaPorta(sim)!==entrada,qual+': a porta fechou depois');
+ // quem já tinha vencido o chefe numa volta anterior recebe a brasa ao entrar
+ const l2={aberto:true,verso:'x'},s2=novo(qual,'marshal',{limiar:l2});s2.marca('chefe-caiu:'+chefe);s2.marca('premio:'+chefe);s2.entra(sala,V?{x:0,y:200}:{x:450,y:14*32},V?{corte:true}:undefined);roda(s2,1.5);conf(!l2.aberto,qual+': chefe já vencido trancou a missão')}
+}
 // ----- Expedição: cada habilidade ativa, nos três encaixes
 for(const cls of X.tr){
  const l=X.ARVORE[cls].habs.filter(h=>!X.PASSIVAS[h.id]).map(h=>X.HABS[h.id]);

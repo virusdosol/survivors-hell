@@ -43,7 +43,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 ## Controles
 - `UP,DOWN,LEFT,RIGHT,SPACE`
 
-## Nomes de itens, melhorias e entidades (157)
+## Nomes de itens, melhorias e entidades (156)
 - ${def.name} de Campanha ${[
 - ${t.name} Ascendente
 - ${wn} de Campanha ${tn}
@@ -158,7 +158,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Olho Certeiro
 - Olho Voador
 - Onda de Limo
-- Orbe de Renascimento
 - Ossos
 - Pacto de Sangue
 - Paladino
@@ -209,7 +208,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `mythic`
 - `uncommon`
 
-## Textos da interface (620)
+## Textos da interface (639)
 -  a linha dos pés, 
 -  até 
 -  são as posições delas em 
@@ -221,6 +220,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - +7% de velocidade de ataque e recargas 7% mais rápidas
 - +8% de dano e +4% de crítico
 - +9% de alcance e de área dos poderes
+- A 3ª classe só vem depois de renascer.
+- A brasa não pega. Não é esta a primeira.
 - A cada 20 s ganha uma barreira que anula um golpe
 - A cada 4 ataques, uma onda atravessa a fila e deixa lento
 - A cada 5 ataques, 10 rebites voam para todos os lados
@@ -229,16 +230,21 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - A cada 5 ataques, uma fileira de ossos sai do chão
 - A cada 6 ataques, raízes prendem e ferem 5 inimigos
 - A cada 9 ataques, um buraco dourado suga e explode
-- A classe: você volta a ser Noviço
+- A história terminou
 - A mata inteira num corpo só. Quatro sementes por disparo, pele de árvore e espinheiros que caçam.
 - A Mestra das Classes chama você
+- A sombra se desfez, e com ela o que segurava você.
+- A sombra venceu desta vez. O Calado abre o Limiar de novo quando você quiser.
 - Abraço da Mata
 - Abre com a 2ª classe
-- Aceitar a prova
+- Aceitar a missão
+- Acenda as três brasas
 - Acessório
 - Acessório vazio
 - Acessórios
 - Afinidade Elemental
+- Agora só há um de você
+- Ainda não.
 - Alma não encontrada.
 - Almas míticas não sobem mais.
 - Almas, histórias, portões e melhor horda
@@ -255,8 +261,10 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Arrasto de cristal
 - arremessa uma bomba que explode em área
 - As 3 almas precisam ser do mesmo nível.
-- As classes mudaram
+- As chamas se recusam: todas as piras apagaram.
 - As habilidades, com os pontos dos níveis que ganhar
+- As piras se apagaram. A vigília pode ser tentada de novo pelo portal.
+- As quatro piras ardem. Volte ao Calado.
 - ataca muito rápido
 - Aura de Chamas
 - Avança sem poder ser ferido, atordoa quem estiver no caminho e recebe 32% menos dano por 3 s.
@@ -333,6 +341,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Comanda do meio da batalha. A onda sagrada sai a cada dois golpes e o estandarte dobra a luta a seu favor.
 - Combustão
 - Cometa de brasa
+- Começar a Vigília
 - Configurações
 - Conjurador Sombrio
 - Consagra o chão por 6 s: cura você, fere quem entrar e reduz 25% do dano recebido lá dentro.
@@ -401,10 +410,12 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Elmo de Brasa Viva
 - Elmo de Couro
 - Elmo de Ferro
+- Em missão
 - Em uso
 - Encaixe vazio
 - Encerrar expedição
 - Encerre a expedição pausada antes de mudar de classe.
+- Enfrentar a sombra
 - Entrar no Castelo Carmesim
 - Entrar no Vale das Runas
 - Entre parênteses: diferença para o equipado
@@ -414,7 +425,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Escolha 3 almas guardadas.
 - Escolhe um nome e apaga. Corrente mais longa, críticos brutais e sentenças que não erram.
 - Escolher 3 iguais
-- Escolheu errado? A Mestra das Classes, no centro da praça, deixa você trocar de classe três vezes, de graça.
 - Espada de Cristal Fraturado
 - Espada de Ferro
 - Espada de Outono
@@ -428,7 +438,9 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Esqueleto Errante
 - Esta alma já está no nível máximo.
 - Esta ação só pode ser feita na cidade
-- Esta prova não é da sua classe.
+- Esta cópia é de antes do recomeço do jogo e não abre mais.
+- Esta missão não é da sua classe.
+- Esta pira já está acesa.
 - Estala dos dois lados e fura a fila inteira
 - Este arquivo não é uma cópia do Survivors Hell.
 - Este item não está à venda.
@@ -441,6 +453,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Estilhaço de sal
 - Estrelas órfãs
 - Expedição
+- Expedição comum
 - expedição já bancada
 - expedição não está ativa
 - Expedição pausada
@@ -450,6 +463,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Explosão de 600% do seu dano que apaga projéteis e empurra tudo.
 - Explosão em toda a tela
 - Fada Guardiã
+- Falar com o Calado
+- Falar com quem está no beco
 - Faltam moedas no banco.
 - Febre do Ouro
 - Fenda do Vazio
@@ -523,7 +538,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - lança uma onda que atravessa a fila e deixa lento
 - Lendária
 - Lendário
-- Leve à Mestra das Classes para renascer como Noviço, sem perder os atributos.
 - Liberated Pixel Cup, licença OGA-BY 3.0, recoloridos para este jogo
 - Limo Vivo
 - Linha de frente. Golpes fortes em arco, muita vida e defesa.
@@ -564,6 +578,9 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Mergulho de tempestade
 - Mestra das Classes
 - Minério de Ferro
+- Missão
+- Missão aceita. Procure o Calado no labirinto.
+- Missão cumprida. 
 - Mochila cheia.
 - Mochila cheia: libere um slot antes de adicionar
 - Mochila cheia: nada foi movido
@@ -606,12 +623,15 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Não é possível equipar.
 - Névoa Gélida
 - Névoa que envenena e deixa lento
+- O Arauto caiu e deixou uma brasa que não queima. De perto, ela sussurra um verso:
+- O Calado
+- O Calado, no labirinto, guarda os versos que você ouvir.
 - O cavalo empina e desce com tudo: fere e atordoa em volta por 1,3 s, cura 6% da vida e deixa você 3 s mais resistente.
 - O chefe está furioso!
 - O chefe venceu desta vez. Seu progresso permanente foi preservado.
 - O fim que pulsa
 - O golpe deixa o chão em chamas sob o alvo
-- O nível, do 1
+- O nível, do 1, como Noviço
 - O Paladino ganha um cavalo de guerra. Sem parar de andar, ele embala: corre mais, bate mais forte e atropela.
 - O portão continua aberto para uma segunda luta, que dá as armas.
 - O portão se fechou. Quando os dez chefes caírem duas vezes, todos se abrem de novo.
@@ -625,7 +645,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Onda rasteira
 - Operação recusada.
 - Orbe das Profundezas
-- Orbe de Renascimento
 - Orbes perseguidores
 - Os 5 slots de alma estão cheios.
 - Os dez chefes
@@ -663,12 +682,13 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Praia Afogada
 - Projéteis de longo alcance que queimam, congelam e eletrocutam. Pouca vida.
 - Projétil Extra
-- Prova aceita. Os três selos podem vir em qualquer ordem.
 - Prova de vitória contra um chefe. Vale um bom preço.
 - Punho do Colapso Estelar
 - Pântano Mortal
 - Q e X
 - Q, X e C
+- Quando você chegar à 3ª classe, a Mestra das Classes vai deixar trocar pelo outro caminho da sua linhagem.
+- Quando você chegar à 3ª classe, a Mestra das Classes vai deixar trocar por qualquer outra linhagem.
 - quantidade de XP inválida
 - Quantidade deve ser inteiro positivo
 - Quantidade insuficiente na mochila
@@ -706,7 +726,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Relíquia
 - Relíquias
 - Relógio de Areia
-- Renascer pede um Orbe de Renascimento.
+- Renasça antes
 - Ressonância
 - Restaurar cópia
 - Retalho de Couro
@@ -731,9 +751,6 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Sede Espectral
 - Seiva Antiga
 - Seiva Eterna
-- Selo da Batalha
-- Selo das Runas
-- Selo de Sangue
 - Sem pontos.
 - Sementes que perseguem o alvo, raízes que prendem e cura.
 - Senhor das asas de raio
@@ -758,6 +775,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Supernova anelar
 - surge atrás do alvo e golpeia duas vezes
 - Survivors Hell
+- Só se renasce uma vez.
 - Talismã
 - Tecelã de Almas
 - Tecla F
@@ -768,7 +786,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Tempo Congelado
 - Tentar abrir
 - Tente abrir: o jogo volta para a última cópia boa.
-- Termine antes a Prova de Ascensão.
+- Termine antes a missão do Limiar.
 - The Cinzel Project Authors, Rodrigo Fuenzalida, Nicolas Massi
 - Titã de Vidro Quebrado
 - Todos começam aqui. Usa espada, foice ou cajado, aprende o básico e, no nível 25, escolhe o próprio caminho.
@@ -789,6 +807,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Uma fada atira luz e cura você aos poucos
 - uma mordida só, com o triplo do dano
 - Uma vez por partida, volta da morte com a vida cheia
+- Uma vez só
 - Usar em
 - Vai e volta, cortando todos nos dois sentidos
 - Vale das Runas
@@ -804,10 +823,9 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Você agora é da 2ª classe
 - Você ainda não tem 3 almas do mesmo nível guardadas.
 - Você alcançou a 3ª classe
-- Você continua com a sua classe e o seu nível, e ainda pode evoluir nos níveis antigos que já tinha passado.
 - Você escolheu o seu caminho
 - Você foi marcado: corra!
-- Você já é um Noviço.
+- Você já renasceu
 - Você liberou novas classes
 - Você liberou uma nova classe
 - Você renasceu

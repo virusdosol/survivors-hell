@@ -153,7 +153,7 @@ export function toca(nome) {
 }
 
 const GOLPE = { arc: `lamina`, lash: `lamina`, sweep: `foice`, bolt: `disparo` },
-  EVENTO = { "boss-spawn": `chefe`, "boss-phase": `fase`, "boss-enrage": `fase`, "boss-down": `vitoria`, "wave-start": `horda`, "enemy-killed": `abate`, ferido: `ferido`, bonus: `bonus`, soul: `alma`, "av-negou": `erro`, "av-descobre": `descobre`, "av-agua": `mergulho`, "av-certo": `certo`, "av-nota0": `nota0`, "av-nota1": `nota1`, "av-nota2": `nota2`, "av-nota3": `nota3`, "av-nota4": `nota4`, "av-nota5": `nota5` };
+  EVENTO = { "boss-spawn": `chefe`, "boss-phase": `fase`, "boss-enrage": `fase`, "boss-down": `vitoria`, "wave-start": `horda`, "enemy-killed": `abate`, rito: `chefe`, "rito-pira": `certo`, "rito-erro": `erro`, ferido: `ferido`, bonus: `bonus`, soul: `alma`, "av-negou": `erro`, "av-descobre": `descobre`, "av-agua": `mergulho`, "av-certo": `certo`, "av-nota0": `nota0`, "av-nota1": `nota1`, "av-nota2": `nota2`, "av-nota3": `nota3`, "av-nota4": `nota4`, "av-nota5": `nota5` };
 export function criaOuvido() {
   let a = null;
   return {

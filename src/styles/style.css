@@ -639,8 +639,21 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
 .mc-selo small{display:block;font-size:11.5px;line-height:1.3;color:var(--fraco)}
 .mc-selo.tem small{color:var(--ok)}
 /* Renascimento: o que fica e o que recomeça, lado a lado */
-.panel-body .mc-livre{margin:0 0 8px;font-size:12.5px;text-align:center;color:var(--ouro)}
 .mc-renascer .mc-selo{margin:4px 0 12px}
+.mc-passos{display:flex;flex-direction:column;gap:5px;margin:8px 0 10px;padding:0;list-style:none}
+.mc-passos li{position:relative;padding:5px 8px 5px 26px;border:1px solid var(--ferro);background:var(--fundo);text-align:left}
+.mc-passos li::before{content:"";position:absolute;left:9px;top:11px;width:7px;height:7px;border:1px solid var(--fraco);transform:rotate(45deg)}
+.mc-passos strong{display:block;font-size:13px;color:var(--fraco)}
+.mc-passos small{display:block;font-size:11.5px;line-height:1.35;color:var(--fraco)}
+.mc-passos span{display:block;margin:3px 0 0;font-size:12.5px;line-height:1.4;color:var(--texto)}
+.mc-passos .agora{border-color:var(--ouro)}
+.mc-passos .agora strong{color:var(--osso)}
+.mc-passos .agora small{color:var(--texto)}
+.mc-passos .agora::before{border-color:var(--ouro);background:var(--ouro)}
+.mc-passos .feito strong,.mc-passos .feito small{color:var(--ok)}
+.mc-passos .feito::before{border-color:var(--ok);background:var(--ok)}
+.panel-body .fala{max-width:52ch;margin:0 auto 8px;font-size:15px;line-height:1.5;color:var(--osso)}
+.panel-body .verso{max-width:52ch;margin:0 auto 8px;padding:7px 10px;border-left:2px solid var(--ouro);background:var(--fundo);text-align:left;color:var(--texto)}
 .mc-renas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .mc-rena{padding:8px 10px;border:1px solid var(--ferro);background:var(--fundo)}
 .mc-rena strong{font-size:13px;color:var(--osso)}

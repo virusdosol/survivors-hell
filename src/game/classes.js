@@ -22,8 +22,6 @@ export const caminhoDe = (c) => (c in MAE ? [...(MAE[c] ? caminhoDe(MAE[c]) : []
   irmaDe = (c) => (MAE[c] ? (grauDe(c) === 2 ? filhasDe(MAE[c]) : filhasDe(irmaDe(MAE[c]))).find((x) => x !== c) : null);
 // Nível de personagem que cada grau pede: Noviço, 1ª, 2ª e 3ª classe. Do último em diante não há limite, e cada nível soma `ALEM`.
 export const NIVEL_GRAU = [1, 25, 50, 75],
-  // o que pediam antes do Noviço: quem já tinha passado deles continua com o direito (`p.veterano` = nível que tinha)
-  NIVEL_ANTIGO = [1, 1, 10, 30],
   ALEM = { damagePct: 1, maxHpPct: 1, defensePct: 0.5 },
   niveisAlem = (p) => Math.max(0, p.profileLevel - NIVEL_GRAU[3]),
   GRAUS = [`Classe base`, `1ª classe`, `2ª classe`, `3ª classe`];
@@ -190,25 +188,18 @@ export function arrumaHabil(p) {
   return h;
 }
 
-// ===== Prova de Ascensão =====
-// A missão da 3ª classe passa pelos três mundos. Cada caminho tem a sua: uma horda a vencer e um guardião em cada aventura.
-// `vale` = [tela, monstro, nome, lugar] e `castelo` = [sala, nome, lugar, corpo]; os lugares se alcançam sem ferramenta nenhuma.
-export const PROVAS = {
-  royal: { titulo: `A Prova da Sela`, fala: `Um cavalo de guerra não obedece a quem hesita. Mostre que você sustenta uma carga até o fim.`, horda: 21, vale: [`vale:2,2`, `brute`, `Aríete de Musgo`, `Campo das Pedras`], castelo: [`galeria`, `Ogro da Estrebaria`, `Galeria dos Retratos`] },
-  marshal: { titulo: `A Prova do Estandarte`, fala: `Quem carrega o estandarte carrega todos os outros. Volte com três selos e eu entrego o seu.`, horda: 21, vale: [`vale:1,2`, `soldier`, `Vigia Quebrado`, `Mata das Vozes`], castelo: [`salao`, `Ogro Carcereiro`, `Salão dos Candelabros`] },
-  executioner: { titulo: `A Prova do Silêncio`, fala: `O Algoz chega, cumpre e some. Há três nomes na lista. Risque todos.`, horda: 21, vale: [`vale:0,2`, `goblin`, `Salteador sem Rosto`, `Bosque Fechado`], castelo: [`galeria`, `Fera Silenciosa`, `Galeria dos Retratos`, `lobisomem`] },
-  deathlord: { titulo: `A Prova do Trono Vazio`, fala: `Os mortos só seguem quem já lhes tomou alguma coisa. Tome três.`, horda: 21, vale: [`vale:0,3`, `skeleton`, `Coveiro Oco`, `Cemitério Velho`], castelo: [`salao`, `Ogro Coveiro`, `Salão dos Candelabros`] },
-  archdruid: { titulo: `A Prova da Semente`, fala: `Uma semente só vira floresta depois do fogo. Atravesse três e volte.`, horda: 21, vale: [`vale:1,1`, `mushroom`, `Raiz Doente`, `Clareira dos Cogumelos`], castelo: [`atrio`, `Fera dos Vitrais`, `Átrio Partido`, `lobisomem`] },
-  archmage: { titulo: `A Prova dos Elementos`, fala: `Fogo, gelo e trovão já o conhecem. Falta saberem quem manda.`, horda: 21, vale: [`vale:2,1`, `flyingeye`, `Olho do Temporal`, `Planalto Partido`], castelo: [`galeria`, `Ogro Enfeitiçado`, `Galeria dos Retratos`] },
-};
-// Andamento da prova: { classe, horda, vale, castelo }, os três últimos 0 ou 1.
-export const selosDaProva = (v) => (v ? [`horda`, `vale`, `castelo`].filter((k) => v[k]).length : 0);
-// Que classes o personagem pode receber agora, e o que falta para cada uma.
+// ===== Evolução =====
+// Que classes o personagem pode receber agora, e o que falta para cada uma: `nivel`, `renascer` ou `prova` (a missão de limiar.js).
+// Quem renasceu só volta pelo caminho que já tinha (`p.linha`), e a 3ª classe só existe para quem renasceu.
+export const podeRenascer = (p) => !p.renascido && grauDe(p.classId) === 2 && p.profileLevel >= NIVEL_GRAU[3];
 export function opcoes(p) {
-  let g = grauDe(p.classId);
-  return filhasDe(p.classId).map((id) => ({
-    id,
-    nivel: NIVEL_GRAU[g + 1],
-    falta: p.profileLevel < NIVEL_GRAU[g + 1] && !((p.veterano ?? 0) >= NIVEL_ANTIGO[g + 1]) ? `nivel` : g === 2 && !(p.prova?.classe === id && selosDaProva(p.prova) === 3) ? `prova` : null,
-  }));
+  let g = grauDe(p.classId),
+    via = p.renascido && p.linha ? caminhoDe(p.linha) : null;
+  return filhasDe(p.classId)
+    .filter((id) => !via || g >= 2 || via.includes(id))
+    .map((id) => ({
+      id,
+      nivel: NIVEL_GRAU[g + 1],
+      falta: g === 2 && !p.renascido ? `renascer` : g === 2 && !(p.prova?.classe === id && p.prova.sombra) ? `prova` : p.profileLevel < NIVEL_GRAU[g + 1] ? `nivel` : null,
+    }));
 }

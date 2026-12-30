@@ -49,6 +49,8 @@ const CHEFES = {
   sapa: { id: `sapa`, n: 25, nome: `Rainha do Charco`, skin: `sapo`, raio: 44, servo: `sapo`, hp: 1350, dano: 13, vel: 1.1, golpes: { lingua: 3, salto: 4, enchente: 2, invoca: [1, 1], leque: 2, chuva: [2, 1] }, da: `dom:escama`, moedas: 460, fala: `A água da sala respira. Depois, engole.` },
   naiade: { id: `naiade`, n: 26, nome: `Náiade Afogada`, skin: `espectro`, raio: 38, tinta: 0x8af0e8, voa: 1, servo: `girino`, hp: 1250, dano: 12.5, vel: 1.4, golpes: { bolhas: 3, correnteza: 3, mergulho: 3, nova: [2, 1], invoca: [1, 1] }, da: `parte:coracao`, moedas: 560, fala: `"Fique. Aqui embaixo ninguém envelhece."` },
   duplo: { id: `duplo`, n: 27, nome: `O Seu Reflexo`, skin: `conde`, raio: 40, tinta: 0x7a68c8, servo: `sentinela`, hp: 1550, dano: 14, vel: 1.7, golpes: { estocadas: 4, espelhado: 3, leque: 2, salto: [2, 1], foices: [2, 1] }, da: `passiva:trevo`, moedas: 700, fala: [`O espelho está vazio.`, `Quem estava nele está atrás de você.`] },
+  // missão da 3ª classe: guarda a Brasa de Sangue
+  viuva: { id: `viuva`, n: 28, nome: `Viúva de Pedra`, skin: `chefe2`, raio: 40, tinta: 0xc8c4d0, servo: `encapuzado`, hp: 1750, dano: 11, vel: 1.15, duro: 1, golpes: { olhar: 4, lapides: 3, foices: 2, leque: 2, invoca: [1, 1], colunas: [2, 1] }, da: `drop:5`, moedas: 1200, fala: [`Uma noiva de pedra, de costas, com cal até os ombros.`, `"Não olhe", diz a voz de um dos convidados. "Quando ela avisar, vire o rosto."`] },
 };
 const MOV = {
   investida: { rot: `Investida`, tele: 0.6, act: 0.75, rec: 0.9 },
@@ -227,6 +229,7 @@ export function criaCastelo(G, base) {
         if (d.k === `falsa`) ((o.flag = `fim:${d.id}`), (o.h ??= 4));
         if (d.k === `dom` && f[`tem:${d.dom}`]) continue;
         if (d.k === `coisa` && f[`coisa:${d.coisa}`]) continue;
+        if (d.k === `passa` && d.depois && !f[d.depois]) continue;
         d.k === `lustre` && (o.y -= d.alto * TILE);
         d.k === `anjo` && (o.olhando = f[`vira:${d.id}`] ? -d.ini : d.ini);
         d.k === `lume` && (o.aceso = !!f[`alav:${d.grupo}`]);
@@ -259,14 +262,9 @@ export function criaCastelo(G, base) {
       if (c && !this.flag(`chefe-caiu:${c.chefe}`)) return void (this.esperaChefe = c);
       this.esperaChefe = null;
       if (c) return void (this.flag(`premio:${c.chefe}`) || this.poePremio(CHEFES[c.chefe === `conde` ? `fera` : c.chefe], t.W / 2));
-      if (this.prova?.[0] === t.id) {
-        // no lugar do monstro que anda mais perto do meio da sala: chão que se alcança
-        let d = t.mons.filter((d) => !BICHOS_CASTELO[d.tipo].voa).sort((a, b) => Math.abs((a.c + 0.5) * TILE - t.W / 2) - Math.abs((b.c + 0.5) * TILE - t.W / 2))[0],
-          q = this.poeGuardiao(this.prova[1], `soldier`, d ? (d.c + 0.5) * TILE : t.W / 2, d ? (d.l + 1) * TILE - 0.01 : this.chaoEm(t.W / 2, TILE * 2) - 0.01, { skin: this.prova[3] ?? `ogro` });
-        q && this.preparaCorpo(q, this.prova[3] ? null : `ogro`);
-      }
       let m = this.mortos[t.id];
-      if (m !== undefined && this.s.tempo - m < 60) return;
+      // quem precisa vencer a sala para a grade subir encontra todos de volta
+      if (m !== undefined && this.s.tempo - m < 60 && !(t.limpa && !this.flag(`alav:${t.limpa}`))) return;
       for (let d of t.mons) this.poeBicho(d.tipo, (d.c + 0.5) * TILE, (d.l + 1) * TILE - (BICHOS_CASTELO[d.tipo].voa ? 14 : 0.01), d.forte);
     }
     poeBicho(nome, x, y, forte = !1, extra = {}) {
@@ -367,6 +365,8 @@ export function criaCastelo(G, base) {
       return o;
     }
     updatePlayer(e, t) {
+      this.pedra = Math.max(0, (this.pedra ?? 0) - e);
+      if (this.pedra > 0) ((this.quer = 0), (this.querHab = null), (t = { ...t, moveX: 0, moveY: 0, pula: !1, pulou: !1, dash: !1 }));
       let p = this.player,
         c = this.corpo,
         n = Math.max(1, Math.ceil(e / 0.017)),
@@ -922,6 +922,10 @@ export function criaCastelo(G, base) {
         c = this.corpo;
       this.tickCorpos(e);
       this.tickClasse(e);
+      let limpa = this.sala.limpa;
+      limpa && this.aliveEnemies <= 0 && this.tempoSala > 0.6 && !this.flag(`alav:${limpa}`) && this.abreGrade(limpa, `A sala ficou em silêncio\nA grade subiu`);
+      // a Viúva já tinha caído quando a missão chegou: a brasa ainda está lá
+      this.sala.id === `viuva` && this.flag(`premio:viuva`) && this.tempoSala > 0.8 && !this.fala && this.daBrasa(`Altar da Viúva`);
       if (this.cheia > 0 && (this.cheia -= e) <= 0) ((this.cheia = 0), this.refazGrade(), this.push({ type: `av-agua` }));
       if (this.corrente && (this.corrente.t -= e) <= 0) this.corrente = null;
       for (let o of [...this.coisas]) {
@@ -970,6 +974,7 @@ export function criaCastelo(G, base) {
         case `saida`: return `Voltar à cidade`;
         case `porta`: return this.abrePorta(o) ? `Destrancar` : `Trancada`;
         case `grade`: return `Examinar`;
+        case `passa`: return !o.limiar ? `Voltar ao salão` : this.murada ? `Examinar` : `Entrar`;
         case `trono`: return this.flag(`fim`) ? `Sentar` : null;
         default: return null;
       }
@@ -1013,6 +1018,12 @@ export function criaCastelo(G, base) {
         case `grade`:
           this.diz(`Grade de ferro`, o.pede);
           break;
+        case `passa`: {
+          if (o.limiar && this.murada) return this.diz(`Porta tapada`, `Tijolo novo numa parede velha. Alguém não queria que se entrasse. Ou que se saísse.`);
+          let q = SALAS[o.para].objs.find((x) => x.k === `passa`);
+          this.vai = { para: o.para, x: (q.c + 0.5) * TILE, y: (q.l + 1) * TILE };
+          break;
+        }
         case `trono`:
           this.push({ type: `av-lista`, qual: `ciclo` });
           break;
@@ -1034,6 +1045,15 @@ export function criaCastelo(G, base) {
           this.push({ type: `av-lista`, qual: `espelho` });
       }
     }
+    // A porta tapada do salão só abre na missão da 3ª classe, e continua aberta depois dela.
+    get murada() {
+      return !this.limiar?.aberto && !this.flag(`premio:viuva`);
+    }
+    // Vira pedra: por `t` segundos o herói não anda, não pula e não bate.
+    petrifica(t) {
+      ((this.pedra = t), (this.corpo.desliza = 0), this.addEffect({ kind: `burst`, x: this.player.x, y: this.player.y - 24, radius: 60, life: 0.4, color: 0xb8bccc }));
+      this.push({ type: `notice`, text: `Você virou pedra` });
+    }
     abrePorta(o) {
       return o.partes ? NPARTE.every((k) => this.flag(`parte:${k}`)) : this.flag(`chefe:castelo`);
     }
@@ -1052,6 +1072,7 @@ export function criaCastelo(G, base) {
       return [
         { nome: f(`fim`) ? `O Conde caiu` : `Parar o Conde`, txt: this.objetivo(), feita: f(`fim`), fim: `O relógio parou`, principal: !0, ico: [`glyph`, 8] },
         { nome: `O corpo do Conde`, txt: NPARTE.filter((k) => !f(`parte:${k}`)).map((k) => `${PARTES[k].nome}: com ${PARTES[k].de}`).join(` · `), feita: n === NPARTE.length || f(`porta:partes`), fim: `As cinco partes abriram o trono`, n, de: NPARTE.length, principal: !0, ico: [`glyph`, 9] },
+        ...this.livroLimiar(this.s.visto.emparedada ? `Atravesse a Ala Emparedada e vença a Viúva de Pedra` : `Entre pela porta tapada do Salão dos Candelabros e vença a Viúva de Pedra`),
         ...Object.entries(RECADOS)
           .filter(([k]) => f(`dado:${k}`) || Object.values(SALAS).some((s) => this.s.visto[s.id] && s.objs.some((o) => o.npc === k)))
           .map(([k, r]) => ({ nome: r.nome, txt: r.quer(f, r.n?.(this.s) ?? 0) ? `Volte e fale com ${FALAS[k].nome}` : r.txt, premio: r.premio, feita: f(`dado:${k}`), n: Math.min(r.de ?? 0, r.n?.(this.s) ?? 0), de: r.de })),
@@ -1061,6 +1082,11 @@ export function criaCastelo(G, base) {
       this.marca(`alav:${flag}`);
       this.coisas = this.coisas.filter((q) => q.k !== `grade` || q.flag !== flag);
       (this.refazGrade(), this.push({ type: `notice`, text: texto }), this.push({ type: `av-certo` }), this.push({ type: `shake`, power: 0.005 }), this.guarda());
+    }
+    // A saída atrás do altar aparece quando a Viúva cai.
+    montaPassa() {
+      let d = this.sala.objs.find((o) => o.k === `passa`);
+      d && !this.coisas.some((o) => o.k === `passa`) && this.coisas.push({ ...d, x: (d.c + 0.5) * TILE, y: (d.l + 1) * TILE, alto: 30 });
     }
     // Lampiões que só abrem na ordem certa. Errou, apagam todos e o castelo responde.
     acendeLume(o) {
@@ -1118,6 +1144,7 @@ export function criaCastelo(G, base) {
     depoisDoChefe(d) {
       let f = this.fala,
         fim = f?.fim;
+      if (d.id === `viuva`) (this.montaPassa(), f && (f.fim = () => (fim?.(), this.daBrasa(d.nome))));
       if (d.id === `morcego`) f && (f.fim = () => (fim?.(), this.marca(`chefe:castelo`), this.diz(`Morcego Ancião`, `Dentro da garganta dele, uma chave ainda quente.`, { achado: `Chave de Sangue`, ico: [`av`, `chavechefe`] }), this.guarda()));
       if (d.id === `fera`)
         f &&
@@ -1211,8 +1238,7 @@ export function criaCastelo(G, base) {
     icoFerramenta: (k) => (!k ? [`glyph`, 14] : ARMAS[k].ico[0] === `icones` ? [`av`, `reliquia0`] : ARMAS[k].ico),
     dicaFerramenta: (s) => (s.s.ferramenta ? `${ARMAS[s.s.ferramenta].nome}: ${ARMAS[s.s.ferramenta].txt} Gasta ${ARMAS[s.s.ferramenta].custo} de ${s.s.cargas} cargas. T troca de arma.` : `Arma secundária: ainda não achada`),
     qtdFerramenta: (s) => (s.s.ferramenta ? Math.floor(s.s.cargas / ARMAS[s.s.ferramenta].custo) : null),
-    selo: { nome: `Selo de Sangue`, ico: [`glyph`, 8] },
-    legenda: [[`#ffb52e`, `Objetivo`], [`#7fe8ff`, `Santa`], [`#e07aff`, `Prova`], [`#ff5a5a`, `Chefe`], [`#ffd86a`, `Baú`]],
+    legenda: [[`#ffb52e`, `Objetivo`], [`#7fe8ff`, `Santa`], [`#e07aff`, `Brasa`], [`#ff5a5a`, `Chefe`], [`#ffd86a`, `Baú`]],
     ajuda: `A e D andam · Espaço pula · S + Espaço desce · Shift desliza · J ou clique ataca (W mira para cima, S no ar golpeia para baixo) · Q, R e X habilidades · K arma secundária · T troca · C frasco · M mapa · P habilidades`,
     ajudaToque: `Arraste o direcional para andar e mirar. Pular segurado vai mais alto; para baixo e Pular desce da plataforma.`,
     bolsa: (s) => [
@@ -1249,7 +1275,7 @@ export function criaCastelo(G, base) {
         let b = s.objs.find((o) => o.k === `chefe`);
         b && ((g.fillStyle = sim.s.flags[`chefe-caiu:${b.chefe}`] ? `#8fe08a` : `#ff5a5a`), g.fillRect(x, y, px, px));
       }
-      let q = SALAS[sim.prova?.[0]];
+      let q = sim.limiar?.aberto && SALAS[sim.s.visto.emparedada ? `viuva` : `salao`];
       if (q) ((g.fillStyle = `#e07aff`), g.fillRect(q.x * w + px + (q.w * w - px) / 2 - px, q.y * h + px + (q.h * h - px) / 2 - px, px * 2, px * 2));
       let alvo = SALAS[sim.alvoMapa()];
       if (alvo) {
@@ -1476,6 +1502,9 @@ export function criaCastelo(G, base) {
       G.heroUpdate(r, 0, 0, andou || !c.chao, e.attackId, this.time.now);
       r.heroX = e.x;
       let n = c.desliza > 0 && this.sim.flag(`tem:nevoa`) ? 0.4 : e.invuln > 0 && c.desliza <= 0 && Math.floor(this.time.now / 70) % 2 === 0 ? 0.7 : 1;
+      // olhado pela Viúva: vira estátua, com o quadro parado
+      if (this.sim.pedra > 0) (r.setTint(0x8c90a0), (this.empedrou = !0));
+      else if (this.empedrou) (r.clearTint(), (this.empedrou = !1));
       r.setVisible(!0).setDepth(2e4).setPosition(e.x, e.y).setScale(G.HERO.scale).setAlpha(this.sim.buffs.cloak > 0 ? 0.35 : n);
       this.sim.buffs.guard > 0 && this.disco(e.x, e.y - 24, 60, 64, 0xf2c46d, 0.7, 3);
     }
@@ -1607,6 +1636,14 @@ export function criaCastelo(G, base) {
           case `coisa`: {
             let v = Math.sin(now / 300) * 4;
             (this.disco(x, y - 18 + v, 60, 60, 0xffe9a0, 0.25), this.ob(G.icone(`misc`, 2), x, y - 6 + v, F, { folha: `icones`, esc: 1 }));
+            break;
+          }
+          case `passa`: {
+            // tapada, só um arco cheio de tijolo; aberta, o escuro lá dentro respira
+            let fechada = o.limiar && sim.murada;
+            fechada || this.disco(x, y - 46, 130, 150, 0xe07aff, 0.12 + 0.05 * Math.sin(now / 280));
+            this.mov(`arco`, x, y + 2, F, { esc: 2.1, cor: fechada ? 0x5a5464 : 0xd8c0f0 });
+            if (fechada) for (let i = 0; i < 3; i++) for (let j = -1; j < 1; j++) this.ob(this.alaDe(s) * 24 + 4 + ((i + j) & 1), x + (j + 0.5) * 26, y - i * 26, F + 1, { folha: `av-gotico`, esc: 1.6, cor: 0xa8a0a8 });
             break;
           }
           case `espelho`:

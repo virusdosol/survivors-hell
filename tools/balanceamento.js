@@ -5,13 +5,14 @@
 // As classes sobem com o nível (Noviço até o 24, 1ª no 25, 2ª no 50, 3ª no 75); RAMO=1 segue o segundo caminho e CLASSES=royal,druid mede classes avulsas.
 // CHEFE=1 troca as peças da loja pelo conjunto do chefe anterior ao portal medido.
 // PERFIS=0:0,10:2 mede só as hordas desses perfis (nível:equipamento).
+// SO_RITO=1 mede as duas lutas próprias da missão da 3ª classe (Vigília e Limiar), nos níveis 50, 62 e 75. O robô acerta a ordem das piras.
 // O robô não absorve fantasmas; use EAT=1 para ele segurar R com o Ceifador.
 const fs=require('fs'),vm=require('vm'),path=require('path');
 let s=fs.readFileSync(path.join(__dirname,'../src/game/game.js'),'utf8');
 // a arte do Castelo é um módulo à parte: a simulação só precisa dos nomes. Classes, habilidades e save entram inteiros.
-const poeModulos=(t)=>t.replace(/^import (\{[^}]*\}) from "\.\/(habilidades|classes|perfil|ascensao)\.js";$/mg,(_,n,m)=>`const ${n}=(()=>{${poeModulos(fs.readFileSync(path.join(__dirname,`../src/game/${m}.js`),'utf8')).replace(/^export /mg,'')}\nreturn ${n}})();`);
+const poeModulos=(t)=>t.replace(/^import (\{[^}]*\}) from "\.\/(habilidades|classes|perfil|ascensao|limiar)\.js";$/mg,(_,n,m)=>`const ${n}=(()=>{${poeModulos(fs.readFileSync(path.join(__dirname,`../src/game/${m}.js`),'utf8')).replace(/^export /mg,'')}\nreturn ${n}})();`);
 s=poeModulos(s);
-s=s.slice(0,s.indexOf('var dh = class extends')).replace(/^\s*import \{([^}]*)\} from .*$/mg,(_,n)=>n.split(',').map(x=>`var ${x.trim()}={};`).join('')).replace(/^\s*import .*$/mg,'')+';globalThis.X={dm,ef,nr,ea,rr,somaPassivas,distribui,caminhoDe,raizDe,armaDe,grauDe,filhasDe,NIVEL_GRAU,habsEquipadas,niveisHab,HABS,up,ii,HORDE,cp,BOSS_MOVES,itemPrice,tm,PODERES,novaAlma,shopGen,sellValue,icUrl:0,iconCell,maskOk,modsDoEquipamento,donsDoEquipamento,get mask(){return ARENA_MASK}};process.env.SEM_BORDA||(ARENA_MASK=arenaMask(process.argv[3]==="portal"));';
+s=s.slice(0,s.indexOf('var dh = class extends')).replace(/^\s*import \{([^}]*)\} from .*$/mg,(_,n)=>n.split(',').map(x=>`var ${x.trim()}={};`).join('')).replace(/^\s*import .*$/mg,'')+';globalThis.X={dm,ef,nr,ea,rr,somaPassivas,distribui,caminhoDe,raizDe,armaDe,grauDe,filhasDe,NIVEL_GRAU,habsEquipadas,niveisHab,HABS,up,ii,HORDE,cp,BOSS_MOVES,itemPrice,tm,PODERES,novaAlma,defRito,shopGen,sellValue,icUrl:0,iconCell,maskOk,modsDoEquipamento,donsDoEquipamento,get mask(){return ARENA_MASK}};process.env.SEM_BORDA||(ARENA_MASK=arenaMask(process.argv[3]==="portal"));';
 // remove o carregador de módulos do topo
 s=s.replace(/\(function \(\) \{\n  let e = document\.createElement\(`link`\)[\s\S]*?\n\}\)\(\);\n/,'');
 const stub=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k==='prototype'?{}:stub,apply:()=>stub,construct:()=>({})});
@@ -66,6 +67,12 @@ function play(cfg,{maxT=600,maxWave=99,skill=+(process.env.SK||.6),trace}={}){
       for(const f of sim.feixes){const a=Math.atan2(p.y-f.src.y,p.x-f.src.x);let q=a-f.ang;q=Math.atan2(Math.sin(q),Math.cos(q));if(Math.abs(q)<.8){const s=Math.sign(f.giro);vx+=-Math.sin(a)*s*3;vy+=Math.cos(a)*s*3;if(Math.abs(q)<.2&&R()<.6*skill)inp.dash=true}}
       for(const b of sim.bonusChao){const d=Math.hypot(b.x-p.x,b.y-p.y);if(d<260){vx+=(b.x-p.x)/d*.8;vy+=(b.y-p.y)/d*.8}}
       const totem=sim.enemies.find(m=>m.active&&(m.totem||m.fixo));if(totem){const d=Math.hypot(totem.x-p.x,totem.y-p.y)||1;if(d>want){vx+=(totem.x-p.x)/d*1.6;vy+=(totem.y-p.y)/d*1.6}}
+      const rt=sim.rito;if(rt){
+        const alvo=rt.fase==='acende'?rt.piras[rt.seq[rt.feito]]:rt.fase==='chefe'?rt.piras.filter(q=>!q.acesa).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]:null;
+        if(alvo){const d=Math.hypot(alvo.x-p.x,alvo.y-p.y)||1;if(alvo.presa){vx+=p.x>alvo.x?4:-4}else if(d>40){vx+=(alvo.x-p.x)/d*3;vy+=(alvo.y-p.y)/d*3}else{vx*=.15;vy*=.15}}
+        // não passa por dentro das outras piras durante a ordem
+        if(rt.fase==='acende')for(const q of rt.piras)if(q!==alvo){const d=Math.hypot(q.x-p.x,q.y-p.y)||1;if(d<85){vx-=(q.x-p.x)/d*5;vy-=(q.y-p.y)/d*5}}
+      }
       const z=boss?.asc;if(z){
         if(z.olho){const o=z.olho,d=Math.hypot(o.x-p.x,o.y-p.y)||1;if(d>o.r-45){vx+=(o.x-p.x)/d*6;vy+=(o.y-p.y)/d*6}}
         for(const q of z.pocos){const dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy)||1;if(d<170){vx+=dx/d*3.5;vy+=dy/d*3.5}}
@@ -92,6 +99,8 @@ if(process.argv[2]==='--tarefa'){
   const [tipo,c,L,g,n]=[process.argv[3],process.argv[4],...process.argv.slice(5).map(Number)],b=build(c,L,g,{asc:tipo==='asc'&&n>1?n-1:0,chefe:tipo==='asc'?10:process.env.CHEFE&&(n>1?n-1:tipo==='horda'&&g>=10?10:0)}),r=[],T0=Date.now();
   if(tipo==='horda'){for(let i=0;i<+(process.env.N||5)&&Date.now()-T0<1e3*(process.env.SEG||12);i++)r.push(play({...b,seed:i*77+3,startWave:+(process.env.INICIO||1),souls:g>=10?ALMAS(10):[]},{maxT:+(process.env.MAXT||3000),maxWave:+(process.env.MAXH||60)}));
     console.log(`horda     nível ${L} equip ${g} ${b.classId.padEnd(13)} chega à ${md(r.map(x=>x.wave))} [${r.map(x=>x.wave+(x.reason==='limite'?'+':''))}] ouro ${md(r.map(x=>x.coins))} menus ${md(r.map(x=>x.menus))} itens ${md(r.map(x=>x.itens))} abates ${md(r.map(x=>x.kills))} xp ${md(r.map(x=>x.xp))} ${md(r.map(x=>x.t|0))}s chefes ${r[0].boss.join('/')}s · golpe do chefe tira ${r[0].golpes.join('/')}% da vida`);}
+  else if(tipo.startsWith('rito-')){for(let i=0;i<(+process.env.NP||12);i++)r.push(play({...b,seed:i*91+5,boss:X.defRito(tipo.slice(5)),souls:ALMAS(4)},{maxT:600}));const w=r.filter(x=>x.reason==='boss-victory');
+    console.log(`${tipo.slice(5).padEnd(8)} nível ${L} equip ${g} ${b.classId.padEnd(13)} vence ${w.length}/${r.length} em ${w.length?md(w.map(x=>x.t|0)):'-'}s; chefe ${w.length?md(w.map(x=>x.boss[0]|0)):'-'}s, tira ${r.find(x=>x.golpes.length)?.golpes[0]}% da vida; derrotas em ${r.filter(x=>x.reason!=='boss-victory').map(x=>`${x.reason==='limite'?'tempo ':''}${x.sim.rito.fase}${x.sim.rito.n}:${x.t|0}s${x.sim.boss?` ${Math.round(100*x.sim.boss.hp/x.sim.boss.maxHp)}%`:''}`).join(' ')}`);}
   else{for(let i=0;i<(+process.env.NP||12);i++)r.push(play({...b,seed:i*91+5,boss:tipo==='asc'?{...X.ii[n-1],asc:!0}:X.ii[n-1],souls:ALMAS(n)},{maxT:500}));const w=r.filter(x=>x.reason==='boss-victory');
     console.log(`${tipo==='asc'?'terceira':'portal'} ${String(n).padStart(2)} nível ${L} equip ${g} ${b.classId.padEnd(13)} vence ${w.length}/${r.length} em ${w.length?md(w.map(x=>x.t|0)):'-'}s; golpe tira ${r[0].golpes[0]}% da vida; nas derrotas o chefe fica com ${r.filter(x=>x.reason!=='boss-victory').map(x=>x.sim.portalBoss?Math.round(100*(x.sim.boss?.hp??0)/(x.sim.boss?.maxHp??1))+'%':'').join(' ')}`);}
 }else{
@@ -99,5 +108,6 @@ if(process.argv[2]==='--tarefa'){
   if(!process.env.SO_HORDA)for(const[n,L,g]of[[1,38,5],[5,78,8],[10,105,10],...(process.env.CHEFE?[[2,48,6],[3,57,7],[7,88,9]]:[])])for(const c of CL)fila.push(['portal',c,L,g,n]);
   // SO_ASC=1,5,10 mede só a terceira luta desses portões, com as peças que o jogador teria
   if(process.env.SO_ASC){fila.length=0;for(const n of process.env.SO_ASC.split(',').map(Number))for(const c of CL)fila.push(['asc',c,108+3*n,10,n])}
+  if(process.env.SO_RITO){fila.length=0;for(const t of ['vigilia','sombra'])for(const[L,g]of[[50,6],[62,7],[75,8]])for(const c of CL)fila.push(['rito-'+t,c,L,g,1])}
   const prox=()=>{const t=fila.shift();t&&fork(__filename,['--tarefa',...t.map(String)]).on('exit',prox)};for(let i=0;i<4;i++)prox();
 }
