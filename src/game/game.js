@@ -3,10 +3,11 @@ import { criaVale } from "./vale.js";
 import { criaCastelo } from "./castelo.js";
 import { ICO_ACAO } from "./icones-acao.js";
 import { toca, preparaSom, volumeSom, poeVolume, criaOuvido, criaPassos } from "./som.js";
-import { perfilNovo, lePerfil, retratoValido, ALMAS_GUARDADAS } from "./perfil.js";
+import { perfilNovo, lePerfil, retratoValido, ALMAS_GUARDADAS, MOCHILA } from "./perfil.js";
+import { CONTA_ESPACOS, leConta, gravaConta, contaHistoria, apagaConta } from "./conta.js";
 import { ASC_HP, ASC_DANO, ASC_ALVO, iniciaAsc, tickAsc, defesaAsc, seguraQueda, drawAsc } from "./ascensao.js";
 import { HABS_NOVAS, tickHabs, seguraGolpe, caiu } from "./habilidades.js";
-import { BASE, MAE, CLASSES, INICIAIS, ARVORE, PASSIVAS, GRAUS, NIVEL_GRAU, caminhoDe, raizDe, grauDe, filhasDe, irmaDe, potencia, recarga, habsDoCaminho, maxHab, nivelHab, pontosGastos, pontosLivres, historiaFeita, travaHab, somaPassivas, distribui, arrumaHabil, opcoes, podeRenascer } from "./classes.js";
+import { BASE, MAE, CLASSES, INICIAIS, ARVORE, PASSIVAS, GRAUS, NIVEL_GRAU, caminhoDe, raizDe, grauDe, filhasDe, CHAVE_CLASSE, LIBERA, classeAberta, potencia, recarga, habsDoCaminho, maxHab, nivelHab, pontosGastos, pontosLivres, historiaFeita, travaHab, somaPassivas, distribui, arrumaHabil, opcoes, podeRenascer } from "./classes.js";
 import { PROVAS, BRASAS, PIRAS, ordemPiras, provaNova, brasasDe, etapaDa, abertaEm, provaFeita, passosDaProva, resumoDa, falaDoCalado, defRito, versos, iniciaRito, tickRito, defesaRito, drawRito } from "./limiar.js";
 import { VILA_ARTE } from "./vila-arte.js";
 import { BICHOS, GENTE } from "./castelo-bichos.js";
@@ -276,7 +277,7 @@ const RECOMECOU = (() => {
         l.removeItem(k);
         havia = !0;
       }
-    if (primeira) (l.removeItem(`survivors:slot`), l.setItem(`survivors:epoca`, EPOCA));
+    if (primeira) (apagaConta(), l.removeItem(`survivors:slot`), l.setItem(`survivors:epoca`, EPOCA));
   } catch {}
   return havia;
 })();
@@ -288,6 +289,14 @@ function slotAtual() {
 function leSlot(n) {
   let q = lePerfil(g()?.getItem(chaveSlot(n)) ?? ``, tr);
   return q.ok && q.value.gender ? q.value : null;
+}
+// Histórias terminadas em qualquer jogo salvo abrem classes para a conta. No jogo em uso, quem avisa e registra é a tela de fim de história.
+function juntaHistorias() {
+  let atual = slotAtual();
+  for (let n = 1; n <= SLOTS; n++) {
+    let q = leSlot(n);
+    if (q) for (let k of [`vale`, `castelo`]) historiaFeita(q, k) && (n !== atual || (q.festas ?? []).includes(k)) && contaHistoria(k);
+  }
 }
 // Há algo no slot, mas não dá para ler.
 const slotEstragado = (n) => {
@@ -2890,7 +2899,7 @@ var ca = [
       );
     }
     // ===== Mestra das Classes =====
-    // A linhagem inteira de um lado, a classe escolhida do outro. É aqui que se vira 2ª e 3ª classe e que se troca de caminho.
+    // A linhagem inteira de um lado, a classe escolhida do outro. É aqui que se sobe de classe, sempre para a frente: não há troca.
     showMestra(e) {
       let t = this.open(`Mestra das Classes`, { wide: !0, onClose: e }),
         p = this.s.getProfile(),
@@ -2907,11 +2916,10 @@ var ca = [
           prox = opcoes(p);
           let g = p.gender[0],
             via = caminhoDe(p.classId),
-            troca = trocasLivres(p),
             carta = (id) => {
               let o = prox.find((x) => x.id === id),
-                estado = id === p.classId ? `Você` : via.includes(id) ? `Já trilhada` : o ? (o.falta === `nivel` ? `Nível ${o.nivel}` : o.falta === `renascer` ? `Renasça antes` : o.falta === `prova` ? (p.prova ? `Em missão` : `Missão`) : `Disponível`) : troca.includes(id) ? `Pode trocar` : `Nível ${NIVEL_GRAU[grauDe(id)]}`,
-                aberta = via.includes(id) || troca.includes(id) || (o && (!o.falta || o.falta === `prova`));
+                estado = id === p.classId ? `Você` : via.includes(id) ? `Já trilhada` : o ? (o.falta === `nivel` ? `Nível ${o.nivel}` : o.falta === `renascer` ? `Renasça antes` : o.falta === `prova` ? (p.prova ? `Em missão` : `Missão`) : o.falta === `conta` ? `Trancada` : `Disponível`) : !classeAberta(p, id) ? `Trancada` : p.classId !== BASE && !caminhoDe(id).includes(p.classId) ? `Outro caminho` : `Nível ${NIVEL_GRAU[grauDe(id)]}`,
+                aberta = via.includes(id) || (o && (!o.falta || o.falta === `prova`));
               return Z(
                 `button`,
                 { class: `mc-carta${id === sel ? ` sel` : ``}${id === p.classId ? ` atual` : ``}${via.includes(id) ? ` via` : ``}${aberta ? `` : ` longe`}${o && !o.falta ? ` pronta` : ``}`, type: `button`, onclick: () => ((sel = id), render()) },
@@ -2921,7 +2929,7 @@ var ca = [
               );
             },
             ramos = filhasDe(raiz),
-            abas = Z(`div`, { class: `ha-abas` }, ...INICIAIS.map((c) => Z(`button`, { class: raiz === c ? `on` : ``, type: `button`, onclick: () => ((raiz = c), (sel = via.includes(c) ? p.classId : c), render()) }, Z(`small`, {}, `Linhagem`), nr[c].name)), Z(`button`, { class: raiz === BASE ? `on` : ``, type: `button`, onclick: () => ((raiz = sel = BASE), render()) }, Z(`small`, {}, nr[BASE].name), `Renascer`));
+            abas = Z(`div`, { class: `ha-abas` }, ...INICIAIS.map((c) => Z(`button`, { class: raiz === c ? `on` : ``, type: `button`, onclick: () => ((raiz = c), (sel = via.includes(c) ? p.classId : c), render()) }, Z(`small`, {}, classeAberta(p, c) ? `Linhagem` : `Trancada`), nr[c].name)), Z(`button`, { class: raiz === BASE ? `on` : ``, type: `button`, onclick: () => ((raiz = sel = BASE), render()) }, Z(`small`, {}, nr[BASE].name), `Renascer`));
           if (raiz === BASE) return void t.body.replaceChildren(abas, this.fichaRenascer(p, t));
           t.body.replaceChildren(
             abas,
@@ -2929,7 +2937,7 @@ var ca = [
               `div`,
               { class: `mc-corpo` },
               Z(`div`, { class: `mc-arvore` }, Z(`div`, { class: `mc-raiz` }, carta(raiz)), ...ramos.map((c) => Z(`div`, { class: `mc-ramo` }, carta(c), carta(filhasDe(c)[0])))),
-              this.fichaClasse(p, sel, { prox, troca, feito, render }),
+              this.fichaClasse(p, sel, { prox, feito, render }),
             ),
           );
         };
@@ -2961,19 +2969,20 @@ var ca = [
                 `div`,
                 { class: `mc-renas` },
                 lista(`Fica com você`, `fica`, [`Os ${soma} pontos de atributo, já distribuídos ou não`, `Equipamento, mochila, banco e moedas`, `Almas, histórias, portões e melhor horda`]),
-                lista(`Recomeça`, `vai`, [`O nível, do 1, como Noviço`, `As habilidades, com os pontos dos níveis que ganhar`, `O caminho, sem trocar de classe: você volta até ${volta}`]),
+                lista(`Recomeça`, `vai`, [`O nível, do 1, como Noviço`, `As habilidades, com os pontos dos níveis que ganhar`, `O caminho, que é o mesmo: você volta até ${volta}`]),
               ),
               Z(`div`, { class: `mc-selos` }, pede(grauDe(p.classId) === 2, `2ª classe`, `Você é ${nr[p.classId].name}, ${GRAUS[grauDe(p.classId)]}`), pede(p.profileLevel >= NIVEL_GRAU[3], `Nível ${NIVEL_GRAU[3]}`, `Você está no ${p.profileLevel}`)),
               ia(`Renascer`, vai, `primary`, !pode),
             ]),
       );
     }
-    fichaClasse(p, id, { prox, troca, feito, render }) {
+    fichaClasse(p, id, { prox, feito, render }) {
       let c = nr[id],
         o = prox.find((x) => x.id === id),
         prova = PROVAS[id],
         partes = [];
-      if (o?.falta === `nivel`) partes.push(Z(`p`, { class: `ha-falta` }, `${grauDe(id) === 3 ? `Missão cumprida. ` : ``}Volte no nível ${o.nivel}. Você está no ${p.profileLevel}.`));
+      if (o?.falta === `conta`) partes.push(Z(`p`, { class: `ha-falta` }, `Classe trancada. Termine a história ${NOME_HISTORIA[CHAVE_CLASSE[id]]} em qualquer jogo salvo para abrir ${c.name} em todos.`));
+      else if (o?.falta === `nivel`) partes.push(Z(`p`, { class: `ha-falta` }, `${grauDe(id) === 3 ? `Missão cumprida. ` : ``}Volte no nível ${o.nivel}. Você está no ${p.profileLevel}.`));
       else if (o?.falta === `renascer`) partes.push(Z(`p`, { class: `ha-falta` }, `A 3ª classe só vem depois de renascer. Abra a aba Renascer: ela pede a 2ª classe e o nível ${NIVEL_GRAU[3]}.`));
       else if (o?.falta === `prova`) {
         partes.push(Z(`h3`, {}, prova.titulo), Z(`p`, { class: `mc-fala` }, `“${prova.fala}”`));
@@ -2990,15 +2999,27 @@ var ca = [
             Z(`p`, {}, `A missão passa pelo labirinto, pela Expedição, pelo Vale e pelo Castelo. Ela começa com alguém que você talvez já tenha visto, parado num beco do labirinto.`),
             ia(`Aceitar a missão`, () => ((r) => (r.ok ? (this.notify(`Missão aceita. Procure o Calado no labirinto.`, `success`), render()) : this.notify(r.message, `warning`)))(this.s.comecaProva(id)), `primary`),
           );
-      } else if (o) partes.push(ia(`Virar ${c.name}`, () => feito(id, this.s.evolui(id), [``, `Você escolheu o seu caminho`, `Você agora é da 2ª classe`, `Você alcançou a 3ª classe`][grauDe(id)]), `primary`));
-      else if (troca.includes(id)) {
+      } else if (o) partes.push(ia(`Virar ${c.name}`, async () => (p.renascido || (await oa(this.host, `Virar ${c.name}? A escolha não tem volta neste jogo salvo.`))) && feito(id, this.s.evolui(id), [``, `Você escolheu o seu caminho`, `Você agora é da 2ª classe`, `Você alcançou a 3ª classe`][grauDe(id)]), `primary`));
+      else if (id !== p.classId && !caminhoDe(p.classId).includes(id)) {
+        let segue = caminhoDe(id).includes(p.classId),
+          trancada = !classeAberta(p, id);
         partes.push(
-          Z(`p`, {}, raizDe(id) === raizDe(p.classId) ? `Você mantém o nível. Os pontos das habilidades que não servem mais ficam guardados para quando voltar.` : `Você mantém o nível. Os atributos voltam para distribuir de novo, e a arma antiga vai para a mochila.`),
-          ia(`Trocar para ${c.name}`, async () => (await oa(this.host, `Trocar de ${nr[p.classId].name} para ${c.name}?`)) && feito(id, this.s.trocaClasse(id), `Você agora é ${c.name}`), `primary`),
+          Z(
+            `p`,
+            { class: `ha-falta` },
+            segue && !p.renascido
+              ? `Primeiro siga o caminho até ${nr[MAE[id]].name}.`
+              : p.renascido && grauDe(p.classId) < 2 && caminhoDe(p.linha).includes(MAE[id])
+                ? `Primeiro volte até ${nr[MAE[id]].name}.`
+                : p.renascido && grauDe(p.classId) < 2
+                  ? `Você renasceu: o seu caminho é o mesmo de antes, até ${nr[p.linha]?.name ?? `a 2ª classe`}.`
+                  : trancada
+                    ? `Linhagem trancada. Termine a história ${NOME_HISTORIA[CHAVE_CLASSE[raizDe(id)]]} para abrir ${nr[raizDe(id)].name} nos seus outros jogos salvos.`
+                    : p.classId === BASE
+                      ? `Primeiro vire ${nr[MAE[id]]?.name ?? c.name}.`
+                      : `Este personagem já escolheu outro caminho. Para jogar com esta classe, comece em outro slot: o banco da conta é o mesmo em todos.`,
+          ),
         );
-      } else if (id !== p.classId && !caminhoDe(p.classId).includes(id)) {
-        let outra = p.classId !== BASE && raizDe(id) !== raizDe(p.classId);
-        partes.push(Z(`p`, { class: `ha-falta` }, p.renascido && grauDe(p.classId) < 3 ? `Você renasceu: o seu caminho agora é o mesmo de antes, até ${nr[p.linha]?.name ?? `a 2ª classe`}. Depois da 3ª classe, as trocas voltam.` : outra ? `Outra linhagem: termine a história do Castelo Carmesim para poder trocar.` : grauDe(id) > grauDe(p.classId) ? `Primeiro siga o caminho até ${nr[MAE[id]].name}.` : `Outro caminho: termine a história do Vale das Runas para poder trocar.`));
       }
       return Z(
         `div`,
@@ -3212,6 +3233,7 @@ var ca = [
                   menu: () => [
                     this.canEquip(d) && { label: `Equipar`, fn: equip },
                     { label: `Guardar no banco`, fn: () => run(this.s.moveToBank(it.itemId, it.quantity), `Falhou.`) },
+                    !this.s.inRun() && { label: `Guardar no banco da conta`, fn: () => run(this.s.contaGuarda(it.itemId, it.quantity), `Falhou.`) },
                     ...this.sellOption(it, `bag`, n),
                     ...this.dropOption(it, n),
                   ],
@@ -3263,47 +3285,58 @@ var ca = [
         },
       }));
     }
+    // Dois bancos: o deste jogo, sem limite, e o da conta, que os dez jogos salvos dividem. Clicar na mochila guarda no que estiver aberto.
     showBank(e) {
       let t = this.open(`Banco`, { wide: !0, onClose: e }),
         cat = `all`,
         page = 0,
-        PER = 40,
+        qual = `meu`,
+        PER = 60,
         CATS = [[`all`, `Tudo`], [`weapon`, `Armas`], [`helmet`, `Elmos`], [`armor`, `Armaduras`], [`relic`, `Relíquias`], [`accessory`, `Acessórios`], [`material`, `Materiais`]],
         n = () => {
           hideItemTip();
           let p = this.s.getProfile(),
-            all = sortItems(p.bankItems),
+            conta = qual === `conta`,
+            all = sortItems(conta ? this.s.contaItens() : p.bankItems),
             list = all.filter((i) => cat === `all` || (ea[i.itemId].slot || ea[i.itemId].type) === cat),
             pages = Math.max(1, Math.ceil(list.length / PER)),
             run = (r, fail) => {
               r.ok || this.notify(r.message ?? fail, `warning`);
               n();
-            };
+            },
+            guarda = (it) => (conta ? this.s.contaGuarda(it.itemId, it.quantity) : this.s.moveToBank(it.itemId, it.quantity));
           page = Math.min(page, pages - 1);
           let bank = Z(`div`, { class: `bag-grid shop-area cols-10` }),
             bag = Z(`div`, { class: `bag-grid shop-area cols-10` }),
             view = list.slice(page * PER, page * PER + PER);
           for (let it of view) {
-            let take = () => run(this.s.moveFromBank(it.itemId, it.quantity), `Mochila cheia.`);
+            let take = () => run(conta ? this.s.contaRetira(it.itemId, it.quantity) : this.s.moveFromBank(it.itemId, it.quantity), `Mochila cheia.`);
             bank.append(
               itemBox(it, {
                 cls: this.canEquip(ea[it.itemId]) || !ea[it.itemId].slot ? `` : `off`,
                 click: take,
-                menu: () => [
-                  { label: `Retirar`, fn: take },
-                  this.canEquip(ea[it.itemId]) && { label: `Equipar`, fn: () => run(this.s.equip(it.itemId), `Não é possível equipar.`) },
-                  ...this.sellOption(it, `bank`, n),
-                ],
+                menu: () =>
+                  conta
+                    ? [
+                        { label: `Retirar`, fn: take },
+                        { label: `Passar para o meu banco`, fn: () => run(this.s.contaRetira(it.itemId, it.quantity, `bank`), `Falhou.`) },
+                      ]
+                    : [
+                        { label: `Retirar`, fn: take },
+                        this.canEquip(ea[it.itemId]) && { label: `Equipar`, fn: () => run(this.s.equip(it.itemId), `Não é possível equipar.`) },
+                        { label: `Passar para o banco da conta`, fn: () => run(this.s.contaGuarda(it.itemId, it.quantity, `bank`), `Falhou.`) },
+                        ...this.sellOption(it, `bank`, n),
+                      ],
               }),
             );
           }
-          for (let i = view.length; i < PER; i++) bank.append(emptyBox());
+          for (let i = view.length; i < Math.max(30, Math.ceil(view.length / 10) * 10); i++) bank.append(emptyBox());
           for (let it of p.inventory) {
             if (!it) {
               bag.append(emptyBox());
               continue;
             }
-            let put = () => run(this.s.moveToBank(it.itemId, it.quantity), `Falhou.`);
+            let put = () => run(guarda(it), `Falhou.`);
             bag.append(
               itemBox(it, {
                 click: put,
@@ -3313,26 +3346,39 @@ var ca = [
           }
           t.body.classList.add(`bank-body`);
           t.body.replaceChildren(
+            Z(
+              `div`,
+              { class: `ha-abas bancos` },
+              ...[[`meu`, `Só deste jogo`, `Meu banco`], [`conta`, `Todos os jogos salvos`, `Banco da conta`]].map(([k, sobre, nome]) =>
+                Z(`button`, { class: qual === k ? `on` : ``, type: `button`, "aria-pressed": String(qual === k), onclick: () => ((qual = k), (page = 0), n()) }, Z(`small`, {}, sobre), nome),
+              ),
+            ),
             Z(`div`, { class: `tabs` }, ...CATS.map(([k, l]) => ia(l, () => ((cat = k), (page = 0), n()), cat === k ? `primary` : `ghost`))),
             Z(
               `div`,
               { class: `bank-head` },
-              Z(`h3`, {}, `Banco · ${all.length} itens`),
+              Z(`h3`, {}, conta ? `Banco da conta · ${all.length}/${CONTA_ESPACOS}` : `Meu banco · ${all.length} itens`),
               pages > 1 && ia(`‹`, () => (page--, n()), `ghost`, page === 0),
               pages > 1 && Z(`span`, {}, `${page + 1}/${pages}`),
               pages > 1 && ia(`›`, () => (page++, n()), `ghost`, page === pages - 1),
-              goldLine(p.bankGold),
+              conta ? Z(`span`, {}, `Almas e moedas não entram aqui`) : goldLine(p.bankGold),
             ),
             bank,
             Z(
               `div`,
               { class: `bank-head` },
-              Z(`h3`, {}, `Mochila · ${p.inventory.filter(Boolean).length}/30`),
+              Z(`h3`, {}, `Mochila · ${p.inventory.filter(Boolean).length}/${MOCHILA}`),
               TOQUE ? `` : Z(`span`, {}, `Clique move o item · botão direito abre opções`),
               ia(
                 `Guardar tudo`,
                 () => {
-                  for (let it of p.inventory) it && this.s.moveToBank(it.itemId, it.quantity);
+                  for (let it of p.inventory) {
+                    let r = it && guarda(it);
+                    if (r && !r.ok) {
+                      this.notify(r.message, `warning`);
+                      break;
+                    }
+                  }
                   n();
                 },
                 `ghost`,
@@ -3791,27 +3837,20 @@ function habsEquipadas(p) {
 }
 // Nível de cada ativa do caminho, para a simulação.
 const niveisHab = (p) => Object.fromEntries(ativasDe(p.classId).map((id) => [id, Math.max(1, nivelHab(p, id))]));
-// Classes para as quais dá para mudar sem perder nada: o outro caminho da linhagem (depois do Vale) e as outras linhagens (depois do Castelo).
-// Quem renasceu fica no caminho que tinha até chegar à 3ª classe.
-function trocasLivres(p) {
-  let g = grauDe(p.classId),
-    r = raizDe(p.classId);
-  if (p.renascido && g < 3) return [];
-  return CLASSES.filter((c) => c !== p.classId && grauDe(c) === g && historiaFeita(p, raizDe(c) === r ? `vale` : `castelo`));
-}
-// O que cada história liberta, para a tela de festa.
-function premioHistoria(p, k) {
-  let r = raizDe(p.classId),
-    g = grauDe(p.classId);
-  // renascido, o caminho está preso até a 3ª classe
-  if (p.renascido && g < 3) return { titulo: `A história terminou`, classes: [p.classId], txt: k === `vale` ? `Quando você chegar à 3ª classe, a Mestra das Classes vai deixar trocar pelo outro caminho da sua linhagem.` : `Quando você chegar à 3ª classe, a Mestra das Classes vai deixar trocar por qualquer outra linhagem.` };
-  // o Noviço ainda não escolheu: o prêmio fica guardado para quando ele evoluir
-  if (g === 0) return { titulo: k === `vale` ? `Dois caminhos se abriram` : `Você liberou novas classes`, classes: INICIAIS, txt: k === `vale` ? `Depois de evoluir, você poderá trocar entre as duas classes da sua linhagem sempre que quiser, com a Mestra das Classes.` : `Depois de evoluir, você poderá mudar de uma linhagem para outra sempre que quiser, com a Mestra das Classes.` };
-  if (k === `vale`)
-    return g === 1
-      ? { titulo: `Dois caminhos se abriram`, classes: filhasDe(p.classId), txt: `As duas segundas classes da sua linhagem são suas. Escolha uma no nível ${NIVEL_GRAU[2]} com a Mestra das Classes e troque pela outra quando quiser.` }
-      : { titulo: `Você liberou uma nova classe`, classes: [irmaDe(p.classId)], txt: `O outro caminho da sua linhagem também é seu. Na cidade, a Mestra das Classes troca um pelo outro quando você quiser, sem perder nível.` };
-  return { titulo: `Você liberou novas classes`, classes: CLASSES.filter((c) => raizDe(c) !== r && grauDe(c) === g), txt: `As outras linhagens agora também são suas. Na cidade, a Mestra das Classes muda você de uma para outra quando quiser, sem perder nível.` };
+const NOME_HISTORIA = { vale: `do Vale das Runas`, castelo: `do Castelo Carmesim` };
+// O que a história terminada liberta, para a tela de festa. `nova`: a conta ainda não tinha esta classe.
+function premioHistoria(p, k, nova = !0) {
+  let c = LIBERA[k],
+    nome = nr[c].name;
+  if (!nova) return { titulo: `A história terminou`, classes: [p.classId], txt: `Você ganhou 3 pontos de habilidade. ${nome} já estava aberto nos seus jogos salvos.` };
+  return {
+    titulo: `Você liberou uma nova classe`,
+    classes: [c],
+    txt:
+      p.classId === BASE && !p.renascido
+        ? `${nome} está aberto em todos os seus jogos salvos. No nível ${NIVEL_GRAU[1]}, a Mestra das Classes já oferece esse caminho a você.`
+        : `${nome} está aberto em todos os seus jogos salvos. Este personagem segue o caminho dele: para jogar com a classe nova, comece em outro slot. O que você guardar no banco da conta espera lá.`,
+  };
 }
 var nc = class {
     ports;
@@ -3851,8 +3890,6 @@ var nc = class {
         if (!t.ok) return os(t.code, t.message);
       }
       let o = { ...this.ports.store.getProfile(), ...extra, classId: e };
-      // outra linhagem usa outros atributos: os pontos voltam. De Noviço para uma classe, e ao renascer, eles ficam como estão
-      if (e !== BASE && p.classId !== BASE && raizDe(e) !== raizDe(p.classId)) ((o.unspentAttributePoints += io.reduce((n, k) => n + o.attributes[k], 0)), (o.attributes = Object.fromEntries(io.map((k) => [k, 0]))));
       o.habil = arrumaHabil(o);
       this.ports.store.setProfile(o);
       this.ports.events.emit(`class:changed`, { classId: e });
@@ -3874,16 +3911,8 @@ var nc = class {
         o = opcoes(p).find((x) => x.id === id);
       if (!t.ok) return t;
       if (!o) return os(`WRONG_PATH`, p.linha ? `Quem renasce segue o mesmo caminho: ${nr[p.linha].name}.` : `${nr[id]?.name ?? id} não vem da sua classe.`);
-      if (o.falta) return os(`LOCKED`, { nivel: `${nr[id].name} pede o nível ${o.nivel}.`, renascer: `A 3ª classe só vem depois de renascer.`, prova: `Termine antes a missão do Limiar.` }[o.falta]);
+      if (o.falta) return os(`LOCKED`, { conta: `${nr[id].name} está trancado: termine a história ${NOME_HISTORIA[CHAVE_CLASSE[id]]}.`, nivel: `${nr[id].name} pede o nível ${o.nivel}.`, renascer: `A 3ª classe só vem depois de renascer.`, prova: `Termine antes a missão do Limiar.` }[o.falta]);
       return this.mudaPara(id, { prova: null });
-    }
-    // Troca por outra classe do mesmo grau.
-    troca(id) {
-      let t = this.requireCity(),
-        p = this.ports.store.getProfile();
-      if (!t.ok) return t;
-      if (!trocasLivres(p).includes(id)) return os(`LOCKED`, `${nr[id]?.name ?? id} ainda não foi liberada para você.`);
-      return this.mudaPara(id);
     }
     // A missão da 3ª classe (limiar.js): só para quem renasceu e voltou à 2ª.
     comecaProva(id) {
@@ -4005,7 +4034,7 @@ var nl = (e) => e.map((e) => (e ? { ...e } : null)),
 function il(e, t, n) {
   let r = ac(e) ? e : {},
     i = typeof r.classId == `string` && r.classId.length > 0 ? r.classId : n,
-    a = Array.from({ length: 30 }, () => null),
+    a = Array.from({ length: MOCHILA }, () => null),
     o = [],
     s = new Set(),
     c = !1,
@@ -4098,7 +4127,7 @@ var al = class {
       }
       return {
         classId: this.state.classId,
-        bagSize: 30,
+        bagSize: MOCHILA,
         bagUsed: this.state.bag.filter((e) => e !== null).length,
         bag: this.state.bag.map((t) => (t ? e(t) : null)),
         bank: this.state.bank.map(e).filter((e) => e !== null),
@@ -4837,7 +4866,7 @@ var sf = class {
     pending = null;
     unsubs = [];
     constructor(e) {
-      ((this.store = e.store), (this.bus = e.bus));
+      ((this.store = e.store), (this.bus = e.bus), (this.grava = e.grava ?? (() => !0))); // `grava`: põe o jogo salvo no aparelho na hora e diz se deu
       let t = this.store.getProfile();
       ((this.inventory = new al(
         { catalog: ea, initialClassId: t.classId, notify: (e) => this.notify(e, `warning`) },
@@ -5118,7 +5147,6 @@ var sf = class {
         allocateAttribute: (e, q) => af(this.prog(() => this.progression.allocateAttribute(e, q))),
         resetAttributes: () => af(this.prog(() => this.progression.resetAttributes())),
         evolui: (id) => this.mudaClasse(() => this.classes.evolui(id)),
-        trocaClasse: (id) => this.mudaClasse(() => this.classes.troca(id)),
         renasce: () => this.mudaClasse(() => this.classes.renasce()),
         comecaProva: (id) => af(this.classes.comecaProva(id)),
         aprende: (id) => af(this.classes.aprende(id)),
@@ -5129,6 +5157,9 @@ var sf = class {
         unequip: (e) => this.unequipAndEvent(e),
         moveToBank: (e, t) => af(this.inv(() => this.inventory.moveToBank(e, t))),
         moveFromBank: (e, t) => af(this.inv(() => this.inventory.moveFromBank(e, t))),
+        contaItens: () => leConta().itens.filter((i) => ic(ea, i.itemId)),
+        contaGuarda: (e, t, de) => this.contaGuarda(e, t, de),
+        contaRetira: (e, t, para) => this.contaRetira(e, t, para),
         equipSoul: (i) => this.soulAction(`equip`, i),
         unequipSoul: (i) => this.soulAction(`unequip`, i),
         currentStats: () => this.currentStats(),
@@ -5148,6 +5179,44 @@ var sf = class {
       return this.mode === `city`
         ? this.hub.interact(of(e))
         : nf(`not-in-city`, `Ação disponível só na cidade.`);
+    }
+    // ===== Banco da conta (conta.js): o mesmo nos dez jogos salvos. Só itens: almas e moedas são de cada jogo =====
+    // As duas gravações (conta e jogo) saem na mesma hora. Se uma falha, a outra volta atrás; e a que vem primeiro é a que recebe o item,
+    // para um desligamento no meio nunca fazer nada sumir.
+    contaGuarda(e, t = 1, de = `bag`) {
+      if (this.mode !== `city`) return { ok: !1, message: `O banco da conta fica na cidade.` };
+      let c = leConta(),
+        itens = rl(c.itens),
+        tem = de === `bank` ? this.inventory.bankCount(e) : dc(this.inventory.getBag(), e);
+      if (!ic(ea, e) || !oc(t) || tem < t) return { ok: !1, message: `Este item não está mais aí.` };
+      el(itens, e, t);
+      if (itens.length > CONTA_ESPACOS) return { ok: !1, message: `Banco da conta cheio.` };
+      if (!gravaConta({ ...c, itens })) return { ok: !1, message: `Não deu para guardar: falta espaço no aparelho.` };
+      let antes = this.inventory.serialize();
+      this.inv(() => (de === `bank` ? this.inventory.removeFromBank(e, t) : this.inventory.removeItem(e, t)));
+      if (this.gravaJa()) return { ok: !0 };
+      (gravaConta(c), this.voltaInventario(antes));
+      return { ok: !1, message: `Não deu para guardar: falta espaço no aparelho.` };
+    }
+    contaRetira(e, t = 1, para = `bag`) {
+      if (this.mode !== `city`) return { ok: !1, message: `O banco da conta fica na cidade.` };
+      let c = leConta(),
+        itens = rl(c.itens);
+      if (!ic(ea, e) || !oc(t) || dc(itens, e) < t) return { ok: !1, message: `Este item já saiu do banco da conta.` };
+      let antes = this.inventory.serialize(),
+        r = rf(this.inv(() => (para === `bank` ? this.inventory.addToBank(e, t) : this.inventory.addItem(e, t, `manual`))));
+      if (!r.ok) return { ok: !1, message: r.code === `BAG_FULL` ? `Mochila cheia.` : r.message };
+      tl(itens, e, t);
+      if (this.gravaJa() && gravaConta({ ...c, itens })) return { ok: !0 };
+      (this.voltaInventario(antes), this.gravaJa());
+      return { ok: !1, message: `Não deu para retirar: falta espaço no aparelho.` };
+    }
+    gravaJa() {
+      return this.grava(this.store.getProfile());
+    }
+    voltaInventario(e) {
+      this.economyInventoryPort().restore(e);
+      this.bus.emit(`inventory:changed`, {});
     }
     mudaClasse(faz) {
       return this.pausada ? { ok: !1, message: `Encerre a expedição pausada antes de mudar de classe.` } : af(faz());
@@ -5235,10 +5304,12 @@ var sf = class {
       return [`vale`, `castelo`].filter((k) => historiaFeita(p, k) && !(p.festas ?? []).includes(k));
     }
     festaHistoria(k) {
-      let p = this.store.getProfile();
+      let p = this.store.getProfile(),
+        nova = !leConta().historias.includes(k);
+      contaHistoria(k);
       if ((p.festas ?? []).includes(k)) return null;
       this.store.update((t) => ({ ...t, festas: [...(t.festas ?? []), k] }));
-      return premioHistoria(p, k);
+      return premioHistoria(p, k, nova);
     }
     takePendingResult() {
       let e = this.pending;
@@ -11035,7 +11106,8 @@ new (class {
     JOGO = this;
     ((this.save = new _(e)),
       (this.store = new d(this.save.load())),
-      (this.session = new sf({ store: this.store, bus: this.bus })));
+      (this.session = new sf({ store: this.store, bus: this.bus, grava: (p) => !this.save.trava && this.save.save(p).ok })),
+      juntaHistorias());
   }
   start() {
     if (this.game) return;
@@ -11302,7 +11374,7 @@ const gravaSlot = (n, perfil) => new _(g(), chaveSlot(n)).save(perfil),
 // Os dez jogos salvos: jogar, começar um novo, copiar o progresso de agora para outro slot e excluir.
 function abreJogos({ cena, onClose } = {}) {
   let p = painelLivre(`Jogos salvos`, onClose),
-    aviso = Z(`p`, { class: `cfg-aviso`, role: `status` }, `O jogo salva sozinho no slot em uso.`),
+    aviso = Z(`p`, { class: `cfg-aviso`, role: `status` }, `O jogo salva sozinho no slot em uso. O banco da conta é o mesmo em todos.`),
     lista = Z(`div`, { class: `slots` }),
     diz = (t) => (aviso.textContent = t),
     pergunta = (t, ok) => ocMini(document.body, t, ok),

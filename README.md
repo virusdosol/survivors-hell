@@ -44,7 +44,8 @@ São 16, cada uma com visual masculino e feminino. Todo mundo começa como **Nov
 
 - **Subir de classe:** fale com a Mestra das Classes, na praça. A 3ª classe só vem para quem renasceu, e pede uma missão que passa pelos quatro mapas.
 - **Habilidades:** cada nível dá um ponto para gastar na árvore, com o Treinador. As ativas vão para Q, X e C. A 3ª classe herda duas habilidades da 2ª e as leva até o nível 10.
-- **Mudar de caminho:** terminar o Vale libera a classe irmã; terminar o Castelo libera as outras linhagens. O nível se mantém.
+- **Sem troca:** a classe escolhida é para sempre naquele jogo salvo. O Arcanista abre ao terminar o Vale e o Ceifador, ao terminar o Castelo, em todos os jogos salvos do aparelho.
+- **Banco da conta:** 200 espaços divididos entre os dez jogos salvos, para passar itens de um personagem a outro. Almas e moedas não passam.
 - **Sem limite:** depois do 75, cada nível soma dano, vida e defesa.
 - **Renascer:** na 2ª classe e no nível 75, uma vez só. Você volta ao Noviço no nível 1 com os atributos e itens, e refaz o mesmo caminho de classes.
 - **Missão da 3ª classe:** alguém parado num beco do labirinto acorda e pede três brasas. Uma está na Expedição, uma num bosque escondido do Vale e uma numa ala murada do Castelo. Os versos delas dizem em que ordem acender as quatro piras do labirinto, e no fim espera a sua própria sombra.

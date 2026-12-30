@@ -5,8 +5,9 @@ import { BASE, CLASSES, grauDe, arrumaHabil } from "./classes.js";
 // A versão 2 zerou todos os jogos: save de versão menor não abre, nem por arquivo (ver `RECOMECOU`, no game.js).
 export const VERSAO_SAVE = 2;
 export const ALMAS_GUARDADAS = 200;
-const MOCHILA = 30,
-  ALMAS_EQUIPADAS = 5,
+// Espaços da mochila. Save de quando eram 30 abre com os 60.
+export const MOCHILA = 60;
+const ALMAS_EQUIPADAS = 5,
   ATRIBUTOS = [`strength`, `agility`, `intellect`, `vitality`],
   ESPACOS = [`helmet`, `armor`, `weapon`, `relic`, `acc1`, `acc2`, `acc3`],
   vazios = (n) => Array.from({ length: n }, () => null),
