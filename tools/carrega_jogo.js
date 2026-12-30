@@ -8,7 +8,7 @@ const junta = (f) =>
 module.exports = (nomes, extra = {}) => {
   let s = junta('game.js');
   s = s.slice(0, s.indexOf('function i_(e)')).replace(/\(function \(\) \{\n  let e = document\.createElement\(`link`\)[\s\S]*?\n\}\)\(\);\n/, '');
-  s += `;globalThis.X={${nomes.join(',')}};globalThis.X.poeMascara=(m)=>(ARENA_MASK=m);`;
+  s += `;globalThis.X={${nomes.join(',')}};globalThis.X.poeMascara=(m)=>(ARENA_MASK=m);globalThis.X.poeSim=(s)=>(ACTIVE_SIM=s);`;
   // responde a qualquer coisa que o código peça da página ou do Phaser
   const nada = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : k === 'prototype' ? {} : nada), apply: () => nada, construct: () => ({}) });
   const w = {

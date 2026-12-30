@@ -2,7 +2,7 @@
 // milhares de ações sorteadas (comprar, vender, equipar, guardar, lutar, pausar, recarregar, vencer portões), conferindo as contas a cada passo.
 // Uso: node tools/testar_sessao.js   (RODADAS=40 e SEMENTE=1 mudam o sorteio)
 const abre = require('./carrega_jogo'), ls = abre.guarda(), CH = 'cidade-2-5d:profile';
-const X = abre(['sf', 'dm', 'ea', 'tr', 'nr', '_', 'd', 'u', 'g', 'leSlot', 'slotEstragado', 'sr', 'ii', 'ativasDe', 'nivelHab', 'pontosLivres', 'habsDoCaminho', 'CHAVE_CLASSE', 'LIBERA', 'classeAberta', 'juntaHistorias', 'copiaSuspeita', 'semBancoDaConta', 'leConta', 'gravaConta', 'CONTA_ESPACOS', 'MOCHILA', 'opcoes', 'podeRenascer', 'ordemPiras', 'PIRAS', 'versos', 'etapaDa', 'RECOMECOU', 'raizDe', 'INICIAIS', 'grauDe', 'habsEquipadas', 'ALMAS_GUARDADAS', 'filhasDe', 'novaAlma', 'itemPrice', 'perfilNovo', 'lePerfil', 'retratoValido', 'sellValue', 'portaoEstado', 'serveNaClasse', 'armaDe'], { localStorage: ls });
+const X = abre(['sf', 'dm', 'ea', 'tr', 'nr', '_', 'd', 'u', 'g', 'leSlot', 'slotEstragado', 'sr', 'ii', 'ativasDe', 'nivelHab', 'pontosLivres', 'habsDoCaminho', 'CHAVE_CLASSE', 'LIBERA', 'classeAberta', 'juntaHistorias', 'textoSelado', 'seloCerto', 'carimbo', 'deCasa', 'semDobro', 'copiaSuspeita', 'semBancoDaConta', 'leConta', 'gravaConta', 'CONTA_ESPACOS', 'MOCHILA', 'opcoes', 'podeRenascer', 'ordemPiras', 'PIRAS', 'versos', 'etapaDa', 'RECOMECOU', 'raizDe', 'INICIAIS', 'grauDe', 'habsEquipadas', 'ALMAS_GUARDADAS', 'filhasDe', 'novaAlma', 'itemPrice', 'perfilNovo', 'lePerfil', 'retratoValido', 'sellValue', 'portaoEstado', 'serveNaClasse', 'armaDe'], { localStorage: ls });
 let erros = 0;
 const conf = (ok, m) => (ok || (erros++, erros < 25 && console.log('ERRO: ' + m)), ok);
 const semente = +(process.env.SEMENTE || 1);
@@ -30,7 +30,7 @@ const base = (o = {}) => ({ ...X.perfilNovo(), gender: 'masculino', ...o });
   for (const k of Object.keys(bom)) {
     if (k === 'saveVersion') continue;
     for (const v of lixo) {
-      const q = copia(bom); q[k] = v; ls.m.clear(); ls.m.set(CH, JSON.stringify(q));
+      const q = copia(bom); q[k] = v; ls.m.clear(); ls.m.set(CH, X.textoSelado(q));
       try {
         const s = abreSessao(); s.currentStats(); s.runLoadout(); s.ui$.getProfile();
         const p = s.P();
@@ -42,13 +42,13 @@ const base = (o = {}) => ({ ...X.perfilNovo(), gender: 'masculino', ...o });
     }
   }
   // texto quebrado: volta para a cópia da última abertura e guarda o original
-  ls.m.clear(); ls.m.set(CH, JSON.stringify(bom)); abreSessao();
+  ls.m.clear(); ls.m.set(CH, X.textoSelado(bom)); abreSessao();
   ls.m.set(CH, '{"profileLevel":40,'); conf(X.slotEstragado(1), 'o slot quebrado não foi percebido');
   let s = abreSessao(); conf(s.P().profileLevel === 40 && s.save.lastWarning, 'não voltou para a cópia'); conf(ls.m.get(CH + '#resgate') === '{"profileLevel":40,', 'o save quebrado não foi guardado');
   // versão futura: nunca é apagada em silêncio
   ls.m.clear(); const fut = JSON.stringify({ ...bom, saveVersion: 99 }); ls.m.set(CH, fut); s = abreSessao(); s.store.update((p) => ({ ...p, bankGold: 1 })); conf(ls.m.get(CH + '#resgate') === fut, 'o save de versão futura se perdeu');
   // aparelho cheio: o jogo ainda abre, e a gravação volta sozinha quando houver espaço
-  ls.m.clear(); ls.m.set(CH, JSON.stringify(bom)); ls.cheio = true; s = abreSessao(); conf(s.P().profileLevel === 40, 'aparelho cheio escondeu o jogo salvo'); conf(!s.save.save(s.P()).ok, 'disse que salvou sem espaço');
+  ls.m.clear(); ls.m.set(CH, X.textoSelado(bom)); ls.cheio = true; s = abreSessao(); conf(s.P().profileLevel === 40, 'aparelho cheio escondeu o jogo salvo'); conf(!s.save.save(s.P()).ok, 'disse que salvou sem espaço');
   ls.cheio = false; conf(s.save.save(s.P()).ok, 'não voltou a salvar');
   conf(!X.lePerfil('{"a":1}', X.tr).ok && !X.lePerfil('[]', X.tr).ok && !X.lePerfil('null', X.tr).ok, 'aceitou um arquivo que não é save');
 }
@@ -90,9 +90,9 @@ for (const ter of X.tr.filter((c) => X.grauDe(c) === 3)) {
 }
 // Todo mundo recomeça: o save de antes não abre e some, uma vez só; as preferências do aparelho ficam
 {
-  ls.m.clear(); const velho = JSON.stringify({ ...base({ classId: 'reaper', profileLevel: 60 }), saveVersion: 1 }); for (const k of ['', '#copia', '#resgate', ':2', ':2#copia', ':10']) ls.m.set(CH + k, velho); ls.m.set('survivors:slot', '2'); ls.m.set('survivors:som', '0.4');
+  ls.m.clear(); const velho = JSON.stringify({ ...base({ classId: 'reaper', profileLevel: 60 }), saveVersion: 2 }), conta = JSON.stringify({ v: 1, itens: [{ itemId: 'relic-1', quantity: 3 }], historias: ['vale', 'castelo'], usos: { x: 1 } }); ls.m.set('survivors:epoca', '2'); ls.m.set('survivors:conta', conta); for (const k of ['', '#copia', '#resgate', ':2', ':2#copia', ':10']) ls.m.set(CH + k, velho); ls.m.set('survivors:slot', '2'); ls.m.set('survivors:som', '0.4');
   conf(X.lePerfil(velho, X.tr).code === 'old-version', 'o save antigo ainda abre');
-  const Y = abre(['RECOMECOU', 'sf', '_', 'd', 'u', 'g'], { localStorage: ls }); conf(Y.RECOMECOU && ![...ls.m.keys()].some((k) => k.startsWith(CH)), 'o save antigo ficou: ' + [...ls.m.keys()]); conf(ls.m.get('survivors:som') === '0.4', 'apagou as preferências do aparelho');
+  const Y = abre(['RECOMECOU', 'sf', '_', 'd', 'u', 'g'], { localStorage: ls }); conf(Y.RECOMECOU && ![...ls.m.keys()].some((k) => k.startsWith(CH)), 'o save antigo ficou: ' + [...ls.m.keys()]); conf(!ls.m.has('survivors:conta') && !['archer', 'fencer'].some((c) => X.classeAberta(base(), c)), 'o banco da conta ou as classes liberadas ficaram'); ls.m.set('survivors:conta', conta); conf(!X.leConta().itens.length && !X.leConta().historias.length, 'valeu a conta de uma aba na versão antiga'); ls.m.delete('survivors:conta'); conf(ls.m.get('survivors:som') === '0.4', 'apagou as preferências do aparelho');
   const s = abreSessao(base({ profileLevel: 9 })); s.save.save(s.P()); const Z = abre(['RECOMECOU'], { localStorage: ls }); conf(!Z.RECOMECOU && abreSessao().P().profileLevel === 9, 'apagou o jogo novo');
 }
 // ----- Labirinto: duas lutas fecham o portão; com os dez fechados, todos voltam para a terceira, que dá as peças divinas
@@ -164,7 +164,7 @@ for (let n = 1; n <= 10; n++) {
   b.save.trava = true; const antes = soma(b); conf(!b.ui$.contaGuarda(junto, 1).ok && !b.ui$.contaRetira(junto, 1).ok && soma(b) === antes, 'a aba travada mexeu na conta'); b.save.trava = false; b.mode = 'expedition'; conf(!b.ui$.contaGuarda(junto, 1).ok && !b.ui$.contaRetira(junto, 1).ok, 'mexeu na conta no meio da luta'); b.mode = 'city';
   // cheio, estragado
   X.gravaConta({ itens: Array.from({ length: X.CONTA_ESPACOS }, () => ({ itemId: 'relic-1', quantity: 1 })), historias: [] }); conf(!b.ui$.contaGuarda(junto, 1).ok && b.inventory.getTotal(junto) > 0, 'passou do limite do banco da conta');
-  for (const t of ['{"itens":[', '5', 'null', '[]', '{"itens":7,"historias":"vale"}', '{"itens":[null,{},{"itemId":"relic-1","quantity":-2}]}']) { ls.m.set('survivors:conta', t); conf(!X.leConta().itens.length && b.ui$.contaGuarda(junto, 1).ok && b.ui$.contaRetira(junto, 1).ok, 'conta estragada travou o banco: ' + t); }
+  for (const t of ['{"itens":[', '5', 'null', '[]', '{"v":2,"itens":7,"historias":"vale"}', '{"v":2,"itens":[null,{},{"itemId":"relic-1","quantity":-2}]}']) { ls.m.set('survivors:conta', t.startsWith('{"v"') ? X.textoSelado(JSON.parse(t)) : t); conf(!X.leConta().itens.length && b.ui$.contaGuarda(junto, 1).ok && b.ui$.contaRetira(junto, 1).ok, 'conta estragada travou o banco: ' + t); }
   ls.m.set('survivors:conta', '{"itens":['); b.ui$.contaGuarda(junto, 1); conf(ls.m.get('survivors:conta#resgate') === '{"itens":[', 'a conta estragada não foi guardada ao lado');
 }
 // ----- Cópias não duplicam itens pelo banco da conta
@@ -175,6 +175,24 @@ for (let n = 1; n <= 10; n++) {
   ls.cheio = true; a.ui$.contaGuarda(id, 1, 'bank'); ls.cheio = false; conf(a.P().contaN === 0 && X.copiaSuspeita(arq, []) === null, 'guardar sem espaço contou como uso');
   conf(a.ui$.contaGuarda(id, 1, 'bank').ok && b.ui$.contaRetira(id, 1).ok, 'o original não guardou, ou a cópia não retirou'); conf(X.copiaSuspeita(arq, []) === 'velha' && X.copiaSuspeita(copia(a.P()), []) === null, 'cópia de antes de guardar passou, ou a nova foi recusada');
   conf(X.copiaSuspeita({ ...arq, uid: '' }, []) === 'velha', 'arquivo sem identidade passou'); ls.m.clear(); conf(X.copiaSuspeita({ ...arq, uid: '' }, []) === null && X.copiaSuspeita(arq, []) === null, 'aparelho novo recusou a cópia');
+  // save, conta ou cópia de segurança trocados fora do jogo
+  const deposita = () => { ls.m.clear(); const o = abreSessao(base({ bankItems: [{ itemId: id, quantity: 4 }] })); o.save.save(o.P()); return o; };
+  let d = deposita(), antes = ls.m.get(CH), dep = d.ui$.contaGuarda(id, 3, 'bank'); conf(dep.ok && JSON.parse(ls.m.get(CH + '#copia')).contaN === 1, 'a cópia de segurança ficou com o item já guardado');
+  ls.m.set(CH, '{"classId":'); conf(abreSessao().inventory.getTotal(id) === 1, 'estragar o save devolveu o item guardado');
+  ls.m.set(CH, antes); conf(X.semDobro(new X._(X.g()).load()).semConta === 1, 'voltar um save mais velho no aparelho não virou cópia');
+  d = deposita(); ls.m.set(C2, ls.m.get(CH)); conf(X.semDobro(d.P()).semConta === 1, 'o mesmo jogo em dois slots não virou cópia'); ls.m.delete(C2); conf(!X.semDobro(d.P()).semConta, 'um jogo normal virou cópia');
+  const rico = JSON.stringify({ ...JSON.parse(ls.m.get(CH)), bankGold: 1e9 }); ls.m.delete(CH + '#copia'); ls.m.set(CH, rico); conf(abreSessao().P().bankGold !== 1e9 && ls.m.get(CH + '#resgate') === rico, 'save editado no aparelho abriu');
+  X.gravaConta({ itens: [{ itemId: id, quantity: 1 }], historias: [] }); ls.m.set('survivors:conta', ls.m.get('survivors:conta').replace('"quantity":1', '"quantity":9')); conf(!X.leConta().itens.length, 'conta editada valeu');
+  // dois aparelhos: a mudança para um novo passa; a volta e o arquivo de outro momento, não
+  const novo = () => ls.m.clear(), troca = (m) => { const v = new Map(ls.m); ls.m.clear(); for (const [k, x] of m) ls.m.set(k, x); return v; };
+  deposita(); const c1 = X.carimbo(), A = troca([]); conf(X.deCasa(c1, true) && X.deCasa(c1), 'a mudança para um aparelho novo foi recusada'); conf(!X.deCasa({ ...c1, v: c1.v + 1 }) && !X.deCasa({ id: 'z', v: 0 }) && !X.deCasa(null), 'aceitou arquivo de outro momento ou de um terceiro aparelho');
+  const c2 = X.carimbo(); troca(A); conf(!X.deCasa(c2) && X.deCasa(X.carimbo()), 'o item voltou em dobro ao aparelho de origem'); novo(); abreSessao(base({ bankItems: [{ itemId: id, quantity: 1 }] })).ui$.contaGuarda(id, 1, 'bank'); conf(!X.deCasa(c1), 'aparelho com banco da conta em uso aceitou arquivo de fora');
+  // fechar à força depois de pegar um item do chão: ele não volta ao chão, e o largado não some
+  novo(); const e = abreSessao(base({ bankItems: [] })), sim = { wave: 3, totalXp: 1, runCoins: 1, runKills: 1, ended: !1, loot: [{ id }], retrato() { return { ...JSON.parse(JSON.stringify(ret)), loot: [...this.loot] }; } }, ret = new X.dm({ classId: 'novice', maxHp: 100, seed: 1, startWave: 3, bonuses: {}, souls: [] }).retrato();
+  X.poeSim(sim); e.startExpedition(3); e.saveCheckpoint({ snapshot: sim, retrato: sim.retrato() }); conf(e.P().pendingRun.retrato.loot.length === 1, 'o teste do chão não montou'); sim.loot = []; e.bus.emit('expedition:pickup', { itemId: id }); conf(e.inventory.getTotal(id) === 1 && !JSON.parse(ls.m.get(CH)).pendingRun.retrato.loot.length, 'o item pego continuou no chão do save'); X.poeSim(null);
+  // selo do arquivo
+  const sel = X.textoSelado(arq), mexe = (f) => { const o = JSON.parse(sel); f(o); return JSON.stringify(o, null, 2); }; conf(X.seloCerto(sel) && X.seloCerto(mexe(() => {})) && X.seloCerto(X.textoSelado(JSON.parse(sel))), 'recusou um arquivo intacto');
+  for (const f of [(o) => o.bankGold++, (o) => o.contaN++, (o) => (o.uid = 'x'), (o) => o.bankItems.push({ itemId: id, quantity: 9 }), (o) => (o.selo = 'x'), (o) => delete o.selo]) conf(!X.seloCerto(mexe(f)), 'arquivo editado passou: ' + f);
 }
 // ----- Classes trancadas: o Vale abre o Arqueiro e o Castelo, o Esgrimista, para todos os jogos salvos. Tudo o que já existia nasce aberto.
 {
@@ -186,7 +204,7 @@ for (let n = 1; n <= 10; n++) {
     const v = abreSessao(base({ classId: 'paladin', profileLevel: 60 })); v.startAventura(k); v.guardaAventura(k, { v: 2, flags: { fim: 1 } }, { totalXp: 0, runCoins: 0, runKills: 0 }); const f = v.cena.onHistoria(); conf(f?.classes[0] === c && v.festaHistoria(k) === null, `a história não anunciou ${c}`); conf(v.P().classId === 'paladin' && !v.ui$.evolui(c).ok, 'quem já tem classe trocou');
     for (const q of ['', '#copia']) ls.m.delete(CH + q); conf(novico().ui$.evolui(c).ok && !novico().ui$.evolui(outra).ok, `terminar ${k} não abriu só ${c} nos outros jogos`);
     // quem terminou antes desta versão: a conta aprende ao abrir o jogo
-    ls.m.clear(); ls.m.set(CH + ':7', JSON.stringify(base({ classId: 'vanguard', profileLevel: 30, aventuras: { [k]: { v: 2, flags: { fim: 1 } } } }))); X.juntaHistorias(); conf(X.leConta().historias.join() === k, 'a história de outro slot não contou');
+    ls.m.clear(); ls.m.set(CH + ':7', X.textoSelado(base({ classId: 'vanguard', profileLevel: 30, aventuras: { [k]: { v: 2, flags: { fim: 1 } } } }))); X.juntaHistorias(); conf(X.leConta().historias.join() === k, 'a história de outro slot não contou');
     // quem termina a história aproveita na hora, mesmo sem a conta gravar; e quem renasce volta ao caminho dele
     ls.m.clear(); conf(X.classeAberta(base({ aventuras: { [k]: { ciclo: 2 } } }), c), 'quem terminou a história não aproveitou'); conf(novico({ renascido: 1, linha: X.filhasDe(c)[0] }).ui$.evolui(c).ok, 'quem renasceu ficou trancado fora da própria classe');
     // a linhagem nova vai até o fim, com a arma inicial dela

@@ -218,7 +218,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `mythic`
 - `uncommon`
 
-## Textos da interface (674)
+## Textos da interface (675)
 -  a linha dos pés, 
 -  até 
 -  são as posições delas em 
@@ -467,6 +467,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Esta missão não é da sua classe.
 - Esta pira já está acesa.
 - Estala dos dois lados e fura a fila inteira
+- Este arquivo foi alterado depois de baixado e não abre.
 - Este arquivo não é uma cópia do Survivors Hell.
 - Este item já saiu do banco da conta.
 - Este item não está mais aí.

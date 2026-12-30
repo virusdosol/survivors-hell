@@ -146,6 +146,16 @@ def main():
             pg.get_by_role("button", name="Restaurar cópia").click()
         f.value.set_files(str(ruim))
         pg.get_by_text("não é uma cópia").wait_for()
+        # arquivo editado à mão, com o selo ou sem ele, não abre
+        for sem_selo in (False, True):
+            mexido = json.loads(arq.read_text()); mexido["bankGold"] = 999999
+            if sem_selo: del mexido["selo"]
+            ruim.write_text(json.dumps(mexido))
+            pg.evaluate("document.querySelector('.cfg-aviso') && (document.querySelector('.cfg-aviso').textContent = '')")
+            with pg.expect_file_chooser() as f:
+                pg.get_by_role("button", name="Restaurar cópia").click()
+            f.value.set_files(str(ruim))
+            pg.get_by_text("foi alterado").wait_for()
         pg.evaluate("window.__survivors.store.update(p => ({ ...p, bankGold: 1 }))")
         with pg.expect_file_chooser() as f:
             pg.get_by_role("button", name="Restaurar cópia").click()

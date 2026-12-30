@@ -4,7 +4,7 @@ const { chromium } = require('playwright'), http = require('http'), fs = require
 const RAIZ = path.join(__dirname, '..'), TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2' };
 const TAM = { pc: [1280, 720], hd: [1920, 1080], quadrado: [1024, 768], celular: [844, 390, 1], pequeno: [640, 320, 1], empe: [390, 844, 1] };
 const PERFIL = {
-  saveVersion: 2, renascido: 1, linha: 'templar', gender: 'feminino', classId: 'templar', prova: { classe: 'marshal', acordou: 1, expedicao: 1, vale: 0, castelo: 1, piras: 0, sombra: 0 }, habil: { templar_ground: 3, voto: 2, martelos: 3, lamina: 5, zelo: 2 }, encaixes: ['templar_ground', 'martelos', 'voto'], profileLevel: 58, profileXp: 1200, unspentAttributePoints: 14, attributes: { strength: 13, agility: 0, intellect: 0, vitality: 10 }, bankGold: 1234567, bestWave: 214, lifetimeKills: 90211, unlockedBossPortals: [1, 2], claimedBossRewards: ['boss-1:helmet', 'boss-1:armor', 'boss-1:relic'], nome: 'Dona Lança do Norte',
+  saveVersion: 3, renascido: 1, linha: 'templar', gender: 'feminino', classId: 'templar', prova: { classe: 'marshal', acordou: 1, expedicao: 1, vale: 0, castelo: 1, piras: 0, sombra: 0 }, habil: { templar_ground: 3, voto: 2, martelos: 3, lamina: 5, zelo: 2 }, encaixes: ['templar_ground', 'martelos', 'voto'], profileLevel: 58, profileXp: 1200, unspentAttributePoints: 14, attributes: { strength: 13, agility: 0, intellect: 0, vitality: 10 }, bankGold: 1234567, bestWave: 214, lifetimeKills: 90211, unlockedBossPortals: [1, 2], claimedBossRewards: ['boss-1:helmet', 'boss-1:armor', 'boss-1:relic'], nome: 'Dona Lança do Norte',
   inventory: ['boss-1-helmet', 'shop_acc_ring_4', 'drop_armor_3', 'drop_weapon_reaper_2', 'drop_acc_amulet_5', 'drop_armor_1', 'shop_relic_orbe_6'].map((itemId, i) => ({ itemId, quantity: i === 5 ? 7 : 1 })),
   bankItems: ['relic-1', 'boss-1-armor', 'shop_weapon_vanguard_7', 'drop_helmet_4', 'drop_acc_book_2', 'shop_armor_couraca_5'].map((itemId) => ({ itemId, quantity: 1 })),
   equipment: { weapon: { itemId: 'shop_weapon_vanguard_8', quantity: 1 }, helmet: { itemId: 'shop_helmet_elmo_7', quantity: 1 }, armor: { itemId: 'shop_armor_armadura_6', quantity: 1 }, relic: { itemId: 'shop_relic_relicario_5', quantity: 1 }, acc1: null, acc2: null, acc3: null },
@@ -34,6 +34,7 @@ const examina = (toque) => {
   return [...new Set(ruins)];
 };
 (async () => {
+  const { textoSelado } = await import('../src/game/conta.js'); // o jogo só abre save com o selo dele
   const srv = http.createServer((a, r) => { const f = path.join(RAIZ, decodeURIComponent(a.url.split('?')[0])); fs.readFile(f, (e, d) => (e ? (r.writeHead(404), r.end()) : (r.writeHead(200, { 'content-type': TIPOS[path.extname(f)] || 'application/octet-stream' }), r.end(d)))); });
   await new Promise((r) => srv.listen(0, r));
   let total = 0, telas = 0;
@@ -53,14 +54,14 @@ const examina = (toque) => {
       await pg.goto(url); await pg.waitForSelector('.start'); await ve('entrada', 500);
       await clica('Créditos'); await ve('creditos'); await clica('Voltar');
       await clica('Jogar'); await ve('genero', 700); await clica('Feminino');
-      await pg.evaluate((p) => { localStorage.setItem('cidade-2-5d:profile', p); __survivors ?? 0; }, JSON.stringify(PERFIL)).catch(() => 0);
-      await pg.evaluate((p) => { localStorage.setItem('cidade-2-5d:profile', p); sessionStorage.setItem('survivors:direto', '1'); }, JSON.stringify(PERFIL)); await pg.reload(); await cena('CityScene'); await ve('cidade', 900);
+      await pg.evaluate((p) => { localStorage.setItem('cidade-2-5d:profile', p); __survivors ?? 0; }, textoSelado(PERFIL)).catch(() => 0);
+      await pg.evaluate((p) => { localStorage.setItem('cidade-2-5d:profile', p); sessionStorage.setItem('survivors:direto', '1'); }, textoSelado(PERFIL)); await pg.reload(); await cena('CityScene'); await ve('cidade', 900);
       await pg.evaluate(`${S}.ui.showTrainer()`); await ve('treinador-habilidades'); await pg.evaluate(() => document.querySelector('.ha-abas button').click()); await ve('treinador-1a-classe'); await clica('Atributos'); await ve('treinador-atributos'); await clica('Redistribuir'); await ve('confirmar'); await clica('Cancelar'); await fecha();
       await pg.evaluate(`${S}.ui.showMestra()`); await ve('mestra'); await pg.evaluate(() => [...document.querySelectorAll('.mc-carta')].find((b) => b.textContent.includes('Marechal')).click()); await ve('mestra-prova'); await clica('NoviçoRenascer'); await ve('mestra-renascer'); await fecha();
       await pg.evaluate(`${S}.ui.showInventory()`); const abas = await pg.evaluate(() => [...document.querySelectorAll('.panel .tabs')][0] ? [...document.querySelectorAll('.panel .tabs')[0].querySelectorAll('button')].map((b) => b.textContent) : []); for (const a of abas) { await pg.evaluate((a) => [...document.querySelectorAll('.panel .tabs button')].find((b) => b.textContent === a).click(), a); await ve('inventario-' + a.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')); }
       if (toque) { await pg.evaluate((a) => [...document.querySelectorAll('.panel .tabs button')].find((b) => b.textContent === a).click(), abas[0]); await pg.locator('.panel .slot:not(.slot-empty)').first().tap(); await ve('ficha-item'); await pg.evaluate(() => document.getElementById('ctx-menu')?.remove()); } else { await pg.locator('.panel .slot:not(.slot-empty)').first().hover(); await ve('dica-item'); }
       await fecha();
-      await pg.evaluate(`localStorage.setItem('survivors:conta', JSON.stringify({ v: 1, historias: [], itens: [{ itemId: 'boss-2-weapon-arcanist', quantity: 1 }, { itemId: 'drop_weapon_reaper_4', quantity: 12 }] })); ${S}.ui.showBank()`); await clica('Todos os jogos'); await ve('bank-conta'); await fecha();
+      await pg.evaluate((t) => localStorage.setItem('survivors:conta', t), textoSelado({ v: 2, historias: [], itens: [{ itemId: 'boss-2-weapon-arcanist', quantity: 1 }, { itemId: 'drop_weapon_reaper_4', quantity: 12 }] })); await pg.evaluate(`${S}.ui.showBank()`); await clica('Todos os jogos'); await ve('bank-conta'); await fecha();
       for (const m of ['Bank', 'Shop', 'Tecela']) { await pg.evaluate(`${S}.ui.show${m}()`); const ab = await pg.evaluate(() => [...(document.querySelector('.panel .tabs')?.querySelectorAll('button') ?? [])].map((b) => b.textContent)); for (const a of ab.length ? ab : ['']) { a && (await pg.evaluate((a) => [...document.querySelectorAll('.panel .tabs button')].find((b) => b.textContent === a).click(), a)); await ve(`${m.toLowerCase()}-${a.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')}`); } await fecha(); }
       await pg.evaluate(() => document.querySelector('.so-icone[title^="Config"]').click()); await ve('configuracoes'); await clica('Jogos salvos'); await ve('jogos-salvos'); await fecha();
       await pg.evaluate(`${S}.vaiPara('labirinto')`); await pg.waitForTimeout(300); await cena('CityScene'); await ve('labirinto', 700);
