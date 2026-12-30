@@ -4,7 +4,7 @@ import { criaCastelo } from "./castelo.js";
 import { ICO_ACAO } from "./icones-acao.js";
 import { toca, preparaSom, volumeSom, poeVolume, criaOuvido, criaPassos } from "./som.js";
 import { perfilNovo, lePerfil, retratoValido, ALMAS_GUARDADAS, MOCHILA } from "./perfil.js";
-import { CONTA_ESPACOS, leConta, gravaConta, contaHistoria, apagaConta, novoUid, copiaSuspeita, semBancoDaConta } from "./conta.js";
+import { CONTA_ESPACOS, leConta, gravaConta, contaHistoria, apagaConta, novoUid, copiaSuspeita, semBancoDaConta, textoSelado, seloCerto, carimbo, deCasa } from "./conta.js";
 import { ASC_HP, ASC_DANO, ASC_ALVO, iniciaAsc, tickAsc, defesaAsc, seguraQueda, drawAsc } from "./ascensao.js";
 import { HABS_NOVAS, tickHabs, seguraGolpe, caiu, pontaIrma } from "./habilidades.js";
 import { BASE, MAE, CLASSES, INICIAIS, ARVORE, PASSIVAS, GRAUS, NIVEL_GRAU, caminhoDe, raizDe, grauDe, filhasDe, CHAVE_CLASSE, LIBERA, trancaDe, classeAberta, potencia, recarga, habsDoCaminho, maxHab, nivelHab, pontosGastos, pontosLivres, historiaFeita, travaHab, somaPassivas, distribui, arrumaHabil, opcoes, podeRenascer } from "./classes.js";
@@ -258,9 +258,11 @@ const SLOTS = 10,
   // cópia do jogo como estava na última vez que abriu, e o texto original de um save que não deu para ler
   chaveCopia = (chave) => `${chave}#copia`,
   chaveResgate = (chave) => `${chave}#resgate`;
-// Recomeço geral: a versão 2 do save apagou todos os jogos de antes dela, uma vez por aparelho. Só o progresso sai; as preferências ficam.
+// As ferramentas de teste (`__survivors`, `__game`) só aparecem no computador de quem desenvolve, nunca no site.
+const LOCAL = [`localhost`, `127.0.0.1`, ``].includes(globalThis.location?.hostname ?? ``);
+// Recomeço geral: a versão 3 do save apaga todos os jogos de antes dela, o banco da conta e as classes liberadas, uma vez por aparelho. Só o progresso sai; as preferências ficam.
 // Devolve se havia algum jogo guardado, para a tela de entrada avisar.
-const EPOCA = `2`;
+const EPOCA = `3`;
 const RECOMECOU = (() => {
   let l = g(),
     havia = !1;
@@ -281,13 +283,18 @@ const RECOMECOU = (() => {
   } catch {}
   return havia;
 })();
+// Lê um save do aparelho. Texto que não foi o jogo que gravou não vale: abre a cópia boa no lugar dele.
+function leSave(texto) {
+  let q = lePerfil(texto, CLASSES);
+  return q.ok && !seloCerto(texto) ? { ok: !1, code: `alterado`, message: `ele foi alterado fora do jogo` } : q;
+}
 function slotAtual() {
   let n = Math.floor(+(g()?.getItem(`survivors:slot`) ?? 1));
   return n >= 1 && n <= SLOTS ? n : 1;
 }
 // Perfil guardado num slot, ou nulo se estiver vazio (ou se o jogador saiu antes de escolher o herói).
 function leSlot(n) {
-  let q = lePerfil(g()?.getItem(chaveSlot(n)) ?? ``, tr);
+  let q = leSave(g()?.getItem(chaveSlot(n)) ?? ``);
   return q.ok && q.value.gender ? q.value : null;
 }
 // Histórias terminadas em qualquer jogo salvo abrem classes para a conta. No jogo em uso, quem avisa e registra é a tela de fim de história.
@@ -298,10 +305,16 @@ function juntaHistorias() {
     if (q) for (let k of [`vale`, `castelo`]) historiaFeita(q, k) && (n !== atual || (q.festas ?? []).includes(k)) && contaHistoria(k);
   }
 }
+// Jogo salvo trocado por um mais velho, ou repetido em outro slot, vira cópia ao abrir.
+function semDobro(p) {
+  let atual = slotAtual(),
+    outros = Array.from({ length: SLOTS }, (_, i) => (i + 1 === atual ? null : leSlot(i + 1))).filter(Boolean);
+  return p.uid && !p.semConta && copiaSuspeita(p, outros) ? semBancoDaConta(p) : p;
+}
 // Há algo no slot, mas não dá para ler.
 const slotEstragado = (n) => {
   let t = g()?.getItem(chaveSlot(n));
-  return !!t && !lePerfil(t, tr).ok;
+  return !!t && !leSave(t).ok;
 };
 function g() {
   let e;
@@ -343,10 +356,10 @@ var _ = class {
     if (!this.storage) return ((this.lastWarning = `Este navegador não deixa guardar o progresso: ele vale só até fechar o jogo.`), perfilNovo());
     let texto = this.le(this.key);
     if (texto === null) return perfilNovo();
-    let q = lePerfil(texto, tr);
-    if (q.ok) return (q.value.gender && this.poe(chaveCopia(this.key), texto), q.value);
+    let q = leSave(texto);
+    if (q.ok) return (q.value.gender && this.poe(chaveCopia(this.key), texto), (this.contaN = q.value.contaN), q.value);
     this.poe(chaveResgate(this.key), texto);
-    let c = lePerfil(this.le(chaveCopia(this.key)) ?? ``, tr);
+    let c = leSave(this.le(chaveCopia(this.key)) ?? ``);
     this.lastWarning = c.ok
       ? `O jogo salvo não abriu (${q.message}). Voltamos para a cópia da última vez que você jogou.`
       : `O jogo salvo não abriu (${q.message}). Ele foi guardado: veja em Jogos salvos.`;
@@ -355,9 +368,13 @@ var _ = class {
   save(e) {
     if (this.trava) return { ok: !0, value: void 0 };
     if (!this.storage) return { ok: !1, code: `storage-unavailable`, message: `Este navegador não deixa guardar o progresso.` };
-    let texto = JSON.stringify({ ...e, salvoEm: Date.now() });
+    let texto = textoSelado({ ...e, salvoEm: Date.now() });
     // sem espaço: a cópia de segurança dá lugar ao progresso de agora
-    if (this.poe(this.key, texto)) return { ok: !0, value: void 0 };
+    if (this.poe(this.key, texto)) {
+      // quem guardou no banco da conta não pode voltar, pela cópia de segurança, a ter o que guardou
+      e.contaN !== this.contaN && e.gender && (this.poe(chaveCopia(this.key), texto), (this.contaN = e.contaN));
+      return { ok: !0, value: void 0 };
+    }
     try {
       this.storage.removeItem(chaveCopia(this.key));
     } catch {}
@@ -5006,10 +5023,10 @@ var sf = class {
             ((this.runBestWave = Math.max(this.runBestWave, e)), this.bosses.unlockMilestone(e));
           }),
           this.bus.on(`run:checkpoint`, (e) => this.saveCheckpoint(e)),
-          this.bus.on(`expedition:pickup`, ({ itemId: id }) => this.pickupRunLoot(id)),
+          this.bus.on(`expedition:pickup`, ({ itemId: id }) => (this.pickupRunLoot(id), this.guardaChao())),
           this.bus.on(`equipment:changed`, () => (toca(`equipa`), this.refreshRun())),
           this.bus.on(`economy:changed`, () => this.mode === `city` && toca(`moeda`)),
-          this.bus.on(`expedition:soul`, ({ soul }) => this.bankSouls([soul])),
+          this.bus.on(`expedition:soul`, ({ soul }) => (this.bankSouls([soul]), this.guardaChao())),
           this.bus.on(`expedition:souls`, ({ souls }) => ACTIVE_SIM && ACTIVE_SIM.setSouls(souls)),
         ));
     }
@@ -5034,6 +5051,12 @@ var sf = class {
         bestWave: Math.max(t.bestWave, this.runBestWave),
         pendingRun: { runId: this.runId, wave: s.wave, bestWave: this.runBestWave, totalXp: s.totalXp, runCoins: s.runCoins, runKills: s.runKills, bancado: { ...this.bancado }, retrato: e.retrato },
       }));
+    }
+    // O que saiu do chão para a mochila, ou o contrário, entra no save junto com a expedição: fechar o jogo à força não dobra nem some com nada.
+    guardaChao() {
+      let s = ACTIVE_SIM;
+      if (this.mode !== `expedition` || !s || s.ended || !this.store.getProfile().pendingRun) return;
+      this.saveCheckpoint({ snapshot: { wave: s.wave, totalXp: s.totalXp, runCoins: s.runCoins, runKills: s.runKills }, retrato: s.retrato() });
     }
     // Passa para o perfil só o que ainda não tinha sido guardado.
     bancaParcial(e, wave, calado = !1) {
@@ -5227,7 +5250,7 @@ var sf = class {
         sell: (e, t = 1, from) => af(this.economy.sell(e, t, from)),
         drop: (e, t = 1) => {
           let r = this.inv(() => this.inventory.removeItem(e, t));
-          if (r.ok && this.mode !== `city`) this.bus.emit(`expedition:drop`, { itemId: e, quantity: t });
+          if (r.ok && this.mode !== `city`) (this.bus.emit(`expedition:drop`, { itemId: e, quantity: t }), this.guardaChao());
           return af(r);
         },
         buy: (e) => this.buyAndEvent(e),
@@ -11211,7 +11234,7 @@ new (class {
   constructor(e = g()) {
     JOGO = this;
     ((this.save = new _(e)),
-      (this.store = new d(this.save.load())),
+      (this.store = new d(semDobro(this.save.load()))),
       (this.session = new sf({ store: this.store, bus: this.bus, grava: (p) => !this.save.trava && this.save.save(p).ok })),
       this.store.getProfile().gender && this.save.save(this.store.getProfile()), // a identidade do personagem não pode mudar a cada abertura
       juntaHistorias());
@@ -11265,7 +11288,7 @@ new (class {
     });
   }
   bootGame(t) {
-    ((this.game = new l.default.Game(i_(t))), (window.__game = this.game), seguraLaco(this.game), vigiaRitmo(this.game), contadorMs(this.game), this.exposeDebugHook());
+    ((this.game = new l.default.Game(i_(t))), LOCAL && (window.__game = this.game), seguraLaco(this.game), vigiaRitmo(this.game), contadorMs(this.game), this.exposeDebugHook());
     let espera = 0;
     window.addEventListener(`resize`, () => (clearTimeout(espera), (espera = setTimeout(() => this.game && ajustaTela(this.game), 60))));
   }
@@ -11275,7 +11298,7 @@ new (class {
     });
   }
   exposeDebugHook() {
-    new URLSearchParams(window.location.search).get(`debug`) === `1` &&
+    LOCAL && new URLSearchParams(window.location.search).get(`debug`) === `1` &&
       (window.__survivors = {
         session: this.session,
         store: this.store,
@@ -11543,18 +11566,22 @@ function baixaTexto(texto, nome) {
   (document.body.append(a), a.click(), a.remove(), setTimeout(() => URL.revokeObjectURL(url), 5000));
 }
 // Cópia do progresso em arquivo, para levar a outro aparelho.
-const baixaCopia = () => baixaTexto(JSON.stringify({ ...JOGO.store.getProfile(), salvoEm: Date.now() }), `survivors-hell-slot-${slotAtual()}.json`);
+const baixaCopia = () => baixaTexto(textoSelado({ ...JOGO.store.getProfile(), salvoEm: Date.now(), de: carimbo() }), `survivors-hell-slot-${slotAtual()}.json`);
 function restauraCopia(diz) {
   let i = Z(`input`, { type: `file`, accept: `.json,application/json` });
   i.addEventListener(`change`, async () => {
-    let q = lePerfil((await i.files[0]?.text()) ?? ``, tr);
+    let texto = (await i.files[0]?.text()) ?? ``,
+      q = lePerfil(texto, tr);
     if (!q.ok || !q.value.gender) return diz(q.code === `old-version` ? `Esta cópia é de antes do recomeço do jogo e não abre mais.` : `Este arquivo não é uma cópia do Survivors Hell.`);
+    if (!seloCerto(texto)) return diz(`Este arquivo foi alterado depois de baixado e não abre.`);
+    let { de } = JSON.parse(texto);
     let n = slotAtual(),
       tem = leSlot(n);
     if (tem && !(await ocMini(document.body, `Trocar "${nomeSlot(n, tem)}" (${resumoSlot(tem)}) pela cópia (${resumoSlot(q.value)})? O progresso de agora se perde.`, `Restaurar`))) return;
     let outros = Array.from({ length: SLOTS }, (_, i) => (i + 1 === n ? null : leSlot(i + 1))).filter(Boolean),
-      porque = q.value.semConta ? null : copiaSuspeita(q.value, outros);
-    if (porque && !(await ocMini(document.body, `${porque === `repetida` ? `Este personagem já está em outro slot` : `Esta cópia é de antes da última vez que você usou o banco da conta`}. Para não duplicar itens, ela vai poder retirar do banco da conta, mas não guardar nele. Restaurar assim?`, `Restaurar`))) return;
+      porque = q.value.semConta ? null : (copiaSuspeita(q.value, outros) ?? (deCasa(de) ? null : `fora`));
+    if (porque && !(await ocMini(document.body, `${porque === `repetida` ? `Este personagem já está em outro slot` : porque === `fora` ? `Esta cópia veio de outro aparelho` : `Esta cópia é de antes da última vez que você usou o banco da conta`}. Para não duplicar itens, ela vai poder retirar do banco da conta, mas não guardar nele. Restaurar assim?`, `Restaurar`))) return;
+    porque || q.value.semConta || deCasa(de, !0);
     gravaSlot(n, porque ? semBancoDaConta(q.value) : q.value);
     vaiParaSlot(n);
   });
@@ -11669,7 +11696,7 @@ function abreConfig({ cena, onClose } = {}) {
       Z(`button`, { class: `btn btn-primary start`, type: `button` }, salvo ? `Continuar` : `Jogar`),
       Z(`small`, {}, salvo ? `${nomeSlot(slot, salvo)} · ${nr[salvo.classId]?.name ?? ``} · nível ${salvo.profileLevel}${salvo.bestWave ? ` · horda ${salvo.bestWave}` : ``}` : TOQUE ? `Deite o celular para ver mais da arena` : `ou aperte Enter`),
       Z(`div`, { class: `atalhos` }, Z(`button`, { type: `button`, onclick: () => abreJogos() }, `Jogos salvos`), Z(`button`, { type: `button`, onclick: () => abreConfig() }, `Configurações`)),
-      RECOMECOU ? Z(`p`, { class: `aviso-save`, role: `alert` }, `O jogo recomeçou do zero: com as classes novas, os jogos salvos antigos foram apagados. Todos começam de novo, juntos.`) : ``,
+      RECOMECOU ? Z(`p`, { class: `aviso-save`, role: `alert` }, `O jogo recomeçou do zero: os jogos salvos, o banco da conta e as classes liberadas foram apagados. Todos começam de novo, juntos.`) : ``,
       JOGO.save.lastWarning ? Z(`p`, { class: `aviso-save`, role: `alert` }, JOGO.save.lastWarning) : ``,
       Z(`div`, { class: `versao` }),
       linhaInstalar(),

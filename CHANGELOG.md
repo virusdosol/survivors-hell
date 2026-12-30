@@ -2,6 +2,13 @@
 
 ## [Não lançado]
 
+### Recomeço do zero e furos fechados
+- **Todos recomeçam do zero.** Jogos salvos, portões, banco da conta e classes liberadas são apagados uma vez em cada aparelho, ao abrir esta versão. Ficam só as preferências (som, controles). Cópias em arquivo de antes não abrem mais.
+- **Save com selo:** arquivo, jogo salvo ou banco da conta alterado fora do jogo não abre. O jogo volta para a última cópia boa.
+- **Itens em dobro:** voltar um save mais velho, repetir o mesmo jogo em dois slots ou trazer arquivo de outro aparelho em uso vira cópia, que retira do banco da conta mas não guarda. Mudar para um aparelho novo continua valendo.
+- Fechar o jogo à força depois de pegar um item do chão da expedição não o devolve mais ao chão, nem some com o que foi largado.
+- As ferramentas de teste (`?debug=1`) não funcionam mais no site.
+
 ### Arqueiro e Esgrimista
 - **Duas linhagens novas**, com três graus cada e visual masculino e feminino do mesmo pacote dos outros heróis. **Arqueiro → Atirador → Franco-Atirador** abre ao terminar o Vale; **Esgrimista → Duelista → Mestre de Armas**, ao terminar o Castelo. Vale para todos os jogos salvos do aparelho.
 - São 14 habilidades ativas e 13 passivas novas, três habilidades próprias de cada linhagem no Castelo e a missão da 3ª classe das duas.

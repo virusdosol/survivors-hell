@@ -2,8 +2,8 @@
 // Regra: progresso nunca é jogado fora por causa de um campo ruim. `arrumaPerfil` troca só o que está estragado pelo valor
 // de um perfil novo e mantém o resto. Só não há conserto para o que não é um perfil (JSON quebrado) e para versão futura.
 import { BASE, CLASSES, grauDe, arrumaHabil } from "./classes.js";
-// A versão 2 zerou todos os jogos: save de versão menor não abre, nem por arquivo (ver `RECOMECOU`, no game.js).
-export const VERSAO_SAVE = 2;
+// As versões 2 e 3 zeraram todos os jogos: save de versão menor não abre, nem por arquivo (ver `RECOMECOU`, no game.js).
+export const VERSAO_SAVE = 3;
 export const ALMAS_GUARDADAS = 200;
 // Espaços da mochila. Save de quando eram 30 abre com os 60.
 export const MOCHILA = 60;
@@ -141,6 +141,8 @@ export function arrumaPerfil(e, classes) {
     aventuras: objeto(t.aventuras) ? Object.fromEntries(Object.entries(t.aventuras).filter(([, v]) => objeto(v))) : {},
   };
   r.habil = arrumaHabil({ ...r, habil: objeto(t.habil) ? t.habil : {} });
+  delete r.selo; // só valem no texto guardado
+  delete r.de;
   if (typeof t.gender !== `string` || !/^[mf]/.test(t.gender)) delete r.gender;
   return r;
 }
