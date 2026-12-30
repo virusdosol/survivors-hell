@@ -100,7 +100,7 @@ const luz = (t) => {
   for (let n = 0; n < 2 ** e.length; n++) if (acerta(Object.fromEntries(e.map(([k], i) => [k, (n >> i) & 1])))) return true;
   return false;
 };
-let ligas = {}, luas = new Set();
+let ligas = {}, luas = new Set(), so = null; // `so` limita a busca a algumas telas
 function explora() {
   let mudou = false;
   const fila = [[`vale:2,3`, 9, 6, null]], feito = {};
@@ -108,6 +108,7 @@ function explora() {
   const marca = (k) => f[k] || ((f[k] = 1), (mudou = true));
   while (fila.length) {
     const [id, c0, l0, de, lado0] = fila.pop(), t = T[id];
+    if (so && !so(id)) continue;
     // o começo pode cair em cima de um objeto: procura a casa livre mais perto
     let ini = null;
     if (lado0) {
@@ -175,6 +176,11 @@ const presos = () => {
 };
 // as alavancas gerais (maré, cor e lua) valem nos dois estados depois de alcançadas
 if (process.env.SO !== `castelo`) {
+  // o Bosque Virado (missão da 3ª classe) tem de dar para fazer sem ferramenta nenhuma, só com o que há nele
+  so = (id) => id === `vale:2,3` || id.startsWith(`virado:`);
+  while (explora()) presos();
+  vistas.has(`virado:1,0`) || erro(`o Bosque Virado pede algo de fora`);
+  so = null;
   for (let i = 0; i < 90; i++) {
     let m = explora();
     presos();
@@ -220,7 +226,7 @@ if (process.env.SO !== `castelo`) {
   const ligada = (a) => !a.flag || !!f[a.flag] !== !!a.seca;
   const grupos = {};
   for (const s of Object.values(SALAS)) for (const o of s.objs) if (o.grupo) (grupos[o.grupo] ??= new Set()).add(o.id);
-  for (const s of Object.values(SALAS)) for (const o of s.objs) if (o.k === `grade` && ![...Object.values(SALAS)].some((q) => q.objs.some((x) => (x.k === `alavanca` && x.flag === o.flag) || x.grupo === o.flag))) ruim(`${s.id}: nada abre a grade ${o.flag}`);
+  for (const s of Object.values(SALAS)) for (const o of s.objs) if (o.k === `grade` && ![...Object.values(SALAS)].some((q) => q.objs.some((x) => (x.k === `alavanca` && x.flag === o.flag) || x.grupo === o.flag) || q.limpa === o.flag)) ruim(`${s.id}: nada abre a grade ${o.flag}`);
   function anda() {
     const ini = SALAS.portao, fila = [{ id: `portao`, x: 7 * TILE, y: 14 * TILE }], feito = new Set();
     let mudou = false;
@@ -228,6 +234,7 @@ if (process.env.SO !== `castelo`) {
       const n = fila.pop(), k = chave(n.id, n);
       if (feito.has(k)) continue;
       feito.add(k);
+      if (so && !so.includes(n.id)) continue;
       const s = SALAS[n.id], g = montaGrade(s, barra, ligada);
       vistas.add(n.id);
       for (const o of s.objs) {
@@ -237,9 +244,15 @@ if (process.env.SO !== `castelo`) {
         if (o.k === `dom` && !dons[o.dom]) (dons[o.dom] = 1, (mudou = true));
         if (o.k === `coisa`) pegos.add(o.id);
         if (o.k === `comporta`) f.alcMare = 1;
+        if (o.k === `passa`) {
+          const q = SALAS[o.para].objs.find((x) => x.k === `passa`);
+          (liga[n.id] ??= new Set()).add(o.para);
+          fila.push({ id: o.para, x: (q.c + 0.5) * TILE, y: (q.l + 1) * TILE });
+        }
         if (o.grupo && !f[`alav:${o.grupo}`]) (grupos[o.grupo].delete(o.id), grupos[o.grupo].size || ((f[`alav:${o.grupo}`] = 1), (mudou = true)));
         if (o.k === `alavanca` && !f[`alav:${o.flag}`]) (f[`alav:${o.flag}`] = 1, (mudou = true));
       }
+      if (s.limpa && !f[`alav:${s.limpa}`]) (f[`alav:${s.limpa}`] = 1, (mudou = true));
       const c = s.objs.find((o) => o.k === `chefe`);
       if (c?.chefe === `morcego` && !f.chave) (f.chave = 1, (mudou = true));
       if (c?.chefe === `sapa` && !dons.escama) (dons.escama = 1, (mudou = true));
@@ -270,7 +283,14 @@ if (process.env.SO !== `castelo`) {
     }
     return mudou;
   }
-  let liga = {}, etapa = 0;
+  let liga = {}, etapa = 0, so = null;
+  // a Ala Emparedada (missão da 3ª classe) tem de dar para fazer sem dom nenhum
+  if (process.env.SO !== `vale`) {
+    so = [`portao`, `salao`, `emparedada`, `veus`, `sudarios`, `luto`, `viuva`];
+    while (anda());
+    vistas.has(`viuva`) || ruim(`a Ala Emparedada pede algum dom`);
+    so = null;
+  }
   if (process.env.SO !== `vale`) do {
     liga = {};
     var mais = anda();

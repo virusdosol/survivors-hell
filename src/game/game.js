@@ -6,7 +6,8 @@ import { toca, preparaSom, volumeSom, poeVolume, criaOuvido, criaPassos } from "
 import { perfilNovo, lePerfil, retratoValido, ALMAS_GUARDADAS } from "./perfil.js";
 import { ASC_HP, ASC_DANO, ASC_ALVO, iniciaAsc, tickAsc, defesaAsc, seguraQueda, drawAsc } from "./ascensao.js";
 import { HABS_NOVAS, tickHabs, seguraGolpe, caiu } from "./habilidades.js";
-import { BASE, MAE, CLASSES, INICIAIS, ARVORE, PASSIVAS, PROVAS, GRAUS, NIVEL_GRAU, caminhoDe, raizDe, grauDe, filhasDe, irmaDe, potencia, recarga, habsDoCaminho, maxHab, nivelHab, pontosGastos, pontosLivres, historiaFeita, travaHab, somaPassivas, distribui, arrumaHabil, opcoes, selosDaProva } from "./classes.js";
+import { BASE, MAE, CLASSES, INICIAIS, ARVORE, PASSIVAS, GRAUS, NIVEL_GRAU, caminhoDe, raizDe, grauDe, filhasDe, irmaDe, potencia, recarga, habsDoCaminho, maxHab, nivelHab, pontosGastos, pontosLivres, historiaFeita, travaHab, somaPassivas, distribui, arrumaHabil, opcoes, podeRenascer } from "./classes.js";
+import { PROVAS, BRASAS, PIRAS, ordemPiras, provaNova, brasasDe, etapaDa, abertaEm, provaFeita, passosDaProva, resumoDa, falaDoCalado, defRito, versos, iniciaRito, tickRito, defesaRito, drawRito } from "./limiar.js";
 import { VILA_ARTE } from "./vila-arte.js";
 import { BICHOS, GENTE } from "./castelo-bichos.js";
 var e = Object.create,
@@ -256,6 +257,29 @@ const SLOTS = 10,
   // cópia do jogo como estava na última vez que abriu, e o texto original de um save que não deu para ler
   chaveCopia = (chave) => `${chave}#copia`,
   chaveResgate = (chave) => `${chave}#resgate`;
+// Recomeço geral: a versão 2 do save apagou todos os jogos de antes dela, uma vez por aparelho. Só o progresso sai; as preferências ficam.
+// Devolve se havia algum jogo guardado, para a tela de entrada avisar.
+const EPOCA = `2`;
+const RECOMECOU = (() => {
+  let l = g(),
+    havia = !1;
+  if (!l) return !1;
+  try {
+    let primeira = l.getItem(`survivors:epoca`) !== EPOCA;
+    for (let n = 1; n <= SLOTS; n++)
+      for (let k of [chaveSlot(n), chaveCopia(chaveSlot(n)), chaveResgate(chaveSlot(n))]) {
+        let t = l.getItem(k);
+        if (t === null) continue;
+        let q = lePerfil(t, CLASSES);
+        // depois da primeira vez, só sai o que uma aba esquecida na versão antiga ainda gravou
+        if (q.ok || !(primeira || q.code === `old-version`)) continue;
+        l.removeItem(k);
+        havia = !0;
+      }
+    if (primeira) (l.removeItem(`survivors:slot`), l.setItem(`survivors:epoca`, EPOCA));
+  } catch {}
+  return havia;
+})();
 function slotAtual() {
   let n = Math.floor(+(g()?.getItem(`survivors:slot`) ?? 1));
   return n >= 1 && n <= SLOTS ? n : 1;
@@ -405,7 +429,7 @@ var CITY_MAP = {
   // nomes gravados na entrada de cada avenida
   rumos: [[-6.5, 0, `‹ Vale das Runas`, `#b9e3a0`], [6.5, 0, `Castelo Carmesim ›`, `#ffaca4`], [0, -5.6, `Labirinto`, `#b9c8f0`], [0, 5.6, `Expedição`, `#d3b8f5`]].map(([u, v, ...r]) => [...bl(u, v), ...r]),
 };
-// Labirinto dos chefes: 64 unidades do mundo por casa. # parede, . chão, , salão do chefe final, 1-9 e X portões, S entrada, b braseiro, o enfeite de beco sem saída.
+// Labirinto dos chefes: 64 unidades do mundo por casa. # parede, . chão, , salão do chefe final, 1-9 e X portões, S entrada, b braseiro, o enfeite de beco sem saída, C o Calado, p piras mortas (na ordem de `PIRAS`).
 // <labirinto> gerado por tools/gerar_labirinto.py
 const LAB_MAPA = [
   `####################################################`,
@@ -420,7 +444,7 @@ const LAB_MAPA = [
   `#..........................#.....#.................#`,
   `#..##########..#############..#..####..#..#######..#`,
   `#........#.....#.5#...........#........#........#..#`,
-  `#........#.o...#..#...........#........#........#o.#`,
+  `#........#.p...#..#...........#........#........#p.#`,
   `#..####..####..#..#..################..####..#..####`,
   `#.....#..#...........#.......6#...b......7#o.#.....#`,
   `#....o#..#.o.........#o.......#...........#..#.....#`,
@@ -434,19 +458,19 @@ const LAB_MAPA = [
   `#........#....................#b....#.....#o.......#`,
   `#........#....................#.....#.....#........#`,
   `#######..####..#######..#..#..#..####..#..####..#..#`,
-  `#....2#...b.#....3#..#..#.o#..#.....#..#.....#.o#..#`,
+  `#....2#...b.#....3#..#..#.C#..#.....#..#.....#.o#..#`,
   `#.....#.....#.....#o.#..#..#..#.....#..#.....#..#..#`,
   `#..####..#..#..####..#..####..#..#..#..####..####..#`,
   `#........#..#.....#..#.....#.....#........#.....#.o#`,
   `#........#o.#.....#..#.....#.....#........#.....#..#`,
   `#..#..#######..#..#..####..#..##########..####..####`,
   `#..#..#........#......b....#......b....#.........b.#`,
-  `#..#o.#........#...........#...........#...........#`,
+  `#..#p.#........#...........#...........#...........#`,
   `#..####..######################..#..#..#..#..####..#`,
   `#...b....#................o#.....#..#..#..#..#o.#..#`,
   `#........#.................#.....#..#.o#..#o.#..#..#`,
   `#..#..####..####..####..####..####..####..####..#..#`,
-  `#..#........#.1......#....S#....8#.....#...b....#.o#`,
+  `#..#........#.1......#....S#....8#.....#...b....#.p#`,
   `#o.#........#......o.#.....#.....#...o.#........#..#`,
   `####################################################`,
 ];
@@ -465,12 +489,12 @@ var C = { parentId: `game-root`, backgroundColor: `#0d0f1a` },
   },
   E = { visibleWidth: 720, visibleHeight: 460, minZoom: 0.7, maxZoom: 2.4, followLerp: 0.12 },
   D = { cidade: 76, labirinto: 52 }, // alcance da tecla E; no labirinto é menor para o herói não voltar do chefe já no portão
-  LAB = { w: LAB_MAPA[0].length * LAB_CEL, h: LAB_MAPA.length * LAB_CEL, braseiros: [], becos: [], portoes: {}, spawn: null };
+  LAB = { w: LAB_MAPA[0].length * LAB_CEL, h: LAB_MAPA.length * LAB_CEL, braseiros: [], becos: [], portoes: {}, piras: [], calado: null, spawn: null };
 LAB_MAPA.forEach((l, y) =>
   [...l].forEach((c, x) => {
     // o lugar fica no meio do corredor de duas casas, encostado na parede de cima
     let q = { x: x * LAB_CEL, y: y * LAB_CEL + 44 };
-    c === `b` ? LAB.braseiros.push({ x: q.x + 32, y: y * LAB_CEL + 34 }) : c === `o` ? LAB.becos.push({ x: q.x + 32, y: y * LAB_CEL + 44 }) : c === `S` ? (LAB.spawn = q) : /[1-9X]/.test(c) && (LAB.portoes[c === `X` ? 10 : +c] = q);
+    c === `b` ? LAB.braseiros.push({ x: q.x + 32, y: y * LAB_CEL + 34 }) : c === `o` ? LAB.becos.push({ x: q.x + 32, y: y * LAB_CEL + 44 }) : c === `p` ? LAB.piras.push({ x: q.x + 32, y: y * LAB_CEL + 44 }) : c === `C` ? (LAB.calado = { x: q.x + 32, y: y * LAB_CEL + 44 }) : c === `S` ? (LAB.spawn = q) : /[1-9X]/.test(c) && (LAB.portoes[c === `X` ? 10 : +c] = q);
   }),
 );
 const PORTAO_FINAL_Y = 2 * LAB_CEL + 100; // o portão 10 é maior e fica sobre degraus
@@ -487,6 +511,8 @@ var P = [
   { id: `bank`, lugar: `cidade`, label: `Banco`, x: CITY_MAP.banker[0], y: CITY_MAP.banker[1] },
   { id: `tecela`, lugar: `cidade`, label: `Tecelã de Almas`, x: CITY_MAP.tecela[0], y: CITY_MAP.tecela[1] },
   { id: `saida`, lugar: `labirinto`, label: `Voltar à cidade`, x: LAB.spawn.x, y: LAB.spawn.y },
+  { id: `calado`, lugar: `labirinto`, label: `O Calado`, x: LAB.calado.x, y: LAB.calado.y },
+  ...LAB.piras.map((q, i) => ({ id: `pira-${i}`, lugar: `labirinto`, label: PIRAS[i].nome, x: q.x, y: q.y })),
   ...Object.entries(LAB.portoes).map(([n, q]) => ({ id: `boss-portal-${n}`, lugar: `labirinto`, label: `Portal do chefe ${n}`, x: q.x, y: q.y })),
 ];
 function F(e, t, n, r) {
@@ -496,7 +522,7 @@ const POSTES = CITY_MAP.postes.map(([x, y]) => ({ x, y }));
 // Obstáculos retangulares de cada lugar.
 function R(lugar) {
   if (lugar === `labirinto`)
-    return [...LAB.braseiros.map((b) => F(b.x, b.y - 6, 40, 20)), ...LAB.becos.map((b) => F(b.x, b.y - 8, 44, 18)), ...Object.entries(LAB.portoes).map(([n, q]) => F(q.x, q.y - 8, +n === 10 ? 170 : 72, 16)), F(LAB.spawn.x, LAB.spawn.y - 12, 72, 16)];
+    return [...LAB.braseiros.map((b) => F(b.x, b.y - 6, 40, 20)), ...LAB.becos.map((b) => F(b.x, b.y - 8, 44, 18)), ...LAB.piras.map((b) => F(b.x, b.y - 6, 40, 20)), F(LAB.calado.x, LAB.calado.y - 4, 30, 18), ...Object.entries(LAB.portoes).map(([n, q]) => F(q.x, q.y - 8, +n === 10 ? 170 : 72, 16)), F(LAB.spawn.x, LAB.spawn.y - 12, 72, 16)];
   return [
     ...POSTES.map((p) => F(p.x, p.y - 7, 22, 14)),
     ...[`trainer`, `mestra`, `merchant`, `banker`, `tecela`].map((k) => F(CITY_MAP[k][0], CITY_MAP[k][1], 32, 28)),
@@ -705,6 +731,8 @@ function en(e, lugar) {
     a = (o) => (r.push(o), o),
     glow = te(e),
     s = new Map(),
+    calado = null,
+    piras = [],
     placa = (x, y, t, d) => a(e.add.text(x, y, t, PLACA).setOrigin(0.5).setDepth(d).setResolution(2)),
     // nome do mundo e, embaixo, o estilo de jogo dele
     mundo = (x, y, nome, estilo, d) => (placa(x, y - 9, nome, d), placa(x, y + 11, estilo, d).setScale(0.78).setColor(`#c9bfa8`)),
@@ -778,6 +806,29 @@ function en(e, lugar) {
       });
     });
     LAB.becos.forEach((b, i) => a(e.add.image(b.x, b.y + 4, `becos`, (i * 5 + (i >> 2)) % 6).setOrigin(0.5, 46 / 48).setScale(PIXEL).setDepth(b.y)));
+    // o Calado: sempre no mesmo beco, quase apagado até a missão o acordar
+    {
+      let { x, y } = LAB.calado,
+        n = NPCS_VALE[`m-coveiro`],
+        im = a(e.add.sprite(x, y, n.tex, n.fr).setOrigin(0.5, n.oy).setScale(n.esc).setDepth(y)),
+        luzinha = luz(x, y - 34, 0xb48cff, 1.3, 1.5, 0, 9e4 + 1);
+      a(e.add.ellipse(x, y + 2, 40, 12, 0x0a0612, 0.5).setDepth(y - 0.5));
+      calado = { im, luzinha, vivo: !1 };
+      ups.push((t) => {
+        im.setTint(calado.vivo ? 0xd8c8ff : 0x6a647c).setFrame(calado.vivo ? n.fr + (Math.floor(t / 620) & 1) : n.fr);
+        luzinha.setAlpha(calado.vivo ? 0.22 + 0.1 * Math.sin(t / 480) : 0);
+      });
+    }
+    LAB.piras.forEach((b, i) => {
+      let im = a(e.add.sprite(b.x, b.y, `braseiro`, 0).setOrigin(0.5, 46 / 48).setScale(PIXEL).setDepth(b.y)),
+        halo = luz(b.x, b.y - 60, PIRAS[i].cor, 2.6, 2.2, 0, 9e4 + 1),
+        q = { acesa: !1, chama: !1 };
+      piras.push(q);
+      ups.push((t) => {
+        im.setFrame(q.acesa ? Math.floor(t / 130 + i) & 3 : 0).setTint(q.acesa ? PIRAS[i].cor : 0x575268);
+        halo.setAlpha(q.acesa ? 0.42 + 0.06 * Math.sin(t / 90 + i * 2) : q.chama ? 0.08 + 0.06 * Math.sin(t / 700 + i) : 0);
+      });
+    });
     a(e.add.image(LAB.spawn.x, LAB.spawn.y, `porta`, 2).setOrigin(0.5, 1).setScale(PIXEL).setDepth(LAB.spawn.y));
     placa(LAB.spawn.x, LAB.spawn.y - 104, `Saída`, 9e4 + 2);
     for (let b of ii) {
@@ -805,6 +856,13 @@ function en(e, lugar) {
     setPortao(n, estado) {
       let o = s.get(n);
       o && ((o.aberto = [`primeira`, `segunda`, `terceira`].includes(estado)), (o.estado = estado), o.pinta());
+    },
+    // Estado da missão no labirinto: se o Calado acordou e quais piras ardem.
+    setProva(v) {
+      if (!calado) return;
+      calado.vivo = !!etapaDa(v);
+      let ordem = v ? ordemPiras(v.classe) : [];
+      piras.forEach((q, i) => ((q.acesa = !!v && ordem.indexOf(i) < v.piras), (q.chama = etapaDa(v) === `piras`)));
     },
     update(t) {
       for (let f of ups) f(t);
@@ -1142,10 +1200,6 @@ function sellValue(id) {
   let v = ea[id]?.value ?? 0;
   return v > 0 ? Math.max(1, Math.floor(v * or.sellRatio)) : 0;
 }
-// Item raro que os chefes soltam; a Mestra das Classes o troca por um renascimento.
-const ORBE = `orbe_renascimento`,
-  // chance por chefe: de horda, das aventuras, do labirinto e da terceira luta do labirinto
-  ORBE_CHANCE = { horda: 0.005, aventura: 0.012, portao: 0.02, terceira: 0.05 };
 var dr = `material-boss-shard`,
   ei = [`vanguard`, `reaper`, `arcanist`],
   ni = (e, t) => {
@@ -1617,7 +1671,7 @@ var dr = `material-boss-shard`,
         value: 500,
         unique: !1,
       }),
-      (e[ORBE] = { id: ORBE, name: `Orbe de Renascimento`, rarity: `mythic`, type: `material`, stackMax: 99, stats: {}, price: 0, value: 0, txt: `Leve à Mestra das Classes para renascer como Noviço, sem perder os atributos.`, unique: !1 }),
+      
       e
     );
   })();
@@ -2008,6 +2062,23 @@ function carregaHerois(cena) {
   for (let [id, folha] of Object.entries(HERO.sheets)) cena.load.spritesheet(`hero-${id}`, folha, { frameWidth: quadroHeroi(id).w, frameHeight: quadroHeroi(id).h });
 }
 const PASSO_FPS = 15;
+// A sombra do herói, no fim da missão da 3ª classe: um "monstro" com a folha do próprio herói. Devolve o nome do corpo.
+function sombraDoHeroi(cena, heroi) {
+  let id = `eu-${heroi}`,
+    m = quadroHeroi(heroi),
+    n = HERO_GOLPE[heroi],
+    q = (start, end, fps, loop = !1) => ({ file: HERO.sheets[heroi], fw: m.w, fh: m.h, start, end, fps, loop });
+  if (!MON_ANIMS[id]) {
+    MON_ANIMS[id] = { corpo: 48, footY: m.pe / m.h, alt: 48, larg: 34, voa: 0, anims: { idle: q(0, 1, 1.8, !0), walk: q(2, 9, 12, !0), cast: q(10, 10 + Math.floor(n / 2), 8), attack: q(10, 9 + n, 14), hurt: q(0, 1, 6), death: q(0, 1, 6) } };
+    PORTE[id] = [96, 165];
+    FOLHA_NOME.set(HERO.sheets[heroi], `hero-${heroi}`);
+  }
+  for (let [an, v] of Object.entries(MON_ANIMS[id].anims)) {
+    let key = `mon-${id}-${an}`;
+    cena.anims.exists(key) || cena.anims.create({ key, frames: cena.anims.generateFrameNumbers(`hero-${heroi}`, { start: v.start, end: v.end }), frameRate: v.fps, repeat: v.loop ? -1 : 0 });
+  }
+  return id;
+}
 function animaHerois(cena) {
   for (let id of Object.keys(HERO.sheets)) {
     let tex = `hero-${id}`,
@@ -2102,7 +2173,6 @@ function iconCell(id) {
   if ((m = id.match(/^drop_(helmet|armor)_(\d)$/))) return ico(m[1], 31 + +m[2]);
   if ((m = id.match(/^boss-(\d+)-(helmet|armor)$/))) return ico(m[2], 36 + +m[1]);
   if ((m = id.match(/^asc-(\d+)-(helmet|armor|weapon-(\w+))$/))) return ico(`divino`, [`helmet`, `armor`, `weapon-vanguard`, `weapon-reaper`, `weapon-arcanist`].indexOf(m[2]) * 10 + +m[1] - 1);
-  if (id === ORBE) return ico(`extra`, 11);
   let mi = [null, // célula do antigo ticket, sem uso
      `material_iron_ore`, `material_leather_scrap`, dr].indexOf(id);
   return mi >= 0 ? ico(`misc`, mi) : null;
@@ -2766,7 +2836,7 @@ var ca = [
           `div`,
           { class: `ha-abas` },
           ...via.map((c, i) => Z(`button`, { class: st.aba === c ? `on` : ``, type: `button`, onclick: () => muda({ aba: c, sel: null }) }, Z(`small`, {}, GRAUS[grauDe(c)]), nr[c].name)),
-          ...(filhasDe(p.classId).length ? [Z(`span`, { class: `ha-futura` }, Z(`small`, {}, GRAUS[grauDe(p.classId) + 1]), opcoes(p)[0].falta === `nivel` ? `Nível ${opcoes(p)[0].nivel}` : `Veja a Mestra`)] : []),
+          ...(filhasDe(p.classId).length ? [Z(`span`, { class: `ha-futura` }, Z(`small`, {}, GRAUS[grauDe(p.classId) + 1]), opcoes(p)[0]?.falta === `nivel` ? `Nível ${opcoes(p)[0].nivel}` : `Veja a Mestra`)] : []),
         ),
         Z(`div`, { class: `ha-corpo` }, Z(`div`, { class: `ha-grade` }, ...habs.map(no)), this.fichaHab(p, sel, { eq, naCidade, aprende, faz })),
         naCidade
@@ -2840,8 +2910,8 @@ var ca = [
             troca = trocasLivres(p),
             carta = (id) => {
               let o = prox.find((x) => x.id === id),
-                estado = id === p.classId ? `Você` : via.includes(id) ? `Já trilhada` : o ? (o.falta === `nivel` ? `Nível ${o.nivel}` : o.falta === `prova` ? (p.prova?.classe === id ? `Selos: ${selosDaProva(p.prova)} de 3` : `Prova`) : `Disponível`) : troca.includes(id) ? `Pode trocar` : `Nível ${NIVEL_GRAU[grauDe(id)]}`,
-                aberta = via.includes(id) || troca.includes(id) || (o && o.falta !== `nivel`);
+                estado = id === p.classId ? `Você` : via.includes(id) ? `Já trilhada` : o ? (o.falta === `nivel` ? `Nível ${o.nivel}` : o.falta === `renascer` ? `Renasça antes` : o.falta === `prova` ? (p.prova ? `Em missão` : `Missão`) : `Disponível`) : troca.includes(id) ? `Pode trocar` : `Nível ${NIVEL_GRAU[grauDe(id)]}`,
+                aberta = via.includes(id) || troca.includes(id) || (o && (!o.falta || o.falta === `prova`));
               return Z(
                 `button`,
                 { class: `mc-carta${id === sel ? ` sel` : ``}${id === p.classId ? ` atual` : ``}${via.includes(id) ? ` via` : ``}${aberta ? `` : ` longe`}${o && !o.falta ? ` pronta` : ``}`, type: `button`, onclick: () => ((sel = id), render()) },
@@ -2855,7 +2925,6 @@ var ca = [
           if (raiz === BASE) return void t.body.replaceChildren(abas, this.fichaRenascer(p, t));
           t.body.replaceChildren(
             abas,
-            p.livre > 0 && troca.length ? Z(`p`, { class: `mc-livre` }, `Você ainda pode trocar de classe ${p.livre === 1 ? `uma vez` : `${p.livre} vezes`}, de graça. Escolha uma das marcadas com “Pode trocar”.`) : ``,
             Z(
               `div`,
               { class: `mc-corpo` },
@@ -2866,58 +2935,61 @@ var ca = [
         };
       render();
     }
-    // Renascer: o que fica, o que recomeça, o orbe e o botão.
+    // Renascer: o que fica, o que recomeça, o que pede e o botão.
     fichaRenascer(p, painel) {
-      let n = this.s.orbes(),
-        novato = p.classId === BASE,
+      let pode = podeRenascer(p),
         soma = ca.reduce((k, [a]) => k + p.attributes[a], 0) + p.unspentAttributePoints,
+        volta = grauDe(p.classId) === 2 ? nr[p.classId].name : `a sua 2ª classe`,
         lista = (titulo, cls, l) => Z(`div`, { class: `mc-rena ${cls}` }, Z(`strong`, {}, titulo), Z(`ul`, {}, ...l.map((x) => Z(`li`, {}, x)))),
+        pede = (ok, nome, txt) => Z(`div`, { class: `mc-selo${ok ? ` tem` : ``}` }, icoEl(`glyph`, ok ? 6 : 5, 32), Z(`span`, {}, Z(`strong`, {}, nome), Z(`small`, {}, txt))),
         vai = async () => {
-          if (!(await oa(this.host, `Renascer como Noviço? Você volta ao nível 1 e gasta um Orbe de Renascimento. Seus ${soma} pontos de atributo ficam com você.`))) return;
+          if (!(await oa(this.host, `Renascer como Noviço, no nível 1? É uma vez só, e você volta pelo mesmo caminho, até ${nr[p.classId].name}. Seus ${soma} pontos de atributo ficam com você.`))) return;
           let r = this.s.renasce();
           if (!r.ok) return this.notify(r.message ?? `Não foi possível.`, `warning`);
           painel.close();
-          celebra(this.host, { titulo: `Você renasceu`, classes: [BASE], genero: p.gender[0], txt: `Tudo o que você aprendeu com o corpo ficou. No nível ${NIVEL_GRAU[1]}, a Mestra das Classes deixa você escolher outro caminho.`, habs: ARVORE[BASE].habs.map((h) => h.id), botao: `Recomeçar` });
+          celebra(this.host, { titulo: `Você renasceu`, classes: [BASE], genero: p.gender[0], txt: `Tudo o que o corpo aprendeu ficou. Refaça o seu caminho até ${nr[p.classId].name}: lá, a Mestra das Classes abre a missão da 3ª classe.`, habs: ARVORE[BASE].habs.map((h) => h.id), botao: `Recomeçar` });
         };
       return Z(
         `div`,
         { class: `mc-ficha mc-renascer` },
-        Z(`div`, { class: `mc-topo` }, heroEl(BASE, p.gender[0], 1.5), Z(`div`, { class: `mc-nome` }, Z(`small`, {}, p.renascido ? `Você já renasceu ${p.renascido === 1 ? `uma vez` : `${p.renascido} vezes`}` : `Renascimento`), Z(`strong`, {}, nr[BASE].name))),
-        Z(`p`, {}, `O orbe devolve você ao começo sem apagar o que o corpo aprendeu. Serve para jogar com outra classe e ficar mais forte a cada vida.`),
-        Z(
-          `div`,
-          { class: `mc-renas` },
-          lista(`Fica com você`, `fica`, [`Os ${soma} pontos de atributo, já distribuídos ou não`, `Equipamento, mochila, banco e moedas`, `Almas, histórias, portões e melhor horda`]),
-          lista(`Recomeça`, `vai`, [`A classe: você volta a ser Noviço`, `O nível, do 1`, `As habilidades, com os pontos dos níveis que ganhar`]),
-        ),
-        Z(`div`, { class: `mc-selo${n ? ` tem` : ``}` }, icoEl(`extra`, 11, 32), Z(`span`, {}, Z(`strong`, {}, n > 1 ? `${ta(ORBE)} ×${n}` : ta(ORBE)), Z(`small`, {}, n ? `Você tem o que precisa.` : `Raríssimo. Pode cair de qualquer chefe: das hordas, do Vale, do Castelo e, com mais sorte, do labirinto.`))),
-        novato ? Z(`p`, { class: `ha-falta` }, `Você já é um Noviço. Evolua antes de renascer.`) : ia(`Renascer`, vai, `primary`, n < 1),
+        Z(`div`, { class: `mc-topo` }, heroEl(BASE, p.gender[0], 1.5), Z(`div`, { class: `mc-nome` }, Z(`small`, {}, p.renascido ? `Você já renasceu` : `Uma vez só`), Z(`strong`, {}, `Renascimento`))),
+        Z(`p`, {}, p.renascido ? (grauDe(p.classId) > 2 ? `Você morreu, voltou e chegou à 3ª classe. Não há outra vida depois desta.` : `Você está na sua segunda vida. O caminho é o mesmo de antes, até ${nr[p.linha]?.name ?? `a 2ª classe`}; de lá sai a missão da 3ª classe.`) : `A 3ª classe só existe para quem já morreu e voltou. Renascer devolve você ao começo sem apagar o que o corpo aprendeu.`),
+        ...(p.renascido
+          ? []
+          : [
+              Z(
+                `div`,
+                { class: `mc-renas` },
+                lista(`Fica com você`, `fica`, [`Os ${soma} pontos de atributo, já distribuídos ou não`, `Equipamento, mochila, banco e moedas`, `Almas, histórias, portões e melhor horda`]),
+                lista(`Recomeça`, `vai`, [`O nível, do 1, como Noviço`, `As habilidades, com os pontos dos níveis que ganhar`, `O caminho, sem trocar de classe: você volta até ${volta}`]),
+              ),
+              Z(`div`, { class: `mc-selos` }, pede(grauDe(p.classId) === 2, `2ª classe`, `Você é ${nr[p.classId].name}, ${GRAUS[grauDe(p.classId)]}`), pede(p.profileLevel >= NIVEL_GRAU[3], `Nível ${NIVEL_GRAU[3]}`, `Você está no ${p.profileLevel}`)),
+              ia(`Renascer`, vai, `primary`, !pode),
+            ]),
       );
     }
     fichaClasse(p, id, { prox, troca, feito, render }) {
       let c = nr[id],
         o = prox.find((x) => x.id === id),
         prova = PROVAS[id],
-        dela = p.prova?.classe === id,
         partes = [];
-      if (o?.falta === `nivel`) partes.push(Z(`p`, { class: `ha-falta` }, `Volte no nível ${o.nivel}. Você está no ${p.profileLevel}.`));
+      if (o?.falta === `nivel`) partes.push(Z(`p`, { class: `ha-falta` }, `${grauDe(id) === 3 ? `Missão cumprida. ` : ``}Volte no nível ${o.nivel}. Você está no ${p.profileLevel}.`));
+      else if (o?.falta === `renascer`) partes.push(Z(`p`, { class: `ha-falta` }, `A 3ª classe só vem depois de renascer. Abra a aba Renascer: ela pede a 2ª classe e o nível ${NIVEL_GRAU[3]}.`));
       else if (o?.falta === `prova`) {
         partes.push(Z(`h3`, {}, prova.titulo), Z(`p`, { class: `mc-fala` }, `“${prova.fala}”`));
-        partes.push(
-          Z(
-            `div`,
-            { class: `mc-selos` },
-            ...[
-              [`horda`, `Expedição: vença a horda ${prova.horda}`],
-              [`vale`, `Vale das Runas: ${prova.vale[2]} guarda o selo em ${prova.vale[3]}`],
-              [`castelo`, `Castelo Carmesim: ${prova.castelo[1]} guarda o selo em ${prova.castelo[2]}`],
-            ].map(([k, txt]) => {
-              let tem = dela && p.prova[k];
-              return Z(`div`, { class: `mc-selo${tem ? ` tem` : ``}` }, icoEl(...SELOS[k].ico, 32), Z(`span`, {}, Z(`strong`, {}, SELOS[k].nome), Z(`small`, {}, tem ? `Conquistado` : txt)));
-            }),
-          ),
-        );
-        dela || partes.push(ia(`Aceitar a prova`, () => ((r) => (r.ok ? (this.notify(`Prova aceita. Os três selos podem vir em qualquer ordem.`, `success`), render()) : this.notify(r.message, `warning`)))(this.s.comecaProva(id)), `primary`));
+        if (p.prova) {
+          partes.push(
+            Z(
+              `ol`,
+              { class: `mc-passos` },
+              ...passosDaProva(p.prova).map((x) => Z(`li`, { class: x.feito ? `feito` : x.agora ? `agora` : ``, "aria-current": x.agora && !x.feito ? `step` : `false` }, Z(`small`, {}, x.onde), Z(`strong`, {}, x.nome), x.agora && !x.feito ? Z(`span`, {}, x.txt) : ``)),
+            ),
+          );
+        } else
+          partes.push(
+            Z(`p`, {}, `A missão passa pelo labirinto, pela Expedição, pelo Vale e pelo Castelo. Ela começa com alguém que você talvez já tenha visto, parado num beco do labirinto.`),
+            ia(`Aceitar a missão`, () => ((r) => (r.ok ? (this.notify(`Missão aceita. Procure o Calado no labirinto.`, `success`), render()) : this.notify(r.message, `warning`)))(this.s.comecaProva(id)), `primary`),
+          );
       } else if (o) partes.push(ia(`Virar ${c.name}`, () => feito(id, this.s.evolui(id), [``, `Você escolheu o seu caminho`, `Você agora é da 2ª classe`, `Você alcançou a 3ª classe`][grauDe(id)]), `primary`));
       else if (troca.includes(id)) {
         partes.push(
@@ -2926,7 +2998,7 @@ var ca = [
         );
       } else if (id !== p.classId && !caminhoDe(p.classId).includes(id)) {
         let outra = p.classId !== BASE && raizDe(id) !== raizDe(p.classId);
-        partes.push(Z(`p`, { class: `ha-falta` }, outra ? `Outra linhagem: termine a história do Castelo Carmesim para poder trocar.` : grauDe(id) > grauDe(p.classId) ? `Primeiro siga o caminho até ${nr[MAE[id]].name}.` : `Outro caminho: termine a história do Vale das Runas para poder trocar.`));
+        partes.push(Z(`p`, { class: `ha-falta` }, p.renascido && grauDe(p.classId) < 3 ? `Você renasceu: o seu caminho agora é o mesmo de antes, até ${nr[p.linha]?.name ?? `a 2ª classe`}. Depois da 3ª classe, as trocas voltam.` : outra ? `Outra linhagem: termine a história do Castelo Carmesim para poder trocar.` : grauDe(id) > grauDe(p.classId) ? `Primeiro siga o caminho até ${nr[MAE[id]].name}.` : `Outro caminho: termine a história do Vale das Runas para poder trocar.`));
       }
       return Z(
         `div`,
@@ -3328,6 +3400,21 @@ var ca = [
         };
       n();
     }
+    // O Calado, no labirinto: as falas e, na hora certa, a porta para a última luta.
+    showCalado(falas, acao) {
+      let p = this.open(`O Calado`, {});
+      p.root.classList.add(`calado`);
+      p.body.append(...falas.map((t) => Z(`p`, { class: /^["“]/.test(t) ? `fala` : t.includes(`: “`) ? `verso` : `` }, t)), Z(`div`, { class: `row row-centro` }, ia(acao ? `Agora não` : `Sair`, () => p.close(), acao ? `ghost` : `primary`), acao ? ia(acao.rotulo, () => (p.close(), acao.faz()), `primary`) : ``));
+    }
+    // O portal da expedição enquanto a Vigília está aberta.
+    showVigilia(vigilia, expedicao) {
+      let p = this.open(`Portal de expedição`, {});
+      p.body.append(
+        Z(`p`, {}, `As quatro piras piscam em ordem no meio da arena. Repita a ordem parando dentro de cada uma, por três rodadas, e vença o Arauto das Cinzas. Errar apaga tudo.`),
+        Z(`p`, {}, `É aqui que está a Brasa da Batalha.`),
+        Z(`div`, { class: `row row-centro` }, ia(`Expedição comum`, () => (p.close(), expedicao()), `ghost`), ia(`Começar a Vigília`, () => (p.close(), vigilia()), `primary`)),
+      );
+    }
     // Portal com expedição pausada.
     showExpedicao(r, continua, encerra) {
       let p = this.open(`Expedição pausada`, {});
@@ -3705,21 +3792,19 @@ function habsEquipadas(p) {
 // Nível de cada ativa do caminho, para a simulação.
 const niveisHab = (p) => Object.fromEntries(ativasDe(p.classId).map((id) => [id, Math.max(1, nivelHab(p, id))]));
 // Classes para as quais dá para mudar sem perder nada: o outro caminho da linhagem (depois do Vale) e as outras linhagens (depois do Castelo).
-// Quem veio de um jogo salvo antigo tem uma escolha livre (`p.livre`).
+// Quem renasceu fica no caminho que tinha até chegar à 3ª classe.
 function trocasLivres(p) {
   let g = grauDe(p.classId),
     r = raizDe(p.classId);
-  return CLASSES.filter((c) => c !== p.classId && grauDe(c) === g && (p.livre > 0 || historiaFeita(p, raizDe(c) === r ? `vale` : `castelo`)));
+  if (p.renascido && g < 3) return [];
+  return CLASSES.filter((c) => c !== p.classId && grauDe(c) === g && historiaFeita(p, raizDe(c) === r ? `vale` : `castelo`));
 }
-const SELOS = {
-  horda: { nome: `Selo da Batalha`, ico: [`sword`, 3] },
-  vale: { nome: `Selo das Runas`, ico: [`glyph`, 9] },
-  castelo: { nome: `Selo de Sangue`, ico: [`glyph`, 8] },
-};
 // O que cada história liberta, para a tela de festa.
 function premioHistoria(p, k) {
   let r = raizDe(p.classId),
     g = grauDe(p.classId);
+  // renascido, o caminho está preso até a 3ª classe
+  if (p.renascido && g < 3) return { titulo: `A história terminou`, classes: [p.classId], txt: k === `vale` ? `Quando você chegar à 3ª classe, a Mestra das Classes vai deixar trocar pelo outro caminho da sua linhagem.` : `Quando você chegar à 3ª classe, a Mestra das Classes vai deixar trocar por qualquer outra linhagem.` };
   // o Noviço ainda não escolheu: o prêmio fica guardado para quando ele evoluir
   if (g === 0) return { titulo: k === `vale` ? `Dois caminhos se abriram` : `Você liberou novas classes`, classes: INICIAIS, txt: k === `vale` ? `Depois de evoluir, você poderá trocar entre as duas classes da sua linhagem sempre que quiser, com a Mestra das Classes.` : `Depois de evoluir, você poderá mudar de uma linhagem para outra sempre que quiser, com a Mestra das Classes.` };
   if (k === `vale`)
@@ -3773,10 +3858,14 @@ var nc = class {
       this.ports.events.emit(`class:changed`, { classId: e });
       return as({ classId: e, movedWeapon: i });
     }
-    // Volta a ser Noviço no nível 1. Atributos, pontos de atributo, itens, almas, histórias e portões ficam como estão.
+    // Volta a ser Noviço no nível 1, uma vez só. Atributos, itens, almas, histórias e portões ficam; o caminho de classes também (`linha`).
     renasce() {
-      let p = this.ports.store.getProfile();
-      return this.mudaPara(BASE, { profileLevel: 1, profileXp: 0, prova: null, veterano: 0, renascido: p.renascido + 1 });
+      let t = this.requireCity(),
+        p = this.ports.store.getProfile();
+      if (!t.ok) return t;
+      if (p.renascido) return os(`LOCKED`, `Só se renasce uma vez.`);
+      if (!podeRenascer(p)) return os(`LOCKED`, `Renascer pede a 2ª classe e o nível ${NIVEL_GRAU[3]}.`);
+      return this.mudaPara(BASE, { profileLevel: 1, profileXp: 0, prova: null, renascido: 1, linha: p.classId });
     }
     // Sobe de Noviço para a 1ª classe, e dela para a 2ª e a 3ª.
     evolui(id) {
@@ -3784,26 +3873,25 @@ var nc = class {
         p = this.ports.store.getProfile(),
         o = opcoes(p).find((x) => x.id === id);
       if (!t.ok) return t;
-      if (!o) return os(`WRONG_PATH`, `${nr[id]?.name ?? id} não vem da sua classe.`);
-      if (o.falta) return os(`LOCKED`, o.falta === `nivel` ? `${nr[id].name} pede o nível ${o.nivel}.` : `Termine antes a Prova de Ascensão.`);
+      if (!o) return os(`WRONG_PATH`, p.linha ? `Quem renasce segue o mesmo caminho: ${nr[p.linha].name}.` : `${nr[id]?.name ?? id} não vem da sua classe.`);
+      if (o.falta) return os(`LOCKED`, { nivel: `${nr[id].name} pede o nível ${o.nivel}.`, renascer: `A 3ª classe só vem depois de renascer.`, prova: `Termine antes a missão do Limiar.` }[o.falta]);
       return this.mudaPara(id, { prova: null });
     }
-    // Troca por outra classe do mesmo grau. Uma prova em andamento continua, com os selos já ganhos.
+    // Troca por outra classe do mesmo grau.
     troca(id) {
       let t = this.requireCity(),
         p = this.ports.store.getProfile();
       if (!t.ok) return t;
       if (!trocasLivres(p).includes(id)) return os(`LOCKED`, `${nr[id]?.name ?? id} ainda não foi liberada para você.`);
-      let nova = filhasDe(id)[0];
-      return this.mudaPara(id, { livre: historiaFeita(p, raizDe(id) === raizDe(p.classId) ? `vale` : `castelo`) ? p.livre : Math.max(0, p.livre - 1), prova: p.prova && grauDe(id) === 2 ? { ...p.prova, classe: nova } : null });
+      return this.mudaPara(id);
     }
+    // A missão da 3ª classe (limiar.js): só para quem renasceu e voltou à 2ª.
     comecaProva(id) {
       let p = this.ports.store.getProfile(),
         o = opcoes(p).find((x) => x.id === id);
-      if (!o || grauDe(id) !== 3) return os(`WRONG_PATH`, `Esta prova não é da sua classe.`);
-      if (o.falta === `nivel`) return os(`LOCKED`, `A Prova de Ascensão pede o nível ${o.nivel}.`);
-      if (p.prova?.classe === id) return as(void 0);
-      this.ports.store.setProfile({ ...p, prova: { classe: id, horda: 0, vale: 0, castelo: 0 } });
+      if (!o || grauDe(id) !== 3) return os(`WRONG_PATH`, `Esta missão não é da sua classe.`);
+      if (o.falta === `renascer`) return os(`LOCKED`, `A 3ª classe só vem depois de renascer.`);
+      if (p.prova?.classe !== id) this.ports.store.setProfile({ ...p, prova: provaNova(id) });
       return as(void 0);
     }
     // Pontos de habilidade: gastam-se e se devolvem na cidade, de graça.
@@ -4520,6 +4608,10 @@ var rd = () => ({ ok: !0, value: void 0 }),
         }
         case `expedition`:
           return this.startExpedition();
+        case `calado`:
+          return this.deps.calado();
+        case `pira`:
+          return this.deps.pira(e.portal);
         case `boss`:
           return e.portal === void 0 ? id(`unknown-portal`, `Portal inválido.`) : this.startBoss(e.portal);
       }
@@ -4539,7 +4631,7 @@ var rd = () => ({ ok: !0, value: void 0 }),
     }
     startExpedition() {
       let e = this.deps.combat.startExpedition(1);
-      return e.ok ? (this.enterRun(), rd()) : (this.notify(e.message, `warning`), e);
+      return e.ok ? (this.enterRun(), rd()) : (e.message && this.notify(e.message, `warning`), e);
     }
     startBoss(e) {
       let t = nd(e);
@@ -4718,8 +4810,9 @@ function of(e) {
   if (e === `trainer`) return { ...t, id: e, kind: `trainer` };
   if (e === `mestra`) return { ...t, id: e, kind: `mestra` };
   if (e === `shop`) return { ...t, id: e, kind: `shop` };
-  if ([`bank`, `tecela`, `labirinto`, `saida`].includes(e)) return { ...t, id: e, kind: e };
+  if ([`bank`, `tecela`, `labirinto`, `saida`, `calado`].includes(e)) return { ...t, id: e, kind: e };
   if (e === `vale` || e === `castelo`) return { ...t, id: e, kind: `aventura` };
+  if (e.startsWith(`pira-`)) return { ...t, id: e, kind: `pira`, portal: +e.slice(5) };
   let n = Number(e.replace(`boss-portal-`, ``));
   return { ...t, id: e, kind: `boss`, portal: n };
 }
@@ -4817,13 +4910,13 @@ var sf = class {
           economy: { openShop: (e) => this.ui?.showShop(e), openBank: (e) => this.ui?.showBank(e), openTecela: (e) => this.ui?.showTecela(e) },
           lugar: (e) => this.vaiPara(e),
           aventura: (e) => this.startAventura(e),
+          calado: () => this.calado(),
+          pira: (i) => this.pira(i),
           events: { subscribe: (e, t) => this.bus.on(e, t), emit: (e, t) => this.bus.emit(e, t) },
         })),
         this.unsubs.push(
           this.bus.on(`combat:wave-complete`, ({ wave: e }) => {
             ((this.runBestWave = Math.max(this.runBestWave, e)), this.bosses.unlockMilestone(e));
-            let v = this.store.getProfile().prova;
-            v && e >= PROVAS[v.classe].horda && this.ganhaSelo(`horda`);
           }),
           this.bus.on(`run:checkpoint`, (e) => this.saveCheckpoint(e)),
           this.bus.on(`expedition:pickup`, ({ itemId: id }) => this.pickupRunLoot(id)),
@@ -4877,6 +4970,15 @@ var sf = class {
       this.nav?.toCity();
     }
     abrePortal(e) {
+      let r = this.pausada;
+      // com a Vigília aberta, o portal pergunta para onde ir
+      if (abertaEm(this.store.getProfile().prova, `expedicao`) && this.ui) {
+        this.ui.showVigilia(() => this.comecaRito(`vigilia`), () => (this.abreExpedicao(e), this.hub.enterRun()));
+        return nf(`escolha`, ``);
+      }
+      return this.abreExpedicao(e);
+    }
+    abreExpedicao(e) {
       let r = this.pausada;
       if (!r) return this.startExpedition(e);
       this.ui.showExpedicao(
@@ -5017,8 +5119,7 @@ var sf = class {
         resetAttributes: () => af(this.prog(() => this.progression.resetAttributes())),
         evolui: (id) => this.mudaClasse(() => this.classes.evolui(id)),
         trocaClasse: (id) => this.mudaClasse(() => this.classes.troca(id)),
-        renasce: () => this.renasce(),
-        orbes: () => this.orbes(),
+        renasce: () => this.mudaClasse(() => this.classes.renasce()),
         comecaProva: (id) => af(this.classes.comecaProva(id)),
         aprende: (id) => af(this.classes.aprende(id)),
         refazHabil: (sugere) => af(this.classes.refazHabil(sugere)),
@@ -5051,34 +5152,82 @@ var sf = class {
     mudaClasse(faz) {
       return this.pausada ? { ok: !1, message: `Encerre a expedição pausada antes de mudar de classe.` } : af(faz());
     }
-    // ===== Renascimento =====
-    orbes() {
-      return this.inventory.getTotal(ORBE); // mochila e banco
+    // ===== O Limiar (missão da 3ª classe) =====
+    mudaProva(q) {
+      this.store.update((t) => ({ ...t, prova: { ...t.prova, ...q } }));
     }
-    // Um chefe caiu: sorteia o orbe e, se vier, guarda na hora.
-    sorteiaOrbe(chance) {
-      return Math.random() < chance && this.inv(() => this.inventory.addItem(ORBE, 1, `loot`)).ok;
-    }
-    renasce() {
-      if (this.store.getProfile().classId === BASE) return { ok: !1, message: `Você já é um Noviço.` };
-      if (this.orbes() < 1) return { ok: !1, message: `Renascer pede um Orbe de Renascimento.` };
-      let r = this.mudaClasse(() => this.classes.renasce());
-      if (r.ok) this.inv(() => (this.inventory.bankCount(ORBE) ? this.inventory.removeFromBank(ORBE, 1) : this.inventory.removeItem(ORBE, 1)));
-      return r;
-    }
-    // ===== Prova de Ascensão =====
-    // Um selo ganho numa horda, no Vale ou no Castelo.
-    ganhaSelo(k) {
+    // Uma brasa achada na Expedição, no Vale ou no Castelo.
+    ganhaBrasa(k) {
       let v = this.store.getProfile().prova;
-      if (!v || v[k]) return;
-      this.store.update((t) => ({ ...t, prova: { ...t.prova, [k]: 1 } }));
-      let n = selosDaProva(this.store.getProfile().prova);
+      if (!v || !v.acordou || v[k]) return;
+      this.mudaProva({ [k]: 1 });
+      let n = brasasDe(this.store.getProfile().prova);
       toca(`nivel`);
-      this.notify(`${SELOS[k].nome} conquistado (${n} de 3). ${n === 3 ? `Volte à Mestra das Classes.` : `Falta ${n === 2 ? `um selo` : `mais ${3 - n} selos`}.`}`, `success`);
+      this.notify(`${BRASAS[k].nome} (${n} de 3). ${n === 3 ? `Leve as três ao Calado, no labirinto.` : `Falta ${n === 2 ? `uma brasa` : `mais ${3 - n} brasas`}.`}`, `success`);
     }
-    // O aviso de save convertido aparece uma vez só.
-    aviso() {
-      return this.store.getProfile().aviso === `novico` && (this.store.update(({ aviso, ...t }) => t), !0);
+    // Falar com o Calado: mostra o que ele diz e anda a missão.
+    calado() {
+      let p = this.store.getProfile(),
+        v = p.prova,
+        e = etapaDa(v),
+        falas = falaDoCalado(p);
+      if (e === `acordar`) (this.mudaProva({ acordou: 1 }), toca(`nivel`));
+      this.ui?.showCalado(falas, e === `sombra` ? { rotulo: `Enfrentar a sombra`, faz: () => this.comecaRito(`sombra`) } : null);
+      return tf(void 0);
+    }
+    // Uma das quatro piras mortas do labirinto. Fora de ordem, todas apagam.
+    pira(i) {
+      let v = this.store.getProfile().prova;
+      if (etapaDa(v) !== `piras`) return (this.notify(v?.piras >= 4 ? `${PIRAS[i].nome}: acesa.` : `${PIRAS[i].nome}: fria há muito tempo.`, `info`), tf(void 0));
+      let ordem = ordemPiras(v.classe);
+      if (ordem.indexOf(i) < v.piras) return (this.notify(`Esta pira já está acesa.`, `info`), tf(void 0));
+      if (ordem[v.piras] !== i) {
+        this.mudaProva({ piras: 0 });
+        (toca(`erro`), this.notify(v.piras ? `As chamas se recusam: todas as piras apagaram.` : `A brasa não pega. Não é esta a primeira.`, `warning`));
+      } else {
+        this.mudaProva({ piras: v.piras + 1 });
+        (toca(`nivel`), this.notify(v.piras === 3 ? `As quatro piras ardem. Volte ao Calado.` : `${PIRAS[i].nome} acesa (${v.piras + 1} de 4).`, `success`));
+      }
+      this.bus.emit(`limiar:mudou`, {});
+      return tf(void 0);
+    }
+    // As duas lutas próprias da missão: a vigília (portal da expedição) e a sombra (labirinto).
+    comecaRito(tipo) {
+      let v = this.store.getProfile().prova;
+      if (!(tipo === `vigilia` ? abertaEm(v, `expedicao`) : etapaDa(v) === `sombra`)) return nf(`locked`, `Ainda não.`);
+      if (!this.nav) return nf(`no-navigator`, `Navegação indisponível.`);
+      if (this.mode !== `city`) return nf(`busy`, `Já existe uma atividade em andamento.`);
+      ((this.mode = `boss`), (this.lugar = tipo === `sombra` ? `labirinto` : `cidade`), (this.portalUsado = tipo === `sombra` ? `calado` : null));
+      let i = this.currentStats();
+      this.hub.enterRun();
+      this.nav.toExpedition({
+        bus: this.bus,
+        classId: this.store.getProfile().classId,
+        maxHp: i.maxHp,
+        bonuses: i.bonuses,
+        ...this.runLoadout(),
+        boss: defRito(tipo),
+        onEnd: (e) => this.fimDoRito(tipo, e.reason),
+      });
+      return tf(void 0);
+    }
+    fimDoRito(tipo, motivo) {
+      this.mode = `city`;
+      if (motivo === `boss-victory`) {
+        let nivel = this.store.getProfile().profileLevel,
+          premio = tipo === `sombra` ? 2 : 1;
+        this.settleRunResult(`rito-${tipo}-${Date.now()}`, { totalXp: Math.round(so(nivel, to) * premio), runCoins: 8000 * premio, runKills: 0 }, 0);
+        if (tipo === `vigilia`) {
+          this.ganhaBrasa(`expedicao`);
+          this.pending = { title: BRASAS.expedicao.nome, lines: [`O Arauto caiu e deixou uma brasa que não queima. De perto, ela sussurra um verso:`, `“${versos(this.store.getProfile().prova.classe).expedicao}”`, `O Calado, no labirinto, guarda os versos que você ouvir.`] };
+        } else {
+          this.mudaProva({ sombra: 1 });
+          let p = this.store.getProfile(),
+            falta = NIVEL_GRAU[3] - p.profileLevel;
+          this.pending = { title: `Agora só há um de você`, lines: [`A sombra se desfez, e com ela o que segurava você.`, falta > 0 ? `Chegue ao nível ${NIVEL_GRAU[3]} e a Mestra das Classes fará de você ${nr[p.prova.classe].name}.` : `Volte à Mestra das Classes: ela fará de você ${nr[p.prova.classe].name}.`] };
+        }
+      } else if (motivo === `death`) this.pending = { title: `Derrota`, lines: [tipo === `vigilia` ? `As piras se apagaram. A vigília pode ser tentada de novo pelo portal.` : `A sombra venceu desta vez. O Calado abre o Limiar de novo quando você quiser.`] };
+      this.nav?.toCity();
     }
     // Histórias terminadas cuja festa ainda não apareceu.
     festasPendentes() {
@@ -5176,8 +5325,9 @@ var sf = class {
         onDescobre: (x) => this.store.update((t) => ({ ...t, descobertas: [...new Set([...(t.descobertas ?? []), x])] })),
         // história terminada: a festa das classes novas
         onHistoria: () => this.festaHistoria(id),
-        prova: p.prova && !p.prova[id] ? PROVAS[p.prova.classe][id] : null,
-        onSelo: () => this.ganhaSelo(id),
+        // a parte da missão que fica neste mapa: aberta enquanto a brasa daqui faltar, e livre para rever depois
+        limiar: p.prova?.acordou ? { aberto: abertaEm(p.prova, id), verso: versos(p.prova.classe)[id] } : null,
+        onSelo: () => this.ganhaBrasa(id),
         ouro: () => this.store.getProfile().bankGold,
         onGasta: (v) => this.spendBankGold(v).ok,
         onSai: () => this.saiAventura(id),
@@ -5224,7 +5374,7 @@ var sf = class {
                     ? `Os dez portões se abriram de novo! Os chefes voltaram mais fortes, com golpes novos e peças divinas.`
                     : `O portão se fechou. Quando os dez chefes caírem duas vezes, todos se abrem de novo.`,
             ),
-            this.sorteiaOrbe(fase === `ascensao` ? ORBE_CHANCE.terceira : ORBE_CHANCE.portao) && t.unshift({ itemId: ORBE, nome: ta(ORBE) }),
+            
             (this.pending = { title: `Vitória sobre ${e.name}`, lines: t }));
         } else this.pending = { title: `Recompensa não concedida`, lines: [n.message] };
       } else if (t === `death`)
@@ -5276,7 +5426,7 @@ var sf = class {
       let antes = this.store.getProfile(),
         g = grauDe(antes.classId),
         marco = NIVEL_GRAU[g + 1];
-      if (marco && antes.profileLevel < marco && e.profile.level >= marco) this.notify(g === 0 ? `Nível ${marco}: você já pode escolher a sua 1ª classe com a Mestra das Classes, na praça.` : g === 1 ? `Nível ${marco}: você já pode escolher a sua 2ª classe com a Mestra das Classes, na praça.` : `Nível ${marco}: a Mestra das Classes tem uma prova para você.`, `success`);
+      if (marco && antes.profileLevel < marco && e.profile.level >= marco) this.notify(g === 0 ? `Nível ${marco}: você já pode escolher a sua 1ª classe com a Mestra das Classes, na praça.` : g === 1 ? `Nível ${marco}: você já pode escolher a sua 2ª classe com a Mestra das Classes, na praça.` : antes.renascido ? (provaFeita(antes.prova) ? `Nível ${marco}: a Mestra das Classes espera você para a 3ª classe.` : `Nível ${marco}: termine a missão do Limiar e a 3ª classe é sua.`) : `Nível ${marco}: a Mestra das Classes já pode fazer você renascer.`, `success`);
       this.store.update((t) => ({
         ...t,
         profileXp: e.profile.xp,
@@ -5544,7 +5694,7 @@ var uf = class extends l.default.Scene {
         precisa = so(p.profileLevel, to),
         pontos = p.unspentAttributePoints,
         hab = pontosLivres(p),
-        sobe = opcoes(p).find((o) => o.falta !== `nivel` && p.prova?.classe !== o.id),
+        sobe = podeRenascer(p) || opcoes(p).some((o) => !o.falta || (o.falta === `prova` && !p.prova)),
         barra = Z(`i`, { class: `cheia` });
       barra.style.width = `${Math.min(100, (100 * p.profileXp) / precisa)}%`;
       this.mapa = this.lugar === `labirinto` ? Z(`canvas`, { class: `mini`, width: LAB_MAPA[0].length * 5, height: LAB_MAPA.length * 5, style: `width:${LAB_MAPA[0].length * 3}px` }) : null;
@@ -5557,7 +5707,7 @@ var uf = class extends l.default.Scene {
           hab > 0 ? Z(`small`, {}, `${hab} ${hab > 1 ? `pontos` : `ponto`} de habilidade no Treinador`) : ``,
           pontos ? Z(`small`, {}, `${pontos} ${pontos > 1 ? `pontos` : `ponto`} de atributo no Treinador`) : ``,
           sobe ? Z(`small`, { class: `sobe` }, `A Mestra das Classes chama você`) : ``,
-          p.prova ? Z(`small`, { class: `sobe` }, `${PROVAS[p.prova.classe].titulo}: ${selosDaProva(p.prova)} de 3 selos`) : ``,
+          p.prova && !sobe ? Z(`small`, { class: `sobe` }, `${PROVAS[p.prova.classe].titulo}: ${resumoDa(p.prova)}`) : ``,
           p.pendingRun ? Z(`small`, { class: `pausa` }, `Expedição pausada · horda ${p.pendingRun.wave}`) : ``,
         ),
         Z(
@@ -5596,6 +5746,11 @@ var uf = class extends l.default.Scene {
         g.fillStyle = { selado: `#a0455a`, fechado: `#3a3448`, vencido: `#3a3448`, terceira: `#fff2c0` }[portaoEstado(perfil, +n)] ?? `#f2c46b`;
         g.fillRect(x * 5 - 3, y * 5 - 1, 6, 6);
       }
+      // a missão marca no mapa quem ou o que procurar
+      let etapa = etapaDa(perfil.prova),
+        marca = (q, cor, t = 7) => ((g.fillStyle = `#000`), g.fillRect((q.x / LAB_CEL) * 5 - t / 2 - 1, (q.y / LAB_CEL) * 5 - t / 2 - 2, t + 2, t + 2), (g.fillStyle = cor), g.fillRect((q.x / LAB_CEL) * 5 - t / 2, (q.y / LAB_CEL) * 5 - t / 2 - 1, t, t));
+      if ([`acordar`, `sombra`].includes(etapa) || this.visto.has(Math.floor(LAB.calado.x / LAB_CEL) + Math.floor(LAB.calado.y / LAB_CEL) * 100)) marca(LAB.calado, [`acordar`, `sombra`].includes(etapa) ? `#ffe9a0` : `#8f86a8`, etapa ? 7 : 5);
+      if (etapa === `piras`) LAB.piras.forEach((q, i) => marca(q, ordemPiras(perfil.prova.classe).indexOf(i) < perfil.prova.piras ? `#fff` : `#${PIRAS[i].cor.toString(16).padStart(6, `0`)}`));
       g.fillStyle = `#8fd0ff`;
       g.fillRect(LAB.spawn.x / LAB_CEL * 5 - 3, Math.floor(LAB.spawn.y / LAB_CEL) * 5, 5, 5);
       g.fillStyle = `#fff`;
@@ -5667,6 +5822,9 @@ var uf = class extends l.default.Scene {
         for (let n = 1; n <= 10; n++) this.art?.setPortao(n, portaoEstado(t.getProfile(), n));
       };
       portoes();
+      let limiar = () => (this.art?.setProva(t.getProfile().prova), (this.hud.cel = null));
+      limiar();
+      this.cleanups.push(t.subscribe(limiar));
       (this.cleanups.push(e.onBossPortalChange(portoes)),
         this.cleanups.push(n.on(`class:changed`, ({ classId: e }) => this.avatar?.setClass(this, e))),
         e.enterScene(lugar),
@@ -5685,12 +5843,11 @@ var uf = class extends l.default.Scene {
         (this.camReady = !1),
         this.events.once(l.default.Scenes.Events.SHUTDOWN, this.teardown, this));
     }
-    // Histórias terminadas antes de existir a festa, e o aviso de quem vem de um save de antes da árvore. Esperam a tela de entrada e a
-    // janela de resultado saírem.
+    // Histórias terminadas cuja festa não apareceu. Espera a tela de entrada e a janela de resultado saírem.
     festas(r, ui, espera) {
       if (NA_ENTRADA) return void window.addEventListener(`entrou`, () => this.sys.isActive() && this.festas(r, ui), { once: !0 });
       if (espera || ui.hasOpenPanel()) return void this.time.delayedCall(400, () => this.festas(r, ui));
-      if (r.aviso()) return void ui.showResult(`As classes mudaram`, [`Agora todo personagem novo nasce Noviço. A 1ª classe vem no nível ${NIVEL_GRAU[1]}, a 2ª no ${NIVEL_GRAU[2]} e a 3ª no ${NIVEL_GRAU[3]}, e depois disso os níveis não têm fim.`, `Você continua com a sua classe e o seu nível, e ainda pode evoluir nos níveis antigos que já tinha passado.`, `Escolheu errado? A Mestra das Classes, no centro da praça, deixa você trocar de classe três vezes, de graça.`], () => this.festas(r, ui));
+
       let k = r.festasPendentes()[0];
       k && celebra(ui.host, r.festaHistoria(k)).then(() => this.festas(r, ui));
     }
@@ -5698,7 +5855,7 @@ var uf = class extends l.default.Scene {
     chegada(lugar, portal) {
       let veio = this.lugar;
       if (lugar === `labirinto`) {
-        let q = portal ? LAB.portoes[portal] : LAB.spawn;
+        let q = portal === `calado` ? LAB.calado : portal ? LAB.portoes[portal] : LAB.spawn;
         // longe o bastante do portão para não entrar de novo sem querer
         return { x: q.x, y: q.y + 64 };
       }
@@ -5744,6 +5901,14 @@ var uf = class extends l.default.Scene {
     }
     // Portão selado mostra o que falta em vez de convidar para a luta.
     rotulo(a) {
+      let v = this.services.store.getProfile().prova,
+        etapa = etapaDa(v);
+      if (a.id === `calado`) return { ...a, label: etapa ? `Falar com o Calado` : `Falar com quem está no beco` };
+      if (a.id.startsWith(`pira-`)) {
+        let i = +a.id.slice(5),
+          acesa = v && ordemPiras(v.classe).indexOf(i) < v.piras;
+        return { ...a, parado: etapa !== `piras` || acesa, label: `${PIRAS[i].nome}: ${acesa ? `acesa` : etapa === `piras` ? `acender` : `apagada`}` };
+      }
       let n = +(/^boss-portal-(\d+)$/.exec(a.id)?.[1] ?? 0);
       if (!n) return a;
       let b = ii[n - 1],
@@ -5755,9 +5920,11 @@ var uf = class extends l.default.Scene {
         tocou(this.keys.inv) &&
         this.services.bus.emit(`ui:inventory-request`, { onClose: () => {} });
       let t = un(this.pos, this.anchors, D[this.lugar]);
-      (t?.id !== this.nearby?.id &&
+      let placa = t && this.rotulo(t);
+      ((t?.id !== this.nearby?.id || placa?.label !== this.placa) &&
         ((this.nearby = t),
-        t ? this.prompt?.show(this.rotulo(t)) : this.prompt?.hide()),
+        (this.placa = placa?.label),
+        t ? this.prompt?.show(placa) : this.prompt?.hide()),
         this.hud.acao(t && !this.rotulo(t).parado && this.rotulo(t).label),
         t && (this.hud.age || tocou(this.keys.interact)) && e.interact(t.id));
       this.hud.age = !1;
@@ -6233,6 +6400,12 @@ Object.assign(BOSS_KIT, {
 // Golpe que não está em BOSS_MOVES (os do Castelo) diz a própria pose.
 const b_anim = (b) => b.poseGolpe ?? `cast`;
 // Cor dos golpes: a do chefe do portão ou a do tipo de monstro.
+// Chefes da missão da 3ª classe: o Arauto das Cinzas (41) e a sombra do herói (42).
+BOSS_KIT[40] = { w: { fan: 3, volley: 2, pools: 2, slam: 2 }, fase: { 1: { rain: 3, cross: 2 }, 2: { spiral: 3, wall: 2 } }, keep: 120, speed: 1.05 };
+BOSS_KIT[41] = { w: { charge: 3, slam: 3, blink: 2, fan: 2 }, fase: { 1: { orbs: 2, cross: 3, clones: 3 }, 2: { spiral: 2, laser: 3, mark: 2 } }, keep: 0, speed: 1.2 };
+// Os outros dois guardam uma brasa: o Cervo Oco (37), no Vale, e a Viúva de Pedra (28), no Castelo, com golpes de lá.
+BOSS_KIT[36] = { w: { charge: 5, stomp: 2, fan: 2 }, fase: { 1: { rain: 2, cross: 2 }, 2: { orbs: 2, spiral: 2 } }, keep: 0, speed: 1.15 };
+Object.assign(CHEFE_AV_COR, { 28: 0xc8c4d8, 37: 0x8fe05a, 41: 0xff8a3a, 42: 0xb48cff });
 const e_glow = (b) => CHEFE_AV_COR[b.design] ?? (b.skin.startsWith(`chefe`) ? oi.get(b.design).palette.accent : SOUL_TIPOS[b.design - 1].cor);
 const PORTAL_ARENA_R = 520;
 // Trocas de fase, em fração da vida.
@@ -6356,7 +6529,7 @@ var dm = class {
         }),
         (this.enemies = Array.from({ length: sp.maxEnemies }, cm)),
         (this.projectiles = Array.from({ length: sp.maxProjectiles }, lm)),
-        e.boss ? this.beginPortalFight(e.boss) : e.salvo ? this.restaura(e.salvo) : this.beginWave(Math.max(1, e.startWave ?? 1)),
+        e.boss?.rito ? this.comecaRito(e.boss) : e.boss ? this.beginPortalFight(e.boss) : e.salvo ? this.restaura(e.salvo) : this.beginWave(Math.max(1, e.startWave ?? 1)),
         this.push({ type: `health`, current: this.player.hp, max: this.maxHp }),
         this.push({ type: `run-xp`, current: this.runXp, needed: this.xpNivel(this.runLevel), level: this.runLevel }));
     }
@@ -6681,6 +6854,14 @@ var dm = class {
       let cheio = (alvo * this.maxHp) / this.mods.incomingDamageMult;
       cheio > b.damage && (b.damage = b.damage ** 0.35 * cheio ** 0.65);
     }
+    // Lutas próprias da missão da 3ª classe: a mesma arena fechada, com as regras de limiar.js.
+    comecaRito(def) {
+      this.portalBoss = def;
+      this.arenaR = PORTAL_ARENA_R;
+      this.wave = def.requiredWave;
+      this.baseIp = ip;
+      iniciaRito(this, def);
+    }
     // Luta do portal: mesma simulação da horda, numa arena fechada e sem ondas nem subida de nível.
     beginPortalFight(def) {
       let n = def.portal;
@@ -6752,6 +6933,7 @@ var dm = class {
     }
     updateWave(e) {
       if (this.portalBoss) {
+        this.rito && tickRito(this, e);
         this.won && (this.wonT -= e) <= 0 && this.end(`boss-victory`);
         return;
       }
@@ -6804,7 +6986,7 @@ var dm = class {
         (i.fixo = i.asc = null),
         (i.clone = !1),
         (i.lamT = 0),
-        (i.horde = !1),
+        (i.horde = i.rito = !1),
         (i.skin = i.tinta = i.dorme = null),
         (i.forte = i.semPremio = !1),
         (i.bicho = i.pose = i.alfa = i.escala = i.face = null),
@@ -6882,7 +7064,7 @@ var dm = class {
         uy = dy / d;
       a.life += e;
       a.touch = Math.max(0, a.touch - e);
-      if (!a.enraged && a.life > (this.portalBoss ? 150 + 10 * b.design : HORDE.enrageSeconds)) {
+      if (!a.enraged && a.life > (this.portalBoss ? 150 + 10 * Math.min(10, b.design) : HORDE.enrageSeconds)) {
         a.enraged = !0;
         this.push({ type: `boss-enrage`, name: b.bossName });
       }
@@ -7568,6 +7750,7 @@ var dm = class {
           t *= defesaAsc(this, e);
           if (t <= 0) return;
         }
+        if (this.rito && !defesaRito(this, e)) return;
         t *= (st === `rec` ? 1.25 : st === `roar` ? 0.3 : 1) * (this.enemies.some((m) => m.active && m.totem) ? 0.12 : 1);
       }
       let i = Math.max(1, Math.round(t));
@@ -8120,7 +8303,7 @@ var dm = class {
       this.rng.next() < 0.3 * this.mods.luck && this.grantDrop(this.dropTier(1.6), b.x - 50, b.y);
       this.reward(b.x, b.y - 10, `xp`, Math.round(45 * k));
       this.reward(b.x, b.y + 14, `coin`, Math.round(10 * k ** 1.3) * 10);
-      this.rng.next() < ORBE_CHANCE.horda * Math.min(2, this.mods.luck) && (this.addLoot(ORBE, b.x, b.y + 46), this.push({ type: `notice`, text: `${ea[ORBE].name}\nO chefe deixou cair algo raríssimo` }));
+      
       this.push({ type: `boss-down`, name: b.bossName });
     }
     reward(e, t, n, r) {
@@ -8332,6 +8515,8 @@ var dm = class {
             push = (R - d) * 0.5;
           ((a.x -= ux * push * wa), (a.y -= uy * push * wa), (b.x += ux * push * (1 - wa)), (b.y += uy * push * (1 - wa)));
         }
+      // quem foi empurrado para cima do muro volta ao último lugar livre
+      if (!this.aventura) for (let m of A) this.fit(m);
     }
     // ===== Cavaleiro Real: tudo a cavalo =====
     // Velocidade do galope, que entra na conta do movimento nos três mundos.
@@ -9382,11 +9567,11 @@ class RunHud {
     poeEst(this.bCheia, `width`, pct(k));
     poeEst(this.bLag, `width`, pct(this.bossLag));
     poeCls(this.bBox, `furia`, !!a.enraged);
-    poeCls(this.bBox, `protegido`, b.asc?.monte > 0 || this.c.sim.enemies.some((m) => m.active && m.totem));
+    poeCls(this.bBox, `protegido`, b.asc?.monte > 0 || this.c.sim.rito?.escuro || this.c.sim.enemies.some((m) => m.active && m.totem));
     let marcas = a.marcas.join();
     this.marcas !== marcas && ((this.marcas = marcas), this.bMarcas.replaceChildren(...a.marcas.map((m) => Z(`i`, { style: `left:${m * 100}%` }))));
     poeTxt(this.bNome, b.bossName);
-    poeTxt(this.bGolpe, a.state === `tele` ? (b.nomeGolpe ?? GOLPE_NOME[a.move] ?? rotulos[BOSS_MOVES[a.move].label]) : b.asc?.monte > 0 ? `Quebre os ossos: ${Math.ceil(b.asc.monte)} s` : a.state === `rec` ? `Vulnerável!` : ``);
+    poeTxt(this.bGolpe, this.c.sim.rito?.escuro ? `Acenda as três brasas` : a.state === `tele` ? (b.nomeGolpe ?? GOLPE_NOME[a.move] ?? rotulos[BOSS_MOVES[a.move].label]) : b.asc?.monte > 0 ? `Quebre os ossos: ${Math.ceil(b.asc.monte)} s` : a.state === `rec` ? `Vulnerável!` : ``);
     poeCls(this.bGolpe, `aberto`, a.state === `rec`);
   }
   // Faixa de aviso no terço de cima da tela.
@@ -9566,6 +9751,7 @@ var dh = class extends l.default.Scene {
         })),
         (this.worldLayer = this.add.container(0, 0)),
         corDeFundo(this, 0x0d0f1a));
+      if (this.sceneData.boss?.rito === `sombra`) this.sim.corpoDaSombra = sombraDoHeroi(this, heroiDe(this.sceneData.classId));
       let e = this.add.graphics();
       (this.worldLayer.add(e),
         e.setDepth(-1e6),
@@ -9584,6 +9770,7 @@ var dh = class extends l.default.Scene {
         this.worldLayer.add(this.playerSprite));
       this.enemyImgs = [];
       this.shotImgs = [];
+      this.piraImgs = [];
       this.poderImgs = [];
       this.npx = 0;
       this.bonusImgs = [];
@@ -9743,6 +9930,9 @@ var dh = class extends l.default.Scene {
           break;
         case `boss-spawn`:
           (ev.asc ? this.banner(`${ev.asc.nome}\n${ev.asc.txt}`, `#ffe9a0`, 5200, 26) : this.banner(ev.name, `#ff9a9a`, 2600), this.treme(500, 0.006));
+          break;
+        case `rito`:
+          this.banner(`${ev.nome}\n${ev.txt}`, `#ffe9a0`, 4200, 24);
           break;
         case `boss-phase`:
           this.banner(`Fase ${ev.phase}`, cor[Math.min(3, ev.phase)], 1400);
@@ -9969,6 +10159,11 @@ var dh = class extends l.default.Scene {
     }
     barra(x, y, w, h, cor, alpha) {
       this.carimbo(this.cheio, x, y, cor, alpha).setOrigin(0).setDisplaySize(w, h);
+    }
+    // Pira de um rito: a estátua do braseiro, na cor dela quando acesa.
+    pira(i, q, viva, cor) {
+      let im = ((this.piraImgs ??= [])[i] ??= this.makeSprite(`braseiro`));
+      im.setVisible(!0).setFrame(viva ? Math.floor(this.time.now / 130 + i) & 3 : 0).setOrigin(0.5, 46 / 48).setPosition(q.sx, q.sy + 6).setScale(PIXEL).setTint(viva ? cor : 0x575268).setDepth(q.sy);
     }
     // Sprite de efeito do quadro atual (reaproveitado).
     fx(quadro, x, y, depth, esc = PIXEL, cor = 0xffffff, alpha = 1) {
@@ -10198,6 +10393,7 @@ var dh = class extends l.default.Scene {
       this.drawPoderes(t);
       let asc = e.portalBoss?.asc && e.boss;
       asc && drawAsc(this, t, asc, { ch, lh, th });
+      e.rito && drawRito(this, t, { ch, lh, th });
       for (let i = 0; i < e.corpses.length; i++) {
         let c = e.corpses[i],
           q = ch(c.x, c.y),
@@ -10317,7 +10513,7 @@ var dh = class extends l.default.Scene {
           .setOrigin(0.5, ma.footY)
           .setPosition(q.sx + ox, q.sy + (m.isBoss ? 6 * q.s : 0))
           .setScale(sx, sy)
-          .setTint(m.frozen > 0 || m.chill > 0 ? 0x9fdcff : m.flash > 0 ? 0xff9a9a : m.burn > 0 ? 0xffb070 : m.isBoss ? (a.enraged ? 0xffb0a0 : (m.tinta ?? 0xffffff)) : m.totem ? 0xffffff : m.fixo ? m.tinta : m.clone ? 0xb79aff : m.horde ? (m.tinta ?? 0xff7a7a) : m.elite ? mixHex(ELITES.find((x) => x.id === m.elite).cor, 0xffffff, 0.35) : (m.tinta ?? heatTint(e.wave)))
+          .setTint(m.frozen > 0 || m.chill > 0 ? 0x9fdcff : m.flash > 0 ? 0xff9a9a : m.burn > 0 ? 0xffb070 : m.isBoss ? (a.enraged ? 0xffb0a0 : (m.tinta ?? 0xffffff)) : m.totem ? 0xffffff : m.fixo ? m.tinta : m.clone ? 0xb79aff : m.horde ? (m.tinta ?? (m.rito ? 0xffffff : 0xff7a7a)) : m.elite ? mixHex(ELITES.find((x) => x.id === m.elite).cor, 0xffffff, 0.35) : (m.tinta ?? heatTint(e.wave)))
           .setAlpha(m.alfa ?? (m.clone ? 0.6 : 1))
           .setDepth(q.sy);
         if (m.burn > 0 || m.frozen > 0 || e.boons.gelo > 0) {
@@ -10797,7 +10993,7 @@ const G = {
   trevasTextura,
   tocou,
   Phaser: l.default, dm, dh, RunHud, Z, ia, icoEl, icone, folhaEl, BONUS_IMG, itemEl: icEl, ligaDica, GLYPH, PODERES, PODER_IDX, PODER_MAX, tm, ea, ta, ch, maskOk, livrePerto, anda, op, sp, ip, TYPE_OF, MON_ANIMS, PIXEL, TIRO_ALT, TOQUE, ELITES,
-  poeTxt, poeEst, poeCls, perspectiva, corDeFundo, mixHex, uh, nr, CHAO, botaoConfig, acaoEl, xis, GOLPE_ALVO, CLASS_WEAPON_FAM, CLASS_ICO, HERO, heroUpdate, BOSS_KIT, BOSS_MOVES, disco: null, celebra, grauDe, raizDe, ea, ORBE, ORBE_CHANCE,
+  poeTxt, poeEst, poeCls, perspectiva, corDeFundo, mixHex, uh, nr, CHAO, botaoConfig, acaoEl, xis, GOLPE_ALVO, CLASS_WEAPON_FAM, CLASS_ICO, HERO, heroUpdate, BOSS_KIT, BOSS_MOVES, disco: null, celebra, grauDe, raizDe, ea, 
   GENTE,
   NPCS: { kobold: NPCS.banker, knight: NPCS.trainer, viking: NPCS.merchant, tecela: NPCS.tecela, ...NPCS_VALE },
   setMask: (m) => (ARENA_MASK = m),
@@ -10952,7 +11148,7 @@ new (class {
       },
       toAventura: (id, e) => {
         let m = id === `vale` ? (c) => new vale.ValeSim(c, vale.VALE) : (c) => new castelo.CasteloSim(c, castelo.CASTELO);
-        this.switchTo(id, { ...e, cria: (c) => m({ ...c, progresso: e.progresso, prova: e.prova }) });
+        this.switchTo(id, { ...e, cria: (c) => m({ ...c, progresso: e.progresso, limiar: e.limiar }) });
       },
     };
   }
@@ -11173,7 +11369,7 @@ function restauraCopia(diz) {
   let i = Z(`input`, { type: `file`, accept: `.json,application/json` });
   i.addEventListener(`change`, async () => {
     let q = lePerfil((await i.files[0]?.text()) ?? ``, tr);
-    if (!q.ok || !q.value.gender) return diz(`Este arquivo não é uma cópia do Survivors Hell.`);
+    if (!q.ok || !q.value.gender) return diz(q.code === `old-version` ? `Esta cópia é de antes do recomeço do jogo e não abre mais.` : `Este arquivo não é uma cópia do Survivors Hell.`);
     let n = slotAtual(),
       tem = leSlot(n);
     if (tem && !(await ocMini(document.body, `Trocar "${nomeSlot(n, tem)}" (${resumoSlot(tem)}) pela cópia (${resumoSlot(q.value)})? O progresso de agora se perde.`, `Restaurar`))) return;
@@ -11291,6 +11487,7 @@ function abreConfig({ cena, onClose } = {}) {
       Z(`button`, { class: `btn btn-primary start`, type: `button` }, salvo ? `Continuar` : `Jogar`),
       Z(`small`, {}, salvo ? `${nomeSlot(slot, salvo)} · ${nr[salvo.classId]?.name ?? ``} · nível ${salvo.profileLevel}${salvo.bestWave ? ` · horda ${salvo.bestWave}` : ``}` : TOQUE ? `Deite o celular para ver mais da arena` : `ou aperte Enter`),
       Z(`div`, { class: `atalhos` }, Z(`button`, { type: `button`, onclick: () => abreJogos() }, `Jogos salvos`), Z(`button`, { type: `button`, onclick: () => abreConfig() }, `Configurações`)),
+      RECOMECOU ? Z(`p`, { class: `aviso-save`, role: `alert` }, `O jogo recomeçou do zero: com as classes novas, os jogos salvos antigos foram apagados. Todos começam de novo, juntos.`) : ``,
       JOGO.save.lastWarning ? Z(`p`, { class: `aviso-save`, role: `alert` }, JOGO.save.lastWarning) : ``,
       Z(`div`, { class: `versao` }),
       linhaInstalar(),

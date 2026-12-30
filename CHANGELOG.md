@@ -2,6 +2,19 @@
 
 ## [Não lançado]
 
+### Recomeço geral e a missão da 3ª classe
+- **Todos recomeçam do zero.** Com a subida de classes nova, os jogos salvos antigos são apagados uma vez, em cada aparelho. A tela de entrada avisa. Som, controles e outras preferências ficam. Cópias em arquivo de antes também não abrem mais.
+- As três trocas de classe de graça acabaram, assim como os direitos de quem já jogava.
+- **Renascer mudou:** é na Mestra das Classes, na 2ª classe e no nível 75, sem item e uma vez só. Quem renasce refaz o mesmo caminho e não troca de classe até a 3ª. O Orbe de Renascimento saiu do jogo.
+- **A 3ª classe só vem depois de renascer**, com a missão do Limiar, que passa pelos quatro mapas:
+  - **Labirinto:** um morador novo, o Calado, fica mudo num beco até a missão começar.
+  - **Expedição:** a Vigília, arena própria com quatro piras para repetir em ordem, e o chefe Arauto das Cinzas.
+  - **Vale:** o Bosque Virado, seis telas novas com canto ao contrário, espelhos e pesos, e o chefe Cervo Oco, que só perde a casca ao bater numa pedra.
+  - **Castelo:** a Ala Emparedada, cinco salas novas com convidados de pedra e velas em ordem, e a Viúva de Pedra, que petrifica quem olha para ela.
+  - **De volta ao labirinto:** cada brasa conta um verso, os versos dão a ordem das quatro piras, e no fim vem a luta contra a sua sombra.
+- A ordem das piras muda conforme a classe.
+- Na expedição, monstro empurrado pela multidão não fica mais preso no muro da arena.
+
 ### Noviço, níveis novos e renascimento
 - Todo personagem começa como **Noviço**, com visual próprio, três habilidades (Arremesso, Clarão e Fôlego) e o direito de usar qualquer arma. A 1ª classe vem no nível 25, a 2ª no 50 e a 3ª no 75, com a prova.
 - Depois do 75 não há limite: cada nível soma dano, vida e defesa. A curva de XP foi refeita para esses níveis.

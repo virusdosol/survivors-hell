@@ -3,6 +3,7 @@
 // Melhorias e poderes da expedição não entram aqui: cada mundo tem as próprias habilidades, compradas com pontos de nível.
 // Equipamento, almas de chefe e XP da classe são os mesmos em todo lugar.
 // `cria(G)` recebe do game.js as peças de que precisa e devolve as classes que vale.js e castelo.js estendem.
+import { BRASAS } from "./limiar.js";
 
 // Quadros de assets/aventura/pecas.png — gerado por tools/recortar_aventuras.py
 export const AV_FR = { letreiro: 0, jarra: 1, anfora: 2, barril: 3, bloco: 4, pedrarruna: 5, monolito: 6, rochedo: 7, pedra: 8, lanterna: 9, arbusto: 10, moita: 11, alavanca0: 12, alavanca1: 13, placa0: 14, placa1: 15, chave: 16, chavechefe: 17, runa0: 18, runa1: 19, runa2: 20, fragmento: 21, marco0: 22, marco1: 23, quadro: 24, lapide: 25, caixao: 26, porta1: 27, porta2: 28, porta3: 29, toco: 30, espinho: 31, arbusto1: 32, arbusto2: 33, moita1: 34, moita2: 35, reliquia0: 36, reliquia1: 37, reliquia2: 38, cubo: 39, canto0: 40, canto1: 41, canto2: 42, canto3: 43, canto4: 44, canto5: 45, prisma: 46, orbe: 47, cristal: 48, altar: 49, mesa: 50, arbusto4: 51, moita4: 52, arbusto5: 53, moita5: 54, arbusto6: 55, moita6: 56, caco: 57 };
@@ -24,7 +25,7 @@ const ATRIBUTOS = [
 export const TECLAS_HAB = [`Q`, `R`, `X`];
 
 export function criaAventura(G) {
-  const { tocou, dm, dh, RunHud, Phaser, Z, ia, icoEl, ligaDica, GLYPH, GOLPE_ALVO, PODERES, PODER_IDX, tm, ch, ip, TOQUE, poeTxt, poeEst, poeCls, ta, folhaEl, BONUS_IMG, ea, ORBE, ORBE_CHANCE } = G;
+  const { tocou, dm, dh, RunHud, Phaser, Z, ia, icoEl, ligaDica, GLYPH, GOLPE_ALVO, PODERES, PODER_IDX, tm, ch, ip, TOQUE, poeTxt, poeEst, poeCls, ta, folhaEl, BONUS_IMG } = G;
   const num = (v) => Math.round(v).toLocaleString(`pt-BR`);
 
   // ===== Simulação =====
@@ -41,7 +42,7 @@ export function criaAventura(G) {
       this.cds = {}; // recarga de cada habilidade
       this.agendados = []; // golpes que saem um pouco depois
       this.querHab = null;
-      this.prova = cfg.prova ?? null; // guardião da Prova de Ascensão: [lugar, …], ou nada se não há prova ou o selo já veio
+      this.limiar = cfg.limiar ?? null; // missão da 3ª classe: { aberto: a brasa daqui ainda falta, verso }, ou nada
       let salvo = cfg.progresso ?? {},
         s = (this.s = { ciclo: 1, nivel: 1, xp: 0, pontos: 0, hab: {}, atr: {}, dom: {}, frascosMax: 3, frascos: 3, frag: 0, bombas: 0, bombasMax: 10, flags: {}, chaves: {}, visto: {}, pega: [], ferramenta: null, tempo: 0, mortes: 0, abates: 0, ...def.inicio(), ...salvo });
       // jogo salvo antes das habilidades próprias: os achados ficam e cada nível vira um ponto
@@ -153,14 +154,24 @@ export function criaAventura(G) {
       this.guarda();
     }
     killEnemy(e) {
-      let nome = e.guardiao;
       super.killEnemy(e);
-      if (nome) {
-        ((e.guardiao = null), (this.prova = null), this.push({ type: `av-selo` }));
-        this.diz(nome, `Um dos três selos da sua Prova de Ascensão. A Mestra das Classes vai reconhecê-lo.`, { achado: this.def.selo.nome, ico: this.def.selo.ico });
-        this.guarda();
-      }
       this.dons.armadura === 9 && Object.keys(this.cds).forEach((k) => (this.cds[k] = Math.max(0, this.cds[k] - (this.dons.armaduraAsc ? 0.25 : 0.15))));
+    }
+    // A brasa desta aventura (missão da 3ª classe), com o verso que ela conta. Só vem uma vez.
+    daBrasa(quem) {
+      if (!this.limiar?.aberto) return !1;
+      this.limiar.aberto = !1;
+      this.push({ type: `av-selo` });
+      let q = BRASAS[this.aventura];
+      this.diz(quem, [`Ela arde sem queimar a mão, e sussurra: “${this.limiar.verso}”`, `O Calado, no labirinto, guarda os versos. Leve a brasa até ele.`], { achado: q.nome, ico: q.ico });
+      this.guarda();
+      return !0;
+    }
+    // Linha da missão no livro.
+    livroLimiar(txt) {
+      let l = this.limiar,
+        q = BRASAS[this.aventura];
+      return l ? [{ nome: `O Limiar: ${q.nome}`, txt, feita: !l.aberto, fim: `“${l.verso}”`, principal: !0, ico: q.ico }] : [];
     }
     // Quanto a sala fica mais forte: área do mapa, ciclo e parte da força do herói.
     get escala() {
@@ -185,14 +196,6 @@ export function criaAventura(G) {
       if (!m) return null;
       ((m.cooldown = 0.9 + this.rng.next() * 0.6), (m.tinta = extra.tinta ?? null), (m.guarda = null));
       extra.skin && (m.skin = extra.skin);
-      return m;
-    }
-    // Guardião da prova: um monstro de elite bem mais duro, que dá o selo ao cair.
-    poeGuardiao(nome, tipo, x, y, extra) {
-      let m = this.poe(tipo, x, y, { hp: 13, dano: 1.5, vel: 1.15, ...extra });
-      if (!m) return null;
-      ((m.forte = !0), (m.elite = `blindado`), (m.guardiao = nome));
-      this.push({ type: `notice`, text: `${m.guardiao}\nGuardião da prova` });
       return m;
     }
     // Chefe da aventura: mesmo cérebro dos chefes dos portões, com outro corpo.
@@ -389,7 +392,7 @@ export function criaAventura(G) {
         k === `drop` ? this.grantDrop(Math.min(5, +v), p.x, p.y) : this.addLoot(v, p.x, p.y);
         let l = this.loot.pop();
         (this.drops.push(l.id), this.onPickup?.(l.id));
-        acha(ta(l.id), l.id === ORBE ? ea[ORBE].txt : `Guardado na mochila. Dá para equipar agora com H.`, [`item`, l.id]);
+        acha(ta(l.id), `Guardado na mochila. Dá para equipar agora com H.`, [`item`, l.id]);
       } else this.daProprio(k, v, acha);
     }
     daProprio() {}
@@ -451,10 +454,7 @@ export function criaAventura(G) {
       this.hazards = this.hazards.filter((h) => h.friendly);
       this.feixes = [];
       this.push({ type: `boss-down`, name: b.bossName });
-      let treino = this.treino;
       this.chefeCaiu(b);
-      // só quando a luta acabou de verdade: nem revanche no espelho, nem a primeira forma do Conde
-      !treino && !this.lutando && this.rng.next() < ORBE_CHANCE.aventura && this.da(`item:${ORBE}`, b.bossName);
     }
     chefeCaiu() {}
   }
@@ -932,14 +932,6 @@ export function criaAventura(G) {
       this.nob = 0;
       this.desenhaSala(g);
       let now = this.time.now;
-      // o guardião da prova pisa num círculo de ouro que pulsa
-      if (this.sim.prova)
-        for (let m of this.sim.enemies) {
-          if (!m.active || !m.guardiao) continue;
-          let q = ch(m.x, m.y),
-            r = 40 + 5 * Math.sin(now / 240);
-          (this.disco(q.sx, q.sy, r * 2, r * 0.8, 0xffc24a, 0.22), this.disco(q.sx, q.sy, r * 2, r * 0.8, 0xffd76a, 0.95, 3));
-        }
       for (let i of this.sim.itens) {
         if (i.t < 3 && Math.floor(now / 120) % 2) continue;
         let q = ch(i.x, i.y),

@@ -58,6 +58,8 @@ const CHEFES = {
   areia: { id: `areia`, n: 32, nome: `Ossur, o Colosso da Areia`, skin: `chefe8`, tinta: 0xffd49a, hp: 2100, dano: 12, vel: 1.5, servo: `swarmer`, servoTipo: `swarmer`, runa: 4, da: `drop:5`, moedas: 900 },
   lua: { id: `lua`, n: 33, nome: `Strix, o Rei das Penas`, skin: `chefe5`, tinta: 0xc0b0ff, hp: 2000, dano: 11.5, vel: 1.7, servo: `bat`, servoTipo: `bat`, runa: 5, da: `drop:5`, moedas: 1000 },
   avesso: { id: `avesso`, n: 36, nome: `O Sem-Rosto`, skin: `chefe3`, tinta: 0xf0a8ff, hp: 1500, dano: 9.4, vel: 1.8, duro: 1, servo: `flyingeye`, servoTipo: `flyingeye`, da: `drop:5`, moedas: 3000 },
+  // missão da 3ª classe: guarda a Brasa das Runas
+  cervo: { id: `cervo`, n: 37, nome: `Cervo Oco`, skin: `chefe6`, tinta: 0xa8f0b0, hp: 1100, dano: 9.4, vel: 1.9, duro: 1, servo: `mushroom`, servoTipo: `mushroom`, da: `drop:5`, moedas: 1200, fala: [`Os chifres caem como galhos secos. Por dentro ele era só casca, e no fundo da casca havia uma luz.`] },
 };
 
 // Cor de cada pedra que canta, na ordem de `canto0` a `canto5`.
@@ -86,7 +88,7 @@ export function criaVale(G, base) {
       return this.tela?.nome ?? this.def.nome;
     }
     get nomeLugar() {
-      return { vale: [`Vale das Runas`, `Vale das Runas`, `Vale das Runas`, `Costa do Vale`, `Picos de Neve`, `Deserto`, `Bosque da Noite`][this.tela?.clima ?? 0], gruta: `Gruta`, raiz: `Templo da Raiz`, mare: `Templo da Maré`, brasa: `Forja da Brasa`, sant: `Santuário`, gelo: `Templo do Inverno`, areia: `Tumba das Areias`, lua: `Templo da Lua`, avesso: `O Avesso` }[this.lugar];
+      return { vale: [`Vale das Runas`, `Vale das Runas`, `Vale das Runas`, `Costa do Vale`, `Picos de Neve`, `Deserto`, `Bosque da Noite`][this.tela?.clima ?? 0], gruta: `Gruta`, raiz: `Templo da Raiz`, mare: `Templo da Maré`, brasa: `Forja da Brasa`, sant: `Santuário`, gelo: `Templo do Inverno`, areia: `Tumba das Areias`, lua: `Templo da Lua`, avesso: `O Avesso`, virado: `Bosque Virado` }[this.lugar];
     }
     voltaAoPonto() {
       this.mortos = {};
@@ -305,11 +307,6 @@ export function criaVale(G, base) {
       let t = this.tela,
         morto = this.mortos[t.id],
         feito = t.abre === `limpa` && this.flag(`abre:${t.id}`);
-      if (this.prova?.[0] === t.id) {
-        let o = { x: 0, y: 0 };
-        this.poeSolto(o);
-        this.poeGuardiao(this.prova[2], this.prova[1], o.x, o.y);
-      }
       if (t.chefe) return void (this.flag(`chefe-caiu:${t.chefe}`) ? this.flag(`premio:${t.chefe}`) || this.poePremio(CHEFES[t.chefe]) : this.chamaChefe(CHEFES[t.chefe]));
       if (feito || (morto !== undefined && (t.mapa !== `vale` || this.s.tempo - morto < 75))) return;
       t.g.forEach((lin, l) =>
@@ -508,6 +505,8 @@ export function criaVale(G, base) {
         if (o.k === `templo` && Math.hypot(o.x - p.x, (o.y - p.y) * 0.8) < 34 && this.tempoSala > 0.5) {
           if (o.runas && [0, 1, 2].some((i) => !this.flag(`runa:${i}`))) {
             if (this.tempoSala > (this.avisou ?? 0)) ((this.avisou = this.tempoSala + 4), this.push({ type: `notice`, text: `Faltam runas para abrir o Santuário` }));
+          } else if (o.limiar && !this.arcoAceso) {
+            if (this.tempoSala > (this.avisou ?? 0)) ((this.avisou = this.tempoSala + 6), this.push({ type: `notice`, text: `Um arco de pedra, frio\nNão leva a lugar nenhum` }));
           } else return this.desce({ ...o, desce: o.templo, y: o.y + 90 });
         }
         if (o.k === `marco` && !o.lig && Math.hypot(o.x - p.x, o.y - p.y) < 60) {
@@ -531,6 +530,10 @@ export function criaVale(G, base) {
         this.confere();
       }
       this.aliveEnemies && (this.limpou = !1);
+    }
+    // O arco da Nascente só leva ao Bosque Virado na missão da 3ª classe, e continua aberto depois dela.
+    get arcoAceso() {
+      return !!this.limiar?.aberto || this.flag(`premio:cervo`);
     }
     desce(o) {
       let mapa = o.desce.split(`:`)[0],
@@ -568,6 +571,8 @@ export function criaVale(G, base) {
         n === undefined ? (this.toca = null) : (this.soa(n), (m.t = 0.62));
       }
       this.lutando && this.tickChefe(e);
+      // o Cervo já tinha caído quando a missão chegou: a brasa ainda está lá
+      this.tela.chefe === `cervo` && this.flag(`premio:cervo`) && this.tempoSala > 0.8 && !this.fala && this.daBrasa(`Clareira do Cervo`);
     }
     soa(n) {
       let o = this.coisas.find((q) => q.k === `canto` && q.n === n);
@@ -576,7 +581,7 @@ export function criaVale(G, base) {
     }
     // O herói tocou numa pedra que canta: confere com a melodia da tela.
     canta(o) {
-      let ordem = this.tela.ordem;
+      let ordem = this.tela.inverte ? this.tela.ordem && [...this.tela.ordem].reverse() : this.tela.ordem;
       if (this.elapsed < (o.trava ?? 0)) return;
       o.trava = this.elapsed + 0.4;
       if (this.selo) return this.tocaSelo(o);
@@ -713,6 +718,23 @@ export function criaVale(G, base) {
             n && b.hp < b.maxHp && (b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.0014 * n * e));
           }
           break;
+        case `cervo`: {
+          // a casca apara metade do golpe; só racha se ele investir contra um monólito. E o bosque vira de cabeça para baixo
+          let a = b.ai;
+          if (a.state === `act`) g.ia = a.move;
+          else if (g.ia) {
+            let q = g.ia === `charge` && a.state === `rec` && this.coisas.find((o) => o.k === `coluna` && Math.hypot(o.x - b.x, (o.y - b.y) * 0.85) < 125);
+            g.ia = null;
+            if (q) {
+              ((a.t = a.tMax = 4), (a.combo = 0), (g.aberto = !0), diz(`A casca rachou. Agora!`));
+              (this.push({ type: `shake`, power: 0.012 }), this.addEffect({ kind: `burst`, x: b.x, y: b.y, radius: 150, life: 0.6, color: 0x8fe05a }));
+            }
+          }
+          a.state !== `rec` && (g.aberto = !1);
+          b.casca = g.aberto ? 1.35 : 0.5;
+          if (g.t <= 0 && a.phase > 0) ((this.virado = 3.2), (g.t = 15), diz(`O bosque virou!`));
+          break;
+        }
         case `avesso`: {
           // a cada fase ele se fecha; só as pedras que cantam o abrem de novo. Entre uma e outra, vira o mundo do avesso
           if (b.ai.phase > (g.fase ?? 0) && !this.selo) {
@@ -748,7 +770,7 @@ export function criaVale(G, base) {
       this.addEffect({ kind: `burst`, x: b.x, y: b.y, radius: 170, life: 0.6, color: 0xffe08a });
     }
     damageEnemy(m, dano, x, y, o) {
-      return super.damageEnemy(m, m.blindado ? dano * 0.08 : dano, x, y, o);
+      return super.damageEnemy(m, m.blindado ? dano * 0.08 : dano * (m.isBoss ? (m.casca ?? 1) : 1), x, y, o);
     }
     fixaPonto(o) {
       this.s.ponto = { id: this.tela.id, x: o.x, y: o.y + 40 };
@@ -1030,7 +1052,7 @@ export function criaVale(G, base) {
       } else if (d.id === `sant`) {
         this.diz(`O Guardião Oco`, [`A armadura cai vazia. Dentro dela só havia uma promessa: guardar o vale até alguém melhor aparecer.`, `Antes de se calar, ela sussurra: "Vieram do outro lado... e levaram o meu rosto."`, `O chão treme. Ao norte, ao sul e a leste, alguma coisa percebeu que a porta ficou sem dono.`], { fim: () => (this.da(d.da, d.nome), (this.fala.fim = () => this.mostraPasso())) });
       } else if (d.fala) {
-        this.diz(d.nome, d.fala, { fim: () => this.da(d.da, d.nome) });
+        this.diz(d.nome, d.fala, { fim: () => (this.da(d.da, d.nome), d.id === `cervo` && (this.fala.fim = () => this.daBrasa(d.nome))) });
       } else {
         this.marca(`fim`);
         this.diz(`O Sem-Rosto`, [`O capuz se abre. Lá dentro há centenas de rostos, e nenhum é dele.`, `Um por um, eles voltam para casa. O último para na sua frente, sorri como quem pede desculpas, e segue para o Santuário.`, `Você guardou o vale. Ele agora guarda você.`], {
@@ -1084,7 +1106,7 @@ export function criaVale(G, base) {
       }
       if (o.npc === `mercador`) return diz(PROSA.mercador, () => this.push({ type: `av-lista`, qual: `loja` }));
       if (o.npc in CARTAS && this.flag(`aceita:cartas`) && !this.flag(`q:carta:${o.npc}`)) return (this.marca(`q:carta:${o.npc}`), diz(CARTAS[o.npc], () => (this.push({ type: `notice`, text: `Carta entregue` }), this.guarda())));
-      if (m && !this.daLinhagem(m) && !this.flag(`feita:${m.id}`)) return diz(`O que eu ensino só serve à linhagem ${{ vanguard: `da Vanguarda`, reaper: `do Ceifador`, arcanist: `do Arcanista` }[m.classe]}. Se um dia você renascer nela, volte.`);
+      if (m && !this.daLinhagem(m) && !this.flag(`feita:${m.id}`)) return diz(`O que eu ensino só serve à linhagem ${{ vanguard: `da Vanguarda`, reaper: `do Ceifador`, arcanist: `do Arcanista` }[m.classe]}. Volte se um dia trocar de linhagem.`);
       if (!m) return diz(PROSA[o.npc] ?? this.objetivo());
       if (this.flag(`feita:${m.id}`)) return diz(m.volta);
       if (m.n(this) >= m.de) {
@@ -1114,7 +1136,7 @@ export function criaVale(G, base) {
       let i = this.passo?.i ?? HISTORIA.length,
         f = (k) => this.flag(k),
         lado = MISSOES.filter((m) => f(`aceita:${m.id}`) || f(`feita:${m.id}`)).map((m) => ({ nome: m.nome, txt: m.txt, premio: m.premio, feita: f(`feita:${m.id}`), n: m.n(this), de: m.de, fim: `Concluída · ${NPCS[m.npc].nome}` }));
-      return [{ principal: 1, nome: `A Luz do Vale`, txt: this.objetivo(), n: i, de: HISTORIA.length, feita: f(ACABOU), fim: `Os rostos voltaram para casa e o vale está salvo` }, ...lado.sort((a, b) => a.feita - b.feita)];
+      return [{ principal: 1, nome: `A Luz do Vale`, txt: this.objetivo(), n: i, de: HISTORIA.length, feita: f(ACABOU), fim: `Os rostos voltaram para casa e o vale está salvo` }, ...this.livroLimiar(this.lugar === `virado` ? `Ache as duas chaves, atravesse o bosque e vença o Cervo Oco` : `Entre no arco ao lado da Nascente e vença o Cervo Oco`), ...lado.sort((a, b) => a.feita - b.feita)];
     }
     // Passagem que dá para abrir com o que o herói já tem.
     abre(s) {
@@ -1152,7 +1174,7 @@ export function criaVale(G, base) {
           return m === aqui ? id : aqui === `vale` ? entradaDe(TELAS, m === `gruta` ? id : m) : null;
         },
         p = this.passo;
-      return { alvo: naTela(p?.alvo), prova: naTela(this.prova?.[0]), lado: MISSOES.filter((m) => this.flag(`aceita:${m.id}`) && !this.flag(`feita:${m.id}`)).map((m) => naTela(m.alvo(this))).filter(Boolean) };
+      return { alvo: naTela(p?.alvo), prova: this.limiar?.aberto ? naTela(`virado:1,0`) : null, lado: MISSOES.filter((m) => this.flag(`aceita:${m.id}`) && !this.flag(`feita:${m.id}`)).map((m) => naTela(m.alvo(this))).filter(Boolean) };
     }
     // ===== Poderes do vale =====
     get habsUso() {
@@ -1303,11 +1325,10 @@ export function criaVale(G, base) {
     }
   }
 
-  const COR_MAPA = { gelo: [0x5a90c0], areia: [0xb08a50], lua: [0x4a4a90], avesso: [0x8a2a5a], vale: [0x7f8a2a, 0x3e7a66, 0x7a5648, 0xc8a868, 0xbcd0e4, 0xc88a4a, 0x4e4488], gruta: [0x6a5a7a], raiz: [0x4e8a4a], mare: [0x3a8a90], brasa: [0xa04a2a], sant: [0x8a7ab0] };
+  const COR_MAPA = { gelo: [0x5a90c0], areia: [0xb08a50], lua: [0x4a4a90], avesso: [0x8a2a5a], virado: [0x5a7a4a], vale: [0x7f8a2a, 0x3e7a66, 0x7a5648, 0xc8a868, 0xbcd0e4, 0xc88a4a, 0x4e4488], gruta: [0x6a5a7a], raiz: [0x4e8a4a], mare: [0x3a8a90], brasa: [0xa04a2a], sant: [0x8a7ab0] };
   const VALE = {
     id: `vale`,
     nome: `Vale das Runas`,
-    selo: { nome: `Selo das Runas`, ico: [`glyph`, 9] },
     municao: `bomba`,
     ferramentas: (s) => FERRAMENTAS.filter((f) => s.flag(`tem:${f}`)).length,
     inicio: () => ({ bombas: 0, eq: [null, null, null] }),
@@ -1785,8 +1806,9 @@ export function criaVale(G, base) {
             this.disco(x, y + 6, 58, 42, 0xb8a890, 0.8, 4);
             break;
           case `templo`: {
-            let aberto = !o.runas || [0, 1, 2].every((i) => sim.flag(`runa:${i}`));
-            this.ob({ raiz: 5, mare: 3, brasa: 6, sant: 8, gelo: 1, areia: 7, lua: 2, avesso: 9 }[o.templo.split(`:`)[0]] ?? 7, x + 32, y + 34, y - 30, { folha: `portais`, esc: 3, cor: aberto ? 0xffffff : 0x8a8498 });
+            let aberto = o.limiar ? sim.arcoAceso : !o.runas || [0, 1, 2].every((i) => sim.flag(`runa:${i}`));
+            o.limiar && aberto && this.disco(x + 32, y - 20, 130, 150, 0x8fe05a, 0.14 + 0.06 * Math.sin(now / 320));
+            this.ob({ virado: 5, raiz: 5, mare: 3, brasa: 6, sant: 8, gelo: 1, areia: 7, lua: 2, avesso: 9 }[o.templo.split(`:`)[0]] ?? 7, x + 32, y + 34, y - 30, { folha: `portais`, esc: 3, cor: aberto ? (o.limiar ? 0xc8ffb0 : 0xffffff) : o.limiar ? 0x4a4658 : 0x8a8498 });
             o.runas && [0, 1, 2].forEach((i) => this.ob(`runa${i}`, x - 8 + i * 40, y - 96, y - 29, { esc: 1.2, alpha: sim.flag(`runa:${i}`) ? 1 : 0.25 }));
             break;
           }
@@ -1903,7 +1925,7 @@ export function criaVale(G, base) {
         else this.barra(x0 + x, y0 + y, v ? 22 * Math.abs(v.x) + 4 : t.clima === 5 ? 14 : 4, v ? 22 * Math.abs(v.y) + 3 : t.clima === 5 ? 2 : 4, t.clima === 5 ? 0xffe0a8 : 0xffffff, 0.55);
       }
       // noite: mais funda sem a lua, no templo dela e quando Strix a apaga
-      let noite = sim.escuro > 0 ? 1 : t.clima === 6 ? (sim.flag(`geral:lua`) ? 0.42 : 0.8) : t.mapa === `lua` ? 0.5 : 0;
+      let noite = sim.escuro > 0 ? 1 : t.mapa === `virado` ? 0.34 : t.clima === 6 ? (sim.flag(`geral:lua`) ? 0.42 : 0.8) : t.mapa === `lua` ? 0.5 : 0;
       this.trevas ??= this.add.image(0, 0, G.trevasTextura(this)).setScale(4).setDepth(28e3).setVisible(!1);
       this.trevas.parentContainer || this.worldLayer.add(this.trevas);
       this.trevas.setVisible(noite > 0).setAlpha(noite).setPosition(P.sx, P.sy - 30);

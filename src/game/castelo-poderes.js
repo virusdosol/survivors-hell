@@ -234,6 +234,31 @@ export const MOV_NOVOS = {
       (b.ai.shots++, s.addHazard(b, { shape: `line`, x: b.x, y: b.y - 20, ang: g, len: 700, w: 20, t: 0.3, dmg: 1 }));
     },
   },
+  // Viúva de Pedra: quem estiver virado para ela quando os olhos abrem vira pedra por um instante
+  olhar: {
+    rot: `Vire o rosto!`, tele: 1, act: 0.35, rec: 1,
+    avisa: (s, b, t) => s.addHazard(b, { shape: `cone`, x: b.x, y: b.y - 40, ang: LADO(b), half: 0.5, r: 620, t, dmg: 0 }),
+    golpe(s, b) {
+      let p = s.player,
+        d = p.x - b.x,
+        olha = Math.sign(s.corpo.olha) === -Math.sign(d || 1);
+      s.addEffect({ kind: `burst`, x: b.x, y: b.y - 50, radius: 190, life: 0.45, color: 0xf0ecff });
+      if (!olha) return s.push({ type: `av-certo` });
+      s.damagePlayer(b.damage * 0.7, b.x, b.y) && s.petrifica(1.1);
+    },
+  },
+  // lápides caem em fila e deixam dois vãos, que mudam de lugar a cada fila
+  lapides: {
+    rot: `Lápides`, tele: 0.5, act: 1.3, rec: 0.8,
+    golpe: (s, b) => (b.vao = Math.floor(s.rng.next() * 4)),
+    atua(s, b, dt, passou) {
+      let n = b.ai.shots;
+      if (n > b.ai.phase || passou < n * 0.62) return;
+      (b.ai.shots++, (b.vao = (b.vao + 1 + Math.floor(s.rng.next() * 2)) % 4));
+      let w = (s.sala.W - 90) / 8;
+      for (let i = 0; i < 8; i++) i % 4 === b.vao || s.addHazard(b, { shape: `line`, x: 45 + (i + 0.5) * w, y: 64, ang: Math.PI / 2, len: 390, w: w * 0.42, t: 1.1, dmg: 0.9 });
+    },
+  },
   lagrimas: {
     rot: `Lágrimas`, tele: 0.45, act: 1.6, rec: 0.7,
     atua: (s, b, dt, passou) => void (passou >= b.ai.shots * 0.2 && (b.ai.shots++, s.bola(b, b.x + (s.rng.next() - 0.5) * 60, b.y, Math.PI / 2 + (s.rng.next() - 0.5) * 1.4, 160, { peso: 380, life: 2.6 }))),

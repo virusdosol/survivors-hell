@@ -8,7 +8,8 @@ Gera assets/maze/ladrilhos.png  32x32: 0-5 chão, 6-7 chão do salão, 8-11 pare
      assets/maze/becos.png      48x48: 6 enfeites dos becos sem saída
      assets/bosses/totem.png    48x64: totem que protege os chefes
      assets/city/tecela.png     48x48: NPC que funde almas
-e reescreve o bloco <labirinto> do game.js (LAB_MAPA: # parede, . chão, , salão, 1-9 e X portões, S entrada, b braseiro, o ossada).
+e reescreve o bloco <labirinto> do game.js (LAB_MAPA: # parede, . chão, , salão, 1-9 e X portões, S entrada, b braseiro, o ossada,
+C o Calado, p as quatro piras da missão da 3ª classe, na ordem de PIRAS em limiar.js).
 """
 import pathlib
 import random
@@ -259,7 +260,12 @@ def main():
     (RAIZ / "assets/maze").mkdir(exist_ok=True)
     l, p, b, n = ladrilhos(), portoes(), braseiro(), tecela()
     totem(), becos(), porta()
-    m = mapa()
+    m = [list(x) for x in mapa()]
+    # becos da missão da 3ª classe: o Calado e as piras da Espada, da Folha, do Sangue e do Véu (as mesmas posições de LAB.piras)
+    for letra, c, l in (("C", 26, 26), ("p", 11, 12), ("p", 49, 12), ("p", 4, 33), ("p", 50, 38)):
+        assert m[l][c] == "o", f"não há beco em {c},{l}: escolha outro para {letra} e ajuste LAB em game.js"
+        m[l][c] = letra
+    m = ["".join(x) for x in m]
     print("\n".join(m))
     js = RAIZ / "src/game/game.js"
     s = js.read_text(encoding="utf-8")

@@ -1001,6 +1001,101 @@ export const TERRAS = {
     ],
     itens: { 1: { canto: 0 }, 2: { canto: 1 }, 3: { canto: 2 }, 4: { canto: 3 }, 5: { canto: 4 }, 6: { canto: 5 } },
   },
+  // ---------- Bosque Virado: só na missão da 3ª classe (limiar.js). Não pede ferramenta nenhuma ----------
+  "virado:1,3": {
+    nome: `Orla Virada`, clima: 6, area: 4, sobe: 1,
+    m: [
+      `T.T....,,....T.T`,
+      `..e....,,....e..`,
+      `.T.....,,.....T.`,
+      `.......,,.......`,
+      `,,,,,,,,,,,,,,,,`,
+      `.......,,.......`,
+      `.T..1..,,.....T.`,
+      `..g....,,....g..`,
+      `T.T....,,....T.T`,
+    ],
+    itens: { 1: { letreiro: `O bosque engoliu o próprio reflexo. Aqui, toda canção começa pelo fim.` } },
+  },
+  "virado:0,3": {
+    nome: `Coro de Trás para a Frente`, clima: 6, area: 4, abre: `canto`, ordem: [1, 3, 0, 2, 0], inverte: 1,
+    m: [
+      `TT..T......T..TT`,
+      `T..............T`,
+      `...1........2...`,
+      `..............7.`,
+      `.......5........`,
+      `................`,
+      `...3........4...`,
+      `T......6.......T`,
+      `TT..T......T..TT`,
+    ],
+    itens: { 1: { canto: 0 }, 2: { canto: 1 }, 3: { canto: 2 }, 4: { canto: 3 }, 5: { regente: 1 }, 6: { bau: `chave`, surge: 1 }, 7: { letreiro: `Ela canta de trás para a frente. Responda do fim para o começo.` } },
+  },
+  "virado:2,3": {
+    nome: `Espelhos na Relva`, clima: 6, area: 4, abre: `luz`,
+    m: [
+      `T..............T`,
+      `.1..........2...`,
+      `................`,
+      `....5....6......`,
+      `..............e.`,
+      `................`,
+      `....4.......3...`,
+      `.......7........`,
+      `T..............T`,
+    ],
+    itens: { 1: { cristal: `l` }, 2: { prisma: 0 }, 3: { prisma: 1 }, 4: { prisma: 0 }, 5: { prisma: 1 }, 6: { orbe: 1 }, 7: { bau: `chave`, surge: 1 } },
+  },
+  "virado:1,2": {
+    nome: `Três Pesos Mortos`, clima: 6, area: 4, abre: `placas`,
+    m: [
+      `TT............TT`,
+      `T..............T`,
+      `..._.......B....`,
+      `....B......_....`,
+      `.......x........`,
+      `................`,
+      `...B............`,
+      `T....._........T`,
+      `TT............TT`,
+    ],
+    itens: {},
+  },
+  "virado:1,1": {
+    nome: `Onde o Caçador Dorme`, clima: 6, area: 4, abre: `limpa`, tranca: 1,
+    m: [
+      `TT............TT`,
+      `T..h........h..T`,
+      `................`,
+      `....k..1..k.....`,
+      `................`,
+      `..e....2.....e..`,
+      `................`,
+      `T..h........h..T`,
+      `TT............TT`,
+    ],
+    itens: { 1: { forte: `brute`, nome: `Caçador Virado` }, 2: { bau: `pontos:2`, surge: 1, esp: 1 } },
+  },
+  "virado:1,0": {
+    nome: `Clareira do Cervo`, clima: 6, area: 4, chefe: `cervo`,
+    m: [
+      `TT................TT`,
+      `T..................T`,
+      `....................`,
+      `....h..........h....`,
+      `....................`,
+      `....................`,
+      `....................`,
+      `....................`,
+      `....................`,
+      `....h..........h....`,
+      `....................`,
+      `T..................T`,
+      `TT................TT`,
+    ],
+    itens: {},
+  },
 };
 
 export const LIGA_TERRAS = [
@@ -1021,4 +1116,6 @@ export const LIGA_TERRAS = [
   [`lua:1,2`, `o`], [`lua:1,2`, `l`], [`lua:1,2`, `n`, `L`], [`lua:1,1`, `l`, `L`], [`lua:1,1`, `o`], [`lua:1,1`, `n`, `G`], [`lua:2,1`, `n`, `X`],
   // Avesso
   [`avesso:1,3`, `n`], [`avesso:1,2`, `o`], [`avesso:1,2`, `l`], [`avesso:1,2`, `n`, `L`], [`avesso:0,2`, `n`, `L`], [`avesso:1,1`, `n`, `G`],
+  // Bosque Virado
+  [`virado:1,3`, `o`], [`virado:1,3`, `l`], [`virado:1,3`, `n`, `L`], [`virado:1,2`, `n`, `D`], [`virado:1,1`, `n`, `L`],
 ];
