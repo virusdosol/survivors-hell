@@ -19,6 +19,9 @@ export function perfilNovo() {
     saveVersion: VERSAO_SAVE,
     nome: ``, // nome que o jogador deu a este jogo salvo
     salvoEm: 0,
+    uid: ``, // identidade do personagem, para reconhecer uma cópia dele (conta.js)
+    contaN: 0, // quantas vezes já guardou no banco da conta
+    semConta: 0, // 1 numa cópia: ela joga e retira, mas não guarda no banco da conta
     profileLevel: 1,
     profileXp: 0,
     unspentAttributePoints: 0,
@@ -108,6 +111,9 @@ export function arrumaPerfil(e, classes) {
   let r = {
     ...t,
     ...arrumaProgresso(t),
+    uid: typeof t.uid === `string` ? t.uid : ``,
+    contaN: inteiro(t.contaN),
+    semConta: t.semConta ? 1 : 0,
     saveVersion: VERSAO_SAVE,
     nome: typeof t.nome === `string` ? t.nome.slice(0, 18) : ``,
     salvoEm: inteiro(t.salvoEm),

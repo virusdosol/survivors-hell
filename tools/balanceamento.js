@@ -20,16 +20,16 @@ const w={location:{search:''},navigator:{userAgent:'',maxTouchPoints:0},matchMed
 w.fetch=()=>{};
 vm.createContext(w);vm.runInContext(s,w);
 const X=w.X;
-const MAIN={vanguard:['strength','vitality'],reaper:['strength','agility'],arcanist:['intellect','vitality']};
-const GEAR={vanguard:['elmo','armadura','relicario','ring'],reaper:['capacete','peitoral','amuleto','bracelet'],arcanist:['coroa','couraca','orbe','amulet']};
+const MAIN={vanguard:['strength','vitality'],reaper:['strength','agility'],arcanist:['intellect','vitality'],archer:['agility','vitality'],fencer:['strength','vitality']};
+const GEAR={vanguard:['elmo','armadura','relicario','ring'],reaper:['capacete','peitoral','amuleto','bracelet'],arcanist:['coroa','couraca','orbe','amulet'],archer:['capacete','peitoral','amuleto','bracelet']};
 // Classe que o jogador teria no nível L: Noviço até o 24, e a linhagem sobe no 25, no 50 e no 75. RAMO=1 segue o segundo caminho.
 const RAMO=+(process.env.RAMO||0);
 const classeNo=(cls,L)=>{if(X.grauDe(cls)!==1)return cls;if(L<X.NIVEL_GRAU[1])return'novice';if(L>=X.NIVEL_GRAU[2])cls=X.filhasDe(cls)[RAMO];if(L>=X.NIVEL_GRAU[3])cls=X.filhasDe(cls)[0];return cls};
 // perfil: nivel do perfil L, nivel de equipamento g (1..10) ou 0
 function build(cls,L,g,o={}){
-  const raiz=X.armaDe(cls);cls=classeNo(cls,L);
+  const raiz=X.armaDe(cls),duplo=['reaper','archer','fencer'].includes(X.raizDe(cls));cls=classeNo(cls,L);
   let c=X.nr[cls],a={...c.baseAttributes};
-  if(raiz==='reaper'){a.strength+=Math.ceil(L*.35);a.agility+=Math.floor(L*.3);a.vitality+=Math.floor(L*.35)}else{a[MAIN[raiz][0]]+=Math.ceil(L*.6);a[MAIN[raiz][1]]+=Math.floor(L*.4);}
+  if(duplo){a.strength+=Math.ceil(L*.35);a.agility+=Math.floor(L*.3);a.vitality+=Math.floor(L*.35)}else{a[MAIN[raiz][0]]+=Math.ceil(L*.6);a[MAIN[raiz][1]]+=Math.floor(L*.4);}
   let eq={};const find=(re)=>Object.keys(X.ea).find(k=>re.test(k));
   const arma=raiz; // cada linhagem usa um tipo de arma
   if(g>0){const G=GEAR[raiz];
@@ -50,7 +50,7 @@ const rng=(e)=>{let t=e>>>0;return()=>{t=(t+0x6d2b79f5)>>>0;let e=t;return((e=Ma
 // jogador mediano: reage com atraso, mantém distância da arma, sai das áreas marcadas
 function play(cfg,{maxT=600,maxWave=99,skill=+(process.env.SK||.6),trace}={}){
   const sim=new X.dm(cfg),dt=1/30,R=rng(cfg.seed||1);let t=0,ev={},dir={x:1,y:0},think=0,inp={moveX:0,moveY:0},log=[],menus=0,itens=0,bossT=null,golpes=[];
-  sim.onPickup=()=>{itens++};const want={hunter:120,executioner:120,royal:85}[cfg.classId]??({vanguard:58,reaper:58,arcanist:220}[X.raizDe(cfg.classId)]);
+  sim.onPickup=()=>{itens++};const want={hunter:120,executioner:120,royal:85}[cfg.classId]??({vanguard:58,reaper:58,arcanist:220,archer:220,fencer:80}[X.raizDe(cfg.classId)]);
   // INICIO=500 começa nessa horda, com os níveis e as melhorias de quem chegou até ela
   if(cfg.startWave>1){let xp=0;for(let w=1;w<cfg.startWave;w++)xp+=220+240*(1-Math.exp(-w/60))+.35*w;sim.addXp(xp);while(sim.levelChoice){const L=sim.levelChoice,q=L.filter(id=>sim.nivelDe(id)>0);sim.chooseUpgrade((q.length?q:L)[0])}sim.player.hp=sim.maxHp}
   const fim=Date.now()+1e3*(process.env.SEG||12);while(!sim.ended&&t<maxT&&((t*30|0)%64||Date.now()<fim)){t+=dt;

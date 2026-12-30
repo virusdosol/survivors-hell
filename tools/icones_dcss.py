@@ -41,6 +41,14 @@ CAJADOS = [W + "quarterstaff",
            "n/wand/gem_wood", "n/wand/gem_copper", "n/wand/gem_iron", "n/wand/gem_ivory", "n/wand/gem_gold",
            "n/rod/rod09", "n/wand/gem_glass", "n/staff/staff00", "n/wand/gem_plastic", "n/rod/rod04",
            "n/staff/staff05", X + "urand_firestarter", X + "spwpn_sceptre_of_torment", X + "spwpn_sceptre_of_asmodeus", "n/staff/staff03"]
+S1, S2, S3 = (W + f"ranged/shortbow{i}" for i in (1, 2, 3))
+L1, L2, L3 = (W + f"ranged/longbow{i}" for i in (1, 2, 3))
+SB = X + "urand_storm_bow"
+ARCOS = [S1,
+         S1 + "@A8845C", S2, L1, S3, L2, S3 + "@57B8A4", L3, S3 + "@A07CF0", SB, L3 + "@F0CC5C",
+         S1 + "@8A9A5C", S2 + "@B07A4A", L1 + "@9FB4C8", L2 + "@C05A4A", L3 + "@F0B040",
+         L1 + "@C8743C", S3 + "@4FB8D8", L2 + "@B89CFF", SB + "@B0E8FF", S3 + "@6C86F0",
+         L1 + "@8CBC50", L3 + "@F0642C", L2 + "@E8DCB8", SB + "@F0CC5C", SB + "@D864E0"]
 # santuários de bolso, do mais simples ao mais nobre
 RELICARIOS = ["d/altars/" + k for k in ("generic", "elyvilon", "okawaru", "cheibriados", "ru", "sif_muna", "qazlal1", "nemelex3", "shining_one")] + ["d/statues/statue_angel"]
 AMULETOS_SAGRADOS = ["n/amulet/" + k for k in ("ring_cyan", "celtic_blue", "celtic_yellow", "stone2_green", "stone3_green",
@@ -137,7 +145,7 @@ def icone(spec, lado=32):
 def main():
     clone = pathlib.Path(sys.argv[1])
     proibidos = set(re.findall(r"[\w.-]+\.png", (clone / "TILES_UNDER_UNKNOWN_LICENSE.md").read_text()))
-    usados = {arquivo(s) for l in (ESPADAS, FOICES, CAJADOS, RELICARIOS, AMULETOS_SAGRADOS, LIVROS, COLARES, TALISMAS, ELMOS, ARMADURAS, PORTAIS, TIROS) for s in l}
+    usados = {arquivo(s) for l in (ESPADAS, FOICES, CAJADOS, ARCOS, RELICARIOS, AMULETOS_SAGRADOS, LIVROS, COLARES, TALISMAS, ELMOS, ARMADURAS, PORTAIS, TIROS) for s in l}
     import gerar_arenas, gerar_labirinto, gerar_poderes  # cenários, efeitos, portões e poderes
     usados |= gerar_arenas.fontes() | gerar_labirinto.fontes() | gerar_poderes.fontes()
     faltam = []

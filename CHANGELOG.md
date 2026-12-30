@@ -2,10 +2,17 @@
 
 ## [Não lançado]
 
-### Banco da conta e classes trancadas
+### Arqueiro e Esgrimista
+- **Duas linhagens novas**, com três graus cada e visual masculino e feminino do mesmo pacote dos outros heróis. **Arqueiro → Atirador → Franco-Atirador** abre ao terminar o Vale; **Esgrimista → Duelista → Mestre de Armas**, ao terminar o Castelo. Vale para todos os jogos salvos do aparelho.
+- São 14 habilidades ativas e 13 passivas novas, três habilidades próprias de cada linhagem no Castelo e a missão da 3ª classe das duas.
+- **Arcos:** arma nova, com 26 na loja, nas hordas e nos portões, e dez divinos. O Esgrimista usa as espadas da Vanguarda.
+- **Nenhuma classe antiga fica trancada:** Arcanista, Ceifador, Templário e Caçador nascem abertos.
+- Quem já fechou um portão do labirinto não precisa refazê-lo por causa do arco.
+
+### Banco da conta
 - **Ninguém troca de classe.** A escolha dos níveis 25 e 50 é para sempre naquele jogo salvo, e a Mestra pede confirmação. Terminar uma história não libera mais trocas.
-- **Duas classes trancadas:** o Arcanista abre ao terminar o Vale e o Ceifador, ao terminar o Castelo. Vale para todos os jogos salvos do aparelho. Quem já era de uma delas continua.
 - **Banco da conta:** 200 espaços divididos entre os dez jogos salvos, na segunda aba do Banco. Almas, moedas e progresso continuam de cada jogo.
+- **Cópia não duplica itens:** um jogo feito com Salvar aqui, ou restaurado de um arquivo repetido ou antigo, retira do banco da conta, mas não guarda nele. O jogo avisa antes de restaurar.
 - A mochila passou de 30 para 60 espaços. O banco de cada jogo segue sem limite e mostra 60 itens por página.
 
 ### Recomeço geral e a missão da 3ª classe

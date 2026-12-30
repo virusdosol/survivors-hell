@@ -2,7 +2,7 @@
 // milhares de ações sorteadas (comprar, vender, equipar, guardar, lutar, pausar, recarregar, vencer portões), conferindo as contas a cada passo.
 // Uso: node tools/testar_sessao.js   (RODADAS=40 e SEMENTE=1 mudam o sorteio)
 const abre = require('./carrega_jogo'), ls = abre.guarda(), CH = 'cidade-2-5d:profile';
-const X = abre(['sf', 'dm', 'ea', 'tr', 'nr', '_', 'd', 'u', 'g', 'leSlot', 'slotEstragado', 'sr', 'ii', 'ativasDe', 'nivelHab', 'pontosLivres', 'habsDoCaminho', 'CHAVE_CLASSE', 'LIBERA', 'classeAberta', 'juntaHistorias', 'leConta', 'gravaConta', 'CONTA_ESPACOS', 'MOCHILA', 'opcoes', 'podeRenascer', 'ordemPiras', 'PIRAS', 'versos', 'etapaDa', 'RECOMECOU', 'raizDe', 'INICIAIS', 'grauDe', 'habsEquipadas', 'ALMAS_GUARDADAS', 'filhasDe', 'novaAlma', 'itemPrice', 'perfilNovo', 'lePerfil', 'retratoValido', 'sellValue', 'portaoEstado', 'serveNaClasse'], { localStorage: ls });
+const X = abre(['sf', 'dm', 'ea', 'tr', 'nr', '_', 'd', 'u', 'g', 'leSlot', 'slotEstragado', 'sr', 'ii', 'ativasDe', 'nivelHab', 'pontosLivres', 'habsDoCaminho', 'CHAVE_CLASSE', 'LIBERA', 'classeAberta', 'juntaHistorias', 'copiaSuspeita', 'semBancoDaConta', 'leConta', 'gravaConta', 'CONTA_ESPACOS', 'MOCHILA', 'opcoes', 'podeRenascer', 'ordemPiras', 'PIRAS', 'versos', 'etapaDa', 'RECOMECOU', 'raizDe', 'INICIAIS', 'grauDe', 'habsEquipadas', 'ALMAS_GUARDADAS', 'filhasDe', 'novaAlma', 'itemPrice', 'perfilNovo', 'lePerfil', 'retratoValido', 'sellValue', 'portaoEstado', 'serveNaClasse', 'armaDe'], { localStorage: ls });
 let erros = 0;
 const conf = (ok, m) => (ok || (erros++, erros < 25 && console.log('ERRO: ' + m)), ok);
 const semente = +(process.env.SEMENTE || 1);
@@ -108,7 +108,7 @@ for (const ter of X.tr.filter((c) => X.grauDe(c) === 3)) {
   for (let n = 1; n <= 10; n++) {
     conf(X.portaoEstado(s.P(), n) === 'terceira', `portão ${n} não se abriu de novo`);
     const g = s.P().bankGold, r = luta(n); conf(r?.asc && s.P().bankGold > g, `terceira luta ${n} falhou`);
-    for (const k of ['helmet', 'armor', 'weapon-vanguard', 'weapon-reaper', 'weapon-arcanist']) conf(s.inventory.getTotal(`asc-${n}-${k}`) === 1, `faltou asc-${n}-${k}`);
+    for (const k of ['helmet', 'armor', 'weapon-vanguard', 'weapon-reaper', 'weapon-arcanist', 'weapon-archer']) conf(s.inventory.getTotal(`asc-${n}-${k}`) === 1, `faltou asc-${n}-${k}`);
     conf(X.portaoEstado(s.P(), n) === 'vencido' && !s.startBoss(n).ok, `portão ${n} não acabou depois da terceira`);
     const [a, b] = [X.ea[`asc-${n}-weapon-reaper`], X.ea[`boss-${n}-weapon-reaper`]]; conf(a.rarity === 'divine' && a.stats.str > b.stats.str && a.mods.damagePct !== undefined === (b.mods.damagePct !== undefined), `peça divina ${n} não é melhor`);
   }
@@ -132,7 +132,7 @@ for (let n = 1; n <= 10; n++) {
   for (const c of X.INICIAIS) {
     ls.m.clear(); X.gravaConta({ itens: [], historias: ['vale', 'castelo'] }); const s = abreSessao(base()); conf(s.P().classId === 'novice' && s.P().equipment.weapon, 'não nasceu Noviço com uma arma'); 
     s.store.update((p) => ({ ...p, profileLevel: 24, attributes: { strength: 10, agility: 5, intellect: 5, vitality: 3 } })); conf(!s.ui$.evolui(c).ok, 'virou 1ª classe antes do nível 25');
-    const arma = Object.values(X.ea).find((d) => d.classRestriction === c && d.id.startsWith('shop_')).id; s.inv(() => s.inventory.addItem(arma, 1)); conf(s.ui$.equip(arma).ok, 'o Noviço não usa ' + arma);
+    const arma = Object.values(X.ea).find((d) => d.classRestriction === X.armaDe(c) && d.id.startsWith('shop_')).id; s.inv(() => s.inventory.addItem(arma, 1)); conf(s.ui$.equip(arma).ok, 'o Noviço não usa ' + arma);
     s.ui$.refazHabil(true); s.store.update((p) => ({ ...p, profileLevel: 25, unspentAttributePoints: 1 })); conf(s.ui$.evolui(c).ok && s.P().classId === c, 'não virou ' + c);
     const p = s.P(); conf(p.equipment.weapon.itemId === arma, 'evoluir tirou a arma certa'); conf(p.attributes.strength === 10 && p.unspentAttributePoints === 1, 'evoluir mexeu nos atributos'); const comuns = ['vigor', 'agil', 'mente'].reduce((n, k) => n + (p.habil[k] ?? 0), 0); conf(X.pontosLivres(p) === 26 - comuns, 'os pontos do Noviço não voltaram: ' + X.pontosLivres(p));
   }
@@ -167,18 +167,34 @@ for (let n = 1; n <= 10; n++) {
   for (const t of ['{"itens":[', '5', 'null', '[]', '{"itens":7,"historias":"vale"}', '{"itens":[null,{},{"itemId":"relic-1","quantity":-2}]}']) { ls.m.set('survivors:conta', t); conf(!X.leConta().itens.length && b.ui$.contaGuarda(junto, 1).ok && b.ui$.contaRetira(junto, 1).ok, 'conta estragada travou o banco: ' + t); }
   ls.m.set('survivors:conta', '{"itens":['); b.ui$.contaGuarda(junto, 1); conf(ls.m.get('survivors:conta#resgate') === '{"itens":[', 'a conta estragada não foi guardada ao lado');
 }
-// ----- Classes trancadas: o Vale abre o Arcanista e o Castelo, o Ceifador, para todos os jogos salvos
+// ----- Cópias não duplicam itens pelo banco da conta
 {
-  for (const [k, c, outro] of [['vale', 'arcanist', 'reaper'], ['castelo', 'reaper', 'arcanist']]) {
-    ls.m.clear(); const novo = () => abreSessao(base({ profileLevel: 25, unspentAttributePoints: 24 }), CH + ':3'); let n = novo();
-    conf(n.ui$.evolui('vanguard').ok, 'a Vanguarda não está aberta'); n = novo(); conf(!n.ui$.evolui('arcanist').ok && !n.ui$.evolui('reaper').ok, 'jogo novo já veio com as três classes');
+  ls.m.clear(); const id = 'drop_armor_3', C2 = CH + ':2'; let a = abreSessao(base({ bankItems: [{ itemId: id, quantity: 4 }] })); a.save.save(a.P()); const uid = a.P().uid, arq = copia(a.P());
+  a = abreSessao(); conf(uid && a.P().uid === uid, 'o personagem mudou de identidade ao recarregar'); conf(X.copiaSuspeita(arq, []) === null, 'recusou uma cópia em dia'); conf(X.copiaSuspeita(arq, [a.P()]) === 'repetida', 'não viu o mesmo personagem em outro slot');
+  let b = abreSessao(X.semBancoDaConta(a.P()), C2); b.save.save(b.P()); b = abreSessao(null, C2); conf(b.P().uid !== uid && !b.ui$.contaGuarda(id, 1, 'bank').ok && !X.leConta().itens.length, 'a cópia em outro slot guardou na conta');
+  ls.cheio = true; a.ui$.contaGuarda(id, 1, 'bank'); ls.cheio = false; conf(a.P().contaN === 0 && X.copiaSuspeita(arq, []) === null, 'guardar sem espaço contou como uso');
+  conf(a.ui$.contaGuarda(id, 1, 'bank').ok && b.ui$.contaRetira(id, 1).ok, 'o original não guardou, ou a cópia não retirou'); conf(X.copiaSuspeita(arq, []) === 'velha' && X.copiaSuspeita(copia(a.P()), []) === null, 'cópia de antes de guardar passou, ou a nova foi recusada');
+  conf(X.copiaSuspeita({ ...arq, uid: '' }, []) === 'velha', 'arquivo sem identidade passou'); ls.m.clear(); conf(X.copiaSuspeita({ ...arq, uid: '' }, []) === null && X.copiaSuspeita(arq, []) === null, 'aparelho novo recusou a cópia');
+}
+// ----- Classes trancadas: o Vale abre o Arqueiro e o Castelo, o Esgrimista, para todos os jogos salvos. Tudo o que já existia nasce aberto.
+{
+  const NOVAS = ['archer', 'fencer'], novico = (o = {}) => abreSessao(base({ profileLevel: 25, unspentAttributePoints: 24, ...o }), CH + ':3');
+  ls.m.clear(); for (const c of X.INICIAIS) conf(novico().ui$.evolui(c).ok === !NOVAS.includes(c), `${c}: aberta ou trancada errado no jogo novo`);
+  for (const m of X.INICIAIS) for (const f of X.filhasDe(m)) conf(abreSessao(base({ classId: m, profileLevel: 50, unspentAttributePoints: 49 }), CH + ':3').ui$.evolui(f).ok, `${f}: a 2ª classe nasceu trancada`);
+  for (const [k, c, outra] of [['vale', 'archer', 'fencer'], ['castelo', 'fencer', 'archer']]) {
+    ls.m.clear();
     const v = abreSessao(base({ classId: 'paladin', profileLevel: 60 })); v.startAventura(k); v.guardaAventura(k, { v: 2, flags: { fim: 1 } }, { totalXp: 0, runCoins: 0, runKills: 0 }); const f = v.cena.onHistoria(); conf(f?.classes[0] === c && v.festaHistoria(k) === null, `a história não anunciou ${c}`); conf(v.P().classId === 'paladin' && !v.ui$.evolui(c).ok, 'quem já tem classe trocou');
-    for (const q of ['', '#copia']) ls.m.delete(CH + q); n = novo(); conf(!n.ui$.evolui(outro).ok && n.ui$.evolui(c).ok, `terminar ${k} não abriu só ${c} nos outros jogos`);
+    for (const q of ['', '#copia']) ls.m.delete(CH + q); conf(novico().ui$.evolui(c).ok && !novico().ui$.evolui(outra).ok, `terminar ${k} não abriu só ${c} nos outros jogos`);
     // quem terminou antes desta versão: a conta aprende ao abrir o jogo
     ls.m.clear(); ls.m.set(CH + ':7', JSON.stringify(base({ classId: 'vanguard', profileLevel: 30, aventuras: { [k]: { v: 2, flags: { fim: 1 } } } }))); X.juntaHistorias(); conf(X.leConta().historias.join() === k, 'a história de outro slot não contou');
-    // o Noviço que termina a história aproveita na hora, mesmo sem a conta gravar; e quem renasce volta à linhagem dele
-    ls.m.clear(); conf(X.classeAberta(base({ aventuras: { [k]: { ciclo: 2 } } }), c), 'o Noviço não aproveitou a própria história'); n = abreSessao(base({ profileLevel: 25, unspentAttributePoints: 98, renascido: 1, linha: X.filhasDe(c)[0] })); conf(n.ui$.evolui(c).ok, 'quem renasceu ficou trancado fora da própria classe');
+    // quem termina a história aproveita na hora, mesmo sem a conta gravar; e quem renasce volta ao caminho dele
+    ls.m.clear(); conf(X.classeAberta(base({ aventuras: { [k]: { ciclo: 2 } } }), c), 'quem terminou a história não aproveitou'); conf(novico({ renascido: 1, linha: X.filhasDe(c)[0] }).ui$.evolui(c).ok, 'quem renasceu ficou trancado fora da própria classe');
+    // a linhagem nova vai até o fim, com a arma inicial dela
+    const n = abreSessao(base({ profileLevel: 50, unspentAttributePoints: 49, aventuras: { [k]: { ciclo: 2 } } })); conf(n.ui$.evolui(c).ok && n.ui$.evolui(X.filhasDe(c)[0]).ok, `${c} não sobe`); conf(!n.P().equipment.weapon || X.serveNaClasse(X.ea[n.P().equipment.weapon.itemId], c), `${c} ficou com arma de outra linhagem`);
   }
+  conf(X.serveNaClasse(X.ea['boss-3-weapon-vanguard'], 'swordmaster') && !X.serveNaClasse(X.ea['boss-3-weapon-vanguard'], 'archer') && X.serveNaClasse(X.ea['boss-3-weapon-archer'], 'sharpshooter'), 'arma na linhagem errada');
+  // portão fechado com as três armas antigas não se abre de novo por causa do arco
+  const antigo = ['helmet', 'armor', 'relic', 'weapon:vanguard', 'weapon:reaper', 'weapon:arcanist'].map((x) => `boss-1:${x}`); conf(X.portaoEstado(base({ unlockedBossPortals: [1], claimedBossRewards: antigo }), 1) === 'fechado', 'o arco reabriu um portão fechado');
 }
 // ----- 3. Ações sorteadas
 const NOMES = Object.keys(X.ea);

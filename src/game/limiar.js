@@ -14,6 +14,8 @@ export const PROVAS = {
   deathlord: { titulo: `A Prova do Trono Vazio`, fala: `Os mortos só seguem quem já morreu uma vez. Você morreu. Agora mande.` },
   archdruid: { titulo: `A Prova da Semente`, fala: `Uma semente só vira floresta depois que a casca se parte. A sua ainda anda por aí.` },
   archmage: { titulo: `A Prova dos Elementos`, fala: `Fogo, gelo e trovão já o conhecem. Falta a escuridão que você deixou para trás.` },
+  sharpshooter: { titulo: `A Prova do Vento`, fala: `Uma flecha não volta. Você voltou. Mostre que ainda sabe para onde está indo.` },
+  swordmaster: { titulo: `A Prova do Espelho`, fala: `Só existe um adversário que conhece todos os seus golpes. Ele está esperando, de espada na mão.` },
 };
 export const BRASAS = {
   expedicao: { nome: `Brasa da Batalha`, cor: 0xff8a3a, ico: [`sword`, 3] },
@@ -28,7 +30,7 @@ export const PIRAS = [
   { nome: `Pira do Sangue`, curto: `o Sangue`, cor: 0xff4a5a },
   { nome: `Pira do Véu`, curto: `o Véu`, cor: 0xb48cff },
 ];
-const ORDENS = { royal: [2, 0, 1, 3], marshal: [1, 3, 0, 2], executioner: [3, 2, 1, 0], deathlord: [0, 3, 2, 1], archdruid: [2, 1, 3, 0], archmage: [3, 0, 2, 1] };
+const ORDENS = { royal: [2, 0, 1, 3], marshal: [1, 3, 0, 2], executioner: [3, 2, 1, 0], deathlord: [0, 3, 2, 1], archdruid: [2, 1, 3, 0], archmage: [3, 0, 2, 1], sharpshooter: [1, 0, 2, 3], swordmaster: [0, 2, 3, 1] };
 export const ordemPiras = (classe) => ORDENS[classe] ?? ORDENS.royal;
 export function versos(classe) {
   let [a, b, c, d] = ordemPiras(classe).map((i) => PIRAS[i].curto),

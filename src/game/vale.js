@@ -3,7 +3,7 @@
 import { montaMapa, abertura, vizinha, cobertura, MONSTRO } from "./vale-mapa.js";
 import { RUNAS, RUNA_PECA, VOZES, NPCS, HISTORIA, CONTA, MISSOES, CARTAS, PROSA, PODERES_VALE, DOMS, passoAtual, caminho, entradaDe } from "./vale-historia.js";
 import { HABS_NOVAS } from "./habilidades.js";
-import { raizDe } from "./classes.js";
+import { mestreDe } from "./classes.js";
 import { AV_FR } from "./aventura.js";
 
 const L = 64, // largura do ladrilho no mundo
@@ -1085,7 +1085,7 @@ export function criaVale(G, base) {
     }
     // Mestre de classe só ensina a própria linhagem.
     daLinhagem(m) {
-      return !m.classe || raizDe(this.classId) === m.classe;
+      return !m.classe || mestreDe(this.classId) === m.classe;
     }
     conversa(o) {
       let diz = (txt, fim) => this.diz(o.nome, txt, { fim, retrato: o.sprite, cor: o.cor }),
@@ -1106,7 +1106,7 @@ export function criaVale(G, base) {
       }
       if (o.npc === `mercador`) return diz(PROSA.mercador, () => this.push({ type: `av-lista`, qual: `loja` }));
       if (o.npc in CARTAS && this.flag(`aceita:cartas`) && !this.flag(`q:carta:${o.npc}`)) return (this.marca(`q:carta:${o.npc}`), diz(CARTAS[o.npc], () => (this.push({ type: `notice`, text: `Carta entregue` }), this.guarda())));
-      if (m && !this.daLinhagem(m) && !this.flag(`feita:${m.id}`)) return diz(`O que eu ensino só serve à linhagem ${{ vanguard: `da Vanguarda`, reaper: `do Ceifador`, arcanist: `do Arcanista` }[m.classe]}. Volte se um dia trocar de linhagem.`);
+      if (m && !this.daLinhagem(m) && !this.flag(`feita:${m.id}`)) return diz(`O que eu ensino só serve à linhagem ${{ vanguard: `da Vanguarda e à do Esgrimista`, reaper: `do Ceifador`, arcanist: `do Arcanista e à do Arqueiro` }[m.classe]}.`);
       if (!m) return diz(PROSA[o.npc] ?? this.objetivo());
       if (this.flag(`feita:${m.id}`)) return diz(m.volta);
       if (m.n(this) >= m.de) {
@@ -1342,7 +1342,7 @@ export function criaVale(G, base) {
       s.eq = [...PODERES_VALE.filter((h) => s.dom[h.dom]).map((h) => h.id), null, null, null].slice(0, 3);
     },
     // os poderes de mestre só aparecem para a linhagem que os aprende
-    habs: (s) => PODERES_VALE.filter((h) => !h.classe || !s || raizDe(s.classId) === h.classe),
+    habs: (s) => PODERES_VALE.filter((h) => !h.classe || !s || mestreDe(s.classId) === h.classe),
     doms: DOMS,
     nomeHabs: `Poderes`,
     semHab: `Encaixe vazio: escolha um poder na tela Poderes`,
