@@ -105,7 +105,7 @@ def main():
         assert "Dona Lança" in linha(4).inner_text()
         linha(4).get_by_role("button", name="Salvar agora").click()
         linha(5).get_by_role("button", name="Salvar aqui").click()
-        assert slot(5)["bankGold"] == 50
+        assert slot(5)["bankGold"] == 50 and slot(5)["semConta"] == 1 and not slot(4)["semConta"], "a cópia pode duplicar itens pelo banco da conta"
         linha(5).get_by_role("button", name="Excluir").click()
         confirma("Cancelar")
         assert slot(5), "cancelar apagou o slot"

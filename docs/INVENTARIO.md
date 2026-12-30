@@ -43,7 +43,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 ## Controles
 - `UP,DOWN,LEFT,RIGHT,SPACE`
 
-## Nomes de itens, melhorias e entidades (156)
+## Nomes de itens, melhorias e entidades (166)
 - ${def.name} de Campanha ${[
 - ${t.name} Ascendente
 - ${wn} de Campanha ${tn}
@@ -56,10 +56,14 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Arauto da Morte
 - Arauto das Brasas Eternas
 - Arcanista
+- Arco
+- Arco Curto
 - Armadura de Campanha ${tn}
 - Armadura de Couro
+- Arqueiro
 - Arquidruida
 - Arquimago
+- Atirador
 - Aura de Chamas
 - Barreira
 - Bastião
@@ -101,6 +105,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Dardos Arcanos
 - Domínio
 - Druida
+- Duelista
 - Eco
 - Eco Sem Rosto
 - Elementalista
@@ -110,6 +115,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Elmo de Ferro
 - Empinar
 - Enxame de Morcegos
+- Esgrimista
 - Espada
 - Espada de Ferro
 - Espelho de Mil Ecos
@@ -124,11 +130,13 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Febre do Ouro
 - Fenda do Vazio
 - Flecha Longa
+- Florete
 - Foice
 - Foice de Ferro
 - Fortuna
 - Força Bruta
 - Fragmento de Chefe
+- Franco-Atirador
 - Fênix de Brasa Antiga
 - Fúria
 - Goblin Saqueador
@@ -144,6 +152,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Marca da Ceifa
 - Marechal
 - Maré
+- Mestre de Armas
 - Minério de Ferro
 - Morcego Sombrio
 - Mordidas
@@ -175,6 +184,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Rei-Corvo das Tempestades
 - Relógio de Areia
 - Retalho de Couro
+- Riposta
 - Ritmo de Guerra
 - Santuário
 - Sede de Sangue
@@ -208,7 +218,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `mythic`
 - `uncommon`
 
-## Textos da interface (647)
+## Textos da interface (674)
 -  a linha dos pés, 
 -  até 
 -  são as posições delas em 
@@ -217,6 +227,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - +5% de crítico e +10% de sorte
 - +6% de chance e +12% de dano crítico
 - +6% de velocidade e esquiva 12% mais rápida
+- +7% de dano e +5% de crítico
 - +7% de velocidade de ataque e recargas 7% mais rápidas
 - +8% de dano e +4% de crítico
 - +9% de alcance e de área dos poderes
@@ -255,6 +266,17 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Ao ser ferido, solta 8 estilhaços em volta
 - Arauto da Morte
 - Arauto das Brasas Eternas
+- Arco Curto
+- Arco da Estrela Cadente
+- Arco de Brasa
+- Arco de Coral
+- Arco de Galho Vivo
+- Arco de Molas
+- Arco de Osso Branco
+- Arco de Vidro Talhado
+- Arco do Eclipse Dourado
+- Arco do Trovão
+- Arco do Último Eco
 - Armadura de Couro
 - Armadura de Ossos Cristalizados
 - Armadura do Coração Fóssil
@@ -400,6 +422,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Dois tiros por vez, estrelas que caem e estrelas que morrem. O maior dano do jogo num corpo frágil.
 - Domínio
 - Doze meteoros de 180% do seu dano caem sobre os inimigos.
+- Duas flechas por disparo, de um lado ao outro da arena. Nada que ele enxerga está longe.
 - Dungeon Crawl Stone Soup
 - Duplo mergulho
 - Eco Cruel
@@ -423,6 +446,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Enxame de Morcegos
 - Equipamento, mochila, banco e moedas
 - Escolha 3 almas guardadas.
+- Escolhe o adversário mais forte e dança em volta do resto. A capa apaga tiros e afasta a multidão.
 - Escolhe um nome e apaga. Corrente mais longa, críticos brutais e sentenças que não erram.
 - Escolher 3 iguais
 - Espada de Cristal Fraturado
@@ -438,6 +462,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Esqueleto Errante
 - Esta alma já está no nível máximo.
 - Esta ação só pode ser feita na cidade
+- Esta cópia só retira daqui
 - Esta cópia é de antes do recomeço do jogo e não abre mais.
 - Esta missão não é da sua classe.
 - Esta pira já está acesa.
@@ -447,12 +472,14 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Este item não está mais aí.
 - Este item não está à venda.
 - Este item não pode ser vendido.
+- Este jogo é uma cópia: ele retira do banco da conta, mas não guarda nele.
 - Este navegador não deixa guardar o progresso.
 - Este navegador não deixa guardar o progresso: ele vale só até fechar o jogo.
 - Estilhaçamento
 - Estilhaçar
 - Estilhaço
 - Estilhaço de sal
+- Estocadas velozes em linha reta. Entra e sai da luta, apara golpes e responde na hora.
 - Estrelas órfãs
 - Expedição
 - Expedição comum
@@ -477,6 +504,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Fileira de Ossos
 - Fim das Estrelas
 - Flecha Longa
+- Flechas pesadas que furam a fila, outras que fazem a curva, e uma chuva delas no meio do grupo.
+- Flechas rápidas de muito longe. Bate forte no crítico e vive de manter distância.
 - Floresta Faminta
 - Fluxo Dourado
 - Fogo que nunca apaga
@@ -501,6 +530,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Fragmentos vivos
 - Frascos quebram e deixam chamas azuis no chão
 - Fênix de Brasa Antiga
+- Fôlego Preso
 - Fúria
 - Fúria do Trovão
 - Galopa por 1,6 s sem poder ser ferido. Você guia o cavalo: ele atropela, joga longe e atordoa quem estiver na frente.
@@ -551,6 +581,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Lâmina do Ocaso
 - Lâmina Ressonante
 - Lâmina Rotativa de Prisma
+- Lâmina Sem Dono
 - Lâminas Orbitais
 - Machados giram ao seu redor e cortam quem encostar
 - Mais dano e anel maior
@@ -580,8 +611,10 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Mente Suprema
 - Mergulho de tempestade
 - Mestra das Classes
+- Mestre de Armas
 - Meu banco
 - Minério de Ferro
+- Mira Firme
 - Missão
 - Missão aceita. Procure o Calado no labirinto.
 - Missão cumprida. 
@@ -692,6 +725,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Projéteis de longo alcance que queimam, congelam e eletrocutam. Pouca vida.
 - Projétil Extra
 - Prova de vitória contra um chefe. Vale um bom preço.
+- Pulso Rápido
 - Punho do Colapso Estelar
 - Pântano Mortal
 - Q e X
@@ -702,6 +736,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Quantidade insuficiente no banco
 - Quantidade inválida.
 - Quanto do dano recebido é cortado
+- Quatro espadas o seguem, e mil cortes chegam ao mesmo tempo. O florete mais rápido que existe.
 - Quebre os totens!
 - Queda das Estrelas
 - Queda de cacos
@@ -752,6 +787,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Salvar e ir para a cidade
 - Salão dos Ecos
 - Sangue Elemental
+- Sangue Quente
 - Santuário
 - Saída
 - Sede de Sangue
@@ -828,6 +864,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Veste a própria morte. A foice alcança mais, os fantasmas batem mais forte e a praga se espalha sozinha.
 - Vida máxima
 - Vidro Vivo
+- Vista de Falcão
 - Você
 - Você agora é da 2ª classe
 - Você ainda não tem 3 almas do mesmo nível guardadas.

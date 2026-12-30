@@ -290,6 +290,87 @@ export const HABS_NOVAS = [
       let q = s.grupo(480, 190);
       s.addZona({ tipo: `fenda`, amigo: !0, x: q.x, y: q.y, r: 145 * s.mods.area, t: 2.4, dano: k * 0.6, fimDano: k * 6.5 });
     } },
+  // --- linhagem do arco
+  { id: `rajada`, nome: `Rajada`, cd: 6, ico: [`linhagem`, 0], txt: `Sete flechas de uma vez, abertas em leque, atravessam quem estiver no caminho.`, usa(s, k) {
+      let p = s.player,
+        a = s.mira(560) ?? Math.atan2(p.facingY, p.facingX);
+      for (let i = -3; i <= 3; i++) s.tiroAliado(p, a + i * 0.12, 560, k * 1.45, 12, 0.85, `flecha`, { fura: new Set() });
+    } },
+  { id: `recuo`, nome: `Salto de Recuo`, cd: 8, ico: [`linhagem`, 1], txt: `Salta para longe do inimigo mais próximo sem se ferir e dispara cinco flechas que deixam lento.`, usa(s, k) {
+      let p = s.player,
+        a = s.mira(420) ?? Math.atan2(p.facingY, p.facingX);
+      for (let i = -2; i <= 2; i++) s.tiroAliado(p, a + i * 0.16, 540, k * 1.5, 13, 0.8, `flecha`, { fura: new Set(), lento: 2 });
+      s.hc.recuo = { t: 0.24, ux: -Math.cos(a), uy: -Math.sin(a) };
+      p.invuln = Math.max(p.invuln, 0.7);
+      s.addEffect({ kind: `burst`, x: p.x, y: p.y, radius: 44, life: 0.3, color: 0xd8f0b0 });
+    } },
+  { id: `perfurante`, nome: `Flecha Perfurante`, cd: 7, ico: [`linhagem`, 2], txt: `Três flechas pesadas voam lado a lado, furam a fila inteira e prendem por um instante.`, usa(s, k) {
+      let p = s.player,
+        a = s.mira(620) ?? Math.atan2(p.facingY, p.facingX);
+      for (let i = -1; i < 2; i++) s.tiroAliado({ x: p.x - Math.sin(a) * i * 20, y: p.y + Math.cos(a) * i * 20 }, a, 760, k * 2.5, 19, 1.1, `flecha`, { fura: new Set(), prende: 0.7 });
+      s.addEffect({ kind: `lanca`, x: p.x, y: p.y, angle: a, radius: 240, life: 0.25, color: 0xffe0a0 });
+      s.push({ type: `shake`, power: 0.004 });
+    } },
+  { id: `chuvaflechas`, nome: `Chuva de Flechas`, cd: 13, ico: [`linhagem`, 3], txt: `Por 4 s o céu despeja flechas sobre o maior grupo de inimigos.`, usa(s) {
+      let q = s.grupo(520, 170);
+      s.hc.chuva = { t: 4, tique: 0, x: q.x, y: q.y };
+    } },
+  { id: `cacadoras`, nome: `Flechas Caçadoras`, cd: 15, ico: [`linhagem`, 4], txt: `Por 7 s cada ataque solta mais duas flechas, que fazem a curva atrás do alvo.`, usa: (s) => void (s.hc.cacadoras = { t: 7 }) },
+  { id: `aguia`, nome: `Olho de Águia`, cd: 18, ico: [`linhagem`, 5], txt: `Por 6 s todo ataque é crítico, atravessa os inimigos e leva duas flechas a mais.`, usa: (s) => ((s.hc.aguia = { t: 5.5 + 0.5 * s.nivelHab(`aguia`) }), void s.addEffect({ kind: `burst`, x: s.player.x, y: s.player.y, radius: 90, life: 0.4, color: 0xffd35a })) },
+  { id: `solar`, nome: `Flecha do Sol`, cd: 16, ico: [`linhagem`, 6], txt: `Uma flecha de fogo cruza a arena inteira, queima todos na linha e deixa o caminho em chamas.`, usa(s, k) {
+      let p = s.player,
+        a = s.mira(700) ?? Math.atan2(p.facingY, p.facingX),
+        ux = Math.cos(a), uy = Math.sin(a);
+      s.addHazard(null, { shape: `line`, friendly: !0, x: p.x, y: p.y, ang: a, len: 820, w: 44 * s.mods.area, t: 0.35, dmg: k * 7.5, color: 0xffa03a });
+      for (let i = 1; i < 8; i++) s.addZona({ tipo: `fogo`, amigo: !0, x: p.x + ux * i * 100, y: p.y + uy * i * 100, r: 58 * s.mods.area, t: 3.2, dano: k * 0.6 });
+      s.push({ type: `shake`, power: 0.008 });
+    } },
+  // --- linhagem do florete
+  { id: `estocada`, nome: `Estocada`, cd: 5, ico: [`linhagem`, 14], txt: `Atravessa os inimigos em linha reta, sem se ferir. Se alguém cair, metade da recarga volta.`, usa(s, k) {
+      let p = s.player,
+        [ux, uy] = s.rumo(),
+        a = s.mira(260) ?? Math.atan2(uy, ux),
+        L = 230,
+        caiu = !1;
+      ((ux = Math.cos(a)), (uy = Math.sin(a)));
+      s.addEffect({ kind: `lanca`, x: p.x, y: p.y, angle: a, radius: L + 40, life: 0.28, color: 0xdfe8ff });
+      for (let m of s.near(p.x + ux * L * 0.5, p.y + uy * L * 0.5, L * 0.5 + 60)) {
+        let dx = m.x - p.x, dy = m.y - p.y, l = dx * ux + dy * uy;
+        if (l < -m.radius || l > L + 50 + m.radius || Math.abs(dy * ux - dx * uy) > 40 * s.mods.area + m.radius) continue;
+        (s.stun(m, 0.6), s.acerta(m, k * 3.2), (caiu ||= !m.active));
+      }
+      ((p.x += ux * L), (p.y += uy * L), s.fit(p), (p.facingX = ux), (p.facingY = uy));
+      p.invuln = Math.max(p.invuln, 0.5);
+      return caiu ? 0.5 : 1;
+    } },
+  { id: `aparar`, nome: `Aparar`, cd: 9, ico: [`linhagem`, 15], txt: `Por 1,8 s nenhum golpe entra: cada um é aparado, e a resposta sai na hora contra o inimigo mais próximo.`, usa: (s) => void (s.hc.aparar = { t: 1.8 }) },
+  { id: `danca`, nome: `Dança das Lâminas`, cd: 12, ico: [`linhagem`, 16], txt: `Por 3 s você corta sem parar todos em volta, enquanto anda, e recebe 32% menos dano.`, usa: (s) => ((s.buffs.guard = Math.max(s.buffs.guard, 3)), void (s.hc.danca = { t: 3, tique: 0 })) },
+  { id: `capa`, nome: `Giro da Capa`, cd: 10, ico: [`linhagem`, 18], txt: `A capa gira: apaga os tiros por perto, joga os inimigos para trás e os deixa atordoados por 1,3 s.`, usa(s, k) {
+      let p = s.player,
+        r = 180 * s.mods.area;
+      for (let q of s.projectiles) q.active && q.hostile && Math.hypot(q.x - p.x, q.y - p.y) < r + 50 && (q.active = !1);
+      for (let m of s.near(p.x, p.y, r)) {
+        let d = Math.hypot(m.x - p.x, m.y - p.y) || 1;
+        m.isBoss || m.fixo || ((m.kbX += ((m.x - p.x) / d) * 420), (m.kbY += ((m.y - p.y) / d) * 420));
+        (s.stun(m, 1.3), s.acerta(m, k * 2.4));
+      }
+      s.addEffect({ kind: `quake`, shape: `circle`, x: p.x, y: p.y, r0: 0, radius: r, life: 0.4, color: 0xc83a4a });
+    } },
+  { id: `desafio`, nome: `Desafio`, cd: 16, ico: [`linhagem`, 17], txt: `Chama o inimigo mais forte para o duelo por 9 s: ele sofre 35% mais dano. Se cair, você recupera 12% da vida e o duelo passa ao próximo.`, usa(s) {
+      let m = s.maisForte(640);
+      if (!m) return !1;
+      s.hc.duelo = { t: 9, m };
+      s.addEffect({ kind: `burst`, x: m.x, y: m.y, radius: 60, life: 0.4, color: 0xffd35a });
+    } },
+  { id: `milcortes`, nome: `Mil Cortes`, cd: 17, ico: [`linhagem`, 19], txt: `Até 18 inimigos param no lugar. Um instante depois, todos os cortes chegam de uma vez.`, usa(s) {
+      let p = s.player,
+        l = s.near(p.x, p.y, 460).sort((a, b) => b.hp - a.hp).slice(0, 18);
+      if (!l.length) return !1;
+      for (let m of l) s.stun(m, 1.1);
+      s.hc.cortes = { t: 0.6, l };
+      p.invuln = Math.max(p.invuln, 0.9);
+    } },
+  { id: `irmas`, nome: `Lâminas Irmãs`, cd: 18, ico: [`linhagem`, 20], txt: `Quatro espadas giram à sua volta por 9 s, cortam quem encosta e derrubam os tiros que alcançam.`, usa: (s) => void (s.hc.irmas = { t: 9, tique: 0, a: 0 }) },
 ];
 
 // Um passo das habilidades que duram. `e` = segundos do passo.
@@ -423,6 +504,7 @@ export function tickHabs(s, e) {
     if (!z.m.active) ((z.m = s.maisForte(640)), z.m && s.addEffect({ kind: `burst`, x: z.m.x, y: z.m.y, radius: 50, life: 0.35, color: 0xff4a4a }));
     (z.t <= 0 || !z.m) && (h.presa = null);
   }
+  tickLinhagens(s, e, h, p, forca);
   if (s.armas.length) {
     for (let a of s.armas) {
       ((a.t -= e), (a.arma -= e));
@@ -434,12 +516,91 @@ export function tickHabs(s, e) {
     s.armas = s.armas.filter((a) => a.t > 0);
   }
 }
+// O que dura nas linhagens do arco e do florete.
+const IRMAS_R = 88;
+export const pontaIrma = (s, i) => ({ x: s.player.x + Math.cos(s.hc.irmas.a + i * 1.5708) * IRMAS_R * s.mods.area, y: s.player.y + Math.sin(s.hc.irmas.a + i * 1.5708) * IRMAS_R * s.mods.area });
+function tickLinhagens(s, e, h, p, forca) {
+  for (let k of [`cacadoras`, `aguia`, `aparar`]) h[k] && (h[k].t -= e) <= 0 && (h[k] = null);
+  let r = h.recuo;
+  if (r) {
+    ((p.x += r.ux * 900 * e), (p.y += r.uy * 900 * e), s.fit(p));
+    (r.t -= e) <= 0 && (h.recuo = null);
+  }
+  let c = h.chuva;
+  if (c) {
+    c.t -= e;
+    if ((c.tique -= e) <= 0) {
+      c.tique = 0.09;
+      let R = 190 * s.mods.area,
+        l = s.near(c.x, c.y, R),
+        m = l.length && s.rng.next() < 0.6 ? l[Math.floor(s.rng.next() * l.length)] : null,
+        a = s.rng.next() * 6.28,
+        d = R * Math.sqrt(s.rng.next());
+      s.addHazard(null, { shape: `circle`, friendly: !0, flecha: !0, x: m?.x ?? c.x + Math.cos(a) * d, y: m?.y ?? c.y + Math.sin(a) * d, r: 42, t: 0.28, dmg: forca(`chuvaflechas`) * 1.05, color: 0xd8f0b0 });
+    }
+    c.t <= 0 && (h.chuva = null);
+  }
+  let d = h.danca;
+  if (d) {
+    d.t -= e;
+    if ((d.tique -= e) <= 0) {
+      d.tique = 0.12;
+      let l = s.near(p.x, p.y, 165 * s.mods.area);
+      for (let i = 0; i < 3 && l.length; i++) {
+        let m = l.splice(Math.floor(s.rng.next() * l.length), 1)[0];
+        s.addEffect({ kind: `lanca`, x: p.x, y: p.y, angle: Math.atan2(m.y - p.y, m.x - p.x), radius: Math.hypot(m.x - p.x, m.y - p.y) + 20, life: 0.14, color: 0xffd0d0 });
+        s.acerta(m, forca(`danca`) * 1.05);
+      }
+    }
+    d.t <= 0 && (h.danca = null);
+  }
+  let q = h.cortes;
+  if (q && (q.t -= e) <= 0) {
+    h.cortes = null;
+    s.push({ type: `shake`, power: 0.01 });
+    for (let m of q.l) {
+      if (!m.active) continue;
+      s.addEffect({ kind: `burst`, x: m.x, y: m.y, radius: 34 + m.radius, life: 0.3, color: 0xffb0b0 });
+      s.acerta(m, forca(`milcortes`) * 5.2);
+    }
+  }
+  let i = h.irmas;
+  if (i) {
+    ((i.t -= e), (i.a += 4.4 * e));
+    if ((i.tique -= e) <= 0) {
+      i.tique = 0.16;
+      for (let j = 0; j < 4; j++) {
+        let o = pontaIrma(s, j);
+        for (let m of s.near(o.x, o.y, 32)) s.acerta(m, forca(`irmas`) * 0.8);
+        for (let t of s.projectiles) t.active && t.hostile && Math.hypot(t.x - o.x, t.y - o.y) < 34 && (t.active = !1);
+      }
+    }
+    i.t <= 0 && (h.irmas = null);
+  }
+  let u = h.duelo;
+  if (u) {
+    u.t -= e;
+    if (!u.m.active) {
+      s.healPlayer(s.maxHp * 0.12);
+      u.m = s.maisForte(640);
+      u.m && s.addEffect({ kind: `burst`, x: u.m.x, y: u.m.y, radius: 60, life: 0.4, color: 0xffd35a });
+    }
+    (u.t <= 0 || !u.m) && (h.duelo = null);
+  }
+}
 // Golpe recebido: devolve `true` se a habilidade segurou o dano.
 export function seguraGolpe(s, dano) {
   let p = s.player;
   if (s.hc.muralha) {
     (s.hc.muralha.n++, (p.invuln = 0.12));
     s.addEffect({ kind: `damage`, x: p.x, y: p.y - 24, life: 0.5, color: 0xf2c46d, text: `Aparou` });
+    return !0;
+  }
+  if (s.hc.aparar) {
+    p.invuln = 0.2;
+    let m = s.nearestEnemy(p.x, p.y, 340);
+    s.addEffect({ kind: `damage`, x: p.x, y: p.y - 24, life: 0.5, color: 0xdfe8ff, text: `Aparou` });
+    if (m) (s.addEffect({ kind: `lanca`, x: p.x, y: p.y, angle: Math.atan2(m.y - p.y, m.x - p.x), radius: Math.hypot(m.x - p.x, m.y - p.y) + 24, life: 0.22, color: 0xdfe8ff }), s.stun(m, 0.8), s.acerta(m, s.hitPower * s.potHab(`aparar`) * 3.4));
     return !0;
   }
   if (s.hc.casca) {

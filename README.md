@@ -31,7 +31,7 @@ A praça central tem uma avenida para cada mundo e um pátio para cada morador: 
 
 ## Classes
 
-São 16, cada uma com visual masculino e feminino. Todo mundo começa como **Noviço**, que usa qualquer arma. No nível 25 você escolhe a 1ª classe, e ela abre dois caminhos.
+São 22, cada uma com visual masculino e feminino. Todo mundo começa como **Noviço**, que usa qualquer arma. No nível 25 você escolhe a 1ª classe: três nascem abertas, e duas esperam o fim das histórias.
 
 | 1ª classe (nível 25) | 2ª classe (nível 50) | 3ª classe (depois de renascer, nível 75 e missão) |
 |---|---|---|
@@ -41,10 +41,12 @@ São 16, cada uma com visual masculino e feminino. Todo mundo começa como **Nov
 | | **Necromante** – exército de fantasmas | **Arauto da Morte** – pragas e a Forma da Morte |
 | **Arcanista** – magia à distância | **Druida** – sementes, raízes e cura | **Arquidruida** – floresta que luta por você |
 | | **Elementalista** – fogo, gelo e trovão | **Arquimago** – cometas e colapso arcano |
+| **Arqueiro** (termine o Vale) – flechas de longe | **Atirador** – fura a fila, chuva de flechas | **Franco-Atirador** – tudo é crítico, flecha do sol |
+| **Esgrimista** (termine o Castelo) – estocadas e aparadas | **Duelista** – dança das lâminas e desafio | **Mestre de Armas** – mil cortes e espadas que o seguem |
 
 - **Subir de classe:** fale com a Mestra das Classes, na praça. A 3ª classe só vem para quem renasceu, e pede uma missão que passa pelos quatro mapas.
 - **Habilidades:** cada nível dá um ponto para gastar na árvore, com o Treinador. As ativas vão para Q, X e C. A 3ª classe herda duas habilidades da 2ª e as leva até o nível 10.
-- **Sem troca:** a classe escolhida é para sempre naquele jogo salvo. O Arcanista abre ao terminar o Vale e o Ceifador, ao terminar o Castelo, em todos os jogos salvos do aparelho.
+- **Sem troca:** a classe escolhida é para sempre naquele jogo salvo. Terminar o Vale abre o Arqueiro e terminar o Castelo abre o Esgrimista, em todos os jogos salvos do aparelho.
 - **Banco da conta:** 200 espaços divididos entre os dez jogos salvos, para passar itens de um personagem a outro. Almas e moedas não passam.
 - **Sem limite:** depois do 75, cada nível soma dano, vida e defesa.
 - **Renascer:** na 2ª classe e no nível 75, uma vez só. Você volta ao Noviço no nível 1 com os atributos e itens, e refaz o mesmo caminho de classes.

@@ -27,13 +27,12 @@ with sync_playwright() as p:
     pg.click("text=Jogar"); pg.click("text=Masculino")
     cena("CityScene"); pg.wait_for_timeout(800)
 
-    # todos nascem Noviço; no nível 25 a Mestra oferece as linhagens abertas
+    # todos nascem Noviço; no nível 25 a Mestra oferece as três linhagens; as outras duas esperam o fim das histórias
     assert perfil()["classId"] == "novice", "o jogo novo não começou com o Noviço"
     pg.evaluate(f"()=>{{const s={SESSAO};while(s.store.getProfile().profileLevel<25)s.progression.addProfileXp(2000);s.ui.showMestra()}}")
-    pg.locator(".ha-abas button", has_text="Ceifador").click()
-    # o Ceifador nasce trancado e abre para a conta com o fim do Castelo
-    assert "trancada" in pg.inner_text(".mc-ficha").lower() and not pg.locator(".mc-ficha .btn-primary").count(), "o Ceifador não está trancado"
-    pg.evaluate("()=>localStorage.setItem('survivors:conta',JSON.stringify({v:1,itens:[],historias:['castelo']}))")
+    for nova in ("Arqueiro", "Esgrimista"):
+        pg.locator(".ha-abas button", has_text=nova).click()
+        assert "trancada" in pg.inner_text(".mc-ficha").lower() and not pg.locator(".mc-ficha .btn-primary").count(), f"o {nova} não está trancado"
     pg.locator(".ha-abas button", has_text="Ceifador").click()
     pg.locator(".mc-ficha .btn-primary").click(); pg.get_by_role("button", name="Confirmar").click()
     assert "Ceifador" in pg.inner_text(".festa"), "a tela da 1ª classe não apareceu"
@@ -105,7 +104,7 @@ with sync_playwright() as p:
     pg.evaluate(f"()=>{SESSAO}.startBoss(1)"); cena("expedition"); pg.wait_for_timeout(600)
     pg.evaluate(f"()=>{{const s={SIM};s.killEnemy(s.boss)}}")
     cena("CityScene"); pg.wait_for_timeout(500)
-    assert len(itens()) == 6, f"a segunda luta não deu as armas: {itens()}"
+    assert len(itens()) == 7, f"a segunda luta não deu as armas: {itens()}"
     assert not pg.evaluate(f"()=>{SESSAO}.startBoss(1).ok"), "o portão deveria fechar depois da segunda vitória"
 
     # aventuras: anda até o portal na cidade, entra com E, joga, sai, recarrega e continua do mesmo ponto

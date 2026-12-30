@@ -1,4 +1,4 @@
-"""Heróis (16 classes, 2 gêneros) e moradores do Vale, com as unidades do Battle for Wesnoth (https://www.wesnoth.org, GPL v2 ou posterior).
+"""Heróis (22 classes, 2 gêneros) e moradores do Vale, com as unidades do Battle for Wesnoth (https://www.wesnoth.org, GPL v2 ou posterior).
 
 Nada é desenhado aqui: cada quadro é um arquivo pronto do Wesnoth. O gerador só tira a sombra que vem no desenho (o jogo já faz a
 dele), troca o magenta, que no Wesnoth é a "cor do time", pela cor da classe, e alinha todos pelos pés. O Wesnoth não tem caminhada
@@ -35,6 +35,7 @@ VERMELHO, ROXO, AZUL, OURO, VERDE, VINHO, CEU, CINZA, LARANJA = (
 
 # herói: (arquivo base, cor da classe, quadros do golpe). Cada classe usa um nível diferente da mesma linha de unidades do Wesnoth:
 # as iniciais vestem as unidades mais simples; as terceiras classes, as mais fortes.
+ARCO = [f"-attack{i}" for i in range(1, 5)]
 HEROIS = {
     # o Noviço, de onde todos partem
     "novice-m": (U + "human-outlaws/footpad", CEU, [f"-melee-{i}" for i in range(1, 5)]),
@@ -59,6 +60,19 @@ HEROIS = {
     "druid-f": (U + "elves-wood/sorceress", VERDE, ["-melee-attack-1", "-melee-attack-2", "-melee-attack-3", "-melee-attack-1"]),
     "elementalist-m": (U + "human-magi/red-mage", LARANJA, ["-attack-staff-1", "-attack-staff-2", "-attack-magic-2", "-attack-magic-1"]),
     "elementalist-f": (U + "human-magi/red-mage+female", LARANJA, ["-attack-staff-1", "-attack-staff-2", "-attack-magic-2", "-attack-magic-1"]),
+    # linhagens que se abrem terminando o Vale (arco) e o Castelo (florete), da 1ª à 3ª classe
+    "archer-m": (U + "elves-wood/archer-bow", CEU, ARCO),
+    "archer-f": (U + "elves-wood/archer+female-bow", CEU, ARCO),
+    "marksman-m": (U + "elves-wood/marksman-bow", LARANJA, ARCO),
+    "marksman-f": (U + "elves-wood/marksman+female-bow", LARANJA, ARCO),
+    "sharpshooter-m": (U + "elves-wood/sharpshooter-bow", OURO, [*ARCO, "-attack5"]),
+    "sharpshooter-f": (U + "elves-wood/sharpshooter+female-bow", OURO, [*ARCO, "-attack5"]),
+    "fencer-m": (U + "human-loyalists/fencer", AZUL, [f"-attack-{i}" for i in (2, 5, 6, 7, 8)]),
+    "fencer-f": (U + "human-outlaws/thief+female", AZUL, ["-defend-2-1", "-attack", "-attack", "-defend-2-1"]),
+    "duelist-m": (U + "human-loyalists/duelist", VERMELHO, ["", "-attack", "-attack", ""]),
+    "duelist-f": (U + "elves-wood/hero", VERMELHO, [f"-melee-{i}" for i in range(1, 5)]),
+    "swordmaster-m": (U + "human-loyalists/master-at-arms", VINHO, ["-melee-1-1", "-melee-1-2", "-melee-1-3", "-melee-2-2", "-melee-2-3"]),
+    "swordmaster-f": (U + "elves-wood/champion", VINHO, [f"-attack-{i}" for i in range(1, 7)]),
     # terceiras
     "royal-m": (U + "human-loyalists/grand-knight/grand-knight", AZUL, [f"-se-attack{i}" for i in "2 4 5 6 7 8".split()]),
     "royal-f": (TDG + "garard/garard", AZUL, [f"-lance{i}" for i in "2 4 5 6 7 8".split()]),
@@ -87,9 +101,15 @@ PERNAS = {
     "elementalist-m": (60, 41, 62, 45, 58), "elementalist-f": (60, 41, 62, 45, 58), "marshal-m": (61, 37, 63, 40, 58), "marshal-f": (55, 38, 61, 41, 57),
     "executioner-m": (51, 36, 60, 40, 56), "executioner-f": (51, 36, 60, 40, 56), "deathlord-m": (53, 41, 61, 46, 57), "deathlord-f": (56, 48, 66, 53, 62),
     "archdruid-m": (53, 34, 63, 40, 58), "archdruid-f": (54, 43, 63, 49, 57), "archmage-m": (57, 23, 59, 41, 54), "archmage-f": (51, 32, 57, 35, 51),
+    "archer-m": (57, 35, 60, 40, 56), "archer-f": (58, 35, 59, 40, 55), "marksman-m": (60, 33, 61, 38, 57), "marksman-f": (60, 33, 60, 38, 56),
+    "sharpshooter-m": (60, 34, 62, 39, 57), "sharpshooter-f": (60, 34, 62, 39, 57), "fencer-m": (58, 36, 60, 41, 55), "fencer-f": (57, 36, 60, 41, 55),
+    "duelist-m": (58, 37, 59, 42, 55), "duelist-f": (58, 30, 67, 35, 62), "swordmaster-m": (60, 36, 59, 41, 54), "swordmaster-f": (60, 35, 62, 40, 57),
     "paladin-m-costas": (59, 33, 66, 38, 59),
 }
-ESPADA = {"templar-m": (60, 35.5, -0.1, 3, 66)}  # linha, x do meio nela, quanto anda por linha, meia largura e última linha
+ESPADA = {"templar-m": (60, 35.5, -0.1, 3, 66), "marksman-m": (60, 61, -0.2, 3, 65), "marksman-f": (60, 60, -0.2, 3, 65),
+          "sharpshooter-m": (60, 61, -1, 3, 69), "sharpshooter-f": (60, 61, -1, 3, 69)}  # linha, x do meio nela, quanto anda por linha, meia largura e última linha
+# A ponta da espada entrava na conta do meio dos pés: quanto o corpo volta para o centro
+CENTRO = {"duelist-m": 8}
 # Moradores do Vale, na ordem de MORADORES em src/game/game.js; os lagartos ficam azuis como o kobold da cidade
 MORADORES = {
     "eremita": (HTTT + "delfador/delfador", ROXO), "mercador": (TDG + "saurian-juvenile/juvenile_backpack", OURO), "cavaleiro": (SUL + "infantry-lieutenant", VERMELHO),
@@ -123,6 +143,12 @@ COSTAS = {
     "hunter-m": ((43, 25, 59, 43), (45, 26, 56, 31), (49, 41, 9, 48, 67, 11), OLIVA), "hunter-f": ((42, 34, 59, 46), (44, 36, 47, 43), (49, 43, 9, 48, 64, 12), MUSGO),
     "necromancer-m": ((44, 21, 62, 39), (46, 23, 56, 29), (53, 37, 11, 50, 65, 14), MUSGO), "necromancer-f": ((44, 21, 62, 39), (46, 23, 56, 29), (53, 37, 11, 50, 65, 14), MUSGO),
     "druid-m": ((43, 28, 58, 43), (43, 32, 46, 40), (49, 41, 10, 49, 68, 12), (42, 60, 56, 68)), "druid-f": ((36, 27, 52, 44), (38, 29, 46, 34), (43, 43, 8, 44, 62, 10), VERDE),
+    "archer-m": ((42, 29, 56, 44), (46, 30, 53, 35), (49, 43, 8, 48, 57, 9), CEU), "archer-f": ((42, 29, 55, 44), (46, 30, 53, 35), (48, 43, 8, 48, 57, 9), CEU),
+    "marksman-m": ((39, 28, 56, 45), (43, 29, 52, 34), (47, 43, 9, 46, 64, 12), LARANJA), "marksman-f": ((38, 28, 55, 45), (42, 29, 51, 34), (46, 43, 9, 45, 64, 12), LARANJA),
+    "sharpshooter-m": ((39, 28, 57, 46), (43, 31, 52, 35), (48, 44, 9, 47, 66, 12), OURO), "sharpshooter-f": ((39, 28, 57, 46), (43, 31, 52, 35), (48, 44, 9, 47, 66, 12), OURO),
+    "fencer-m": ((35, 30, 55, 47), (39, 32, 51, 37), (46, 46, 8, 46, 62, 11), AZUL), "fencer-f": ((36, 30, 55, 47), (41, 31, 51, 37), (46, 45, 8, 46, 58, 9), AZUL),
+    "duelist-m": ((40, 31, 55, 46), (42, 31, 52, 35), (47, 44, 9, 48, 61, 11), VERMELHO), "duelist-f": ((38, 28, 56, 44), (43, 29, 52, 33), (48, 42, 9, 48, 64, 13), VERMELHO),
+    "swordmaster-m": ((40, 34, 56, 48), COURO, (49, 46, 9, 48, 63, 11), VINHO), "swordmaster-f": ((39, 27, 56, 45), (43, 28, 52, 31), (48, 43, 10, 48, 65, 14), VINHO),
     "elementalist-m": ((42, 30, 59, 45), (45, 31, 54, 36), (50, 44, 10, 49, 67, 11), COURO), "elementalist-f": ((41, 30, 59, 45), (44, 31, 54, 36), (50, 44, 10, 49, 67, 11), COURO),
     "marshal-m": ((42, 26, 56, 40), (44, 26, 53, 32), (49, 39, 9, 49, 62, 12), OURO), "marshal-f": ((41, 26, 58, 43), (42, 30, 46, 38), (49, 41, 10, 49, 66, 11), (42, 56, 47, 63)),
     "executioner-m": ((42, 37, 56, 43), (44, 31, 52, 33), (48, 41, 8, 48, 58, 9), VINHO), "executioner-f": ((42, 37, 56, 43), (44, 31, 52, 33), (48, 41, 8, 48, 58, 9), VINHO),
@@ -435,6 +461,7 @@ def heroi(nome):
         return montado(nome)
     a = sem_sombra(abre(base))
     cx, cy = centro(a)
+    cx -= CENTRO.get(nome, 0)
     corte = FOICE.get(nome) or FOICE.get(nome[:-2])
 
     def vira(im, suf=""):
@@ -442,6 +469,8 @@ def heroi(nome):
             # dois tons do lenço que diferem por um ponto dos da rampa
             for de, para in (((246, 173, 205), (244, 173, 205)), ((250, 213, 229), (248, 212, 228))):
                 im[(im[..., :3] == de).all(-1), :3] = para
+        if nome == "swordmaster-m":
+            im[im[..., 3] < 235] = 0  # o rastro da espada cobria o corpo
         if suf == "-pierce-se-2":
             im[im[..., :3].min(-1) > 235] = 0  # brilho da ponta, que passava da borda do quadro
             im = np.roll(im, -4, 1)

@@ -609,6 +609,10 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
 /* o traço que sai da 1ª classe e se abre para os dois caminhos */
 .mc-raiz::after{content:"";position:absolute;left:25%;right:25%;top:100%;height:9px;margin-top:8px;border:solid var(--traco);border-width:1px 1px 0}
 .mc-raiz::before{content:"";position:absolute;left:50%;top:100%;width:1px;height:8px;background:var(--traco)}
+/* linhagem de um caminho só: uma coluna no meio */
+.unico .mc-ramo{grid-column:1/3;width:calc(50% - 4px);margin:0 auto}
+.unico .mc-raiz::after{display:none}
+.unico .mc-raiz::before{height:18px}
 .mc-ramo{display:flex;flex-direction:column;gap:17px}
 .mc-carta{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;padding:2px 4px 8px;border:1px solid var(--ferro);background:#1a131a;color:var(--texto);cursor:pointer}
 .mc-carta strong{font:400 17px/1.1 Pirata,Cinzel,serif;color:var(--osso)}
@@ -706,6 +710,8 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
   .ha-encaixes{gap:10px}
   .ha-encaixe .hc-ico{width:44px;height:44px}
   .ha-abas>*{font-size:12px;padding:4px 2px}
+  .linhagens{flex-wrap:wrap}
+  .linhagens>*{flex:1 0 30%}
 }
 .missao,.habil{display:flex;align-items:center;gap:12px;padding:8px 10px;border-bottom:1px solid #2b212a;text-align:left}
 .missao>span,.habil>span:not(.encaixes),.av-opcao>span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}

@@ -375,9 +375,18 @@ spells/summoning/recall invocations/kiku_bless_weapon spells/poison/olgrebs_toxi
 spells/summoning/monstrous_menagerie spells/conjuration/orb_of_destruction""".split()
 
 
-def arvore():
+# Habilidades e passivas do Arqueiro e do Esgrimista, na ordem do segundo número de `linhagem`.
+LINHAGEM = """spells/ice/throw_icicle abilities/hop spells/earth/stone_arrow spells/earth/sandblast spells/poison/poison_arrow abilities/flight
+spells/fire/bolt_of_fire skills/bows#9fd06a skills/crossbows#9fd06a invocations/ashenzari_scry skills/conjurations#9fd06a
+spells/enchantment/enslavement skills/air_magic#9fd06a invocations/beogh_smite invocations/wu_jian_serpents_lash spells/air/deflect_missiles
+invocations/okawaru_finesse invocations/renounce invocations/ashenzari_transfer_knowledge skills/unarmed_combat_claw#ff8a8a
+invocations/wu_jian_heavenly_storm spells/enchantment/infusion skills/dodging#ff9a9a spells/earth/lehudibs_crystal_spear skills/stealth#ff9a9a
+spells/necromancy/pain spells/enchantment/tukimas_dance invocations/tso_divine_shield""".split()
+
+
+def arvore(nomes=ARVORE):
     saida = []
-    for nome in ARVORE:
+    for nome in nomes:
         nome, _, cor = nome.partition("#")
         a = np.array(Image.open(RAIZ / "assets/fontes/dcss/e/gui" / f"{nome}.png").convert("RGBA"))
         if cor:
@@ -424,7 +433,7 @@ def divinos(cel):
         ini[nome] = n
         n += len(f[0]) if len(f) == 1 else len(f[1] or [])
     saida = []
-    for fam, base in (("helmet", 37), ("armor", 37), ("sword", 16), ("scythe", 16), ("staff", 16)):
+    for fam, base in (("helmet", 37), ("armor", 37), ("sword", 16), ("scythe", 16), ("staff", 16), ("bow", 16)):
         for i in range(10):
             a = np.array(cel[ini[fam] + base + i].convert("RGBA")).astype(float)
             cheio = a[..., 3] > 0
@@ -448,7 +457,7 @@ FAMILIAS = [
     ("relicario", dcss.RELICARIOS), ("orbe", orbe, LOJA), ("amuleto", dcss.AMULETOS_SAGRADOS), ("bossrelic", reliquia_chefe, CHEFE),
     ("book", dcss.LIVROS), ("ring", anel, ACESSORIOS), ("amulet", dcss.COLARES), ("talisman", dcss.TALISMAS), ("bracelet", bracelete, ACESSORIOS),
     ("helmet", dcss.ELMOS), ("armor", dcss.ARMADURAS), ("misc", diversos, [None] * 6), ("glyph", glifo, [None] * 16),
-    ("poder", gerar_poderes.icones_poder()), ("hud", hud, [None] * 6), ("habil", habilidades()), ("classe", classe()), ("arvore", arvore()), ("extra", extra()), ("divino", None, None),
+    ("poder", gerar_poderes.icones_poder()), ("hud", hud, [None] * 6), ("habil", habilidades()), ("classe", classe()), ("arvore", arvore()), ("extra", extra()), ("bow", dcss.ARCOS), ("linhagem", arvore(LINHAGEM)), ("divino", None, None),
 ]
 
 
@@ -475,7 +484,7 @@ def main():
     for k, c in enumerate(cel):
         folha.paste(c, (k % COLUNAS * L, k // COLUNAS * L))
     folha.save(RAIZ / "assets/sprites/icones.png", optimize=True)
-    print(len(cel), "ícones:", ", ".join(f"{f[0]}={len(f[-1] or [0] * 50)}" for f in FAMILIAS))
+    print(len(cel), "ícones:", ", ".join(f"{f[0]}={len(f[-1] or [0] * 60)}" for f in FAMILIAS))
     if len(sys.argv) > 1:
         f = Image.new("RGBA", folha.size, (22, 20, 40, 255))
         f.alpha_composite(folha)

@@ -83,6 +83,16 @@ const HABS = {
     { id: `anel`, nome: `Anel de Gelo`, txt: `Congela por 2 s todos em volta.`, ico: [`habil`, 4], cd: 11 },
     { id: `raios`, nome: `Colunas de Raio`, txt: `Cinco raios caem do teto sobre os inimigos mais próximos.`, ico: [`habil`, 5], cd: 9 },
   ],
+  archer: [
+    { id: `tripla`, nome: `Flechas Gêmeas`, txt: `Três flechas, uma sobre a outra, atravessam todos à frente.`, ico: [`linhagem`, 2], cd: 5 },
+    { id: `chuva`, nome: `Chuva de Flechas`, txt: `Doze flechas caem do alto no trecho à sua frente.`, ico: [`linhagem`, 3], cd: 9 },
+    { id: `recuo`, nome: `Salto de Recuo`, txt: `Pula para trás sem se ferir e dispara em leque contra quem ficou na frente.`, ico: [`linhagem`, 1], cd: 8 },
+  ],
+  fencer: [
+    { id: `estocada`, nome: `Estocada`, txt: `Dispara numa linha reta com a ponta da lâmina: atravessa, fere e atordoa.`, ico: [`linhagem`, 14], cd: 5 },
+    { id: `aparar`, nome: `Guarda Perfeita`, txt: `Por 1 s nada fere você, e quem estiver colado leva o troco e fica atordoado.`, ico: [`linhagem`, 15], cd: 11 },
+    { id: `rosa`, nome: `Rosa de Aço`, txt: `Nove cortes em menos de um segundo, em leque, à sua frente.`, ico: [`linhagem`, 19], cd: 8 },
+  ],
   // o cavalo só vem com a 3ª classe
   royal: [
     { id: `galopada`, nome: `Galopada`, txt: `O cavalo dispara por 1,3 s sem se ferir, atropela e joga longe quem estiver na frente. Dá para pular durante a corrida.`, ico: [`habil`, 6], cd: 8 },
@@ -112,6 +122,7 @@ const HABS = {
     novice: [`leque`, `roda`, `bencao`],
     paladin: [`lancas`, `ariete`, `bencao`], marshal: [`juizo`, `muralha`, `bencao`], executioner: [`leque`, `marca`, `roda`], necromancer: [`gemeas`, `colheita`, `orbe`],
     deathlord: [`roda`, `colheita`, `gemeas`], archdruid: [`enxame`, `espinhos`, `seiva`], elementalist: [`raios`, `anel`, `orbe`], archmage: [`raios`, `orbe`, `anel`],
+    marksman: [`tripla`, `chuva`, `marca`], sharpshooter: [`chuva`, `leque`, `recuo`], duelist: [`estocada`, `rosa`, `aparar`], swordmaster: [`rosa`, `gemeas`, `estocada`],
   }))
     HABS[c] = l.map((id) => ({ ...todos[id] }));
 }
@@ -498,6 +509,33 @@ export function criaCastelo(G, base) {
         case `ariete`:
           ((c.desliza = 0.3), (c.dirDash = l), (p.invuln = Math.max(p.invuln, 0.45)), (this.carga = { t: 0.34, ja: new Set(), k: k * 2.6 }));
           burst(40, 0xffd08a);
+          break;
+        case `estocada`:
+          ((c.desliza = 0.36), (c.dirDash = l), (p.invuln = Math.max(p.invuln, 0.5)), (this.carga = { t: 0.38, ja: new Set(), k: k * 2.8 }));
+          this.addEffect({ kind: `lanca`, x: p.x, y: p.y, angle: frente, radius: 190, life: 0.22, color: 0xdfe8ff });
+          break;
+        case `aparar`:
+          p.invuln = Math.max(p.invuln, 1);
+          burst(60, 0xdfe8ff);
+          for (let i = 0; i < 3; i++) this.agenda(0.05 + i * 0.4, () => fere(95, k * 1.1, (m) => this.stun(m, 0.9)));
+          break;
+        case `rosa`:
+          for (let i = 0; i < 9; i++)
+            this.agenda(i * 0.07, () => {
+              let g = (c.olha > 0 ? 0 : Math.PI) + (((i * 4) % 9) - 4) * 0.13;
+              this.addEffect({ kind: `lanca`, x: p.x, y: p.y, angle: g, radius: 140, life: 0.16, color: 0xffd0d0 });
+              for (let m of this.near(p.x + c.olha * 70, p.y, 78)) this.damageEnemy(m, k * 0.62, p.x, p.y);
+            });
+          break;
+        case `tripla`:
+          for (let i = 0; i < 3; i++) this.tiroAliado({ x: p.x, y: p.y + 8 - i * 15 }, frente, 640, k * 1.35, 12, 1, `flecha`, { fura: new Set() });
+          break;
+        case `chuva`:
+          for (let i = 0; i < 12; i++) this.agenda(0.1 + i * 0.07, () => this.tiroAliado({ x: p.x + l * (50 + ((i * 5) % 12) * 24), y: Math.max(40, p.y - 230) }, Math.PI / 2, 640, k * 1.25, 13, 0.8, `flecha`, { fura: new Set(), passa: !0 }));
+          break;
+        case `recuo`:
+          ((c.desliza = 0.24), (c.dirDash = -l), (p.invuln = Math.max(p.invuln, 0.5)));
+          for (let i = -2; i < 3; i++) this.tiroAliado(p, frente + i * 0.12, 600, k * 1.15, 11, 0.8, `flecha`, { fura: new Set() });
           break;
         case `galopada`:
           this.comecaCarga(1.3, (k * 2.4) / this.hitPower);

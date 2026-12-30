@@ -4,10 +4,10 @@ import { criaCastelo } from "./castelo.js";
 import { ICO_ACAO } from "./icones-acao.js";
 import { toca, preparaSom, volumeSom, poeVolume, criaOuvido, criaPassos } from "./som.js";
 import { perfilNovo, lePerfil, retratoValido, ALMAS_GUARDADAS, MOCHILA } from "./perfil.js";
-import { CONTA_ESPACOS, leConta, gravaConta, contaHistoria, apagaConta } from "./conta.js";
+import { CONTA_ESPACOS, leConta, gravaConta, contaHistoria, apagaConta, novoUid, copiaSuspeita, semBancoDaConta } from "./conta.js";
 import { ASC_HP, ASC_DANO, ASC_ALVO, iniciaAsc, tickAsc, defesaAsc, seguraQueda, drawAsc } from "./ascensao.js";
-import { HABS_NOVAS, tickHabs, seguraGolpe, caiu } from "./habilidades.js";
-import { BASE, MAE, CLASSES, INICIAIS, ARVORE, PASSIVAS, GRAUS, NIVEL_GRAU, caminhoDe, raizDe, grauDe, filhasDe, CHAVE_CLASSE, LIBERA, classeAberta, potencia, recarga, habsDoCaminho, maxHab, nivelHab, pontosGastos, pontosLivres, historiaFeita, travaHab, somaPassivas, distribui, arrumaHabil, opcoes, podeRenascer } from "./classes.js";
+import { HABS_NOVAS, tickHabs, seguraGolpe, caiu, pontaIrma } from "./habilidades.js";
+import { BASE, MAE, CLASSES, INICIAIS, ARVORE, PASSIVAS, GRAUS, NIVEL_GRAU, caminhoDe, raizDe, grauDe, filhasDe, CHAVE_CLASSE, LIBERA, trancaDe, classeAberta, potencia, recarga, habsDoCaminho, maxHab, nivelHab, pontosGastos, pontosLivres, historiaFeita, travaHab, somaPassivas, distribui, arrumaHabil, opcoes, podeRenascer } from "./classes.js";
 import { PROVAS, BRASAS, PIRAS, ordemPiras, provaNova, brasasDe, etapaDa, abertaEm, provaFeita, passosDaProva, resumoDa, falaDoCalado, defRito, versos, iniciaRito, tickRito, defesaRito, drawRito } from "./limiar.js";
 import { VILA_ARTE } from "./vila-arte.js";
 import { BICHOS, GENTE } from "./castelo-bichos.js";
@@ -152,7 +152,7 @@ const ITEM_W = {
   helmet: { elmo: { vit: 2.6, str: 1 }, capacete: { vit: 2.6, agi: 1.1 }, coroa: { vit: 2.4, int: 1.2 }, base: { vit: 3 } },
   armor: { armadura: { vit: 5.6 }, peitoral: { vit: 4, agi: 1.6 }, couraca: { vit: 4, str: 1.4 }, base: { vit: 5 } },
   relic: { relicario: { str: 2.4, vit: 2 }, orbe: { int: 2.8, vit: 1.8 }, amuleto: { agi: 2.8, vit: 1.8 }, base: { str: 1.5, agi: 1.5, int: 1.5, vit: 1.5 } },
-  weapon: { vanguard: { str: 6 }, reaper: { str: 3.6, agi: 3 }, arcanist: { int: 6.6 } },
+  weapon: { vanguard: { str: 6 }, reaper: { str: 3.6, agi: 3 }, arcanist: { int: 6.6 }, archer: { str: 3, agi: 3.5 } },
 };
 const DROP_LEVEL = [0, 2, 4, 6, 8]; // drop de tier 1 a 5 equivale a estes níveis da loja
 const ACC_LEVEL = [0, 2, 4, 6, 8, 9];
@@ -162,7 +162,7 @@ const BOSS_W = {
   helmet: { vit: 3.4, str: 1.2, agi: 1.2, int: 1.2 },
   armor: { vit: 6.4, str: 1.2, agi: 1.2, int: 1.2 },
   relic: { str: 2.4, agi: 2.4, int: 2.4, vit: 2.6 },
-  weapon: { vanguard: { str: 7.4, vit: 1.8 }, reaper: { str: 4.5, agi: 3.8, vit: 1.4 }, arcanist: { int: 8.2, vit: 1.6 } },
+  weapon: { vanguard: { str: 7.4, vit: 1.8 }, reaper: { str: 4.5, agi: 3.8, vit: 1.4 }, arcanist: { int: 8.2, vit: 1.6 }, archer: { str: 3.8, agi: 4.3, vit: 1.4 } },
 };
 const BOSS_PRECO = 1.5; // sobre a curva de preço comum
 // Por portão (1 a 10): bônus do elmo, da armadura e da arma. Valores do portão 1; crescem 7% por portão.
@@ -1033,12 +1033,12 @@ function er(e, t, n) {
   let r = 1 - (1 - E.followLerp) ** (n * 60);
   return e + (t - e) * r;
 }
-// Dezesseis classes numa árvore (classes.js). Só as três iniciais têm armas próprias (`CLASSES_ARMA`): as outras usam as da classe de onde
-// vieram, e o Noviço usa qualquer uma.
-const CLASSES_ARMA = INICIAIS,
-  armaDe = (c) => (c === BASE ? `vanguard` : raizDe(c)),
+// As classes formam uma árvore (classes.js). Há quatro tipos de arma (`CLASSES_ARMA`): as outras classes usam a da linhagem de onde
+// vêm, e o Esgrimista e quem vem dele usam as espadas da Vanguarda.
+const CLASSES_ARMA = [`vanguard`, `reaper`, `arcanist`, `archer`],
+  armaDe = (c) => (c === BASE || raizDe(c) === `fencer` ? `vanguard` : raizDe(c)),
   serveNaClasse = (d, c) => c === BASE || !d.classRestriction || d.classRestriction === armaDe(c),
-  nomesDaArma = (c) => `${nr[c].name} e quem vem dele`,
+  nomesDaArma = (c) => (c === `vanguard` ? `${nr.vanguard.name}, ${nr.fencer.name} e quem vem deles` : `${nr[c].name} e quem vem dele`),
   // as que juntam almas do chão e absorvem fantasmas
   CEIFA_ALMAS = [`reaper`, `necromancer`, `deathlord`];
 var tr = CLASSES,
@@ -1047,6 +1047,12 @@ var tr = CLASSES,
     vanguard: { name: `Vanguarda`, description: `Linha de frente. Golpes fortes em arco, muita vida e defesa.`, accentColor: `#c8843a`, passiva: [`Couraça`, { maxHpPct: 8, defensePct: 8, lifestealPct: 1 }] },
     reaper: { name: `Ceifador`, description: `Foice que acerta tudo ao redor. As almas dos mortos explodem ou lutam ao seu lado.`, accentColor: `#7b4fb8`, passiva: [`Sede Espectral`, { lifestealPct: 2, defensePct: 12 }] },
     arcanist: { name: `Arcanista`, description: `Projéteis de longo alcance que queimam, congelam e eletrocutam. Pouca vida.`, accentColor: `#4aa3df`, passiva: [`Afinidade Elemental`, { effectChancePct: 12, maxHpPct: 10 }] },
+    archer: { name: `Arqueiro`, description: `Flechas rápidas de muito longe. Bate forte no crítico e vive de manter distância.`, accentColor: `#7fbf5a`, passiva: [`Mira Firme`, { critChancePct: 6, critDamagePct: 15, maxHpPct: 10 }] },
+    fencer: { name: `Esgrimista`, description: `Estocadas velozes em linha reta. Entra e sai da luta, apara golpes e responde na hora.`, accentColor: `#d86a78`, passiva: [`Pulso Rápido`, { attackSpeedPct: 6, critChancePct: 5, maxHpPct: 8, lifestealPct: 1 }] },
+    marksman: { name: `Atirador`, description: `Flechas pesadas que furam a fila, outras que fazem a curva, e uma chuva delas no meio do grupo.`, accentColor: `#e0964a`, passiva: [`Fôlego Preso`, { critChancePct: 8, critDamagePct: 20, damagePct: 10, maxHpPct: 20, defensePct: 8, lifestealPct: 1 }] },
+    sharpshooter: { name: `Franco-Atirador`, description: `Duas flechas por disparo, de um lado ao outro da arena. Nada que ele enxerga está longe.`, accentColor: `#ffd35a`, passiva: [`Vista de Falcão`, { critChancePct: 10, critDamagePct: 30, damagePct: 14, maxHpPct: 18, lifestealPct: 0.8 }] },
+    duelist: { name: `Duelista`, description: `Escolhe o adversário mais forte e dança em volta do resto. A capa apaga tiros e afasta a multidão.`, accentColor: `#e04a4a`, passiva: [`Sangue Quente`, { attackSpeedPct: 8, critChancePct: 6, maxHpPct: 14, defensePct: 8, lifestealPct: 1.4 }] },
+    swordmaster: { name: `Mestre de Armas`, description: `Quatro espadas o seguem, e mil cortes chegam ao mesmo tempo. O florete mais rápido que existe.`, accentColor: `#c04a6a`, passiva: [`Lâmina Sem Dono`, { attackSpeedPct: 10, critChancePct: 8, damagePct: 10, maxHpPct: 20, defensePct: 14, lifestealPct: 1.8 }] },
     paladin: { name: `Paladino`, description: `Troca a espada pela lança: golpes retos que furam a fila, luz e cura.`, accentColor: `#7fa8ff`, passiva: [`Guarda Jurada`, { maxHpPct: 16, defensePct: 14, damagePct: 8, lifestealPct: 1.2 }] },
     templar: { name: `Templário`, description: `Espada e fé. A cada três golpes, uma onda sagrada atravessa os inimigos.`, accentColor: `#e8c860`, passiva: [`Voto de Aço`, { maxHpPct: 16, defensePct: 14, damagePct: 8, lifestealPct: 1.2 }] },
     hunter: { name: `Caçador`, description: `Corrente longa que fura a fila; a ponta fere mais. Rápido e certeiro.`, accentColor: `#c8503a`, passiva: [`Instinto`, { critChancePct: 10, dashCooldownReductionPct: 15, lifestealPct: 2, damagePct: 8, defensePct: 12, maxHpPct: 6 }] },
@@ -1061,6 +1067,8 @@ var tr = CLASSES,
     archmage: { name: `Arquimago`, description: `Dois tiros por vez, estrelas que caem e estrelas que morrem. O maior dano do jogo num corpo frágil.`, accentColor: `#b48aff`, passiva: [`Mente Suprema`, { effectChancePct: 22, damagePct: 22, maxHpPct: 20, defensePct: 10, cooldownReductionPct: 5 }] },
   },
   LINHAGEM = {
+    archer: { weaponType: `bow`, baseWeaponItemId: `weapon_archer_short_bow`, baseAttributes: { strength: 4, agility: 6, intellect: 1, vitality: 5 } },
+    fencer: { weaponType: `sword`, baseWeaponItemId: `weapon_vanguard_iron_sword`, baseAttributes: { strength: 5, agility: 4, intellect: 2, vitality: 5 } },
     novice: { weaponType: `sword`, baseWeaponItemId: `weapon_vanguard_iron_sword`, baseAttributes: { strength: 4, agility: 4, intellect: 4, vitality: 5 } },
     vanguard: { weaponType: `sword`, baseWeaponItemId: `weapon_vanguard_iron_sword`, baseAttributes: { strength: 6, agility: 3, intellect: 1, vitality: 7 } },
     reaper: { weaponType: `scythe`, baseWeaponItemId: `weapon_reaper_iron_scythe`, baseAttributes: { strength: 4, agility: 5, intellect: 2, vitality: 4 } },
@@ -1137,6 +1145,14 @@ var rr = {
       requiredClass: `arcanist`,
     },
     {
+      itemId: `weapon_archer_short_bow`,
+      name: `Arco Curto`,
+      category: `weapon`,
+      rarity: `common`,
+      price: 50,
+      requiredClass: `archer`,
+    },
+    {
       itemId: `material_iron_ore`,
       name: `Minério de Ferro`,
       category: `material`,
@@ -1179,7 +1195,7 @@ function shopGen() {
   add(`armor`, `shop_armor_armadura`, `Armadura`, ITEM_W.armor.armadura);
   add(`armor`, `shop_armor_peitoral`, `Peitoral`, ITEM_W.armor.peitoral);
   add(`armor`, `shop_armor_couraca`, `Couraça`, ITEM_W.armor.couraca);
-  for (let [cls, name] of [[`vanguard`, `Espada`], [`reaper`, `Foice`], [`arcanist`, `Cajado`]])
+  for (let [cls, name] of [[`vanguard`, `Espada`], [`reaper`, `Foice`], [`arcanist`, `Cajado`], [`archer`, `Arco`]])
     add(`weapon`, `shop_weapon_${cls}`, name, ITEM_W.weapon[cls], { requiredClass: cls });
   add(`relic`, `shop_relic_relicario`, `Relicário`, ITEM_W.relic.relicario);
   add(`relic`, `shop_relic_orbe`, `Orbe`, ITEM_W.relic.orbe);
@@ -1210,7 +1226,7 @@ function sellValue(id) {
   return v > 0 ? Math.max(1, Math.floor(v * or.sellRatio)) : 0;
 }
 var dr = `material-boss-shard`,
-  ei = [`vanguard`, `reaper`, `arcanist`],
+  ei = [`vanguard`, `reaper`, `arcanist`, `archer`],
   ni = (e, t) => {
     let n = `boss-${e}`,
       rar = e <= 3 ? `epic` : e <= 7 ? `legendary` : `mythic`;
@@ -1241,6 +1257,14 @@ var dr = `material-boss-shard`,
           rarity: rar,
           bossId: n,
           classId: `arcanist`,
+        },
+        archer: {
+          id: `${n}-weapon-archer`,
+          name: t.archer,
+          slot: `weapon`,
+          rarity: rar,
+          bossId: n,
+          classId: `archer`,
         },
       },
     };
@@ -1345,6 +1369,7 @@ var dr = `material-boss-shard`,
         vanguard: `Lâmina da Sentinela`,
         reaper: `Foice de Rebite`,
         arcanist: `Cajado de Engrenagens`,
+        archer: `Arco de Molas`,
       }),
     },
     {
@@ -1362,6 +1387,7 @@ var dr = `material-boss-shard`,
         vanguard: `Tridente Afogado`,
         reaper: `Gancho de Corrente Úmida`,
         arcanist: `Orbe das Profundezas`,
+        archer: `Arco de Coral`,
       }),
     },
     {
@@ -1379,6 +1405,7 @@ var dr = `material-boss-shard`,
         vanguard: `Lâmina Ressonante`,
         reaper: `Foice de Silêncio`,
         arcanist: `Cajado do Murmúrio`,
+        archer: `Arco do Último Eco`,
       }),
     },
     {
@@ -1396,6 +1423,7 @@ var dr = `material-boss-shard`,
         vanguard: `Espada de Cristal Fraturado`,
         reaper: `Lâmina Rotativa de Prisma`,
         arcanist: `Cajado de Facetas`,
+        archer: `Arco de Vidro Talhado`,
       }),
     },
     {
@@ -1413,6 +1441,7 @@ var dr = `material-boss-shard`,
         vanguard: `Lâmina de Relâmpago Caído`,
         reaper: `Foice de Asas Partidas`,
         arcanist: `Cetro de Tempestade`,
+        archer: `Arco do Trovão`,
       }),
     },
     {
@@ -1430,6 +1459,7 @@ var dr = `material-boss-shard`,
         vanguard: `Espada de Outono`,
         reaper: `Foice das Quatro Estações`,
         arcanist: `Cajado de Brotos Eternos`,
+        archer: `Arco de Galho Vivo`,
       }),
     },
     {
@@ -1447,6 +1477,7 @@ var dr = `material-boss-shard`,
         vanguard: `Espada Flamejante Antiga`,
         reaper: `Foice de Cinzas`,
         arcanist: `Cajado do Fogo Eterno`,
+        archer: `Arco de Brasa`,
       }),
     },
     {
@@ -1464,6 +1495,7 @@ var dr = `material-boss-shard`,
         vanguard: `Maça de Pedra Branca`,
         reaper: `Foice de Costela`,
         arcanist: `Cajado de Sal Vivo`,
+        archer: `Arco de Osso Branco`,
       }),
     },
     {
@@ -1481,6 +1513,7 @@ var dr = `material-boss-shard`,
         vanguard: `Lâmina do Ocaso`,
         reaper: `Foice de Eclipse`,
         arcanist: `Cetro do Ouro Negro`,
+        archer: `Arco do Eclipse Dourado`,
       }),
     },
     {
@@ -1498,6 +1531,7 @@ var dr = `material-boss-shard`,
         vanguard: `Espada do Último Sol`,
         reaper: `Foice do Pulso Final`,
         arcanist: `Cajado do Coração Apagado`,
+        archer: `Arco da Estrela Cadente`,
       }),
     },
   ],
@@ -1522,6 +1556,7 @@ var dr = `material-boss-shard`,
     weapon_vanguard_iron_sword: { str: 4 },
     weapon_reaper_iron_scythe: { str: 2, agi: 2 },
     weapon_arcanist_oak_staff: { int: 4 },
+    weapon_archer_short_bow: { str: 2, agi: 2 },
   },
   di = { helmet: `helmet`, armor: `armor`, weapon: `weapon`, relic: `relic` },
   ea = (function () {
@@ -1637,6 +1672,7 @@ var dr = `material-boss-shard`,
         [`vanguard`, `Espada`],
         [`reaper`, `Foice`],
         [`arcanist`, `Cajado`],
+        [`archer`, `Arco`],
       ])
         e[`drop_weapon_${c}_${t}`] = {
           id: `drop_weapon_${c}_${t}`,
@@ -2019,7 +2055,7 @@ function pickSkin(rng) {
   return HORDE_SKINS[Math.floor(rng.next() * HORDE_SKINS.length)].id;
 }
 // Quantos quadros tem o golpe de cada herói. Escrito por tools/gerar_herois.py.
-const HERO_GOLPE = { 'novice-m': 4, 'novice-f': 4, 'vanguard-m': 4, 'vanguard-f': 6, 'reaper-m': 3, 'reaper-f': 3, 'arcanist-m': 4, 'arcanist-f': 4, 'paladin-m': 3, 'paladin-f': 7, 'templar-m': 3, 'templar-f': 6, 'hunter-m': 4, 'hunter-f': 4, 'necromancer-m': 3, 'necromancer-f': 3, 'druid-m': 4, 'druid-f': 4, 'elementalist-m': 4, 'elementalist-f': 4, 'royal-m': 6, 'royal-f': 6, 'marshal-m': 5, 'marshal-f': 4, 'executioner-m': 4, 'executioner-f': 4, 'deathlord-m': 3, 'deathlord-f': 4, 'archdruid-m': 4, 'archdruid-f': 6, 'archmage-m': 4, 'archmage-f': 4 };
+const HERO_GOLPE = { 'novice-m': 4, 'novice-f': 4, 'vanguard-m': 4, 'vanguard-f': 6, 'reaper-m': 3, 'reaper-f': 3, 'arcanist-m': 4, 'arcanist-f': 4, 'paladin-m': 3, 'paladin-f': 7, 'templar-m': 3, 'templar-f': 6, 'hunter-m': 4, 'hunter-f': 4, 'necromancer-m': 3, 'necromancer-f': 3, 'druid-m': 4, 'druid-f': 4, 'elementalist-m': 4, 'elementalist-f': 4, 'archer-m': 4, 'archer-f': 4, 'marksman-m': 4, 'marksman-f': 4, 'sharpshooter-m': 5, 'sharpshooter-f': 5, 'fencer-m': 5, 'fencer-f': 4, 'duelist-m': 4, 'duelist-f': 4, 'swordmaster-m': 5, 'swordmaster-f': 6, 'royal-m': 6, 'royal-f': 6, 'marshal-m': 5, 'marshal-f': 4, 'executioner-m': 4, 'executioner-f': 4, 'deathlord-m': 3, 'deathlord-f': 4, 'archdruid-m': 4, 'archdruid-f': 6, 'archmage-m': 4, 'archmage-f': 4 };
 // Herói: um por classe e gênero (unidades do Battle for Wesnoth, preparadas por tools/gerar_herois.py).
 const HERO = {
   w: 96,
@@ -2061,6 +2097,18 @@ const HERO = {
     'archdruid-f': `assets/hero/archdruid-f.png`,
     'archmage-m': `assets/hero/archmage-m.png`,
     'archmage-f': `assets/hero/archmage-f.png`,
+    'archer-m': `assets/hero/archer-m.png`,
+    'archer-f': `assets/hero/archer-f.png`,
+    'marksman-m': `assets/hero/marksman-m.png`,
+    'marksman-f': `assets/hero/marksman-f.png`,
+    'sharpshooter-m': `assets/hero/sharpshooter-m.png`,
+    'sharpshooter-f': `assets/hero/sharpshooter-f.png`,
+    'fencer-m': `assets/hero/fencer-m.png`,
+    'fencer-f': `assets/hero/fencer-f.png`,
+    'duelist-m': `assets/hero/duelist-m.png`,
+    'duelist-f': `assets/hero/duelist-f.png`,
+    'swordmaster-m': `assets/hero/swordmaster-m.png`,
+    'swordmaster-f': `assets/hero/swordmaster-f.png`,
   },
   attackMs: 480,
 };
@@ -2146,16 +2194,16 @@ const ICONES_SRC = `assets/sprites/icones.png`,
   ICONE_COLS = 20,
   ICONE_FAMILIAS = [
     [`sword`, 26], [`scythe`, 26], [`staff`, 26], [`relicario`, 10], [`orbe`, 10], [`amuleto`, 10], [`bossrelic`, 10],
-    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`helmet`, 47], [`armor`, 47], [`misc`, 6], [`glyph`, 16], [`poder`, 18], [`hud`, 6], [`habil`, 19], [`classe`, 8], [`arvore`, 47], [`extra`, 12], [`divino`, 50],
+    [`book`, 11], [`ring`, 11], [`amulet`, 11], [`talisman`, 11], [`bracelet`, 11], [`helmet`, 47], [`armor`, 47], [`misc`, 6], [`glyph`, 16], [`poder`, 18], [`hud`, 6], [`habil`, 19], [`classe`, 8], [`arvore`, 47], [`extra`, 12], [`bow`, 26], [`linhagem`, 28], [`divino`, 60],
   ],
   ICONE_BASE = {};
 ICONE_FAMILIAS.reduce((n, [k, q]) => ((ICONE_BASE[k] = n), n + q), 0);
 const icone = (fam, i = 0) => ICONE_BASE[fam] + i;
 const GLYPH = { damage: 0, crit: 1, haste: 2, dash: 3, range: 4, cooldown: 5, hp: 6, defense: 7, leech: 8, effect: 9, helmet: 10, armor: 11, relic: 12, acc: 13, lock: 14, soul: 15 };
-const FAM_ARMA = { novice: `sword`, vanguard: `sword`, reaper: `scythe`, arcanist: `staff` },
+const FAM_ARMA = { novice: `sword`, vanguard: `sword`, reaper: `scythe`, arcanist: `staff`, archer: `bow`, fencer: `sword` },
   CLASS_WEAPON_FAM = Object.fromEntries(CLASSES.map((c) => [c, FAM_ARMA[raizDe(c)]]));
 // arma que representa a classe; as iniciais usam a 3
-const CLASS_ICO = { novice: 0, paladin: 12, templar: 8, hunter: 13, necromancer: 9, druid: 5, elementalist: 9, royal: 25, marshal: 22, executioner: 21, deathlord: 25, archdruid: 14, archmage: 25 };
+const CLASS_ICO = { novice: 0, paladin: 12, templar: 8, hunter: 13, necromancer: 9, druid: 5, elementalist: 9, royal: 25, marshal: 22, executioner: 21, deathlord: 25, archdruid: 14, archmage: 25, marksman: 7, sharpshooter: 24, fencer: 6, duelist: 7, swordmaster: 18 };
 const classeIco = (c, lado = 40) => icoEl(CLASS_WEAPON_FAM[c], CLASS_ICO[c] ?? 3, lado);
 const loadSheet = (src) => {
   let i = new Image();
@@ -2181,7 +2229,7 @@ function iconCell(id) {
     return ico(m[1], 1 + { elmo: 0, capacete: 10, coroa: 20, armadura: 0, peitoral: 10, couraca: 20 }[m[2]] + +m[3]);
   if ((m = id.match(/^drop_(helmet|armor)_(\d)$/))) return ico(m[1], 31 + +m[2]);
   if ((m = id.match(/^boss-(\d+)-(helmet|armor)$/))) return ico(m[2], 36 + +m[1]);
-  if ((m = id.match(/^asc-(\d+)-(helmet|armor|weapon-(\w+))$/))) return ico(`divino`, [`helmet`, `armor`, `weapon-vanguard`, `weapon-reaper`, `weapon-arcanist`].indexOf(m[2]) * 10 + +m[1] - 1);
+  if ((m = id.match(/^asc-(\d+)-(helmet|armor|weapon-(\w+))$/))) return ico(`divino`, [`helmet`, `armor`, `weapon-vanguard`, `weapon-reaper`, `weapon-arcanist`, `weapon-archer`].indexOf(m[2]) * 10 + +m[1] - 1);
   let mi = [null, // célula do antigo ticket, sem uso
      `material_iron_ore`, `material_leather_scrap`, dr].indexOf(id);
   return mi >= 0 ? ico(`misc`, mi) : null;
@@ -2448,6 +2496,8 @@ function ra(e) {
       return `scythe`;
     case `arcanist`:
       return `staff`;
+    case `archer`:
+      return `bow`;
     default:
       return null;
   }
@@ -2754,7 +2804,7 @@ var ca = [
               ),
             );
             let novato = p.classId === BASE,
-              magica = sd[p.classId].kind === `bolt`,
+              magica = sd[p.classId].kind === `bolt` && !sd[p.classId].fisica,
               foice = [`sweep`, `lash`].includes(sd[p.classId].kind),
               // o que cada ponto dá para a classe atual (as contas estão em `ao` e `ef`)
               efeito = {
@@ -2845,7 +2895,7 @@ var ca = [
           `div`,
           { class: `ha-abas` },
           ...via.map((c, i) => Z(`button`, { class: st.aba === c ? `on` : ``, type: `button`, onclick: () => muda({ aba: c, sel: null }) }, Z(`small`, {}, GRAUS[grauDe(c)]), nr[c].name)),
-          ...(filhasDe(p.classId).length ? [Z(`span`, { class: `ha-futura` }, Z(`small`, {}, GRAUS[grauDe(p.classId) + 1]), opcoes(p)[0]?.falta === `nivel` ? `Nível ${opcoes(p)[0].nivel}` : `Veja a Mestra`)] : []),
+          ...(filhasDe(p.classId).length ? [Z(`span`, { class: `ha-futura` }, Z(`small`, {}, GRAUS[grauDe(p.classId) + 1]), opcoes(p).some((o) => o.falta === `nivel`) ? `Nível ${opcoes(p)[0].nivel}` : `Veja a Mestra`)] : []),
         ),
         Z(`div`, { class: `ha-corpo` }, Z(`div`, { class: `ha-grade` }, ...habs.map(no)), this.fichaHab(p, sel, { eq, naCidade, aprende, faz })),
         naCidade
@@ -2929,14 +2979,14 @@ var ca = [
               );
             },
             ramos = filhasDe(raiz),
-            abas = Z(`div`, { class: `ha-abas` }, ...INICIAIS.map((c) => Z(`button`, { class: raiz === c ? `on` : ``, type: `button`, onclick: () => ((raiz = c), (sel = via.includes(c) ? p.classId : c), render()) }, Z(`small`, {}, classeAberta(p, c) ? `Linhagem` : `Trancada`), nr[c].name)), Z(`button`, { class: raiz === BASE ? `on` : ``, type: `button`, onclick: () => ((raiz = sel = BASE), render()) }, Z(`small`, {}, nr[BASE].name), `Renascer`));
+            abas = Z(`div`, { class: `ha-abas linhagens` }, ...INICIAIS.map((c) => Z(`button`, { class: raiz === c ? `on` : ``, type: `button`, onclick: () => ((raiz = c), (sel = via.includes(c) ? p.classId : c), render()) }, Z(`small`, {}, `Linhagem`), nr[c].name)), Z(`button`, { class: raiz === BASE ? `on` : ``, type: `button`, onclick: () => ((raiz = sel = BASE), render()) }, Z(`small`, {}, nr[BASE].name), `Renascer`));
           if (raiz === BASE) return void t.body.replaceChildren(abas, this.fichaRenascer(p, t));
           t.body.replaceChildren(
             abas,
             Z(
               `div`,
               { class: `mc-corpo` },
-              Z(`div`, { class: `mc-arvore` }, Z(`div`, { class: `mc-raiz` }, carta(raiz)), ...ramos.map((c) => Z(`div`, { class: `mc-ramo` }, carta(c), carta(filhasDe(c)[0])))),
+              Z(`div`, { class: ramos.length > 1 ? `mc-arvore` : `mc-arvore unico` }, Z(`div`, { class: `mc-raiz` }, carta(raiz)), ...ramos.map((c) => Z(`div`, { class: `mc-ramo` }, carta(c), carta(filhasDe(c)[0])))),
               this.fichaClasse(p, sel, { prox, feito, render }),
             ),
           );
@@ -3014,7 +3064,7 @@ var ca = [
                 : p.renascido && grauDe(p.classId) < 2
                   ? `Você renasceu: o seu caminho é o mesmo de antes, até ${nr[p.linha]?.name ?? `a 2ª classe`}.`
                   : trancada
-                    ? `Linhagem trancada. Termine a história ${NOME_HISTORIA[CHAVE_CLASSE[raizDe(id)]]} para abrir ${nr[raizDe(id)].name} nos seus outros jogos salvos.`
+                    ? `Caminho trancado. Termine a história ${NOME_HISTORIA[CHAVE_CLASSE[trancaDe(id)]]} para abrir ${nr[trancaDe(id)].name} em todos os jogos salvos.`
                     : p.classId === BASE
                       ? `Primeiro vire ${nr[MAE[id]]?.name ?? c.name}.`
                       : `Este personagem já escolheu outro caminho. Para jogar com esta classe, comece em outro slot: o banco da conta é o mesmo em todos.`,
@@ -3361,7 +3411,7 @@ var ca = [
               pages > 1 && ia(`‹`, () => (page--, n()), `ghost`, page === 0),
               pages > 1 && Z(`span`, {}, `${page + 1}/${pages}`),
               pages > 1 && ia(`›`, () => (page++, n()), `ghost`, page === pages - 1),
-              conta ? Z(`span`, {}, `Almas e moedas não entram aqui`) : goldLine(p.bankGold),
+              conta ? Z(`span`, {}, p.semConta ? `Esta cópia só retira daqui` : `Almas e moedas não entram aqui`) : goldLine(p.bankGold),
             ),
             bank,
             Z(
@@ -3847,8 +3897,8 @@ function premioHistoria(p, k, nova = !0) {
     titulo: `Você liberou uma nova classe`,
     classes: [c],
     txt:
-      p.classId === BASE && !p.renascido
-        ? `${nome} está aberto em todos os seus jogos salvos. No nível ${NIVEL_GRAU[1]}, a Mestra das Classes já oferece esse caminho a você.`
+      !p.renascido && p.classId === BASE
+        ? `${nome} está aberto em todos os seus jogos salvos. No nível ${NIVEL_GRAU[1]}, a Mestra das Classes oferece esse caminho.`
         : `${nome} está aberto em todos os seus jogos salvos. Este personagem segue o caminho dele: para jogar com a classe nova, comece em outro slot. O que você guardar no banco da conta espera lá.`,
   };
 }
@@ -4444,7 +4494,7 @@ const bossGold = (portal) => Math.round((2500 * 1.22 ** (portal - 1)) / 10) * 10
 // Com os dez portões fechados, todos se abrem de novo para uma terceira luta, mais difícil (ascensao.js).
 const ascendeu = (feitos) => ii.every((b) => ru(b, feitos).complete);
 const pecasAsc = (e, classe) => [`helmet`, `armor`, ...tu(classe).map((c) => `weapon-${c}`)].map((k) => ({ itemId: `asc-${e.portal}-${k}`, quantity: 1, kind: k.split(`-`)[0], classe: k.split(`-`)[1], rewardId: dl.asc(e) }));
-// Cada portão tem duas lutas: a 1ª dá elmo, armadura e relíquia; a 2ª dá a arma das três classes. Aí ele se fecha até os dez caírem duas vezes; a 3ª dá as peças ascendidas.
+// Cada portão tem duas lutas: a 1ª dá elmo, armadura e relíquia; a 2ª dá as armas de todas as linhagens. Aí ele se fecha até os dez caírem duas vezes; a 3ª dá as peças ascendidas.
 function nu(e, t, n) {
   let r = new Set(t),
     primeira = !r.has(dl.helmet(e));
@@ -4477,7 +4527,7 @@ function ru(e, t) {
     i = n.has(dl.helmet(e)),
     a = n.has(dl.armor(e)),
     o = n.has(dl.relic(e));
-  return { helmet: i, armor: a, relic: o, weapons: r, complete: i && a && o && ei.every((e) => r[e]) };
+  return { helmet: i, armor: a, relic: o, weapons: r, complete: i && a && o && ei.every((e) => r[e] || e === `archer`) }; // o arco veio depois: portão já fechado continua fechado
 }
 var iu = (e) => ({ ok: !0, value: e }),
   au = (e, t) => ({ ok: !1, code: e, message: t }),
@@ -4756,8 +4806,15 @@ var rd = () => ({ ok: !0, value: void 0 }),
         executioner: { name: `Corrente`, kind: `lash`, damage: 22, cooldown: 0.61, range: 196, color: 0xff6a5a, largura: 31 },
         deathlord: { name: `Foice`, kind: `sweep`, damage: 19, cooldown: 0.75, range: 112, color: 0x8fdc4a },
         archdruid: { name: `Cajado`, kind: `bolt`, damage: 16.5, cooldown: 0.6, range: 365, projectileSpeed: 310, projectileRadius: 7, color: 0xb8f070, tiros: 4, parte: 0.42, persegue: 5 },
+        // `fisica`: tiro que usa Força e Agilidade, no lugar do Intelecto; `spr` é o desenho do tiro
+        archer: { name: `Arco`, kind: `bolt`, fisica: !0, spr: `flecha`, damage: 15.5, cooldown: 0.52, range: 390, projectileSpeed: 520, projectileRadius: 6, color: 0xd8f0b0 },
+        marksman: { name: `Arco`, kind: `bolt`, fisica: !0, spr: `flecha`, damage: 19.5, cooldown: 0.52, range: 410, projectileSpeed: 560, projectileRadius: 7, color: 0xffc890 },
+        sharpshooter: { name: `Arco`, kind: `bolt`, fisica: !0, spr: `flecha`, damage: 18, cooldown: 0.5, range: 430, projectileSpeed: 600, projectileRadius: 7, color: 0xffe08a, tiros: 2, parte: 0.62 },
+        fencer: { name: `Florete`, kind: `lash`, damage: 15.5, cooldown: 0.47, range: 124, color: 0xdfe8ff, largura: 27, lanca: !0 },
+        duelist: { name: `Florete`, kind: `lash`, damage: 17, cooldown: 0.46, range: 132, color: 0xffd0d0, largura: 30, lanca: !0 },
+        swordmaster: { name: `Florete`, kind: `lash`, damage: 18.5, cooldown: 0.44, range: 140, color: 0xffb8c8, largura: 34, lanca: !0 },
         archmage: { name: `Cajado`, kind: `bolt`, damage: 17.5, cooldown: 0.51, range: 400, projectileSpeed: 390, projectileRadius: 7, color: 0xb48aff, tiros: 2, parte: 0.62 },
-      }).map(([classId, w]) => [classId, { id: { arc: `longsword`, lash: `longsword`, sweep: `scythe`, bolt: `staff` }[w.kind], classId, arcHalfAngle: 0, projectileSpeed: 0, projectileRadius: 0, ...w }]),
+      }).map(([classId, w]) => [classId, { id: w.fisica ? `bow` : { arc: `longsword`, lash: `longsword`, sweep: `scythe`, bolt: `staff` }[w.kind], classId, arcHalfAngle: 0, projectileSpeed: 0, projectileRadius: 0, ...w }]),
     ),
   };
 function cd(e) {
@@ -4790,11 +4847,11 @@ function ef(e) {
     }),
     i = lo(nr[e.classId].baseAttributes),
     a = sd[e.classId],
-    // Ceifador: a foice usa Força e Agilidade.
+    // Foice, corrente, florete e arco usam Força e Agilidade.
     // Noviço: vale o que a arma dele tiver de melhor, seja Força, Intelecto ou Força com Agilidade.
     novo = e.classId === BASE,
     maior = (st, agi) => Math.max(st.physicalDamage / i.physicalDamage, st.magicDamage / i.magicDamage, (st.physicalDamage + agi * 1.5) / (i.physicalDamage + nr[BASE].baseAttributes.agility * 1.5)),
-    power = (st, agi) => (novo ? maior(st, agi) : a.kind === `bolt` ? st.magicDamage : st.physicalDamage + (a.kind === `sweep` || a.kind === `lash` ? agi * 1.5 : 0)),
+    power = (st, agi) => (novo ? maior(st, agi) : a.kind === `bolt` && !a.fisica ? st.magicDamage : st.physicalDamage + (a.kind === `sweep` || a.kind === `lash` || a.fisica ? agi * 1.5 : 0)),
     o =
       (power(r, e.effectiveAttributes.agility + n.agility) / power(i, nr[e.classId].baseAttributes.agility)) *
       (1 + t.damagePct / 100),
@@ -4867,6 +4924,7 @@ var sf = class {
     unsubs = [];
     constructor(e) {
       ((this.store = e.store), (this.bus = e.bus), (this.grava = e.grava ?? (() => !0))); // `grava`: põe o jogo salvo no aparelho na hora e diz se deu
+      this.store.getProfile().uid || this.store.update((t) => ({ ...t, uid: novoUid() }));
       let t = this.store.getProfile();
       ((this.inventory = new al(
         { catalog: ea, initialClassId: t.classId, notify: (e) => this.notify(e, `warning`) },
@@ -5186,16 +5244,20 @@ var sf = class {
     contaGuarda(e, t = 1, de = `bag`) {
       if (this.mode !== `city`) return { ok: !1, message: `O banco da conta fica na cidade.` };
       let c = leConta(),
+        { uid, contaN, semConta } = this.store.getProfile(),
+        n = Math.max(contaN, c.usos[uid] ?? 0) + 1,
         itens = rl(c.itens),
         tem = de === `bank` ? this.inventory.bankCount(e) : dc(this.inventory.getBag(), e);
+      if (semConta) return { ok: !1, message: `Este jogo é uma cópia: ele retira do banco da conta, mas não guarda nele.` };
       if (!ic(ea, e) || !oc(t) || tem < t) return { ok: !1, message: `Este item não está mais aí.` };
       el(itens, e, t);
       if (itens.length > CONTA_ESPACOS) return { ok: !1, message: `Banco da conta cheio.` };
-      if (!gravaConta({ ...c, itens })) return { ok: !1, message: `Não deu para guardar: falta espaço no aparelho.` };
+      if (!gravaConta({ ...c, itens, usos: { ...c.usos, [uid]: n } })) return { ok: !1, message: `Não deu para guardar: falta espaço no aparelho.` };
       let antes = this.inventory.serialize();
       this.inv(() => (de === `bank` ? this.inventory.removeFromBank(e, t) : this.inventory.removeItem(e, t)));
+      this.store.update((p) => ({ ...p, contaN: n }));
       if (this.gravaJa()) return { ok: !0 };
-      (gravaConta(c), this.voltaInventario(antes));
+      (gravaConta(c), this.voltaInventario(antes), this.store.update((p) => ({ ...p, contaN })));
       return { ok: !1, message: `Não deu para guardar: falta espaço no aparelho.` };
     }
     contaRetira(e, t = 1, para = `bag`) {
@@ -6253,9 +6315,10 @@ var tm = [
   { id: `crit`, glyph: `crit`, name: `Olho Certeiro`, description: `+6% de chance e +12% de dano crítico`, max: 5, add: { crit: 0.06, critDmg: 0.12 } },
   { id: `reach`, glyph: `range`, name: `Alcance`, description: `+9% de alcance e de área dos poderes`, max: 4, add: { range: 0.09 } },
   { id: `mastery`, glyph: `cooldown`, name: `Domínio`, description: `Poderes, habilidade e relíquia recarregam 9% mais rápido`, max: 5, add: { ability: 0.09 } },
-  { id: `multishot`, glyph: `damage`, name: `Projétil Extra`, description: `+1 projétil com 55% do dano`, max: 3, classes: [`arcanist`], add: { shots: 1 } },
+  { id: `multishot`, glyph: `damage`, name: `Projétil Extra`, description: `+1 projétil com 55% do dano`, max: 3, classes: [`arcanist`, `archer`], add: { shots: 1 } },
   { id: `war_cry`, glyph: `defense`, name: `Bastião`, description: `−8% de dano recebido e +6% de dano`, max: 4, classes: [`vanguard`], add: { guard: 0.08, dmg: 0.06 } },
   { id: `reaping`, glyph: `effect`, name: `Marca da Ceifa`, description: `+8% de dano e +4% de crítico`, max: 4, classes: [`reaper`], add: { dmg: 0.08, crit: 0.04 } },
+  { id: `riposta`, glyph: `crit`, name: `Riposta`, description: `+7% de dano e +5% de crítico`, max: 4, classes: [`fencer`], add: { dmg: 0.07, crit: 0.05 } },
   { id: `swift`, glyph: `dash`, name: `Passo Leve`, description: `+6% de velocidade e esquiva 12% mais rápida`, max: 5, add: { speed: 0.06, dash: 0.12 } },
   { id: `vigor`, glyph: `hp`, name: `Vigor`, description: `+12% de vida máxima (cura o mesmo valor)`, max: 5, add: { hp: 0.12 } },
   { id: `hide`, glyph: `defense`, name: `Couro Reforçado`, description: `−4% de dano recebido e regenera 0,2% da vida por segundo`, max: 5, add: { guard: 0.04, regen: 0.002 } },
@@ -6844,7 +6907,7 @@ var dm = class {
         kinds = Object.keys(ACC_KINDS),
         id =
           slot === `weapon`
-            ? `drop_weapon_${this.classId === BASE ? INICIAIS[Math.floor(this.rng.next() * 3)] : armaDe(this.classId)}_${tier}`
+            ? `drop_weapon_${this.classId === BASE ? CLASSES_ARMA[Math.floor(this.rng.next() * 3)] : armaDe(this.classId)}_${tier}`
             : slot === `accessory`
               ? `drop_acc_${kinds[Math.floor(this.rng.next() * kinds.length)]}_${tier}`
               : `drop_${slot}_${tier}`;
@@ -7716,7 +7779,8 @@ var dm = class {
     fireWeapon(eco = 1) {
       let e = this.player,
         t = this.weapon,
-        crit = this.rollCrit(),
+        aguia = this.hc.aguia, // Olho de Águia
+        crit = !!aguia || this.rollCrit(),
         n = this.hitPower * eco * (crit ? this.mods.critMult : 1),
         echo = this.buffs.echo > 0 ? 1.8 : 1, // Espelho de Mil Ecos
         o = { crit, proc: !0 },
@@ -7787,7 +7851,7 @@ var dm = class {
           let a = this.mira(r);
           if (a === null) return !1;
           let base = t.tiros ?? 1,
-            o = base + this.mods.extraProjectiles + (this.buffs.echo > 0 ? 2 : 0),
+            o = base + this.mods.extraProjectiles + (this.buffs.echo > 0 ? 2 : 0) + (aguia ? 2 : 0),
             s = (r + 40) / t.projectileSpeed,
             c = !1;
           for (let r = 0; r < o; r++) {
@@ -7796,7 +7860,7 @@ var dm = class {
               l = Math.cos(i) * t.projectileSpeed,
               u = Math.sin(i) * t.projectileSpeed;
             let q = this.spawnProjectile(e.x, e.y, l, u, n * (r < base ? (t.parte ?? 1) : 0.55 * (t.parte ?? 1)), t.projectileRadius, s, !1, null, crit);
-            q && ((c = !0), t.persegue && ((q.homing = t.persegue), (q.alvo = null)));
+            q && ((c = !0), t.spr && (q.spr = t.spr), aguia && (q.fura = new Set()), t.persegue && ((q.homing = t.persegue), (q.alvo = null)));
           }
           return (c && ((e.facingX = Math.cos(a)), (e.facingY = Math.sin(a))), c);
         }
@@ -7824,6 +7888,7 @@ var dm = class {
         if (this.rito && !defesaRito(this, e)) return;
         t *= (st === `rec` ? 1.25 : st === `roar` ? 0.3 : 1) * (this.enemies.some((m) => m.active && m.totem) ? 0.12 : 1);
       }
+      if (this.hc.duelo?.m === e) t *= 1.35;
       let i = Math.max(1, Math.round(t));
       ((e.hp -= i), (e.flash = 0.08));
       if (this.mods.lifesteal > 0 && this.leechPool > 0) {
@@ -7975,6 +8040,10 @@ var dm = class {
         n = this.player.attackId || 0,
         w = this.weapon;
       if (w.onda && n % w.onda === 0) this.tiroAliado(this.player, Math.atan2(this.player.facingY, this.player.facingX), 400, this.hitPower, 28 * this.mods.area, 0.95, `onda`, { fura: new Set() });
+      if (this.hc.cacadoras) {
+        let g = Math.atan2(this.player.facingY, this.player.facingX);
+        for (let l of [-0.7, 0.7]) this.tiroAliado(this.player, g + l, 430, this.hitPower * this.potHab(`cacadoras`) * 0.6, 11, 1.8, `flecha`, { homing: 7, alvo: null });
+      }
       this.dons.arma && this.donArma(this.dons.arma, n);
       if (s.eco > 0 && !this.ecoando && this.rng.next() < Math.min(0.6, 0.04 * s.eco)) {
         this.ecoando = !0;
@@ -10310,6 +10379,38 @@ var dh = class extends l.default.Scene {
         }
       }
       if (h.selva) (aro(52, 0x8fce5a), gira(`raiz`, 6, 44, 10, 700));
+      if (h.aguia) (aro(44, 0xffd35a), gira(`estrela`, 3, 34, 52, 420, PIXEL * 0.6, 0xffe08a));
+      if (h.cacadoras) aro(40, 0xa8e070, 0.6);
+      if (h.aparar) (aro(48, 0xdfe8ff), this.disco(p.sx, p.sy - GOLPE_ALT, 62, 62, 0xdfe8ff, pulsa, 3));
+      if (h.danca) aro(165 * e.mods.area, 0xff9aa8, 0.35);
+      if (h.chuva) {
+        let q = ch(h.chuva.x, h.chuva.y),
+          w = 380 * e.mods.area;
+        (this.disco(q.sx, q.sy, w, w * th, 0xd8f0b0, 0.1), this.disco(q.sx, q.sy, w, w * th, 0xd8f0b0, 0.5, 3));
+      }
+      if (h.irmas)
+        for (let i = 0; i < 4; i++) {
+          let o = pontaIrma(e, i),
+            q = ch(o.x, o.y),
+            a = h.irmas.a + i * 1.5708 + 1.5708;
+          this.disco(q.sx, q.sy, 26, 10, 0x0a0612, 0.35);
+          this.px(`lamina`, this.dir8(Math.cos(a), Math.sin(a)), q.sx, q.sy - GOLPE_ALT, q.sy, PIXEL, 1, 0xffd0d8);
+        }
+      if (h.cortes)
+        for (let m of h.cortes.l) {
+          if (!m.active) continue;
+          // os riscos aparecem antes do dano
+          let q = ch(m.x, m.y),
+            w = m.radius + 26,
+            a = (m.idx ?? m.x) * 1.7 + (h.cortes.t < 0.3 ? 1.3 : 0);
+          this.risca([{ x: q.sx - Math.cos(a) * w, y: q.sy - m.radius - Math.sin(a) * w }, { x: q.sx + Math.cos(a) * w, y: q.sy - m.radius + Math.sin(a) * w }], 4, 0xffe0e0, 0.95, q.sy + 3);
+        }
+      let du = h.duelo?.m;
+      if (du?.active) {
+        let q = ch(du.x, du.y),
+          w = du.radius * 2 + 34 + 5 * Math.sin(now / 120);
+        (this.disco(q.sx, q.sy, w, w * th, 0xffd35a, 0.16), this.disco(q.sx, q.sy, w, w * th, 0xffd35a, 0.95, 4));
+      }
       if (h.praga)
         for (let m of h.praga.l) {
           if (!m.active) continue;
@@ -10752,6 +10853,11 @@ var dh = class extends l.default.Scene {
           this.px(h.bomba ? `bomba` : h.estrela ? `estrela` : `pedra`, Math.floor(this.time.now / 90), q.sx + h.t * 160, q.sy - y - 10, q.sy + 2);
           for (let i = 0; i < (h.bomba ? 0 : 3); i++) this.px(h.estrela ? `dardo` : `brasa`, Math.floor(this.time.now / 80) + i, q.sx + h.t * 160 + 8 + i * 9, q.sy - y - 30 - i * 26, q.sy + 1, PIXEL, 0.9 - i * 0.25);
         }
+        if (h.flecha) {
+          // flecha que cai quase reta: só a sombra marca o chão
+          (this.px(`flecha`, 4, q.sx + h.t * 40, q.sy - h.t * 900 - 12, q.sy + 2), this.disco(q.sx, q.sy, 26, 10, 0x0a0612, 0.4 * k));
+          continue;
+        }
         if (h.shape === `safe`) {
           g.fillStyle(0xff2a3a, 0.1 + 0.26 * k).fillEllipse(q.sx, q.sy, h.r * 2, h.r * 2 * th, 72);
           for (let s of h.seguros) {
@@ -11107,6 +11213,7 @@ new (class {
     ((this.save = new _(e)),
       (this.store = new d(this.save.load())),
       (this.session = new sf({ store: this.store, bus: this.bus, grava: (p) => !this.save.trava && this.save.save(p).ok })),
+      this.store.getProfile().gender && this.save.save(this.store.getProfile()), // a identidade do personagem não pode mudar a cada abertura
       juntaHistorias());
   }
   start() {
@@ -11396,8 +11503,8 @@ function abreJogos({ cena, onClose } = {}) {
               if (q && !(await pergunta(`Trocar "${nomeSlot(n, q)}" (${resumoSlot(q)}) pelo progresso de agora? O que está nesse slot se perde.`, `Substituir`))) return;
               salvaAgora(cena);
               if (ruim && !(await pergunta(`O slot ${n} tem um jogo que não abriu. Trocar pelo progresso de agora?`, `Substituir`))) return;
-              let ok = gravaSlot(n, JOGO.store.getProfile());
-              (pinta(), diz(ok.ok ? `Progresso copiado para o slot ${n}. Você continua no slot ${atual}.` : ok.message));
+              let ok = gravaSlot(n, semBancoDaConta(JOGO.store.getProfile()));
+              (pinta(), diz(ok.ok ? `Progresso copiado para o slot ${n}. A cópia não guarda itens no banco da conta. Você continua no slot ${atual}.` : ok.message));
             },
             apaga = async () => {
               if (!(await pergunta(`Excluir "${nomeSlot(n, q)}" (${resumoSlot(q)})? Não dá para desfazer.`, `Excluir`))) return;
@@ -11445,7 +11552,10 @@ function restauraCopia(diz) {
     let n = slotAtual(),
       tem = leSlot(n);
     if (tem && !(await ocMini(document.body, `Trocar "${nomeSlot(n, tem)}" (${resumoSlot(tem)}) pela cópia (${resumoSlot(q.value)})? O progresso de agora se perde.`, `Restaurar`))) return;
-    gravaSlot(n, q.value);
+    let outros = Array.from({ length: SLOTS }, (_, i) => (i + 1 === n ? null : leSlot(i + 1))).filter(Boolean),
+      porque = q.value.semConta ? null : copiaSuspeita(q.value, outros);
+    if (porque && !(await ocMini(document.body, `${porque === `repetida` ? `Este personagem já está em outro slot` : `Esta cópia é de antes da última vez que você usou o banco da conta`}. Para não duplicar itens, ela vai poder retirar do banco da conta, mas não guardar nele. Restaurar assim?`, `Restaurar`))) return;
+    gravaSlot(n, porque ? semBancoDaConta(q.value) : q.value);
     vaiParaSlot(n);
   });
   i.click();
