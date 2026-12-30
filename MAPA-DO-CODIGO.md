@@ -191,7 +191,8 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 | Dificuldade da horda (`nivelHorda`) | igual à horda até a 6; depois 6 × (horda ÷ 6)^0,38: horda 100 → 17, 300 → 26, 500 → 32, 1000 → 42 |
 | Horda `n = nivelHorda−1` (`up`) | vida ×(1 + 0,42n + 0,02n²) · dano ×(1,15 + 0,2n + 0,009n²); depois do nível 13 (horda 46), ×1,1 e ×1,055 por horda · 40 s |
 | XP da run (`cp`) | 30 + 3,3 × nível^1,72 |
-| Reforço da horda (`reforcoVida`, `reforcoDano`) | multiplicam a conta acima a partir da horda 8: vida ×3,2 na 107, ×4,8 na 500 e ×6,8 na 1000 · dano ×1,9 na 100, ×2,3 na 500 e ×2,9 na 1000 |
+| A cada chefe (`porChefeVida`, `porChefeDano`) | depois de cada chefe de horda, tudo que vem (o próximo chefe junto) ganha vida +3% e dano +1% até o 10º chefe, e +0,2% e +0,1% depois |
+| Grau de perigo (`perigoDa`, `reforcoVida`, `reforcoDano`) | um degrau a cada 10 hordas, anunciado na tela; multiplica a conta acima: vida +22% por degrau até o 10º e +4% depois; dano +9% e +1%; e mais monstros. Na 101: ×3,2 e ×1,9; na 1000: ×6,8 e ×2,8 |
 | Escolha de melhoria (`contaEscolha`, `melhorEscolha`) | 5 s (`TEMPO_ESCOLHA`); sem resposta, entra a carta marcada |
 | Poder além do 6 (`potPoder`) | 3,7 + 0,6 × (nível − 6) de força; o comportamento é o do nível 6 |
 | Velocidade da expedição (`VELOCIDADES`) | 1×, 2× ou 3× (botão ou V), guardada em `survivors:vel`; portões e aventuras ficam em 1× |
@@ -285,15 +286,15 @@ Depois registre em `CHANGELOG.md`.
 <!-- LINHAS:INICIO -->
 | Grupo | Símbolo: linha |
 |---|---|
-| Base e save | `f`: 115 · `_`: 331 · `chaveSlot`: 257 · `leSlot`: 296 · `gravaSlot`: 11659 · `vaiParaSlot`: 11652 · `abreJogos`: 11664 · `abreConfig`: 11749 · `versaoDoSite`: 11555 · `atualizaJogo`: 11566 |
-| Cidade e labirinto | `CITY_MAP`: 408 · `LAB_MAPA`: 460 · `LAB`: 518 · `P`: 529 · `R`: 549 · `NPCS`: 745 · `en`: 754 · `labTextura`: 903 · `trevasTextura`: 936 · `rn`: 957 · `np`: 5930 · `HubHud`: 5834 · `anda`: 6472 · `livrePerto`: 6461 |
+| Base e save | `f`: 115 · `_`: 331 · `chaveSlot`: 257 · `leSlot`: 296 · `gravaSlot`: 11669 · `vaiParaSlot`: 11662 · `abreJogos`: 11674 · `abreConfig`: 11759 · `versaoDoSite`: 11565 · `atualizaJogo`: 11576 |
+| Cidade e labirinto | `CITY_MAP`: 408 · `LAB_MAPA`: 460 · `LAB`: 518 · `P`: 529 · `R`: 549 · `NPCS`: 745 · `en`: 754 · `labTextura`: 903 · `trevasTextura`: 936 · `rn`: 957 · `np`: 5930 · `HubHud`: 5834 · `anda`: 6480 · `livrePerto`: 6469 |
 | Classes, skills e atributos | `tr`: 1061 · `nr`: 1062 · `rr`: 1119 · `sd`: 4759 · `lo`: 3708 · `dd`: 4844 · `ef`: 4857 · `is`: 3746 · `nc`: 3923 · `CLASSES_ARMA`: 1055 · `HABS`: 3893 · `ativasDe`: 3894 · `habsEquipadas`: 3899 · `premioHistoria`: 3910 |
 | Itens e loja | `or`: 1134 · `sr`: 1135 · `shopGen`: 1189 · `ITEM_POW`: 148 · `ITEM_COST`: 149 · `ITEM_PRICE`: 150 · `ITEM_W`: 151 · `itemPrice`: 245 · `sellValue`: 1239 · `ea`: 1579 · `al`: 4154 · `ul`: 4358 · `lc`: 4047 · `el`: 4080 · `tl`: 4091 · `il`: 4102 |
 | Ícones e dicas | `ICONE_FAMILIAS`: 2213 · `icone`: 2219 · `iconCell`: 2233 · `icUrl`: 2265 · `icEl`: 2492 · `icoEl`: 2271 · `na`: 2504 · `itemBox`: 2587 · `attachItemTip`: 2489 · `fillItemTip`: 2387 · `openItemMenu`: 2624 · `ligaDica`: 2450 · `ligaAcoes`: 2480 |
 | Menus e sessão | `da`: 2764 · `od`: 4654 · `sf`: 4923 |
-| Chefes | `ii`: 1373 · `ni`: 1247 · `ri`: 1289 · `cu`: 4554 · `bossGold`: 4511 · `portaoEstado`: 4537 · `ascendeu`: 4513 · `bossLevel`: 160 · `ascLevel`: 213 · `BOSS_W`: 161 · `BOSS_MODS`: 169 · `DONS`: 184 · `CONJUNTO`: 211 · `modsDoEquipamento`: 229 · `PORTAL_HP`: 6594 · `GOLPE_ALVO`: 6599 · `BOSS_MOVES`: 6523 · `GOLPE_NOME`: 6547 · `BOSS_KIT`: 6553 · `bossMarcas`: 6591 · `portalBossHp`: 6596 · `portalBossDamage`: 6597 · `CHEFE_SHEETS`: 1864 |
-| Horda | `ip`: 6151 · `rp`: 6150 · `op`: 6220 · `sp`: 6230 · `HORDE`: 1907 · `ELITES`: 6289 · `DROP`: 6297 · `WAVE_COMBOS`: 6250 · `up`: 6268 · `cp`: 6240 · `em`: 6318 · `RUN_UPS`: 6341 · `tm`: 6343 · `PODERES`: 6376 · `BONUS`: 6414 · `ghostBonus`: 6602 · `ghostShare`: 6604 · `dm`: 6605 · `eh`: 9215 · `dh`: 9991 · `RunHud`: 9648 · `Controles`: 9572 · `TOQUE`: 1964 · `NITIDEZ`: 11267 · `caixaGfx`: 9508 · `atlasFormas`: 9530 |
-| Almas | `SOUL_RARITY`: 1925 · `SOUL_FORCA`: 1927 · `SOUL_ASPECTOS`: 1930 · `FUSAO_CUSTO`: 1941 · `SOUL_PRICE`: 1965 · `novaAlma`: 1952 · `soulSoma`: 1956 · `soulInfoText`: 2066 · `soulIconEl`: 2360 · `SOUL_TIPOS`: 2029 · `nivelHorda`: 1923 · `SANTA`: 6428 · `SERVO_GOLPES`: 2041 · `SOUL_POWER`: 2025 · `fillSoulTip`: 2000 |
-| Sprites | `PIXEL`: 505 · `PODER_FR`: 6408 · `HORDE_SKINS`: 1743 · `PORTE`: 1856 · `FOLHA_NOME`: 1903 · `MON_ANIMS`: 1766 · `HERO`: 2078 · `heroUpdate`: 2190 · `uf`: 5698 |
+| Chefes | `ii`: 1373 · `ni`: 1247 · `ri`: 1289 · `cu`: 4554 · `bossGold`: 4511 · `portaoEstado`: 4537 · `ascendeu`: 4513 · `bossLevel`: 160 · `ascLevel`: 213 · `BOSS_W`: 161 · `BOSS_MODS`: 169 · `DONS`: 184 · `CONJUNTO`: 211 · `modsDoEquipamento`: 229 · `PORTAL_HP`: 6602 · `GOLPE_ALVO`: 6607 · `BOSS_MOVES`: 6531 · `GOLPE_NOME`: 6555 · `BOSS_KIT`: 6561 · `bossMarcas`: 6599 · `portalBossHp`: 6604 · `portalBossDamage`: 6605 · `CHEFE_SHEETS`: 1864 |
+| Horda | `ip`: 6151 · `rp`: 6150 · `op`: 6220 · `sp`: 6230 · `HORDE`: 1907 · `ELITES`: 6297 · `DROP`: 6305 · `WAVE_COMBOS`: 6250 · `up`: 6274 · `cp`: 6240 · `em`: 6326 · `RUN_UPS`: 6349 · `tm`: 6351 · `PODERES`: 6384 · `BONUS`: 6422 · `ghostBonus`: 6610 · `ghostShare`: 6612 · `dm`: 6613 · `eh`: 9223 · `dh`: 9999 · `RunHud`: 9656 · `Controles`: 9580 · `TOQUE`: 1964 · `NITIDEZ`: 11277 · `caixaGfx`: 9516 · `atlasFormas`: 9538 |
+| Almas | `SOUL_RARITY`: 1925 · `SOUL_FORCA`: 1927 · `SOUL_ASPECTOS`: 1930 · `FUSAO_CUSTO`: 1941 · `SOUL_PRICE`: 1965 · `novaAlma`: 1952 · `soulSoma`: 1956 · `soulInfoText`: 2066 · `soulIconEl`: 2360 · `SOUL_TIPOS`: 2029 · `nivelHorda`: 1923 · `SANTA`: 6436 · `SERVO_GOLPES`: 2041 · `SOUL_POWER`: 2025 · `fillSoulTip`: 2000 |
+| Sprites | `PIXEL`: 505 · `PODER_FR`: 6416 · `HORDE_SKINS`: 1743 · `PORTE`: 1856 · `FOLHA_NOME`: 1903 · `MON_ANIMS`: 1766 · `HERO`: 2078 · `heroUpdate`: 2190 · `uf`: 5698 |
 
 <!-- LINHAS:FIM -->
