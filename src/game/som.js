@@ -48,17 +48,17 @@ export const SONS = {
 // o "vuush": o ar sobe de repente, passa pelo ouvido e some atrás do herói
   esquiva: { cada: 0.1, varia: 0.07, c: [{ o: `ruido`, f: [380, 2900], t: 0.17, v: 0.3, q: 0.9, sobe: 0.1 }, { o: `ruido`, f: [2900, 420], t: 0.3, v: 0.26, q: 0.8, em: 0.11, sobe: 0.03 }, { o: `sine`, f: [130, 60], t: 0.2, v: 0.12, sobe: 0.04 }] },
   // passos, um por tipo de chão. Baixos de propósito: são ouvidos o tempo todo
-  "passo-grama": { cada: 0.1, varia: 0.2, c: [{ o: `ruido`, f: [2600, 1100], t: 0.09, v: 0.105, q: 0.6, sobe: 0.018 }, { o: `ruido`, f: [380, 180], t: 0.06, v: 0.135, q: 0.8 }] },
-  "passo-pedra": { cada: 0.1, varia: 0.1, c: [{ o: `ruido`, f: [1700, 1250], t: 0.032, v: 0.12, q: 2.4 }, { o: `triangle`, f: [210, 120], t: 0.05, v: 0.088 }] },
-  "passo-terra": { cada: 0.1, varia: 0.16, c: [{ o: `ruido`, f: [620, 240], t: 0.075, v: 0.119, q: 0.8 }, { o: `sine`, f: [120, 70], t: 0.06, v: 0.084 }] },
-  "passo-areia": { cada: 0.1, varia: 0.18, c: [{ o: `ruido`, f: [1500, 3200], t: 0.13, v: 0.105, q: 0.5, sobe: 0.035 }] },
-  "passo-neve": { cada: 0.1, varia: 0.14, c: [{ o: `ruido`, f: [900, 2100], t: 0.07, v: 0.16, q: 1.6, sobe: 0.015 }, { o: `ruido`, f: [2400, 1300], t: 0.06, v: 0.128, q: 1.8, em: 0.055 }] },
-  "passo-agua": { cada: 0.1, varia: 0.2, c: [{ o: `ruido`, f: [700, 2300], t: 0.14, v: 0.12, q: 1, sobe: 0.02 }, { o: `sine`, f: [340, 720], t: 0.07, v: 0.05, em: 0.03 }] },
-  "passo-tapete": { cada: 0.1, varia: 0.14, c: [{ o: `ruido`, f: [340, 160], t: 0.07, v: 0.255, q: 0.8 }] },
+  "passo-grama": { cada: 0.14, varia: 0.12, c: [{ o: `ruido`, tipo: `lowpass`, f: [850, 420], t: 0.11, v: 0.07, q: 0.5, sobe: 0.03 }, { o: `sine`, f: [110, 75], t: 0.07, v: 0.04, sobe: 0.012 }] },
+  "passo-pedra": { cada: 0.14, varia: 0.07, c: [{ o: `ruido`, tipo: `lowpass`, f: [700, 380], t: 0.06, v: 0.06, q: 0.5, sobe: 0.012 }, { o: `sine`, f: [150, 95], t: 0.07, v: 0.065, sobe: 0.01 }] },
+  "passo-terra": { cada: 0.14, varia: 0.1, c: [{ o: `ruido`, tipo: `lowpass`, f: [430, 200], t: 0.09, v: 0.08, q: 0.5, sobe: 0.018 }, { o: `sine`, f: [105, 65], t: 0.07, v: 0.055, sobe: 0.012 }] },
+  "passo-areia": { cada: 0.14, varia: 0.12, c: [{ o: `ruido`, tipo: `lowpass`, f: [650, 1000], t: 0.13, v: 0.055, q: 0.5, sobe: 0.045 }] },
+  "passo-neve": { cada: 0.14, varia: 0.1, c: [{ o: `ruido`, tipo: `lowpass`, f: [700, 1100], t: 0.09, v: 0.07, q: 0.7, sobe: 0.025 }, { o: `ruido`, tipo: `lowpass`, f: [950, 550], t: 0.07, v: 0.045, q: 0.7, em: 0.055, sobe: 0.015 }] },
+  "passo-agua": { cada: 0.14, varia: 0.14, c: [{ o: `ruido`, f: [450, 1000], t: 0.15, v: 0.075, q: 0.7, sobe: 0.04 }, { o: `sine`, f: [280, 480], t: 0.07, v: 0.025, em: 0.03, sobe: 0.02 }] },
+  "passo-tapete": { cada: 0.14, varia: 0.1, c: [{ o: `ruido`, tipo: `lowpass`, f: [260, 140], t: 0.08, v: 0.13, q: 0.5, sobe: 0.018 }] },
   // cascos: cada receita é uma batida dupla ("tocotó"), seca na pedra e surda na terra
-  "casco-duro": { cada: 0.12, varia: 0.07, c: [{ o: `triangle`, f: [920, 520], t: 0.045, v: 0.112 }, { o: `ruido`, f: [1900, 1200], t: 0.03, v: 0.128, q: 2.5 }, { o: `triangle`, f: [700, 400], t: 0.05, v: 0.104, em: 0.1 }, { o: `ruido`, f: [1500, 900], t: 0.03, v: 0.104, q: 2.5, em: 0.1 }] },
+  "casco-duro": { cada: 0.14, varia: 0.06, c: [{ o: `sine`, f: [430, 260], t: 0.06, v: 0.075, sobe: 0.01 }, { o: `ruido`, tipo: `lowpass`, f: [1000, 500], t: 0.04, v: 0.06, q: 0.6, sobe: 0.008 }, { o: `sine`, f: [350, 210], t: 0.06, v: 0.065, em: 0.1, sobe: 0.01 }, { o: `ruido`, tipo: `lowpass`, f: [850, 420], t: 0.04, v: 0.05, q: 0.6, em: 0.1, sobe: 0.008 }] },
   "casco-macio": { cada: 0.12, varia: 0.09, c: [{ o: `sine`, f: [170, 75], t: 0.08, v: 0.156 }, { o: `ruido`, f: [700, 260], t: 0.05, v: 0.096, q: 0.8 }, { o: `sine`, f: [140, 65], t: 0.08, v: 0.132, em: 0.1 }, { o: `ruido`, f: [560, 220], t: 0.05, v: 0.078, q: 0.8, em: 0.1 }] },
-  "casco-galope": { cada: 0.2, varia: 0.06, c: [0, 0.075, 0.15].flatMap((em, i) => [{ o: `triangle`, f: [560 - i * 90, 260], t: 0.05, v: 0.075, em }, { o: `sine`, f: [165, 70], t: 0.08, v: 0.12, em }, { o: `ruido`, f: [1100, 500], t: 0.035, v: 0.06, q: 1.4, em }]) },
+  "casco-galope": { cada: 0.2, varia: 0.06, c: [0, 0.075, 0.15].flatMap((em, i) => [{ o: `sine`, f: [340 - i * 50, 180], t: 0.06, v: 0.055, em, sobe: 0.01 }, { o: `sine`, f: [165, 70], t: 0.08, v: 0.12, em }, { o: `ruido`, tipo: `lowpass`, f: [800, 400], t: 0.04, v: 0.04, q: 0.6, em, sobe: 0.008 }]) },
   mergulho: { cada: 0.25, varia: 0.12, c: [{ o: `ruido`, f: [2400, 380], t: 0.34, v: 0.16, q: 0.7, sobe: 0.02 }, { o: `sine`, f: [420, 130], t: 0.22, v: 0.1, em: 0.03 }] },
   habilidade: { cada: 0.12, c: [{ o: `sawtooth`, f: [150, 420], t: 0.2, v: 0.09 }, { o: `ruido`, f: [500, 2600], t: 0.28, v: 0.12, q: 0.8, sobe: 0.02 }, { o: `sine`, f: [90, 50], t: 0.25, v: 0.24 }] },
   reliquia: { cada: 0.2, c: [{ o: `sine`, f: [220, 880], t: 0.5, v: 0.16, sobe: 0.03 }, { o: `triangle`, f: [330, 1320], t: 0.42, v: 0.08, em: 0.05 }, { o: `ruido`, f: [800, 4200], t: 0.4, v: 0.06, q: 1.2 }] },
@@ -134,7 +134,7 @@ export function toca(nome) {
       fonte = ctx.createBufferSource();
       ((fonte.buffer = ruido), (fonte.loop = !0));
       let f = ctx.createBiquadFilter();
-      ((f.type = `bandpass`), (f.Q.value = c.q ?? 1));
+      ((f.type = c.tipo ?? `bandpass`), (f.Q.value = c.q ?? 1));
       (f.frequency.setValueAtTime(c.f[0] * tom, ini), f.frequency.exponentialRampToValueAtTime(c.f[1] * tom, fim));
       fonte.connect(f).connect(g);
     } else {

@@ -257,6 +257,11 @@ kbd{font:700 11px Cinzel,Georgia,serif;color:var(--osso);text-shadow:var(--sombr
 .menu-morte h2{color:var(--brasa)}
 .menu-morte p{font-size:14px;color:var(--texto)}
 .menu-nivel h2{font-size:42px}
+.botoes .so-vel{font:400 19px/1 Pirata,Cinzel,serif;color:var(--osso)}
+.carta.carta-auto{border-color:var(--ouro);box-shadow:0 0 0 2px var(--ouro),0 10px 34px rgba(0,0,0,.55)}
+.contagem{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--texto)}
+.contagem>i{width:min(280px,60vw);height:5px;background:#3a2c33}
+.contagem>i>i{display:block;width:100%;height:100%;background:var(--ouro)}
 .cartas{display:flex;gap:12px;justify-content:center}
 .carta{--topo:#8a6a3a;position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(230px,30vw);min-height:204px;--quina:var(--topo);padding:18px 12px 12px;color:inherit;text-align:center;cursor:pointer;animation:carta .22s ease-out backwards}
 .carta:nth-child(2){animation-delay:.05s}.carta:nth-child(3){animation-delay:.1s}

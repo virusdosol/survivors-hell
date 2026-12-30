@@ -257,7 +257,7 @@ def varios(*pecas):
 
 
 def icones_poder():
-    """Ícones dos 18 poderes, na ordem de PODERES do game.js: 12 da expedição e 6 achados nas aventuras."""
+    """Ícones dos 24 poderes, na ordem de PODERES do game.js: 12 da expedição, 6 achados nas aventuras e 6 de reforço."""
     veneno = Tela(32)
     veneno.img = np.array(nuvem((0x2E6B2A, 0x5BB03C, 0xB6E86A), 15, 5))
     for x in (11.5, 20.5):
@@ -280,7 +280,7 @@ def icones_poder():
     d = estrela(0xC45CF0, 13, 0)
     return [machado(1), varios((anel.imagem(), 32, 0, 0), (chama(1), 20, 6, 5)), floco(2), raio(),
             varios((rastro.imagem(), 32, 0, 0), (pedra(), 24, 0, 8)), estaca(0x7FE0F0, 14.5, 5, 1), veneno.imagem(),
-            varios((d, 20, 0, 12), (d, 20, 12, 10), (d, 20, 5, 0)), giro.imagem(), santo(), vortice(0), espectro(1), *icones_achados()]
+            varios((d, 20, 0, 12), (d, 20, 12, 10), (d, 20, 5, 0)), giro.imagem(), santo(), vortice(0), espectro(1), *icones_achados(), *icones_reforco()]
 
 
 def icones_achados():
@@ -301,6 +301,12 @@ def icones_achados():
     abre = lambda f: Image.open(dcss / f).convert("RGBA")
     return [tinge(series["lamina"][1], 0xCFE4FF), varios((raiz, 26, 0, 6), (raiz.transpose(Image.Transpose.FLIP_LEFT_RIGHT), 22, 11, 0)), varios((fada, 32, 0, 0), (fada, 14, 19, 1)),
             abre("u/weapons/spiked_flail3.png"), abre("n/potion/brilliant_blue.png"), varios((Image.fromarray(alfa), 32, 0, 6))]
+
+
+def icones_reforco():
+    """Os seis poderes de reforço: desenhos de magia do Dungeon Crawl que nenhum outro ícone usa."""
+    base = RAIZ / "assets/fontes/dcss/e/gui/spells"
+    return [Image.open(base / f"{n}.png").convert("RGBA") for n in ("earth/stone_arrow", "earth/sandblast", "conjuration/force_lance", "necromancy/symbol_of_torment", "fire/fire_storm", "conjuration/battlesphere")]
 
 
 def fontes():

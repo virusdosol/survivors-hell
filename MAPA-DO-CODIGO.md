@@ -30,7 +30,7 @@ Procure pelo **nome do símbolo**; a tabela do fim traz as linhas atuais e é re
 | `jogar.html` | **Gerado** por `tools/build.py` com tudo embutido. Não edite à mão. |
 | `index.html`, `app.webmanifest`, `sw.js`, `assets/app/`, `.nojekyll` | Jogo instalável (PWA) no GitHub Pages: a raiz leva ao `jogar.html`; nome, ícones e tela cheia; cópia para jogar sem internet. O `build.py` troca a `VERSAO` do `sw.js` sozinho. Nada disso roda com o arquivo aberto do disco |
 | `assets/` | Sprites (`hero`, `monsters`, `sprites` = ícones, `city`, `exp`, `hud`, `ui`, `bosses`) |
-| `assets/sprites/icones.png` | **Gerado** por `tools/gerar_icones.py`: 513 ícones de 32×32 (todos os itens e símbolos) |
+| `assets/sprites/icones.png` | **Gerado** por `tools/gerar_icones.py`: 519 ícones de 32×32 (todos os itens e símbolos) |
 | `assets/monsters/<monstro>-<animação>.png` | **Arte original** dos monstros, uma folha por animação, usada sem tratamento. Não gere nem redesenhe: o dono pediu os originais |
 | `assets/city/portais.png`, `portal.png`, `poste.png`, `chao.png`, `assets/sprites/tiros.png`, `assets/exp/santa.png` (santa preta da expedição) | **Gerado** por `tools/gerar_cenario.py`. `chao()` desenha a praça octogonal, as quatro avenidas e os quatro pátios. `ground-tiles.png` é só fonte do chão |
 | `assets/exp/arenas.png`, `adornos.png` | **Gerado** por `tools/gerar_arenas.py`: ladrilhos e enfeites de cada tema; os quadros 33 a 36 de `adornos.png` são só da cidade. `exp-ground.png` é só fonte |
@@ -155,7 +155,7 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 | `SOUL_RARITY`, `SOUL_TIPOS`, `SOUL_ASPECTOS`, `FUSAO_CUSTO` | 6 níveis de alma, 9 tipos (um por monstro da horda, que também define o chefe), 9 aspectos (efeito cresce com `SOUL_FORCA`) e preço da fusão |
 | `op`, `sp` | Constantes do jogador e da run |
 | `eo`, `to`, `no`, `ao` | Curva de XP da run, curva de XP do perfil, pontos por nível, valor de cada atributo |
-| `tm`, `RUN_UPS`, `PODERES`, `BONUS` | 13 passivas (`add` soma em `RUN_UPS`), 12 poderes de 6 níveis (o 6º é a forma final) e 8 bônus de chão. Limite: 5 poderes e 6 passivas |
+| `tm`, `RUN_UPS`, `PODERES`, `BONUS` | passivas (`add` soma em `RUN_UPS`), 24 poderes (6 achados nas aventuras; o nível 6 é a forma final) e 8 bônus de chão. Limite: 8 poderes e 9 passivas. Sem nada novo para oferecer, poderes no 6 e passivas com `semTeto` seguem subindo sem limite |
 
 **Classes (código)**
 
@@ -190,7 +190,11 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 | Roubo de vida | reserva que enche 3% da vida máxima por segundo |
 | Dificuldade da horda (`nivelHorda`) | igual à horda até a 6; depois 6 × (horda ÷ 6)^0,38: horda 100 → 17, 300 → 26, 500 → 32, 1000 → 42 |
 | Horda `n = nivelHorda−1` (`up`) | vida ×(1 + 0,42n + 0,02n²) · dano ×(1,15 + 0,2n + 0,009n²); depois do nível 13 (horda 46), ×1,1 e ×1,055 por horda · 40 s |
-| XP da run (`cp`) | 30 + 3,3 × nível^1,88 |
+| XP da run (`cp`) | 30 + 3,3 × nível^1,72 |
+| Reforço da horda (`reforcoVida`, `reforcoDano`) | multiplicam a conta acima a partir da horda 8: vida ×3,2 na 107, ×4,8 na 500 e ×6,8 na 1000 · dano ×1,9 na 100, ×2,3 na 500 e ×2,9 na 1000 |
+| Escolha de melhoria (`contaEscolha`, `melhorEscolha`) | 5 s (`TEMPO_ESCOLHA`); sem resposta, entra a carta marcada |
+| Poder além do 6 (`potPoder`) | 3,7 + 0,6 × (nível − 6) de força; o comportamento é o do nível 6 |
+| Velocidade da expedição (`VELOCIDADES`) | 1×, 2× ou 3× (botão ou V), guardada em `survivors:vel`; portões e aventuras ficam em 1× |
 | Nível da run (`recalc`) | cada nível: +1% de dano e de vida (`POR_NIVEL`); com tudo no máximo, cada nível vira Ascensão (`ups.asc`): +4% (`POR_ASCENSAO`) |
 | XP do perfil (`to`) | 100 + 18 × nível^1,25 (uns 13 mil até o 25, 57 mil até o 50 e 138 mil até o 75) |
 | Níveis além do 75 (`ALEM`) | sem fim: cada um soma +1% de dano, +1% de vida e +0,5% de defesa; atributos até 9999 (`TETO_ATRIBUTO`) |
@@ -202,10 +206,10 @@ sf (sessão) = dona de tudo: is (XP) · nc (classe/skills) · al (itens) · ul (
 | Bônus dos itens de chefe | `BOSS_MODS` × (1 + 0,07(n−1)); 3 peças do mesmo chefe: +20% dano, +15% vida, +5% crítico |
 | Aventura (`escala`) | vida ×(1 + 0,55(área−1)) × dano do herói^0,72 × (1 + 0,8(ciclo−1)); dano ×(1 + 0,22(área−1)) × resistência^0,72 |
 | Chefes finais das aventuras (`duro: 1`, `dureza`) | no lugar da `escala` do herói usam também o que ele ganhou dentro da aventura: vida × (dano × vel. de ataque)^1,03 e dano × (vida ÷ 130 ÷ dano recebido)^1,03 (`DURO`), para nível alto não os derrubar em segundos |
-| Chefe de horda | a cada 7 hordas, um monstro comum em tamanho grande (`SOUL_TIPOS`, nome "X Colossal") com os golpes de `BOSS_KIT[tipo−1]`; no `k`-ésimo (contado pela dificuldade `nivelHorda`), vida ×(4 + 7k) e dano ×(0,85 + 0,25k) sobre o monstro da horda (`HORDE`); o primeiro, da horda 7, é mais leve (×6 e ×0,85); a horda só acaba quando ele cai. **Só ele solta alma** |
+| Chefe de horda | a cada 7 hordas, um monstro comum em tamanho grande (`SOUL_TIPOS`, nome "X Colossal") com os golpes de `BOSS_KIT[tipo−1]`; no `k`-ésimo (contado pela dificuldade `nivelHorda`), vida ×(4 + 7k) e dano ×(0,85 + 0,25k) sobre o monstro da horda (`HORDE`), e do segundo em diante um reforço que chega a ×2,4 na vida e ×1,4 no dano; o primeiro, da horda 7, é mais leve (×6 e ×0,85); a horda só acaba quando ele cai. **Só ele solta alma** |
 | Portões de chefe | hordas 100, 200, … 1000 (`requiredWave`) · vida `PORTAL_HP` (38 mil; do 2º em diante, 220 mil a 1,55 milhão, contando com o conjunto do portão anterior) · dano `PORTAL_DANO` (85 a 1890) · duas lutas por portão (`nu`, `portaoEstado`): a 1ª dá elmo, armadura, relíquia e ouro 2500 × 1,22^(n−1); a 2ª dá as armas de todas as linhagens e 35% do ouro, e o portão fecha · não soltam alma |
 | Terceira luta (`ascensao.js`) | abre com os dez portões completos · vida `ASC_HP` (2,6 a 6,8 milhões) · dano `ASC_DANO` (2050 a 3900) · fases em 80, 60, 40 e 20% da vida · dá elmo, armadura e as armas divinas, e 4× o ouro · peça divina: nível 14,8 + 0,3(n−1) (`ascLevel`) e bônus × 1,45 (`ASC_MODS`); elmo, armadura e arma divinos juntos: +25% dano, +20% vida, +10% vel. de ataque |
-| Golpe de chefe (`pesaGolpe`) | se um golpe tiraria menos que `GOLPE_ALVO` da vida do herói, o dano sobe para (parte atual)^0,35 × (alvo)^0,65. Alvos: horda 20 a 26%, portão 15 a 30%, aventura 20%, chefe final 17,5% |
+| Golpe de chefe (`pesaGolpe`) | se um golpe tiraria menos que `GOLPE_ALVO` da vida do herói, o dano sobe para (parte atual)^0,35 × (alvo)^0,65. Alvos: horda 20 a 38%, portão 15 a 30%, aventura 20%, chefe final 17,5% |
 | Fusão de almas | 3 do mesmo nível + 300, 900, 2600, 7500 ou 21000 moedas → 1 do nível seguinte, com o aspecto da primeira |
 | Almas aliadas | golpe do chefe: `SOUL_POWER[nível]` × dano do herói · monstro invocado: 10% + 2,5% por nível |
 | Q do Ceifador (`explodeAlmas`) | cada alma do chão explode: 1,2 × dano em raio 95 (até 3 explosões por monstro) e soma 1 de força. Só o E cria fantasma |
@@ -221,7 +225,7 @@ Além dos golpes de contato: fendas cruzadas, muralha de tiros com passagem, esp
 
 ## 6. Receitas
 
-- **Poder novo:** entrada em `PODERES`, conta em `PODER_POT`, efeito em `tickPoderes()`, desenho em `drawPoderes()` e ícone na família `poder` (mesma ordem de `PODERES`).
+- **Poder novo:** entrada no fim de `PODERES` (e o ícone na mesma ordem, em `gerar_poderes.icones_poder`), conta em `PODER_POT`, efeito em `tickPoderes()`, desenho em `drawPoderes()` e ícone na família `poder` (mesma ordem de `PODERES`).
 - **Ataque de alma novo:** texto em `SOUL_TIPOS`/`SERVO_GOLPES` e efeito em `golpeAlma()`/`golpeServo()`.
 - **Menu novo:** `aa()` (cidade) ou `caixa` com `xis()` (por cima da luta). No celular a altura vem de `--alt`, a parte visível da tela medida pelo jogo; não use `vh` nem tela cheia, senão o X fica atrás da barra do navegador.
 - **Peça de HUD nova:** CSS, com as cores do `:root`; painel novo entra na lista da regra de `--cantos`. Botão de toque: centro em `--x`/`--y`, medido do canto de baixo à direita. Efeito de passar o mouse só dentro de `@media (hover:hover)`.
@@ -281,15 +285,15 @@ Depois registre em `CHANGELOG.md`.
 <!-- LINHAS:INICIO -->
 | Grupo | Símbolo: linha |
 |---|---|
-| Base e save | `f`: 115 · `_`: 331 · `chaveSlot`: 257 · `leSlot`: 296 · `gravaSlot`: 11500 · `vaiParaSlot`: 11493 · `abreJogos`: 11505 · `abreConfig`: 11590 · `versaoDoSite`: 11396 · `atualizaJogo`: 11407 |
-| Cidade e labirinto | `CITY_MAP`: 408 · `LAB_MAPA`: 460 · `LAB`: 518 · `P`: 529 · `R`: 549 · `NPCS`: 745 · `en`: 754 · `labTextura`: 903 · `trevasTextura`: 936 · `rn`: 957 · `np`: 5929 · `HubHud`: 5833 · `anda`: 6450 · `livrePerto`: 6439 |
-| Classes, skills e atributos | `tr`: 1061 · `nr`: 1062 · `rr`: 1119 · `sd`: 4758 · `lo`: 3707 · `dd`: 4843 · `ef`: 4856 · `is`: 3745 · `nc`: 3922 · `CLASSES_ARMA`: 1055 · `HABS`: 3892 · `ativasDe`: 3893 · `habsEquipadas`: 3898 · `premioHistoria`: 3909 |
-| Itens e loja | `or`: 1134 · `sr`: 1135 · `shopGen`: 1189 · `ITEM_POW`: 148 · `ITEM_COST`: 149 · `ITEM_PRICE`: 150 · `ITEM_W`: 151 · `itemPrice`: 245 · `sellValue`: 1239 · `ea`: 1579 · `al`: 4153 · `ul`: 4357 · `lc`: 4046 · `el`: 4079 · `tl`: 4090 · `il`: 4101 |
-| Ícones e dicas | `ICONE_FAMILIAS`: 2212 · `icone`: 2218 · `iconCell`: 2232 · `icUrl`: 2264 · `icEl`: 2491 · `icoEl`: 2270 · `na`: 2503 · `itemBox`: 2586 · `attachItemTip`: 2488 · `fillItemTip`: 2386 · `openItemMenu`: 2623 · `ligaDica`: 2449 · `ligaAcoes`: 2479 |
-| Menus e sessão | `da`: 2763 · `od`: 4653 · `sf`: 4922 |
-| Chefes | `ii`: 1373 · `ni`: 1247 · `ri`: 1289 · `cu`: 4553 · `bossGold`: 4510 · `portaoEstado`: 4536 · `ascendeu`: 4512 · `bossLevel`: 160 · `ascLevel`: 213 · `BOSS_W`: 161 · `BOSS_MODS`: 169 · `DONS`: 184 · `CONJUNTO`: 211 · `modsDoEquipamento`: 229 · `PORTAL_HP`: 6572 · `GOLPE_ALVO`: 6577 · `BOSS_MOVES`: 6501 · `GOLPE_NOME`: 6525 · `BOSS_KIT`: 6531 · `bossMarcas`: 6569 · `portalBossHp`: 6574 · `portalBossDamage`: 6575 · `CHEFE_SHEETS`: 1864 |
-| Horda | `ip`: 6150 · `rp`: 6149 · `op`: 6219 · `sp`: 6229 · `HORDE`: 1907 · `ELITES`: 6285 · `DROP`: 6293 · `WAVE_COMBOS`: 6249 · `up`: 6264 · `cp`: 6239 · `em`: 6314 · `RUN_UPS`: 6333 · `tm`: 6335 · `PODERES`: 6361 · `BONUS`: 6392 · `ghostBonus`: 6580 · `ghostShare`: 6582 · `dm`: 6583 · `eh`: 9106 · `dh`: 9846 · `RunHud`: 9526 · `Controles`: 9463 · `TOQUE`: 1963 · `NITIDEZ`: 11108 · `caixaGfx`: 9399 · `atlasFormas`: 9421 |
-| Almas | `SOUL_RARITY`: 1924 · `SOUL_FORCA`: 1926 · `SOUL_ASPECTOS`: 1929 · `FUSAO_CUSTO`: 1940 · `SOUL_PRICE`: 1964 · `novaAlma`: 1951 · `soulSoma`: 1955 · `soulInfoText`: 2065 · `soulIconEl`: 2359 · `SOUL_TIPOS`: 2028 · `nivelHorda`: 1922 · `SANTA`: 6406 · `SERVO_GOLPES`: 2040 · `SOUL_POWER`: 2024 · `fillSoulTip`: 1999 |
-| Sprites | `PIXEL`: 505 · `PODER_FR`: 6386 · `HORDE_SKINS`: 1743 · `PORTE`: 1856 · `FOLHA_NOME`: 1903 · `MON_ANIMS`: 1766 · `HERO`: 2077 · `heroUpdate`: 2189 · `uf`: 5697 |
+| Base e save | `f`: 115 · `_`: 331 · `chaveSlot`: 257 · `leSlot`: 296 · `gravaSlot`: 11659 · `vaiParaSlot`: 11652 · `abreJogos`: 11664 · `abreConfig`: 11749 · `versaoDoSite`: 11555 · `atualizaJogo`: 11566 |
+| Cidade e labirinto | `CITY_MAP`: 408 · `LAB_MAPA`: 460 · `LAB`: 518 · `P`: 529 · `R`: 549 · `NPCS`: 745 · `en`: 754 · `labTextura`: 903 · `trevasTextura`: 936 · `rn`: 957 · `np`: 5930 · `HubHud`: 5834 · `anda`: 6472 · `livrePerto`: 6461 |
+| Classes, skills e atributos | `tr`: 1061 · `nr`: 1062 · `rr`: 1119 · `sd`: 4759 · `lo`: 3708 · `dd`: 4844 · `ef`: 4857 · `is`: 3746 · `nc`: 3923 · `CLASSES_ARMA`: 1055 · `HABS`: 3893 · `ativasDe`: 3894 · `habsEquipadas`: 3899 · `premioHistoria`: 3910 |
+| Itens e loja | `or`: 1134 · `sr`: 1135 · `shopGen`: 1189 · `ITEM_POW`: 148 · `ITEM_COST`: 149 · `ITEM_PRICE`: 150 · `ITEM_W`: 151 · `itemPrice`: 245 · `sellValue`: 1239 · `ea`: 1579 · `al`: 4154 · `ul`: 4358 · `lc`: 4047 · `el`: 4080 · `tl`: 4091 · `il`: 4102 |
+| Ícones e dicas | `ICONE_FAMILIAS`: 2213 · `icone`: 2219 · `iconCell`: 2233 · `icUrl`: 2265 · `icEl`: 2492 · `icoEl`: 2271 · `na`: 2504 · `itemBox`: 2587 · `attachItemTip`: 2489 · `fillItemTip`: 2387 · `openItemMenu`: 2624 · `ligaDica`: 2450 · `ligaAcoes`: 2480 |
+| Menus e sessão | `da`: 2764 · `od`: 4654 · `sf`: 4923 |
+| Chefes | `ii`: 1373 · `ni`: 1247 · `ri`: 1289 · `cu`: 4554 · `bossGold`: 4511 · `portaoEstado`: 4537 · `ascendeu`: 4513 · `bossLevel`: 160 · `ascLevel`: 213 · `BOSS_W`: 161 · `BOSS_MODS`: 169 · `DONS`: 184 · `CONJUNTO`: 211 · `modsDoEquipamento`: 229 · `PORTAL_HP`: 6594 · `GOLPE_ALVO`: 6599 · `BOSS_MOVES`: 6523 · `GOLPE_NOME`: 6547 · `BOSS_KIT`: 6553 · `bossMarcas`: 6591 · `portalBossHp`: 6596 · `portalBossDamage`: 6597 · `CHEFE_SHEETS`: 1864 |
+| Horda | `ip`: 6151 · `rp`: 6150 · `op`: 6220 · `sp`: 6230 · `HORDE`: 1907 · `ELITES`: 6289 · `DROP`: 6297 · `WAVE_COMBOS`: 6250 · `up`: 6268 · `cp`: 6240 · `em`: 6318 · `RUN_UPS`: 6341 · `tm`: 6343 · `PODERES`: 6376 · `BONUS`: 6414 · `ghostBonus`: 6602 · `ghostShare`: 6604 · `dm`: 6605 · `eh`: 9215 · `dh`: 9991 · `RunHud`: 9648 · `Controles`: 9572 · `TOQUE`: 1964 · `NITIDEZ`: 11267 · `caixaGfx`: 9508 · `atlasFormas`: 9530 |
+| Almas | `SOUL_RARITY`: 1925 · `SOUL_FORCA`: 1927 · `SOUL_ASPECTOS`: 1930 · `FUSAO_CUSTO`: 1941 · `SOUL_PRICE`: 1965 · `novaAlma`: 1952 · `soulSoma`: 1956 · `soulInfoText`: 2066 · `soulIconEl`: 2360 · `SOUL_TIPOS`: 2029 · `nivelHorda`: 1923 · `SANTA`: 6428 · `SERVO_GOLPES`: 2041 · `SOUL_POWER`: 2025 · `fillSoulTip`: 2000 |
+| Sprites | `PIXEL`: 505 · `PODER_FR`: 6408 · `HORDE_SKINS`: 1743 · `PORTE`: 1856 · `FOLHA_NOME`: 1903 · `MON_ANIMS`: 1766 · `HERO`: 2078 · `heroUpdate`: 2190 · `uf`: 5698 |
 
 <!-- LINHAS:FIM -->

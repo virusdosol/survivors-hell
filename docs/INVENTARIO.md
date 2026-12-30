@@ -43,7 +43,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 ## Controles
 - `UP,DOWN,LEFT,RIGHT,SPACE`
 
-## Nomes de itens, melhorias e entidades (166)
+## Nomes de itens, melhorias e entidades (176)
 - ${def.name} de Campanha ${[
 - ${t.name} Ascendente
 - ${wn} de Campanha ${tn}
@@ -63,6 +63,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Arqueiro
 - Arquidruida
 - Arquimago
+- Arsenal Arcano
 - Atirador
 - Aura de Chamas
 - Barreira
@@ -140,6 +141,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Fênix de Brasa Antiga
 - Fúria
 - Goblin Saqueador
+- Golpe de Misericórdia
 - Golpe Traiçoeiro
 - Guarda Espectral
 - Investida
@@ -151,8 +153,11 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Manto de Ninguém
 - Marca da Ceifa
 - Marechal
+- Martelo Celeste
 - Maré
+- Mata-Gigantes
 - Mestre de Armas
+- Minas Arcanas
 - Minério de Ferro
 - Morcego Sombrio
 - Mordidas
@@ -167,6 +172,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Olho Certeiro
 - Olho Voador
 - Onda de Limo
+- Onda Sísmica
 - Ossos
 - Pacto de Sangue
 - Paladino
@@ -178,6 +184,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Projétil Extra
 - Punho do Colapso Estelar
 - Raio Ocular
+- Raio Solar
 - Ratazana Veloz
 - Raízes Vivas
 - Redemoinho Espectral
@@ -186,6 +193,8 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Retalho de Couro
 - Riposta
 - Ritmo de Guerra
+- Roda de Flechas
+- Sabedoria
 - Santuário
 - Sede de Sangue
 - Senhor do Vazio Dourado
@@ -201,6 +210,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Templário
 - Tempo Congelado
 - Titã de Vidro Quebrado
+- Toque do Abismo
 - Tornado
 - Trevo de Quatro Folhas
 - Turbilhão Faminto
@@ -218,12 +228,14 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - `mythic`
 - `uncommon`
 
-## Textos da interface (675)
+## Textos da interface (700)
 -  a linha dos pés, 
 -  até 
 -  são as posições delas em 
 - +1 projétil com 55% do dano
+- +10% de experiência: os níveis vêm mais cedo
 - +12% de chance de itens, moedas e bônus
+- +18% de dano em quem está com menos de 30% da vida
 - +5% de crítico e +10% de sorte
 - +6% de chance e +12% de dano crítico
 - +6% de velocidade e esquiva 12% mais rápida
@@ -242,6 +254,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - A cada 6 ataques, raízes prendem e ferem 5 inimigos
 - A cada 9 ataques, um buraco dourado suga e explode
 - A história terminou
+- A marcada é escolhida em 
 - A mata inteira num corpo só. Quatro sementes por disparo, pele de árvore e espinheiros que caçam.
 - A Mestra das Classes chama você
 - A sombra se desfez, e com ela o que segurava você.
@@ -281,8 +294,10 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Armadura de Ossos Cristalizados
 - Armadura do Coração Fóssil
 - Armazenamento de almas cheio.
+- Arranca mais vida
 - Arrasto de cristal
 - arremessa uma bomba que explode em área
+- Arsenal Arcano
 - As 3 almas precisam ser do mesmo nível.
 - As chamas se recusam: todas as piras apagaram.
 - As habilidades, com os pontos dos níveis que ganhar
@@ -326,11 +341,13 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Cajado do Coração Apagado
 - Cajado do Fogo Eterno
 - Cajado do Murmúrio
+- Campo Minado
 - Campos Sombrios
 - Capuz das Estações
 - Carapaça de Névoa Salgada
 - Cardume de névoa
 - Carga Montada
+- Cargas ficam pelo caminho e explodem
 - Carteira excederia o limite.
 - Casas e poço do Vale
 - Castelo Carmesim
@@ -349,6 +366,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Chefe derrotado!
 - Chicote Sagrado
 - Chuva de faíscas
+- Chuva de Flechas
 - Chuva de Meteoros
 - Chuva de Meteoros de Cobre
 - Ciclo Reverso
@@ -504,9 +522,11 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Fica intocável por 3 s e causa 60% mais dano.
 - Fileira de Ossos
 - Fim das Estrelas
+- Fim dos Tempos
 - Flecha Longa
 - Flechas pesadas que furam a fila, outras que fazem a curva, e uma chuva delas no meio do grupo.
 - Flechas rápidas de muito longe. Bate forte no crítico e vive de manter distância.
+- Flechas saem em todas as direções e atravessam
 - Floresta Faminta
 - Fluxo Dourado
 - Fogo que nunca apaga
@@ -539,6 +559,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Geleira Partida
 - Goblin Saqueador
 - Goblin, cogumelo, esqueleto e olho voador
+- Golpe de Misericórdia
 - Golpe Traiçoeiro
 - golpeia o chão e atordoa todos em volta
 - Guarda Espectral
@@ -563,6 +584,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Itens, estátuas e portões
 - Jogo aberto em outra aba
 - Jogos salvos
+- Julgamento Final
 - Já existe uma atividade em andamento.
 - já existe uma expedição ativa
 - Já trilhada
@@ -585,12 +607,16 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Lâmina Sem Dono
 - Lâminas Orbitais
 - Machados giram ao seu redor e cortam quem encostar
+- Mais dano e alcance
 - Mais dano e anel maior
 - Mais dano e atração maior
 - Mais dano e mais alcance
+- Mais dano e mais alvos
 - Mais dano e mais bumerangues
+- Mais dano e mais cargas
 - Mais dano e mais dardos
 - Mais dano e mais duração
+- Mais dano e mais flechas
 - Mais dano e mais frascos
 - Mais dano e mais lanças
 - Mais dano e mais machados
@@ -606,6 +632,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Manto de Luz Consumida
 - Manto de Ninguém
 - Marca da Ceifa
+- Martelo Celeste
 - Maré
 - Maré Cortante
 - Maça de Pedra Branca
@@ -614,6 +641,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Mestra das Classes
 - Mestre de Armas
 - Meu banco
+- Minas Arcanas
 - Minério de Ferro
 - Mira Firme
 - Missão
@@ -684,6 +712,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Olho Voador
 - Onda de Limo
 - Onda rasteira
+- Onda Sísmica
 - Operação recusada.
 - Orbe das Profundezas
 - Orbes perseguidores
@@ -748,6 +777,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Raio giratório
 - Raio no chão
 - Raio Ocular
+- Raio Solar
 - Raiz que prende
 - Rajada de rebites
 - Rastro de Brasa
@@ -776,6 +806,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Revoada de penas
 - Ritmo de Guerra
 - Rochas em chamas caem sobre os inimigos
+- Roda de Flechas
 - runId obrigatório
 - Ruínas de Ferro
 - Rúnico
@@ -837,6 +868,7 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Todos começam aqui. Usa espada, foice ou cajado, aprende o básico e, no nível 25, escolhe o próprio caminho.
 - Todos os inimigos param
 - Todos os jogos salvos
+- Toque do Abismo
 - Totens de proteção
 - Tremor da tela
 - Trevo de Quatro Folhas
@@ -847,11 +879,14 @@ Não edite à mão: rode o script de novo depois de mudar o código.
 - Turbilhão Faminto
 - Tóxico
 - Um anel de fogo queima os inimigos próximos
+- Um feixe de luz atravessa o maior grupo de inimigos
+- Um golpe do céu esmaga o inimigo mais forte por perto
 - Um raio salta de inimigo em inimigo
 - um raio salta por até quatro inimigos
 - Um redemoinho vaga pela arena arrastando monstros
 - Uma fada atira luz e cura você aos poucos
 - uma mordida só, com o triplo do dano
+- Uma onda de choque fere e empurra tudo em volta
 - Uma vez por partida, volta da morte com a vida cheia
 - Uma vez só
 - Usar em
