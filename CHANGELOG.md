@@ -2,6 +2,10 @@
 
 ## [Não lançado]
 
+### Dificuldade em degraus
+- A dificuldade das hordas sobe **de 10 em 10** (11, 21, 31…), em vida, dano e número de monstros, e a tela avisa o novo **grau de perigo**. No lugar do reforço que começava na horda 8.
+- **Depois de cada chefe** o que vem fica um pouco mais forte, o próximo chefe junto.
+
 ### Expedição mais difícil, mais longa e mais rápida
 - **Hordas mais fortes** a partir da 8ª, em vida, dano e quantidade de monstros, e **chefes de horda muito mais fortes** a partir do segundo. A primeira horda e o primeiro chefe não mudaram, nem os chefes do labirinto.
 - **Seis poderes novos** (Martelo Celeste, Onda Sísmica, Roda de Flechas, Toque do Abismo, Raio Solar, Minas Arcanas) e **quatro passivas novas** (Mata-Gigantes, Arsenal Arcano, Golpe de Misericórdia, Sabedoria).

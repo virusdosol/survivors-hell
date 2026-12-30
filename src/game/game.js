@@ -6262,26 +6262,34 @@ const WAVE_COMBOS = [
 function waveCombo(w) {
   return WAVE_COMBOS[(w - 1) % WAVE_COMBOS.length];
 }
-// Reforço pelo número da horda, por cima da curva de `nivelHorda`: nada muda na horda 1 e cresce até a 1000.
-const reforcoVida = (w) => 1 + 2.2 * Math.min(1, Math.max(0, w - 7) / 100) + Math.max(0, w - 100) / 250,
-  reforcoDano = (w) => 1 + 0.8 * Math.min(1, Math.max(0, w - 7) / 90) + Math.max(0, w - 7) / 900;
+// Grau de perigo: um degrau a cada 10 hordas (1 a 10 = 0, 11 a 20 = 1…), por cima da curva de `nivelHorda`.
+// Cada degrau soma vida, dano e monstros; como a curva de baixo também sobe, cada um pesa mais que o anterior.
+const perigoDa = (w) => Math.floor((Math.max(1, w) - 1) / 10),
+  reforcoVida = (d) => 1 + 0.22 * Math.min(d, 10) + 0.04 * Math.max(0, d - 10),
+  reforcoDano = (d) => 1 + 0.09 * Math.min(d, 10) + 0.01 * Math.max(0, d - 10);
+// E cada chefe que fica para trás (um a cada 7 hordas) deixa tudo que vem depois mais forte, o próximo chefe junto.
+const chefesAntes = (w) => Math.floor((Math.max(1, w) - 1) / 7),
+  porChefeVida = (c) => 1 + 0.03 * Math.min(c, 10) + 0.002 * Math.max(0, c - 10),
+  porChefeDano = (c) => 1 + 0.01 * Math.min(c, 10) + 0.001 * Math.max(0, c - 10);
 function up(e) {
   let t = Math.max(1, Math.floor(e)),
     n = nivelHorda(t) - 1,
+    d = perigoDa(t),
+    c = chefesAntes(t),
     r = Object.fromEntries(rp.map((k) => [k, 0]));
   for (let k of waveCombo(t)) r[k] = 1;
   for (let e of rp) r[e] = Math.max(0, r[e]);
   return {
     wave: t,
     durationSeconds: 40,
-    budget: Math.floor(Math.min(140, 12 + 5 * n)),
+    budget: Math.floor(Math.min(140, 12 + 5 * n + 2 * d)),
     spawnInterval: Math.max(0.18, 0.85 * 0.92 ** n),
     spawnCount: Math.min(16, 1 + Math.floor(n / 3)),
-    maxAlive: Math.floor(Math.min(110, 8 + 2.6 * n)),
+    maxAlive: Math.floor(Math.min(110, 8 + 2.6 * n + d)),
     // do nível 13 (horda 46) em diante a curva acelera, para acompanhar o equipamento da loja
-    hpMultiplier: (1 + 0.42 * n + 0.02 * n * n) * 1.1 ** Math.max(0, n - 12) * reforcoVida(t),
+    hpMultiplier: (1 + 0.42 * n + 0.02 * n * n) * 1.1 ** Math.max(0, n - 12) * reforcoVida(d) * porChefeVida(c),
     speedMultiplier: Math.min(2.4, 1 + 0.05 * n),
-    damageMultiplier: (1.15 + 0.2 * n + 0.009 * n * n) * 1.055 ** Math.max(0, n - 12) * reforcoDano(t),
+    damageMultiplier: (1.15 + 0.2 * n + 0.009 * n * n) * 1.055 ** Math.max(0, n - 12) * reforcoDano(d) * porChefeDano(c),
     weights: r,
   };
 }
@@ -10281,7 +10289,9 @@ var dh = class extends l.default.Scene {
           let tema = temaDaHorda(ev.wave),
             novo = tema !== this.tema || ev.volta;
           this.trocaArena(tema);
-          this.banner(novo ? `Horda ${ev.wave}\n${ARENA_NOMES[tema]}` : `Horda ${ev.wave}`, `#f0dfb8`, novo ? 2000 : 900, novo ? 28 : 22);
+          // a cada 10 hordas o degrau de dificuldade é anunciado
+          let sobe = ev.wave > 1 && (ev.wave - 1) % 10 === 0;
+          this.banner(sobe ? `Horda ${ev.wave}\nPerigo ${perigoDa(ev.wave)}: monstros mais fortes` : novo ? `Horda ${ev.wave}\n${ARENA_NOMES[tema]}` : `Horda ${ev.wave}`, sobe ? `#ff9a7a` : `#f0dfb8`, sobe ? 2600 : novo ? 2000 : 900, sobe || novo ? 28 : 22);
       }
     }
     banner(text, color, ms, tam = 28) {
